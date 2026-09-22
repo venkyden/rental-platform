@@ -92,6 +92,26 @@ class LeaseGenerator:
                 "lease as an ordinary meublé"
             )
 
+    # Types this generator has body wording for. Deliberately separate from
+    # registry.supported_types(): the registry lists types wired to a verbatim
+    # Décret annexe for the Path A assets, which are consumed by
+    # lease_generation.py — not by the two functions below, which render either
+    # the lease_templates.py HTML or the _draw_* ReportLab body. Gating only on
+    # the registry let generate_pdf('vide') through to self-authored clauses,
+    # while generate_html('vide') refused — so preview 422'd and download did not.
+    _RENDERABLE_TYPES = frozenset({"meuble", "colocation", "code_civil", "simple"})
+
+    @classmethod
+    def _reject_without_renderable_body(cls, lease_type: str) -> None:
+        """Refuse a type this generator has no wording for, rather than
+        substituting another type's. Applied to both output paths."""
+        if lease_type not in cls._RENDERABLE_TYPES:
+            raise ValueError(
+                f"no lease body for type '{lease_type}': this generator only renders "
+                f"{sorted(cls._RENDERABLE_TYPES)}. Emitting another type's wording for "
+                f"a '{lease_type}' lease would produce the wrong contract type."
+            )
+
     @staticmethod
     def _reject_without_official_model(lease_type: str) -> None:
         """Refuse any type with no official Décret model wired in the registry.
@@ -149,6 +169,7 @@ class LeaseGenerator:
         """
         self._reject_mobilite(lease_type)
         self._reject_without_official_model(lease_type)
+        self._reject_without_renderable_body(lease_type)
         config = self.LEASE_CONFIGS.get(lease_type, self.LEASE_CONFIGS["meuble"])
 
         # Calculate dates
@@ -770,11 +791,15 @@ class LeaseGenerator:
             1.5 * cm,
             f"Document établi conformément à la {config['law_reference']}.",
         )
-        c.drawString(
-            2 * cm,
-            1.1 * cm,
-            "Ce contrat type est conforme aux dispositions de l'annexe au décret n° 2015-587 du 29 mai 2015.",
-        )
+        # The unqualified "conforme au décret n° 2015-587" claim that used to sit
+        # here was false for every document this generator produces: the body is
+        # drawn from the _draw_* methods (and, on the HTML path, from
+        # lease_templates.py, whose own docstring says "Custom Templates"), not
+        # transcribed from the Décret annexe. Path A holds the verbatim models and
+        # is not yet wired to a router. Claiming conformity we do not have is the
+        # loi 1971 exposure this branch exists to close, so the line is removed
+        # until the annexe assets are what actually renders.
+        # See docs/legal/2026-07-15-model-transcription-verification.md.
         c.drawString(
             2 * cm,
             0.7 * cm,
