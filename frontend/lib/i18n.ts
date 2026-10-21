@@ -472,6 +472,9 @@ export const translations = {
                 slogan: "Where your heart wants to live"
             }
         },
+        ui: {
+            stop: { done: 'Done', now: 'Current step', later: 'Coming up' },
+        },
         navigation: {
             mobile: "Mobile navigation",
             primary: "Primary navigation",
@@ -3987,6 +3990,9 @@ export const translations = {
                 help: "Aide",
                 slogan: "Là où ton cœur a envie de vivre"
             }
+        },
+        ui: {
+            stop: { done: 'Terminé', now: 'Étape en cours', later: 'À venir' },
         },
         navigation: {
             mobile: "Navigation mobile",
