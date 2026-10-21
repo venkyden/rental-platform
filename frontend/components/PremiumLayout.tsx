@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Navbar from './Navbar';
-import { motion, AnimatePresence } from 'framer-motion';
+import { MotionConfig, motion } from 'framer-motion';
 
 interface PremiumLayoutProps {
     children: React.ReactNode;
@@ -10,34 +10,33 @@ interface PremiumLayoutProps {
     className?: string;
 }
 
-export default function PremiumLayout({ 
-    children, 
+/**
+ * The page shell for signed-in screens: the landing's cream paper with its
+ * grain, the Navbar, and a centred column. Content slides up a few pixels on
+ * arrival but is never hidden by the animation, and motion follows the
+ * visitor's reduced-motion setting.
+ */
+export default function PremiumLayout({
+    children,
     withNavbar = true,
     className = ""
 }: PremiumLayoutProps) {
     return (
-        <div className={`min-h-screen relative overflow-hidden bg-zinc-50 transition-colors duration-500 ${className}`}>
-            {/* Apple-style background mesh */}
-            <div className="fixed inset-0 z-0 pointer-events-none">
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-zinc-200/40 via-zinc-50 to-white"></div>
-                <div className="absolute top-[-10%] right-[-10%] w-[70vw] h-[70vw] bg-zinc-300/20 rounded-full blur-[120px] animate-pulse"></div>
-                <div className="absolute bottom-[-10%] left-[-10%] w-[50vw] h-[50vw] bg-zinc-100/10 rounded-full blur-[100px]"></div>
-            </div>
-
-            <AnimatePresence mode="wait">
-                <div className="relative z-10 flex flex-col min-h-screen">
+        <MotionConfig reducedMotion="user">
+            <div className={`relative min-h-screen bg-paper text-zinc-950 ${className}`}>
+                <div className="paper-grain pointer-events-none absolute inset-0" aria-hidden="true" />
+                <div className="relative flex min-h-screen flex-col">
                     {withNavbar && <Navbar />}
-                    <motion.main 
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -10 }}
-                        transition={{ duration: 0.4, ease: "easeOut" }}
-                        className={`flex-grow w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ${withNavbar ? 'pt-24 pb-12' : 'py-12'}`}
+                    <motion.main
+                        initial={{ y: 8 }}
+                        animate={{ y: 0 }}
+                        transition={{ duration: 0.35, ease: "easeOut" }}
+                        className={`mx-auto w-full max-w-6xl flex-grow px-4 sm:px-6 lg:px-8 ${withNavbar ? 'pt-24 pb-16' : 'py-12'}`}
                     >
                         {children}
                     </motion.main>
                 </div>
-            </AnimatePresence>
-        </div>
+            </div>
+        </MotionConfig>
     );
 }

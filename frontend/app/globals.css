@@ -8,7 +8,7 @@
     --primary: 240 5.9% 10%; /* Zinc-900 */
     --primary-foreground: 0 0% 100%;
     
-    --gold: 41 74% 48%; /* #d19a20 */
+    --gold: 40 77% 45%; /* #cb8f1b, the logo gold */
     --gold-foreground: 0 0% 100%;
     
     --card: 0 0% 100%;
@@ -28,6 +28,18 @@
   --color-primary-foreground: hsl(var(--primary-foreground));
   --color-gold: hsl(var(--gold));
   --color-gold-foreground: hsl(var(--gold-foreground));
+
+  /* Brand palette from the landing page. The logo gold is too light for text
+     on paper, so text and filled buttons use the darker steps below. */
+  --color-paper: #fffdf7;
+  --color-ink: #09090b;
+  --color-gold-ink: #946608;   /* filled buttons, ticks (white text passes AA) */
+  --color-gold-text: #8a5e07;  /* small gold text on paper or wash */
+  --color-gold-deep: #b07c12;  /* large italic headline accents */
+  --color-gold-wash: #fbf3e2;  /* chip and panel fill */
+  --color-gold-line: #e8cf98;  /* chip and panel border */
+  --color-gold-bright: #e3b453; /* gold text on ink */
+
   --radius-xl: 1rem;
   --radius-2xl: 1.5rem;
   --radius-3xl: 2rem;
@@ -48,32 +60,28 @@ body {
   -webkit-overflow-scrolling: touch;
 }
 
-/* ─── Premium Typography (Fluid) ─── */
+/* ─── Typography: the landing's serif headings ─── */
 @layer base {
-  h1 { @apply text-balance font-black tracking-[-0.04em] leading-[0.95]; font-size: clamp(2.5rem, 8vw, 6rem); }
-  h2 { @apply text-balance font-black tracking-[-0.03em] leading-[1.05]; font-size: clamp(2rem, 5vw, 4rem); }
-  h3 { @apply font-black tracking-tight; font-size: clamp(1.25rem, 3vw, 2rem); }
+  h1 { @apply text-balance font-medium tracking-[-0.03em] leading-[1.04]; font-family: "Playfair Display", "Iowan Old Style", "Palatino Linotype", Georgia, serif; font-size: clamp(2.1rem, 4.6vw, 3.4rem); }
+  h2 { @apply text-balance font-medium tracking-[-0.025em] leading-[1.1]; font-family: "Playfair Display", "Iowan Old Style", "Palatino Linotype", Georgia, serif; font-size: clamp(1.6rem, 3.2vw, 2.4rem); }
+  h3 { @apply font-medium tracking-[-0.015em]; font-family: "Playfair Display", "Iowan Old Style", "Palatino Linotype", Georgia, serif; font-size: clamp(1.2rem, 2.2vw, 1.5rem); }
   p { @apply leading-relaxed text-zinc-600; }
 }
 
-/* ─── Apple-Inspired Glassmorphism ─── */
+/* ─── Surfaces ───
+   `glass` and `glass-card` were translucent blurred panels. They now draw the
+   landing's flat white card so the ~100 screens using them match it without
+   being edited one by one. */
 @utility glass {
-  @apply bg-white/70 backdrop-blur-3xl border border-white/40 shadow-[0_8px_40px_-12px_rgba(0,0,0,0.1)];
-  -webkit-backdrop-filter: blur(64px); /* Explicit Safari support */
+  @apply bg-white border border-zinc-200 shadow-[0_14px_28px_-22px_rgba(60,42,10,0.45)];
 }
 
 @utility glass-dark {
-  @apply bg-zinc-900/80 backdrop-blur-3xl border border-white/10 shadow-2xl;
-  -webkit-backdrop-filter: blur(64px);
+  @apply bg-ink text-white border border-zinc-800;
 }
 
 @utility glass-card {
-  @apply glass rounded-[2.5rem] p-8 transition-all duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] bg-white/70;
-  @media (hover: hover) {
-    &:hover {
-      @apply shadow-[0_40px_80px_-20px_rgba(0,0,0,0.15)] -translate-y-2 bg-white/90 border-zinc-200/50;
-    }
-  }
+  @apply glass rounded-[1.75rem] p-8;
 }
 
 /* ─── Premium Mesh Background ─── */
@@ -115,14 +123,14 @@ body {
   @apply rounded-xl pointer-events-none select-none;
 }
 
-/* ─── Standardized Buttons ─── */
+/* ─── Buttons: the landing's pills ─── */
 @utility btn-primary {
-  @apply px-8 py-4 bg-zinc-900 text-white rounded-2xl font-black uppercase tracking-widest text-sm shadow-lg hover:shadow-zinc-900/20 hover:-translate-y-0.5 active:scale-95 transition-all duration-300 flex items-center justify-center gap-2;
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-gold-ink px-7 py-3.5 text-sm font-bold text-white transition-transform hover:-translate-y-0.5 active:translate-y-0 disabled:pointer-events-none disabled:opacity-50;
   -webkit-appearance: none;
 }
 
 @utility btn-secondary {
-  @apply px-8 py-4 bg-white/50 backdrop-blur-md border border-zinc-200 text-zinc-900 rounded-2xl font-black uppercase tracking-widest text-sm hover:bg-white transition-all duration-300 flex items-center justify-center gap-2;
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-zinc-300 bg-white px-7 py-3.5 text-sm font-bold text-zinc-800 transition-colors hover:border-gold disabled:pointer-events-none disabled:opacity-50;
   -webkit-appearance: none;
 }
 
