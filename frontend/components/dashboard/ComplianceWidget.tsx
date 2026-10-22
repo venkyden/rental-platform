@@ -129,10 +129,10 @@ export default function ComplianceWidget() {
                         </div>
                         <div>
                             <h3 className="font-black text-sm uppercase tracking-wider text-zinc-900">
-                                {t('dashboard.compliance.alur', undefined, 'Loi ALUR')} Compliant
+                                {t('dashboard.compliance.noIssues', undefined, 'No issues in the checks we run')}
                             </h3>
-                            <p className="text-zinc-500 text-xs font-semibold uppercase tracking-wider mt-1">
-                                {t('dashboard.compliance.dpeCompliant', undefined, 'All listings comply with energy efficiency regulations (DPE)')}
+                            <p className="text-zinc-500 text-xs font-medium mt-1">
+                                {t('dashboard.compliance.checksRun', undefined, 'Checked: energy rating (DPE class F or G), rent above the reference rent where one applies, deposit return deadlines and lease end notices. This is not a full legal review.')}
                             </p>
                         </div>
                     </div>

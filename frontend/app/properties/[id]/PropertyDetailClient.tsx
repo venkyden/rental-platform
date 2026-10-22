@@ -500,7 +500,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                                 {t('property.videoWalkthrough', undefined, 'Accommodation Walkthrough Video')}
                                             </div>
                                             <div className="text-lg font-black uppercase tracking-tight text-white">
-                                                {t('property.videoDownloadHint', undefined, 'On-site Verified Walkthrough')}
+                                                {t('property.videoDownloadHint', undefined, 'Filmed by the owner')}
                                             </div>
                                         </div>
                                     </div>
@@ -1007,7 +1007,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                 >
                                     <h2 className="text-2xl font-black uppercase tracking-tighter flex items-center gap-4">
                                         <MapPin className="w-6 h-6 text-zinc-900" />
-                                        {t('property.locationTitle', undefined, 'Verified Location')}
+                                        {t('property.locationTitle', undefined, 'Location')}
                                     </h2>
                                     <NeighborhoodMap
                                         lat={property.latitude}

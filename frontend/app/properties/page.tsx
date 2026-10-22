@@ -286,7 +286,7 @@ export default function PropertiesPage() {
                                             {property.ownership_verified ? (
                                                 <div className="flex items-center gap-3 text-xs font-black text-zinc-900 bg-zinc-900/5 px-5 py-3 rounded-2xl border border-zinc-900/20 uppercase tracking-[0.2em] shadow-sm">
                                                     <div className="w-2 h-2 rounded-full bg-zinc-900 shadow-[0_0_8px_rgba(0,0,0,0.2)]" />
-                                                    {t('property.status.verified', undefined, 'Verified Registry')}
+                                                    {t('property.status.verified', undefined, 'Property papers checked')}
                                                 </div>
                                             ) : (
                                                 <button 
