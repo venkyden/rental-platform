@@ -2787,11 +2787,11 @@ export const translations = {
             terms: {
                 title: 'Terms of Use',
                 subtitle: 'Conditions Générales d\'Utilisation (CGU)',
-                description: 'By using Roomivo, you agree to these terms governing our automated trust ecosystem.',
+                description: 'By using Roomivo, you agree to these terms.',
                 sections: {
                     service: {
                         title: '1. Service Description',
-                        content: 'Roomivo is a high-fidelity technology platform for secure rental transactions. We provide digital infrastructure for identity verification and financial assessment. We are not a real estate agency.'
+                        content: 'Roomivo is a technology platform where landlords publish listings and tenants apply. It provides tools to check identity and income documents, generate a lease from the official model and sign it electronically. Roomivo is not a real estate agency and does not act on behalf of either party.'
                     },
                     obligations: {
                         title: '2. User Obligations',
@@ -2799,7 +2799,7 @@ export const translations = {
                     },
                     fraud: {
                         title: '3. Fraud Prevention',
-                        content: 'Our AI systems actively monitor for discrepancies. Manipulation of the Trust Score is prohibited and may be reported to legal authorities.'
+                        content: 'Identity and income checks are automated: a program reads the document you submit and gives a result with its level of confidence. Submitting a forged document, or one that belongs to someone else, is prohibited; the account is closed and the facts may be reported to the authorities.'
                     },
                     listings: {
                         title: '4. Listings and Owners\' Statements',
@@ -3224,11 +3224,11 @@ export const translations = {
                 terms: {
                     title: 'Terms of Use',
                     subtitle: 'Conditions Générales d\'Utilisation (CGU)',
-                    description: 'By using Roomivo, you agree to these terms governing our automated trust ecosystem.',
+                    description: 'By using Roomivo, you agree to these terms.',
                     sections: {
                         service: {
                             title: '1. Service Description',
-                            content: 'Roomivo is a high-fidelity technology platform for secure rental transactions. We provide digital infrastructure for identity verification and financial assessment. We are not a real estate agency.'
+                            content: 'Roomivo is a technology platform where landlords publish listings and tenants apply. It provides tools to check identity and income documents, generate a lease from the official model and sign it electronically. Roomivo is not a real estate agency and does not act on behalf of either party.'
                         },
                         obligations: {
                             title: '2. User Obligations',
@@ -3236,7 +3236,7 @@ export const translations = {
                         },
                         fraud: {
                             title: '3. Fraud Prevention',
-                            content: 'Our AI systems actively monitor for discrepancies. Manipulation of the Trust Score is prohibited and may be reported to legal authorities.'
+                            content: 'Identity and income checks are automated: a program reads the document you submit and gives a result with its level of confidence. Submitting a forged document, or one that belongs to someone else, is prohibited; the account is closed and the facts may be reported to the authorities.'
                         },
                         liability: {
                             title: '4. Limitation of Liability',
@@ -6094,11 +6094,11 @@ export const translations = {
             terms: {
                 title: 'Conditions d\'Utilisation',
                 subtitle: 'Conditions Générales d\'Utilisation (CGU)',
-                description: 'En utilisant Roomivo, vous acceptez ces conditions régissant notre écosystème de confiance automatisé.',
+                description: 'En utilisant Roomivo, vous acceptez ces conditions.',
                 sections: {
                     service: {
                         title: '1. Description du Service',
-                        content: 'Roomivo est une plateforme technologique pour les transactions locatives sécurisées. Nous fournissons l\'infrastructure numérique pour la vérification d\'identité et l\'évaluation financière. Nous ne sommes pas une agence immobilière.'
+                        content: 'Roomivo est une plateforme technologique sur laquelle les propriétaires publient des annonces et les locataires candidatent. Elle fournit des outils pour vérifier des documents d\'identité et de revenus, générer un bail à partir du modèle officiel et le signer électroniquement. Roomivo n\'est pas une agence immobilière et n\'agit pour le compte d\'aucune des parties.'
                     },
                     obligations: {
                         title: '2. Obligations de l\'Utilisateur',
@@ -6106,7 +6106,7 @@ export const translations = {
                     },
                     fraud: {
                         title: '3. Prévention de la Fraude',
-                        content: 'Nos systèmes d\'IA surveillent activement les anomalies. La manipulation du Trust Score est interdite et peut être signalée aux autorités légales.'
+                        content: 'Les vérifications d\'identité et de revenus sont automatisées : un programme lit le document que vous déposez et donne un résultat avec son niveau de confiance. Il est interdit de déposer un document falsifié ou appartenant à une autre personne ; le compte est alors fermé et les faits peuvent être signalés aux autorités.'
                     },
                     listings: {
                         title: '4. Annonces et déclarations des propriétaires',
@@ -6531,11 +6531,11 @@ export const translations = {
                 terms: {
                     title: 'Conditions d\'Utilisation',
                     subtitle: 'Conditions Générales d\'Utilisation (CGU)',
-                    description: 'En utilisant Roomivo, vous acceptez ces conditions régissant notre écosystème de confiance automatisé.',
+                    description: 'En utilisant Roomivo, vous acceptez ces conditions.',
                     sections: {
                         service: {
                             title: '1. Description du Service',
-                            content: 'Roomivo est une plateforme technologique pour les transactions locatives sécurisées. Nous fournissons l\'infrastructure numérique pour la vérification d\'identité et l\'évaluation financière. Nous ne sommes pas une agence immobilière.'
+                            content: 'Roomivo est une plateforme technologique sur laquelle les propriétaires publient des annonces et les locataires candidatent. Elle fournit des outils pour vérifier des documents d\'identité et de revenus, générer un bail à partir du modèle officiel et le signer électroniquement. Roomivo n\'est pas une agence immobilière et n\'agit pour le compte d\'aucune des parties.'
                         },
                         obligations: {
                             title: '2. Obligations de l\'Utilisateur',
@@ -6543,7 +6543,7 @@ export const translations = {
                         },
                         fraud: {
                             title: '3. Prévention de la Fraude',
-                            content: 'Nos systèmes d\'IA surveillent activement les anomalies. La manipulation du Trust Score est interdite et peut être signalée aux autorités légales.'
+                            content: 'Les vérifications d\'identité et de revenus sont automatisées : un programme lit le document que vous déposez et donne un résultat avec son niveau de confiance. Il est interdit de déposer un document falsifié ou appartenant à une autre personne ; le compte est alors fermé et les faits peuvent être signalés aux autorités.'
                         },
                         liability: {
                             title: '4. Limitation de Responsabilité',
