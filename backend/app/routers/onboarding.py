@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_db
 from app.models.user import OnboardingResponse, User
 from app.routers.auth import get_current_user
+from app.services.protected_criteria import strip_protected_criteria
 
 router = APIRouter(prefix="/onboarding", tags=["Onboarding"])
 
@@ -37,6 +38,8 @@ async def complete_onboarding(
     """Complete onboarding for the user's currently active role"""
 
     role_str = current_user.role.value if hasattr(current_user.role, "value") else str(current_user.role)
+    # Never store nationality, gender or family situation (Code pénal 225-1).
+    answers = strip_protected_criteria(request.responses)
 
     # Update or create OnboardingResponse record
     stmt = select(OnboardingResponse).where(OnboardingResponse.user_id == current_user.id)
@@ -48,14 +51,15 @@ async def complete_onboarding(
         # For now, let's just update the responses
         existing_responses = onboarding.responses or {}
         if isinstance(existing_responses, dict):
-            existing_responses[role_str] = request.responses
+            existing_responses = strip_protected_criteria(existing_responses)
+            existing_responses[role_str] = answers
             onboarding.responses = existing_responses
         else:
-            onboarding.responses = {role_str: request.responses}
+            onboarding.responses = {role_str: answers}
     else:
         onboarding = OnboardingResponse(
             user_id=current_user.id,
-            responses={role_str: request.responses},
+            responses={role_str: answers},
             detected_segment="DIRECT",
         )
         db.add(onboarding)
@@ -64,8 +68,9 @@ async def complete_onboarding(
     all_prefs = current_user.preferences or {}
     if not isinstance(all_prefs, dict):
         all_prefs = {}
-    
-    all_prefs[role_str] = request.responses
+
+    all_prefs = strip_protected_criteria(all_prefs)
+    all_prefs[role_str] = answers
     current_user.preferences = all_prefs
     current_user.segment = "DIRECT"
 
@@ -148,6 +153,10 @@ async def update_preferences(
 
     role_prefs.update(request.responses)
     all_prefs[role_str] = role_prefs
+    # Never store nationality, gender or family situation (Code pénal 225-1);
+    # this also purges any stored before the rule existed.
+    all_prefs = strip_protected_criteria(all_prefs)
+    role_prefs = all_prefs[role_str]
     current_user.preferences = all_prefs
 
     # Do not detect segment anymore

@@ -9,6 +9,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field, field_validator, model_validator, computed_field
 
+from app.services.protected_criteria import clean_tenant_types
+
 
 class PropertyCreate(BaseModel):
     """Schema for creating a new property"""
@@ -64,7 +66,7 @@ class PropertyCreate(BaseModel):
     )  # physical, visale, garantme, organisation
     accepted_tenant_types: Optional[List[str]] = (
         []
-    )  # free-form list; both UI entry points currently ship student, employee, freelancer, family
+    )  # free-form list; UI ships student, employee, freelancer ('family' is dropped: 225-1)
     guarantor_income_multiple: Optional[Decimal] = Field(
         None, ge=Decimal("0"), le=Decimal("99.9")
     )  # e.g. 3.0 = tenant income must be >= 3x rent; bounded to the DECIMAL(3,1) column's range
@@ -103,6 +105,12 @@ class PropertyCreate(BaseModel):
         if v == "":
             return None
         return v
+
+    @field_validator("accepted_tenant_types", mode="after")
+    @classmethod
+    def drop_protected_tenant_types(cls, v):
+        # Family situation is a protected ground (Code pénal 225-1).
+        return clean_tenant_types(v)
 
 
 class PropertyUpdate(BaseModel):
@@ -187,6 +195,12 @@ class PropertyUpdate(BaseModel):
         if v == "":
             return None
         return v
+
+    @field_validator("accepted_tenant_types", mode="after")
+    @classmethod
+    def drop_protected_tenant_types(cls, v):
+        # Family situation is a protected ground (Code pénal 225-1).
+        return clean_tenant_types(v)
 
 
 class PropertyResponse(BaseModel):

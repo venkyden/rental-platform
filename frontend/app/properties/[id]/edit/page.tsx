@@ -95,7 +95,7 @@ const STANDARD_AMENITIES = [
 ];
 const ENERGY_RATINGS = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
 const GUARANTOR_TYPES = ['visale', 'garantme', 'physical', 'organisation'];
-const TENANT_TYPES = ['student', 'employee', 'freelancer', 'family'];
+const TENANT_TYPES = ['student', 'employee', 'freelancer'];
 const UTILITIES = ['wifi', 'elec', 'gas', 'water'];
 const BEDDING_TYPES = ['Single', 'Double', 'Queen', 'King', 'Bunk', 'Sofa Bed'];
 

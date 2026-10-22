@@ -643,43 +643,6 @@ export const translations = {
             },
             selected: "selected",
             noResults: "No results found for \"{{term}}\"",
-            nationalities: {
-                french: "French",
-                american: "American",
-                british: "British",
-                german: "German",
-                italian: "Italian",
-                spanish: "Spanish",
-                portuguese: "Portuguese",
-                chinese: "Chinese",
-                indian: "Indian",
-                brazilian: "Brazilian",
-                mexican: "Mexican",
-                canadian: "Canadian",
-                australian: "Australian",
-                japanese: "Japanese",
-                korean: "Korean",
-                dutch: "Dutch",
-                belgian: "Belgian",
-                swiss: "Swiss",
-                swedish: "Swedish",
-                norwegian: "Norwegian",
-                danish: "Danish",
-                finnish: "Finnish",
-                polish: "Polish",
-                romanian: "Romanian",
-                turkish: "Turkish",
-                moroccan: "Moroccan",
-                tunisian: "Tunisian",
-                algerian: "Algerian",
-                senegalese: "Senegalese",
-                cameroonian: "Cameroonian",
-                ivorian: "Ivorian",
-                lebanese: "Lebanese",
-                egyptian: "Egyptian",
-                nigerian: "Nigerian",
-                other: "Other"
-            },
             components: {
                 addressAutocomplete: {
                     useTyped: "Use \"{{query}}\" as typed",
@@ -779,8 +742,6 @@ export const translations = {
                 assuranceMedium: "OCR verified",
                 assuranceDocSubmitted: "Docs on file",
                 statusSubmitted: "Submitted",
-                visaleFranceOnly: "France only",
-                visaleNotEligibleInternational: "Visale is only available to residents working or studying in France. Consider Garantme as an alternative — it accepts international profiles.",
             },
             capture: {
                 title: "Secure Capture",
@@ -881,8 +842,7 @@ export const translations = {
             university: {
                 manualTitle: "Manual University Entry",
                 help: "This helps us find properties near your campus",
-                other: "Other / My school isn't listed",
-                nationalityNote: "This field is collected strictly for demographic surveys. It is never used in matching or shared with landlords."
+                other: "Other / My school isn't listed"
             },
             radius: {
                 centeredOn: "Centered on {{city}} — ",
@@ -903,12 +863,7 @@ export const translations = {
                             other: "❓ Other"
                         }
                     },
-                    nationality: { question: "Where are you from?" },
                     languages: { question: "What languages do you speak?" },
-                    gender: {
-                        question: "Gender",
-                        options: { female: "Female", male: "Male", other: "Other / Prefer not to say" }
-                    },
                     contract_type: {
                         question: "Employment status?",
                         options: { cdi: "CDI (Permanent)", cdd: "CDD (Fixed-term)", internship: "Internship", self_employed: "Self-employed", student: "Student", other: "Other" }
@@ -1011,7 +966,7 @@ export const translations = {
                     },
                     tenant_types: {
                         question: "Preferred tenant profiles?",
-                        options: { student: "Students", employee: "Employees", freelancer: "Freelancers", family: "Families" }
+                        options: { student: "Students", employee: "Employees", freelancer: "Freelancers" }
                     },
                     guarantees: {
                         question: "Accepted guarantees?",
@@ -3179,17 +3134,15 @@ export const translations = {
                 tenantCriteria: "Ideal tenant",
                 urgency: "Urgency",
                 urgencyLevel: "Timeline",
-                title: "Matching Preferences",
-                matchingCriteria: "Matching Criteria",
+                title: "Your Preferences",
+                matchingCriteria: "What you are looking for",
                 identity: "Identity",
                 housing: "Housing",
                 location: "Location",
                 amenities: "Amenities",
                 tenant: "Tenant",
                 requirements: "Requirements",
-                nationality: "Nationality",
                 languages: "Languages",
-                gender: "Gender",
                 maxBudget: "Max Budget",
                 minSurface: "Min Surface",
                 furnished: "Furnished",
@@ -3217,15 +3170,9 @@ export const translations = {
                     furnished: "Furnished",
                     unfurnished: "Unfurnished",
                     noPreference: "No preference",
-                    female: "Female",
-                    male: "Male",
-                    other: "Other",
                     student: "Students",
                     employee: "Employees",
                     freelancer: "Freelancers",
-                    family: "Families",
-                    frenchPreferred: "French preferred",
-                    international: "International",
                     metro: "Metro",
                     bus: "Bus",
                     rer: "RER/Train",
@@ -3609,43 +3556,6 @@ export const translations = {
             },
             selected: "sélectionné(s)",
             noResults: "Aucun résultat trouvé pour \"{{term}}\"",
-            nationalities: {
-                french: "Français",
-                american: "Américain",
-                british: "Britannique",
-                german: "Allemand",
-                italian: "Italien",
-                spanish: "Espagnol",
-                portuguese: "Portugais",
-                chinese: "Chinois",
-                indian: "Indien",
-                brazilian: "Brésilien",
-                mexican: "Mexicain",
-                canadian: "Canadien",
-                australian: "Australien",
-                japanese: "Japonais",
-                korean: "Coréen",
-                dutch: "Néerlandais",
-                belgian: "Belge",
-                swiss: "Suisse",
-                swedish: "Suédois",
-                norwegian: "Norvégien",
-                danish: "Danois",
-                finnish: "Finlandais",
-                polish: "Polonais",
-                romanian: "Roumain",
-                turkish: "Turc",
-                moroccan: "Marocain",
-                tunisian: "Tunisien",
-                algerian: "Algérien",
-                senegalese: "Sénégalais",
-                cameroonian: "Camerounais",
-                ivorian: "Ivoirien",
-                lebanese: "Libanais",
-                egyptian: "Égyptien",
-                nigerian: "Nigérian",
-                other: "Autre"
-            },
             components: {
                 addressAutocomplete: {
                     useTyped: "Utiliser \"{{query}}\" tel quel",
@@ -4112,8 +4022,6 @@ export const translations = {
                 assuranceMedium: "Vérifié OCR",
                 assuranceDocSubmitted: "Docs déposés",
                 statusSubmitted: "Soumis",
-                visaleFranceOnly: "France uniquement",
-                visaleNotEligibleInternational: "Visale est réservé aux résidents travaillant ou étudiant en France. Garantme est une alternative qui accepte les profils internationaux.",
             },
             capture: {
                 title: "Capture Sécurisée",
@@ -4214,8 +4122,7 @@ export const translations = {
             university: {
                 manualTitle: "Saisie manuelle de l'université",
                 help: "Cela nous aide à trouver des logements près de votre campus",
-                other: "Autre / Mon école n'est pas listée",
-                nationalityNote: "Ce champ est collecté strictement pour des enquêtes démographiques. Il n'est jamais utilisé pour le matching ou partagé avec les propriétaires."
+                other: "Autre / Mon école n'est pas listée"
             },
             radius: {
                 centeredOn: "Centré sur {{city}} — ",
@@ -4236,12 +4143,7 @@ export const translations = {
                             other: "❓ Autres"
                         }
                     },
-                    nationality: { question: "D'où venez-vous ?" },
                     languages: { question: "Quelles langues parlez-vous ?" },
-                    gender: {
-                        question: "Genre",
-                        options: { female: "Femme", male: "Homme", other: "Autre / Préfère ne pas dire" }
-                    },
                     contract_type: {
                         question: "Statut professionnel ?",
                         options: { cdi: "CDI", cdd: "CDD", internship: "Stage / Alternance", self_employed: "Indépendant", student: "Étudiant", other: "Autre" }
@@ -4344,7 +4246,7 @@ export const translations = {
                     },
                     tenant_types: {
                         question: "Profils de locataires préférés ?",
-                        options: { student: "Étudiants", employee: "Salariés", freelancer: "Indépendants", family: "Familles" }
+                        options: { student: "Étudiants", employee: "Salariés", freelancer: "Indépendants" }
                     },
                     guarantees: {
                         question: "Garanties acceptées ?",
@@ -6539,17 +6441,15 @@ export const translations = {
                 tenantCriteria: "Locataire idéal",
                 urgency: "Urgence",
                 urgencyLevel: "Échéance",
-                title: "Préférences de Matching",
-                matchingCriteria: "Critères de Matching",
+                title: "Vos préférences",
+                matchingCriteria: "Ce que vous recherchez",
                 identity: "Identité",
                 housing: "Logement",
                 location: "Emplacement",
                 amenities: "Équipements",
                 tenant: "Locataire",
                 requirements: "Exigences",
-                nationality: "Nationalité",
                 languages: "Langues",
-                gender: "Genre",
                 maxBudget: "Budget Max",
                 minSurface: "Surface Min",
                 furnished: "Meublé",
@@ -6577,15 +6477,9 @@ export const translations = {
                     furnished: "Meublé",
                     unfurnished: "Non meublé",
                     noPreference: "Pas de préférence",
-                    female: "Femme",
-                    male: "Homme",
-                    other: "Autre",
                     student: "Étudiants",
                     employee: "Salariés",
                     freelancer: "Freelances",
-                    family: "Familles",
-                    frenchPreferred: "Français préféré",
-                    international: "International",
                     metro: "Métro",
                     bus: "Bus",
                     rer: "RER/Train",
