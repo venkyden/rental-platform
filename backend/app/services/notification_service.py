@@ -59,7 +59,7 @@ class NotificationService:
         application_id: UUID,
     ):
         """Notify landlord of new application"""
-        action_url = f"/applications/{application_id}"
+        action_url = "/applications/received"
 
         # 1. Always create in-app notification
         await self.create_notification(
@@ -141,7 +141,7 @@ class NotificationService:
             notification_type=NotificationType.APPLICATION.value,
             title=f"Application {status_text.title()}",
             message=f"{status_emoji} Your application for {property_title} has been {status_text}",
-            action_url=f"/applications/{application_id}",
+            action_url="/applications",
         )
 
     async def notify_visit_scheduled(
@@ -159,7 +159,7 @@ class NotificationService:
             notification_type=NotificationType.VISIT.value,
             title="Visit Scheduled",
             message=f"📅 Visit for {property_title} scheduled on {visit_date}",
-            action_url=f"/visits/{visit_id}",
+            action_url="/inbox",
         )
 
     async def notify_new_message(
@@ -171,7 +171,7 @@ class NotificationService:
             notification_type=NotificationType.MESSAGE.value,
             title=f"New message from {sender_name}",
             message=preview[:100] + "..." if len(preview) > 100 else preview,
-            action_url=f"/messages/{conversation_id}",
+            action_url="/inbox",
         )
 
     async def notify_new_match(
@@ -212,7 +212,7 @@ class NotificationService:
             notification_type=NotificationType.VERIFICATION.value,
             title="Verification Complete ✓",
             message=f"Your {type_names.get(verification_type, verification_type)} has been approved.",
-            action_url="/profile/verification",
+            action_url="/verification",
         )
 
     async def notify_dispute_created(
