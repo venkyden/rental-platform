@@ -1631,8 +1631,8 @@ export const translations = {
                         naturalRisksLabel: "Natural and Technological Risks (ERP)",
                         naturalRisksDesc: "I self-certify that the Natural & Technological Risks (ERP) report will be provided to the tenant.",
                         rentControlWarning: "Warning: The monthly base rent per sqm (€{{rentPerSqm}}/m²) exceeds the maximum majorated reference rent (€{{maxRentPerSqm}}/m²). A rent supplement is required.",
-                        depositWarningUnfurnished: "Warning: The security deposit cannot exceed 1 month's rent for unfurnished properties.",
-                        depositWarningFurnished: "Warning: The security deposit cannot exceed 2 months' rent for furnished properties.",
+                        depositWarningUnfurnished: "Warning: the security deposit cannot exceed 1 month of rent excluding charges for an unfurnished home.",
+                        depositWarningFurnished: "Warning: the security deposit cannot exceed 2 months of rent excluding charges for a furnished home.",
                         decencyWarning: "Warning: The habitable surface is below the legal decency standard of 9m² per occupant."
                     },
                     narrative: {
@@ -2070,7 +2070,9 @@ export const translations = {
                     cafEligibleDesc: "This property is eligible for housing assistance (APL/CAF).",
                     typeLabel: "Rent Type",
                     chargesPlaceholder: "ex: 100",
-                    depositLimit: "Max 1 month rent (Unfurnished) or 2 months (Furnished)",
+                    depositLimit: "Maximum: 1 month of rent excluding charges (unfurnished) or 2 months (furnished). No deposit for a bail mobilité.",
+                    preset1mHC: "1 month excluding charges (€{{amount}})",
+                    preset2mHC: "2 months excluding charges (€{{amount}})",
                     depositWarning: "French law limits security deposit based on furnishing status.",
                     guarantor: {
                         title: "Guarantor Information",
@@ -2280,7 +2282,7 @@ export const translations = {
                 ccDesc: "Charges Included",
                 ccFull: "Rent CC",
                 chargesPlaceholder: "ex: 100",
-                depositLimit: "Max 1 month rent (Unfurnished) or 2 months (Furnished)",
+                depositLimit: "Maximum: 1 month of rent excluding charges (unfurnished) or 2 months (furnished). No deposit for a bail mobilité.",
                 depositWarning: "French law limits security deposits based on furnishing status.",
                 guarantor: {
                     elanNotice: "ELAN Law compliant",
@@ -4917,8 +4919,8 @@ export const translations = {
                         naturalRisksLabel: "État des risques et pollutions (ERP)",
                         naturalRisksDesc: "Je certifie sur l'honneur que l'état des risques et pollutions (ERP) sera fourni au locataire.",
                         rentControlWarning: "Attention : Le loyer de base par m² (€{{rentPerSqm}}/m²) dépasse le loyer de référence majoré (€{{maxRentPerSqm}}/m²). Un complément de loyer est obligatoire.",
-                        depositWarningUnfurnished: "Attention : Le dépôt de garantie ne peut pas dépasser 1 mois de loyer pour les logements non meublés.",
-                        depositWarningFurnished: "Attention : Le dépôt de garantie ne peut pas dépasser 2 mois de loyer pour les logements meublés.",
+                        depositWarningUnfurnished: "Attention : le dépôt de garantie ne peut pas dépasser 1 mois de loyer hors charges pour un logement vide.",
+                        depositWarningFurnished: "Attention : le dépôt de garantie ne peut pas dépasser 2 mois de loyer hors charges pour un logement meublé.",
                         decencyWarning: "Attention : La surface habitable est inférieure au critère de décence légal de 9m² par occupant."
                     },
                     narrative: {
@@ -5316,7 +5318,9 @@ export const translations = {
                     hcDesc: "Hors charges",
                     typeLabel: "Type de loyer",
                     chargesPlaceholder: "ex : 100",
-                    depositLimit: "Maximum 1 mois de loyer (vide) ou 2 mois (meublé)",
+                    depositLimit: "Maximum : 1 mois de loyer hors charges (vide) ou 2 mois (meublé). Aucun dépôt pour un bail mobilité.",
+                    preset1mHC: "1 mois hors charges ({{amount}} €)",
+                    preset2mHC: "2 mois hors charges ({{amount}} €)",
                     depositWarning: "La loi française plafonne le dépôt de garantie selon que le logement est loué vide ou meublé.",
                     flexibleDuration: "Flexible / indéterminée",
                     guarantor: {
@@ -5535,7 +5539,7 @@ export const translations = {
                 ccDesc: "Charges Comprises",
                 ccFull: "Loyer CC",
                 chargesPlaceholder: "ex: 100",
-                depositLimit: "Max 1 mois de loyer (Non-meublé) ou 2 mois (Meublé)",
+                depositLimit: "Maximum : 1 mois de loyer hors charges (vide) ou 2 mois (meublé). Aucun dépôt pour un bail mobilité.",
                 depositWarning: "La loi française limite le dépôt de garantie selon l'ameublement.",
                 guarantor: {
                     elanNotice: "Conforme à la Loi ELAN",

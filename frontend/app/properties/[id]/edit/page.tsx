@@ -14,6 +14,7 @@ import { useLanguage } from '@/lib/LanguageContext';
 import QRCodeDisplay from '@/components/QRCodeDisplay';
 import WalkthroughAnswersEditor from '@/components/walkthrough/WalkthroughAnswersEditor';
 import { bedroomCount, flattenAnswers, spaceKeys, type Flatmates, type SpaceAnswers } from '@/lib/walkthrough';
+import { maxDeposit } from '@/lib/deposit';
 
 const containerVariants: Variants = {
     hidden: { opacity: 0 },
@@ -459,12 +460,7 @@ export default function EditPropertyPage() {
             case 5: {
                 const isValid = formData.monthly_rent > 0;
                 if (isValid && formData.deposit !== undefined) {
-                    const maxDepositMonths = formData.furnished ? 2 : 1;
-                    const baseRent = formData.monthly_rent || 0;
-                    const chargesAmount = formData.charges || 0;
-                    const totalRent = formData.charges_included ? baseRent : baseRent + chargesAmount;
-                    const maxDeposit = Math.max(baseRent, totalRent) * maxDepositMonths;
-                    if (formData.deposit > maxDeposit) {
+                    if (formData.deposit > maxDeposit(formData)) {
                         toast.warning(t(formData.furnished ? 'properties.new.steps.pricing.depositWarningFurnished' : 'properties.new.steps.pricing.depositWarningUnfurnished', undefined, `Deposit exceeds the legal limit of ${formData.furnished ? '2 months' : '1 month'} rent.`));
                     }
                 }
@@ -1151,8 +1147,8 @@ export default function EditPropertyPage() {
                                                             className="w-full bg-zinc-50 p-6 rounded-2xl border-none font-black text-xl"
                                                         />
                                                     </div>
-                                                    <p className="text-xs text-zinc-400">{t('property.create.pricing.depositLimit', undefined, 'Max 1 month rent (Unfurnished) or 2 months (Furnished)')}</p>
-                                                    {formData.deposit !== undefined && formData.monthly_rent > 0 && formData.deposit > formData.monthly_rent * (formData.furnished ? 2 : 1) && (
+                                                    <p className="text-xs text-zinc-400">{t('property.create.pricing.depositLimit', undefined, 'Maximum: 1 month of rent excluding charges (unfurnished) or 2 months (furnished). No deposit for a bail mobilité.')}</p>
+                                                    {formData.deposit !== undefined && formData.monthly_rent > 0 && formData.deposit > maxDeposit(formData) && (
                                                         <p className="text-amber-500 text-xs font-bold mt-1" role="alert">
                                                             ⚠️ {t(formData.furnished ? 'properties.new.steps.pricing.depositWarningFurnished' : 'properties.new.steps.pricing.depositWarningUnfurnished', undefined, `Deposit exceeds the legal limit of ${formData.furnished ? '2 months' : '1 month'} rent.`)}
                                                         </p>
