@@ -2739,7 +2739,7 @@ export const translations = {
             discovery: "Marketplace Discovery",
             subtitle: "Find your next home",
             welcome_user: "Your Next Home, {{name}}",
-            resultsCount: "Explore {{count}} curated listings tailored to your preferences.",
+            resultsCount: "{{count}} listings found.",
             smart: {
                 bedrooms: "Bedrooms: {{count}}+",
                 bathrooms: "Bathrooms: {{count}}+",
@@ -2767,7 +2767,7 @@ export const translations = {
                 caf: "CAF Eligible",
                 searchButton: "Search",
                 resetExploration: "Reset Exploration",
-                setupMatchProfile: "Setup Match Profile",
+                clearAll: "Clear filters",
                 highMatch: "High Match",
                 verified: "Verified",
                 allTypes: "All Types",
@@ -2781,8 +2781,8 @@ export const translations = {
             status: {
                 loading: "Initializing Discovery...",
                 error: "Impossible to load listings.",
-                noResults: "Market Vacant",
-                noResultsDesc: "Try expanding your search parameters to discover hidden gems."
+                noResults: "No listings found",
+                noResultsDesc: "No listing fits these filters. Change or clear them to see more."
             }
         },
         legal: {
@@ -6040,7 +6040,7 @@ export const translations = {
             discovery: "Découverte du Marché",
             subtitle: "Trouvez votre futur chez-vous",
             welcome_user: "Votre futur chez-vous, {{name}}",
-            resultsCount: "Explorez {{count}} annonces sélectionnées selon vos préférences.",
+            resultsCount: "{{count}} annonces trouvées.",
             smart: {
                 bedrooms: "Chambres : {{count}}+",
                 bathrooms: "Salles de bain : {{count}}+",
@@ -6068,7 +6068,7 @@ export const translations = {
                 caf: "Éligible CAF",
                 searchButton: "Rechercher",
                 resetExploration: "Réinitialiser l'exploration",
-                setupMatchProfile: "Configurer le profil",
+                clearAll: "Effacer les filtres",
                 highMatch: "Compatibilité Élevée",
                 verified: "Vérifié",
                 allTypes: "Tous les types",
@@ -6082,8 +6082,8 @@ export const translations = {
             status: {
                 loading: "Initialisation de la découverte...",
                 error: "Impossible de charger les annonces.",
-                noResults: "Marché Vacant",
-                noResultsDesc: "Essayez d'élargir vos paramètres de recherche pour découvrir des pépites."
+                noResults: "Aucune annonce trouvée",
+                noResultsDesc: "Aucune annonce ne correspond à ces filtres. Modifiez-les ou effacez-les pour en voir davantage."
             },
             detail: {
                 matrix: {
