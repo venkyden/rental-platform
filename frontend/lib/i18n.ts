@@ -1507,8 +1507,16 @@ export const translations = {
                 description: "Understanding the application, guarantors, and lease."
             },
             landlord: {
-                title: "Pricing Guide (Landlord)",
-                description: "Market trends and rent estimation."
+                title: "Landlord's Guide",
+                description: "What Roomivo helps you do, step by step.",
+                steps: {
+                    film: { title: "1. Film the home", body: "Scan the QR code from your listing with your phone and take photos and one video, room by room. Each photo records where it was taken." },
+                    energy: { title: "2. Energy rating (DPE)", body: "Enter the class from your energy diagnostic. Roomivo flags a home rated G: since 1 January 2025 it cannot be let under a new lease." },
+                    deposit: { title: "3. Deposit limit", body: "The law caps the deposit on the rent excluding charges: one month for an unfurnished home, two months for a furnished one, none for a bail mobilité. The listing form applies this cap." },
+                    applicants: { title: "4. Checked applicants", body: "Applicants can check their identity and income on Roomivo. With each application you see the result of each check and its level of confidence." },
+                    lease: { title: "5. Lease from the official model", body: "Generate the lease from the official model (Décret n° 2015-587) with its mandatory annexes. Roomivo does not write custom clauses." },
+                    esign: { title: "6. Electronic signature", body: "You and the tenant sign the lease online. Once both have signed, each of you can download the proof of signature." }
+                }
             }
         },
         properties: {
@@ -4785,8 +4793,16 @@ export const translations = {
                 description: "Comprendre le dossier, les garants et le bail."
             },
             landlord: {
-                title: "Guide des Prix (Propriétaire)",
-                description: "Tendances du marché et estimation du loyer."
+                title: "Guide du Propriétaire",
+                description: "Ce que Roomivo vous aide à faire, étape par étape.",
+                steps: {
+                    film: { title: "1. Filmer le logement", body: "Scannez le QR code de votre annonce avec votre téléphone et prenez des photos et une vidéo, pièce par pièce. Chaque photo enregistre l'endroit où elle a été prise." },
+                    energy: { title: "2. Classe énergétique (DPE)", body: "Indiquez la classe de votre diagnostic de performance énergétique. Roomivo signale un logement classé G : depuis le 1er janvier 2025, il ne peut plus être loué par un nouveau bail." },
+                    deposit: { title: "3. Plafond du dépôt de garantie", body: "La loi plafonne le dépôt de garantie sur le loyer hors charges : un mois pour un logement vide, deux mois pour un meublé, aucun pour un bail mobilité. Le formulaire de l'annonce applique ce plafond." },
+                    applicants: { title: "4. Candidats vérifiés", body: "Les candidats peuvent vérifier leur identité et leurs revenus sur Roomivo. Avec chaque candidature, vous voyez le résultat de chaque vérification et son niveau de confiance." },
+                    lease: { title: "5. Bail selon le modèle officiel", body: "Générez le bail à partir du modèle officiel (décret n° 2015-587) avec ses annexes obligatoires. Roomivo ne rédige aucune clause sur mesure." },
+                    esign: { title: "6. Signature électronique", body: "Vous et le locataire signez le bail en ligne. Une fois les deux signatures faites, chacun peut télécharger la preuve de signature." }
+                }
             }
         },
         properties: {
