@@ -5,20 +5,20 @@ Aggregates data for dashboards — Overview, Alerts, Revenue Chart.
 
 import logging
 from datetime import date, datetime, timedelta
-from app.core.timeutils import naive_utcnow
+from app.core.timeutils import naive_utcnow, utcnow
 from typing import List, Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Header
 from pydantic import BaseModel
-from sqlalchemy import Float, and_, case, cast, extract, func, select
+from sqlalchemy import Float, String, and_, case, cast, extract, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 logger = logging.getLogger(__name__)
 
 from app.core.database import get_db
 from app.models.application import Application
-from app.models.dispute import Dispute, DisputeStatus
+from app.models.dispute import Dispute
 from app.models.messages import Conversation
 from app.models.property import Property
 from app.models.user import User, UserRole
@@ -80,14 +80,15 @@ class AgencyOverview(BaseModel):
     applications: int
     webhook_count: int
     member_count: int
-    avg_rental_days: float
+    # None until at least one published listing has led to a lease.
+    avg_rental_days: Optional[float] = None
     conversion_rate: float
     managed_revenue: float
 
 
 class RevenueChartPoint(BaseModel):
+    # Views are not recorded per day, so the series carries none.
     date: str
-    views: int
     applications: int
     revenue: float
 
@@ -218,13 +219,28 @@ async def get_tenant_stats(
         )
         total_applications = result_apps.scalar_one_or_none() or 0
 
-        # 2. Scheduled Visits (Mocked to 0 for now as visits model might be in transition)
-        scheduled_visits = 0
+        # 2. Scheduled Visits: slots this tenant booked that have not started yet
+        result_visits = await db.execute(
+            select(func.count(VisitSlot.id)).where(
+                and_(
+                    VisitSlot.tenant_id == current_user.id,
+                    VisitSlot.is_booked == True,
+                    VisitSlot.start_time >= utcnow(),
+                )
+            )
+        )
+        scheduled_visits = result_visits.scalar_one_or_none() or 0
 
-        # 3. Active Disputes (all non-closed disputes raised by this tenant)
+        # 3. Active Disputes (all non-closed disputes raised by this tenant).
+        # Compared as text: the database enum (migration a3da0984d64a) has no
+        # CLOSED label, so binding DisputeStatus.CLOSED failed the whole query
+        # and this endpoint fell back to zeros for every tenant.
         result_disputes = await db.execute(
             select(func.count(Dispute.id)).where(
-                and_(Dispute.raised_by_id == current_user.id, Dispute.status != DisputeStatus.CLOSED)
+                and_(
+                    Dispute.raised_by_id == current_user.id,
+                    cast(Dispute.status, String).notin_(("CLOSED", "RESOLVED", "DISMISSED")),
+                )
             )
         )
         active_disputes = result_disputes.scalar_one_or_none() or 0
@@ -482,9 +498,9 @@ async def get_agency_stats(
     result_days = await db.execute(stmt_days)
     avg_days_val = result_days.scalar()
     try:
-        avg_rental_days = round(float(avg_days_val), 1) if avg_days_val is not None else 18.4
+        avg_rental_days = round(float(avg_days_val), 1) if avg_days_val is not None else None
     except (ValueError, TypeError):
-        avg_rental_days = 18.4
+        avg_rental_days = None
 
     # 8. Conversion Rate (leased / active mandates)
     conversion_rate = round((leased / active_mandates) * 100, 1) if active_mandates > 0 else 0.0
@@ -521,7 +537,7 @@ async def get_landlord_revenue_chart(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
 ):
-    """Get daily revenue, applications, and simulated views for charting."""
+    """Daily rent under active leases and applications received, from stored rows only."""
     _require_landlord(current_user)
 
     num_days = 30
@@ -568,16 +584,10 @@ async def get_landlord_revenue_chart(
                 rev += float(rent)
         
         apps = apps_by_date.get(day_str, 0)
-        
-        # Simulated views count to look visually appealing and proportional to apps
-        import random
-        random.seed(day.toordinal())
-        views = apps * random.randint(4, 8) + random.randint(3, 7)
 
         points.append(
             RevenueChartPoint(
                 date=day_str,
-                views=views,
                 applications=apps,
                 revenue=rev
             )
@@ -628,6 +638,120 @@ async def get_landlord_visits(
         upcoming_visits=upcoming_visits,
         pending_requests=pending_requests
     )
+
+
+class LandlordPlace(BaseModel):
+    id: UUID
+    title: str
+    city: str
+    status: str
+    photo_count: int
+    video_count: int
+    dpe_rating: Optional[str] = None
+    # "ademe" when the class came from the live ADEME lookup, "typed" when the
+    # landlord entered it, None when there is no class yet.
+    dpe_source: Optional[str] = None
+    pending_applications: int
+    approved_applications: int
+    # "none" | "drafted" (built, not yet signed by both) | "signed"
+    lease_stage: str
+    move_in_done: bool
+
+
+class LandlordPlacesResponse(BaseModel):
+    places: List[LandlordPlace]
+
+
+_LEASE_SIGNED = ("signed", "active")
+_LEASE_DRAFTED = ("draft", "generated", "awaiting_signatures")
+
+
+@router.get("/landlord/places", response_model=LandlordPlacesResponse)
+async def get_landlord_places(
+    current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
+):
+    """Each of the landlord's places with the facts the home screen shows:
+    media filmed, the DPE class and where it came from, applicants, lease and
+    move-in progress. Stored fields only; never the DPE number or ADEME address."""
+    _require_landlord(current_user)
+    from app.models.inventory import Inventory, InventoryStatus, InventoryType
+    from app.services.dpe_compliance import assess_dpe
+
+    props = (
+        await db.execute(
+            select(Property)
+            .where(and_(Property.landlord_id == current_user.id, Property.status != "deleted"))
+            .order_by(Property.created_at.desc())
+        )
+    ).scalars().all()
+    if not props:
+        return LandlordPlacesResponse(places=[])
+    ids = [p.id for p in props]
+
+    pending: dict = {}
+    approved: dict = {}
+    app_counts = await db.execute(
+        select(Application.property_id, Application.status, func.count(Application.id))
+        .where(Application.property_id.in_(ids))
+        .group_by(Application.property_id, Application.status)
+    )
+    for pid, st, n in app_counts.all():
+        if st in ("pending", "reviewing"):
+            pending[pid] = pending.get(pid, 0) + n
+        elif st in ("approved", "lease_created"):
+            approved[pid] = approved.get(pid, 0) + n
+
+    lease_stage: dict = {}
+    leases = await db.execute(select(Lease.property_id, Lease.status).where(Lease.property_id.in_(ids)))
+    for pid, st in leases.all():
+        if st in _LEASE_SIGNED:
+            lease_stage[pid] = "signed"
+        elif st in _LEASE_DRAFTED and lease_stage.get(pid) != "signed":
+            lease_stage[pid] = "drafted"
+
+    moved_in_rows = await db.execute(
+        select(Lease.property_id)
+        .join(Inventory, Inventory.lease_id == Lease.id)
+        .where(
+            and_(
+                Lease.property_id.in_(ids),
+                Inventory.type == InventoryType.MOVE_IN,
+                Inventory.status == InventoryStatus.COMPLETED,
+            )
+        )
+    )
+    moved_in = set(moved_in_rows.scalars().all())
+
+    today = date.today()
+    places = []
+    for p in props:
+        media = [m for m in (p.photos or []) if isinstance(m, dict)]
+        videos = sum(1 for m in media if m.get("media_type") == "video")
+        od = p.ownership_data or {}
+        dpe = assess_dpe(
+            self_typed_class=p.dpe_rating,
+            ademe_class=od.get("dpe_class"),
+            assurance=od.get("dpe_assurance"),
+            expired=od.get("dpe_expired"),
+            today=today,
+        )
+        places.append(
+            LandlordPlace(
+                id=p.id,
+                title=p.title,
+                city=p.city,
+                status=p.status or "draft",
+                photo_count=len(media) - videos,
+                video_count=videos,
+                dpe_rating=dpe.authoritative_class,
+                dpe_source={"ademe_verified": "ademe", "self_declared": "typed"}.get(dpe.class_source),
+                pending_applications=pending.get(p.id, 0),
+                approved_applications=approved.get(p.id, 0),
+                lease_stage=lease_stage.get(p.id, "none"),
+                move_in_done=p.id in moved_in,
+            )
+        )
+    return LandlordPlacesResponse(places=places)
 
 
 @router.get("/public/overview", response_model=PublicStats)
