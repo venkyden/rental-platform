@@ -26,10 +26,11 @@ export const translations = {
             propertyFallback: "Property",
         },
         documents: {
-            description: "Your documents are encrypted and stored securely. Keep your profile up to date for faster application approvals.",
-            subtitle: "Your verified documents in one place",
+            badge: "Checked, then deleted",
+            description: "Identity documents, tax notices and payslips you submit for a check are deleted once the check ends. What Roomivo keeps is the signed result of each check.",
+            subtitle: "What happens to the documents you submit",
             title: "My documents",
-            updateButton: "Update my profile",
+            resultsButton: "See my check results",
             verification: "Verification status",
         },
         verification: {
@@ -3295,10 +3296,11 @@ export const translations = {
     },
     fr: {
         documents: {
-            description: "Vos documents sont chiffrés et stockés en toute sécurité. Gardez votre profil à jour pour des candidatures validées plus vite.",
-            subtitle: "Vos documents vérifiés au même endroit",
+            badge: "Vérifiés, puis supprimés",
+            description: "Les pièces d'identité, avis d'imposition et bulletins de paie que vous déposez pour une vérification sont supprimés à la fin de celle-ci. Roomivo conserve uniquement le résultat signé de chaque vérification.",
+            subtitle: "Ce que deviennent les documents que vous déposez",
             title: "Mes documents",
-            updateButton: "Mettre à jour mon profil",
+            resultsButton: "Voir les résultats de mes vérifications",
             verification: "Statut de vérification",
         },
         verification: {
