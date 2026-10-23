@@ -238,14 +238,17 @@ class ApiClient {
     }
 
     async logout(): Promise<void> {
-        this.clearToken();
+        // The request must carry the bearer token: the server only revokes the
+        // session (bumps refresh_token_version) for a user it can identify.
+        // Clear the in-memory token afterwards, whatever the outcome.
         try {
             await this.client.post('/auth/logout');
         } catch (e) {
             console.error('Logout error', e);
+        } finally {
+            this.clearToken();
         }
-        // Redirect is the caller's responsibility — the logout page needs
-        // to finish its animation before navigating.
+        // Navigation is the caller's responsibility.
     }
 
     // Health check
