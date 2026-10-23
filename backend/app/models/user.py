@@ -1,6 +1,7 @@
 import enum
 import uuid
 from datetime import datetime
+from typing import Optional
 from app.core.timeutils import naive_utcnow
 
 from sqlalchemy import JSON, TIMESTAMP, Boolean, Column, DateTime
@@ -18,6 +19,11 @@ class UserRole(str, enum.Enum):
     LANDLORD = "landlord"
     PROPERTY_MANAGER = "property_manager"
     ADMIN = "admin"
+
+
+# The banded strings the solvency rails write (fr_2ddoc / fx_normalise).
+_INCOME_BANDS = (">=3.0", ">=2.5", ">=2.0", "<2.0")
+_FUNDS_BANDS = ("covers_12m_plus", "covers_6m", "covers_3m", "covers_under_3m")
 
 
 class VerificationStatus(str, enum.Enum):
@@ -95,6 +101,29 @@ class User(Base):
         dashboard. Does NOT mutate income_verified (the rails stay distinct axes)."""
         funds = (self.income_data or {}).get("funds_coverage") or {}
         return bool(self.income_verified) or funds.get("assurance") == "MEDIUM"
+
+    @property
+    def income_band(self) -> Optional[str]:
+        """Checked income-to-rent band for the applicant card. Read from the INTL
+        income rail (income_data) or the FR 2D-Doc avis rail (identity_data).
+        Only a known band string ever leaves: never an amount or a currency."""
+        for source in (self.income_data or {}, self.identity_data or {}):
+            band = source.get("solvency_ratio")
+            if band in _INCOME_BANDS and source.get("solvency_assurance") not in (None, "UNVERIFIED"):
+                return band
+        return None
+
+    @property
+    def funds_band(self) -> Optional[str]:
+        """Months of rent the checked funds cover (INTL funds rail), as a band."""
+        funds = (self.income_data or {}).get("funds_coverage") or {}
+        band = funds.get("funds_band")
+        return band if funds.get("assurance") == "MEDIUM" and band in _FUNDS_BANDS else None
+
+    @property
+    def funds_from_sponsor(self) -> bool:
+        funds = (self.income_data or {}).get("funds_coverage") or {}
+        return self.funds_band is not None and funds.get("funds_source") == "sponsor"
 
     # Trust scoring
     trust_score = Column(Integer, default=0)  # 0-100
