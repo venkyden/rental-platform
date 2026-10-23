@@ -1,0 +1,107 @@
+/**
+ * Shared reading of a tenant's real data for the home, applications and
+ * checks screens. Everything here maps backend values to what the screens
+ * show; nothing is invented. Sources:
+ *   GET /verification/status   identity, solvency, guarantor, banded results
+ *   GET /applications/me       applications with property + the tenant's own summary
+ *   GET /leases/               leases where the user is the tenant
+ *   GET /esign/leases/{id}/status   whether the tenant has signed
+ */
+
+export interface TenantApplication {
+    id: string;
+    property_id: string;
+    status: string;
+    created_at: string;
+    updated_at?: string | null;
+    property?: { id: string; title: string; city?: string } | null;
+    /** What the owner sees about the applicant (TenantSummary). */
+    tenant?: {
+        identity_verified: boolean;
+        income_verified?: boolean;
+        solvency_verified?: boolean;
+        guarantor_type?: string | null;
+        bio?: string | null;
+    } | null;
+}
+
+export interface TenantLease {
+    id: string;
+    property_id: string;
+    tenant_id?: string | null;
+    status: string;
+}
+
+export interface VerificationStatus {
+    identity_verified: boolean;
+    solvency_verified?: boolean;
+    income_verified?: boolean;
+    ownership_verified?: boolean;
+    guarantor_type?: string | null;
+    guarantor_status?: string | null;
+    identity_data?: { solvency_ratio?: string | null } | null;
+    income_data?: {
+        solvency_ratio?: string | null;
+        funds_coverage?: { funds_band?: string | null; assurance?: string | null } | null;
+    } | null;
+}
+
+/** Application statuses from backend/app/models/application.py, plus the string the lease generator sets. */
+export const isAccepted = (status: string) => status === 'approved' || status === 'lease_created';
+export const isOpen = (status: string) => status === 'pending' || status === 'reviewing';
+
+/** Lease statuses that mean both parties have signed (esign sets `signed`). */
+export const isLeaseSigned = (status: string) => status === 'signed' || status === 'active';
+
+/** The lease that belongs to an accepted application: same listing, this tenant. */
+export function leaseFor(app: TenantApplication, leases: TenantLease[], userId: string): TenantLease | undefined {
+    return leases.find((l) => l.property_id === app.property_id && l.tenant_id === userId);
+}
+
+/**
+ * The banded income result, as an i18n key under `tenantHome.bands`, or null
+ * when no band was computed (e.g. French payslips, which are checked without a
+ * rent to compare). Never an amount.
+ */
+export function bandKey(status: VerificationStatus | null): string | null {
+    if (!status) return null;
+    const ratio = status.identity_data?.solvency_ratio || status.income_data?.solvency_ratio;
+    const ratioKeys: Record<string, string> = {
+        '>=3.0': 'ratio3',
+        '>=2.0': 'ratio2',
+        '<2.0': 'ratioUnder2',
+        income_only: 'incomeOnly',
+    };
+    if (ratio && ratioKeys[ratio]) return ratioKeys[ratio];
+    const funds = status.income_data?.funds_coverage;
+    if (funds?.assurance === 'MEDIUM' && funds.funds_band) {
+        const fundsKeys: Record<string, string> = {
+            covers_12m_plus: 'funds12',
+            covers_6m: 'funds6',
+            covers_3m: 'funds3',
+            covers_under_3m: 'fundsUnder3',
+            amount_only: 'fundsOnly',
+        };
+        return fundsKeys[funds.funds_band] ?? null;
+    }
+    return null;
+}
+
+/** Guarantor state as the screens describe it. Visale/Garantme set `verified`; a physical guarantor goes pending → submitted. */
+export type GuarantorState = 'checked' | 'sent' | 'started' | 'none' | 'optional';
+
+export function guarantorState(status: VerificationStatus | null): GuarantorState {
+    if (!status) return 'optional';
+    if (status.guarantor_status === 'verified') return 'checked';
+    if (status.guarantor_status === 'submitted') return 'sent';
+    if (status.guarantor_status === 'pending') return 'started';
+    if (status.guarantor_type === 'none') return 'none';
+    return 'optional';
+}
+
+export function shortDate(iso: string | null | undefined, language: string): string {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    return new Intl.DateTimeFormat(language === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'long' }).format(d);
+}
