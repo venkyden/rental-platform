@@ -9,7 +9,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel as PydanticBaseModel
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -23,6 +23,16 @@ from app.routers.auth import get_current_user
 from app.services.notification_service import NotificationService
 
 router = APIRouter(prefix="/applications", tags=["Applications"])
+
+
+def _for_landlord(application: Application, landlord: User) -> ApplicationResponse:
+    """What a landlord may see of an application. Applicants are told their
+    checks are shared only with landlords whose own identity has been checked,
+    so until then the landlord sees that an application exists, not who sent it."""
+    response = ApplicationResponse.model_validate(application)
+    if not landlord.identity_verified:
+        response = response.model_copy(update={"tenant": None})
+    return response
 
 
 @router.post(
@@ -148,10 +158,14 @@ async def list_received_applications(
             selectinload(Application.tenant),
             selectinload(Application.property)
         )
-        .where(Property.landlord_id == current_user.id)
+        .where(
+            Property.landlord_id == current_user.id,
+            # A deleted listing can no longer be let; its applications are not actionable.
+            or_(Property.status.is_(None), Property.status != "deleted"),
+        )
         .order_by(Application.created_at.desc())
     )
-    return result.scalars().all()
+    return [_for_landlord(a, current_user) for a in result.scalars().all()]
 
 
 @router.get("/{application_id}", response_model=ApplicationResponse)
@@ -180,7 +194,9 @@ async def get_application(
             status_code=403, detail="Not authorized to view this application"
         )
 
-    return application
+    if application.tenant_id == current_user.id:
+        return application
+    return _for_landlord(application, current_user)
 
 
 class ApplicationUpdate(PydanticBaseModel):

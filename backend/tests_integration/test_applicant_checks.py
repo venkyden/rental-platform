@@ -22,6 +22,13 @@ async def _set_user(sm, user, **fields):
         await s.commit()
 
 
+async def _checked_landlord(sm):
+    # Applicant results reach only landlords whose identity is checked (test_applicant_privacy).
+    landlord = await make_user(sm, "landlord")
+    await _set_user(sm, landlord, identity_verified=True)
+    return landlord
+
+
 async def _received(client, landlord):
     r = await client.get("/applications/received", headers=auth(landlord))
     assert r.status_code == 200, r.text
@@ -30,7 +37,7 @@ async def _received(client, landlord):
 
 async def test_income_band_from_intl_rail(client):
     sm = client._sessionmaker
-    landlord = await make_user(sm, "landlord")
+    landlord = await _checked_landlord(sm)
     tenant = await make_user(sm, "tenant")
     await _set_user(sm, tenant, income_verified=True, income_data={
         "solvency_assurance": "MEDIUM", "solvency_ratio": ">=3.0", "income_currency": "INR",
@@ -46,7 +53,7 @@ async def test_income_band_from_intl_rail(client):
 
 async def test_income_band_from_fr_2ddoc_rail(client):
     sm = client._sessionmaker
-    landlord = await make_user(sm, "landlord")
+    landlord = await _checked_landlord(sm)
     tenant = await make_user(sm, "tenant")
     await _set_user(sm, tenant, identity_data={
         "solvency_assurance": "HIGH", "solvency_ratio": ">=2.5", "solvency_source": "fr_2ddoc_avis",
@@ -59,7 +66,7 @@ async def test_income_band_from_fr_2ddoc_rail(client):
 
 async def test_unverified_or_unknown_band_is_not_exposed(client):
     sm = client._sessionmaker
-    landlord = await make_user(sm, "landlord")
+    landlord = await _checked_landlord(sm)
     tenant = await make_user(sm, "tenant")
     await _set_user(sm, tenant, income_data={"solvency_assurance": "UNVERIFIED", "solvency_ratio": "unavailable"})
     await make_application(sm, tenant, await make_property(sm, landlord, status="active"))
@@ -70,7 +77,7 @@ async def test_unverified_or_unknown_band_is_not_exposed(client):
 
 async def test_funds_band_and_guarantor_status(client):
     sm = client._sessionmaker
-    landlord = await make_user(sm, "landlord")
+    landlord = await _checked_landlord(sm)
     tenant = await make_user(sm, "tenant")
     await _set_user(
         sm, tenant,
