@@ -5,7 +5,7 @@ Provides endpoints for generating, downloading, and managing lease documents.
 
 import os
 import tempfile
-from datetime import datetime
+from datetime import date, datetime
 from typing import List, Optional
 from uuid import UUID
 
@@ -46,7 +46,7 @@ class LeaseResponse(BaseModel):
     landlord_id: Optional[UUID] = None
     tenant_id: Optional[UUID] = None
     status: str
-    start_date: Optional[str] = None
+    start_date: Optional[date] = None  # the column is a Date; serialised as YYYY-MM-DD
     rent_amount: Optional[float] = None
     deposit_amount: Optional[float] = None
     charges_amount: Optional[float] = None

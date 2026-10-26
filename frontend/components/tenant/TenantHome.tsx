@@ -40,7 +40,7 @@ interface HomeData {
     saved: number | null;
     unread: number | null;
     /** E-sign state of the lease waiting for the tenant, when there is one. */
-    signStatus: { you_signed: boolean } | null;
+    signStatus: { leaseId: string; you_signed: boolean } | null;
 }
 
 type Load = { state: 'loading' } | { state: 'error' } | { state: 'ready'; data: HomeData };
@@ -60,6 +60,18 @@ export function QuietSkeleton({ label }: { label: string }) {
     );
 }
 
+const byNewest = (a: TenantApplication, b: TenantApplication) =>
+    new Date(b.updated_at || b.created_at).getTime() - new Date(a.updated_at || a.created_at).getTime();
+
+/** The newest accepted application whose lease still needs signing, with that lease. */
+function leaseToSign(applications: TenantApplication[], leases: TenantLease[], userId: string) {
+    return applications
+        .filter((a) => isAccepted(a.status))
+        .sort(byNewest)
+        .map((app) => ({ app, lease: leaseFor(app, leases, userId) }))
+        .find((x) => x.lease && !isLeaseSigned(x.lease.status));
+}
+
 async function loadHome(userId: string): Promise<HomeData> {
     const [statusRes, appsRes, leasesRes, savedRes, unreadRes] = await Promise.allSettled([
         apiClient.client.get('/verification/status'),
@@ -68,22 +80,20 @@ async function loadHome(userId: string): Promise<HomeData> {
         apiClient.getSavedProperties({ limit: SAVED_LIMIT }),
         apiClient.client.get('/inbox/unread-count'),
     ]);
-    // Without these three the next step and the thread would be guesses.
-    if (statusRes.status === 'rejected' || appsRes.status === 'rejected' || leasesRes.status === 'rejected') {
+    // Without these two the next step and the thread would be guesses. Leases are
+    // optional: if they fail to load, the sign stop reads "being prepared" instead.
+    if (statusRes.status === 'rejected' || appsRes.status === 'rejected') {
         throw new Error('home data unavailable');
     }
     const applications: TenantApplication[] = appsRes.value.data ?? [];
-    const leases: TenantLease[] = leasesRes.value ?? [];
+    const leases: TenantLease[] = leasesRes.status === 'fulfilled' ? leasesRes.value ?? [] : [];
 
     let signStatus: HomeData['signStatus'] = null;
-    const toSign = applications
-        .filter((a) => isAccepted(a.status))
-        .map((a) => leaseFor(a, leases, userId))
-        .find((l) => l && !isLeaseSigned(l.status));
+    const toSign = leaseToSign(applications, leases, userId)?.lease;
     if (toSign) {
         try {
             const res = await apiClient.client.get(`/esign/leases/${toSign.id}/status`);
-            signStatus = { you_signed: Boolean(res.data?.you_signed) };
+            signStatus = { leaseId: toSign.id, you_signed: Boolean(res.data?.you_signed) };
         } catch {
             signStatus = null; // unknown: the screen still links to the lease
         }
@@ -152,24 +162,23 @@ function Journey({ data, userId }: { data: HomeData; userId: string }) {
     const guarantor = guarantorState(status);
     const band = bandKey(status);
 
-    const byNewest = (a: TenantApplication, b: TenantApplication) =>
-        new Date(b.updated_at || b.created_at).getTime() - new Date(a.updated_at || a.created_at).getTime();
     const accepted = applications.filter((a) => isAccepted(a.status)).sort(byNewest);
     const active = applications.filter((a) => isOpen(a.status) || isAccepted(a.status));
     const sentCount = applications.filter((a) => a.status !== 'withdrawn').length;
 
     const signedLease = leases.find((l) => l.tenant_id === userId && isLeaseSigned(l.status));
-    const toSign = accepted
-        .map((app) => ({ app, lease: leaseFor(app, leases, userId) }))
-        .find((x) => x.lease && !isLeaseSigned(x.lease.status));
-    const youSigned = Boolean(signStatus?.you_signed);
+    const toSign = leaseToSign(applications, leases, userId);
+    // The sign status was fetched for one lease: only trust it for that lease.
+    const youSigned = Boolean(signStatus && toSign?.lease && signStatus.leaseId === toSign.lease.id && signStatus.you_signed);
     const propertyName = (app?: TenantApplication) => app?.property?.title || t('tenantHome.applied.untitled');
 
-    // ── The one next step, in the agreed priority ──
+    // ── The one next step ──
+    // A lease waiting for the tenant's signature outranks the income check:
+    // signing needs a checked identity, nothing more.
     let next: { key: string; href: string; params?: Record<string, string> };
     if (!identityDone) next = { key: 'identity', href: '/verification' };
-    else if (!incomeDone) next = { key: 'income', href: '/verification' };
     else if (toSign?.lease && !youSigned) next = { key: 'sign', href: `/leases/${toSign.lease.id}/sign`, params: { property: propertyName(toSign.app) } };
+    else if (!incomeDone) next = { key: 'income', href: '/verification' };
     else if (active.length === 0) next = { key: 'find', href: '/search' };
     else next = { key: 'applications', href: '/applications' };
 

@@ -1230,6 +1230,7 @@ export const translations = {
             },
             bands: {
                 ratio3: "3 times the rent or more",
+                ratio25: "Between 2.5 and 3 times the rent",
                 ratio2: "Between 2 and 3 times the rent",
                 ratioUnder2: "Less than 2 times the rent",
                 incomeOnly: "Checked without a rent to compare",
@@ -1276,7 +1277,7 @@ export const translations = {
                     identityTodo: "Identity not checked",
                     income: "Income checked",
                     incomeTodo: "Income not added",
-                    guarantor: "A guarantor",
+                    guarantor: "Guarantor checked",
                     intro: "Your introduction",
                 },
                 addChecks: "Add my checks",
@@ -5080,6 +5081,7 @@ export const translations = {
             },
             bands: {
                 ratio3: "3 fois le loyer ou plus",
+                ratio25: "Entre 2,5 et 3 fois le loyer",
                 ratio2: "Entre 2 et 3 fois le loyer",
                 ratioUnder2: "Moins de 2 fois le loyer",
                 incomeOnly: "Vérifiés sans loyer de comparaison",
@@ -5126,7 +5128,7 @@ export const translations = {
                     identityTodo: "Identité non vérifiée",
                     income: "Revenus vérifiés",
                     incomeTodo: "Revenus non ajoutés",
-                    guarantor: "Un garant",
+                    guarantor: "Garant contrôlé",
                     intro: "Votre présentation",
                 },
                 addChecks: "Compléter mes vérifications",

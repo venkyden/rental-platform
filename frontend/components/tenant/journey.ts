@@ -21,6 +21,7 @@ export interface TenantApplication {
         income_verified?: boolean;
         solvency_verified?: boolean;
         guarantor_type?: string | null;
+        guarantor_status?: string | null;
         bio?: string | null;
     } | null;
 }
@@ -39,9 +40,10 @@ export interface VerificationStatus {
     ownership_verified?: boolean;
     guarantor_type?: string | null;
     guarantor_status?: string | null;
-    identity_data?: { solvency_ratio?: string | null } | null;
+    identity_data?: { solvency_ratio?: string | null; solvency_assurance?: string | null } | null;
     income_data?: {
         solvency_ratio?: string | null;
+        solvency_assurance?: string | null;
         funds_coverage?: { funds_band?: string | null; assurance?: string | null } | null;
     } | null;
 }
@@ -65,9 +67,15 @@ export function leaseFor(app: TenantApplication, leases: TenantLease[], userId: 
  */
 export function bandKey(status: VerificationStatus | null): string | null {
     if (!status) return null;
-    const ratio = status.identity_data?.solvency_ratio || status.income_data?.solvency_ratio;
+    // Same order and rule as the backend's User.income_band, so the tenant is
+    // told exactly what a landlord sees: the income rail first, then the tax
+    // notice rail, and only a band that was actually checked.
+    const checked = (d?: { solvency_ratio?: string | null; solvency_assurance?: string | null } | null) =>
+        d?.solvency_ratio && d.solvency_assurance && d.solvency_assurance !== 'UNVERIFIED' ? d.solvency_ratio : null;
+    const ratio = checked(status.income_data) || checked(status.identity_data);
     const ratioKeys: Record<string, string> = {
         '>=3.0': 'ratio3',
+        '>=2.5': 'ratio25',
         '>=2.0': 'ratio2',
         '<2.0': 'ratioUnder2',
         income_only: 'incomeOnly',
