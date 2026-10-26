@@ -163,7 +163,7 @@ function ChecksHub() {
                     <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
                         {/* The list of checks doubles as the way to open each one. */}
                         <section aria-labelledby="checks-list" className="min-w-0 rounded-[1.75rem] border border-zinc-200 bg-white p-5 lg:col-start-2 lg:row-start-1">
-                            <h2 id="checks-list" className="text-[11px] font-bold uppercase tracking-[0.22em] text-zinc-600">
+                            <h2 id="checks-list" className="text-[1.25rem] text-zinc-950">
                                 {t('verification.hub.list.title')}
                             </h2>
                             <TickList>
@@ -351,7 +351,7 @@ function ChecksHub() {
                     )}
 
                     <section aria-labelledby="keep-title" className="max-w-2xl border-t border-zinc-200 pt-6">
-                        <h2 id="keep-title" className="text-[11px] font-bold uppercase tracking-[0.22em] text-zinc-600">{t('verification.hub.keep.title')}</h2>
+                        <h2 id="keep-title" className="text-[1.25rem] text-zinc-950">{t('verification.hub.keep.title')}</h2>
                         <ul className="mt-3 space-y-2 text-[14px] leading-relaxed text-zinc-700">
                             <li>{t('verification.hub.keep.identityIncome')}</li>
                             {isTenant && <li>{t('verification.hub.keep.guarantor')}</li>}

@@ -26,12 +26,25 @@ export const translations = {
             propertyFallback: "Property",
         },
         documents: {
-            badge: "Checked, then deleted",
-            description: "Identity documents, tax notices and payslips you submit for a check are deleted once the check ends. What Roomivo keeps is the signed result of each check.",
-            subtitle: "What happens to the documents you submit",
-            title: "My documents",
-            resultsButton: "See my check results",
-            verification: "Verification status",
+            back: "Back to home",
+            title: "Your",
+            accent: "documents.",
+            subtitle: "What happens to each paper you send us.",
+            checks: {
+                title: "Papers you send for a check",
+                body: "Identity, income and property papers are read, checked, then deleted. We keep only the result.",
+                cta: "See my check results",
+            },
+            guarantor: {
+                title: "Guarantor papers",
+                body: "Guarantor papers you send are kept until you remove them. We do not check them.",
+                cta: "Manage my guarantor",
+            },
+            dossier: {
+                title: "Your rental file",
+                body: "Files you add to your rental file are kept until you delete them.",
+                cta: "Open my rental file",
+            },
         },
         verification: {
             hub: {
@@ -54,7 +67,7 @@ export const translations = {
                     property: "Property papers",
                 },
                 list: {
-                    title: "Your checks",
+                    title: "Where you are",
                     start: "Start",
                     view: "View",
                     identityTodo: "Identity: not checked yet",
@@ -99,7 +112,7 @@ export const translations = {
                     certificate: "Guarantee certificate checked",
                     certificateDetail: "Certificate read, then deleted",
                     sent: "Guarantor papers sent",
-                    sentDetail: "Kept on file for the landlord to read. We have not checked them.",
+                    sentDetail: "Kept until you remove them. We have not checked them.",
                     started: "Guarantor papers started",
                     startedDetail: "Finish adding them to send them.",
                     none: "No guarantor",
@@ -181,6 +194,66 @@ export const translations = {
                 consent: "I consent to the automated analysis of my document by Google Gemini, used only to extract the facts needed for verification. The document is not kept afterwards.",
                 consentLink: "Privacy policy",
                 consentRequired: "Please consent to the automated document analysis to continue",
+                situationTitle: "First, your situation",
+                situationDesc: "It decides which papers we ask you for.",
+                situationLabel: "Your situation",
+                situationPlaceholder: "Choose your situation",
+                situations: {
+                    student: "Student",
+                    young_professional: "Young professional",
+                    self_employed: "Self-employed",
+                    retired: "Retired",
+                    other: "Other",
+                },
+                profileLabel: "Your profile:",
+                profileStandard: "Standard",
+                propertyCount: {
+                    "1_4": "1 to 4 properties",
+                    "5_100": "5 to 100 properties",
+                    "100_plus": "More than 100 properties",
+                },
+                propertyLabel: "Which listing?",
+                propertyLoading: "Loading your listings…",
+                propertyPlaceholder: "Choose a listing",
+                noProperties: "You have no listing yet. Add one, then check its papers.",
+                addProperty: "Add a listing",
+                docTypeLabel: "Which document?",
+                docTypePlaceholder: "Choose a document",
+                recommended: "recommended",
+                fileLabel: "Your file",
+                filePick: "Choose a file or drop it here",
+                fileFormats: "PDF, JPG or PNG, up to 10 MB",
+                submit: "Send for checking",
+                uploading: "Sending…",
+                heic: "HEIC photo found. We send it as it is.",
+                errors: {
+                    properties: "We couldn't load your listings. Refresh the page and try again.",
+                    situation: "We couldn't save your situation. Try again.",
+                    missing: "Choose a document and add your file.",
+                    upload: "The upload failed. Try again.",
+                    validation: "This file was not accepted. Check it and try again.",
+                    session: "We couldn't start the check. Try again.",
+                    sessionExpired: "This QR code has expired. Make a new one.",
+                },
+                qr: {
+                    making: "Making your code…",
+                    intro: "Scan this code with your phone. You'll take the photos there.",
+                    live: "Waiting for your phone",
+                    stepsTitle: "How it works",
+                    step1: "Open your phone's camera and scan the code.",
+                    step2: "Choose your ID.",
+                    step3: "Photograph it (both sides for a card), then take a live selfie.",
+                    step4: "This page moves on by itself once you're done.",
+                    expiresAt: "The code expires at {{time}}.",
+                    copy: "Copy the link",
+                    copied: "Link copied",
+                    retry: "Try again",
+                },
+                mobile: {
+                    intro: "Photograph your ID, then take a live selfie, on this phone.",
+                    loading: "Loading…",
+                    start: "Start",
+                },
             },
         },
         esign: {
@@ -584,9 +657,9 @@ export const translations = {
                     title: "Managing your preferences",
                 },
             },
-            title: "Cookie Preferences",
-            description: "Roomivo uses cookies to ensure essential functionality and, with your consent, for analytics to improve the platform. See our {{privacyLink}} for details.",
-            privacyPolicy: "Privacy Policy",
+            title: "Cookie preferences",
+            description: "We use cookies to make the site work and, if you agree, to measure how it is used. See our {{privacyLink}}.",
+            privacyPolicy: "privacy policy",
             essential: {
                 title: "Essential",
                 description: "Authentication, security, core features"
@@ -600,10 +673,11 @@ export const translations = {
                 description: "Language, display settings"
             },
             actions: {
-                acceptAll: "Accept All",
-                essentialOnly: "Essential Only",
-                savePreferences: "Save Preferences",
-                customize: "Customize"
+                acceptAll: "Accept all",
+                essentialOnly: "Only what's needed",
+                savePreferences: "Save my choices",
+                customize: "Choose",
+                close: "Close"
             }
         },
         common: {
@@ -771,13 +845,13 @@ export const translations = {
                 consentRequired: "Consent is required to proceed with identity verification."
             },
             biometricConsent: {
-                title: "Your Explicit Consent",
+                title: "Your explicit consent",
                 subtitle: "European law (GDPR Art. 9) requires your explicit consent before any biometric processing.",
                 point1: "To verify your identity, we compare your selfie with the photo on your ID document. This is a biometric face-match.",
                 point2: "Your images are processed transiently and deleted immediately after the check — whatever the outcome. Nothing biometric is stored.",
                 point3: "You can refuse. Without the selfie step your identity simply stays unverified — you keep full access to your account.",
                 checkbox: "I explicitly consent to the processing of my biometric data (selfie face-match) for this identity verification.",
-                accept: "I Consent — Continue",
+                accept: "I consent, continue",
                 refuse: "Not now",
                 submitting: "Recording…",
                 error: "Could not record your consent. Please try again."
@@ -820,7 +894,7 @@ export const translations = {
                 physicalGdprConsent: "I confirm that I have my guarantor's explicit consent to upload their personal details and documents to Roomivo, in compliance with GDPR guidelines and CNIL regulations.",
                 physicalSubmitCta: "Complete Registration",
                 physicalConsentRequired: "You must confirm your guarantor's consent before submitting.",
-                physicalSubmitted: "Guarantor dossier submitted. Your landlord will review the documents.",
+                physicalSubmitted: "Guarantor papers saved. They are kept until you remove them.",
                 submitFailed: "Failed to submit the guarantor dossier.",
                 assuranceMedium: "OCR verified",
                 assuranceDocSubmitted: "Docs on file",
@@ -3352,6 +3426,15 @@ export const translations = {
             }
         },
         legal: {
+            nav: {
+                label: "Legal pages",
+                privacy: "Privacy",
+                terms: "Terms of use",
+                cgv: "Terms of sale",
+                cookies: "Cookies",
+                gdpr: "Your GDPR rights",
+                notice: "Legal notice",
+            },
             terms: {
                 title: 'Terms of Use',
                 subtitle: 'Conditions Générales d\'Utilisation (CGU)',
@@ -3493,7 +3576,7 @@ export const translations = {
         },
         globalFooter: {
             gdpr: "GDPR rights",
-            help: "Help & Support",
+            help: "Help and support",
             rights: "All rights reserved.",
             status: "System Operational"
         },
@@ -3857,12 +3940,25 @@ export const translations = {
     },
     fr: {
         documents: {
-            badge: "Vérifiés, puis supprimés",
-            description: "Les pièces d'identité, avis d'imposition et bulletins de paie que vous déposez pour une vérification sont supprimés à la fin de celle-ci. Roomivo conserve uniquement le résultat signé de chaque vérification.",
-            subtitle: "Ce que deviennent les documents que vous déposez",
-            title: "Mes documents",
-            resultsButton: "Voir les résultats de mes vérifications",
-            verification: "Statut de vérification",
+            back: "Retour à l'accueil",
+            title: "Vos",
+            accent: "documents.",
+            subtitle: "Ce que devient chaque papier que vous nous envoyez.",
+            checks: {
+                title: "Les papiers envoyés pour une vérification",
+                body: "Les papiers d'identité, de revenus et du bien sont lus, contrôlés, puis supprimés. Nous ne gardons que le résultat.",
+                cta: "Voir les résultats de mes vérifications",
+            },
+            guarantor: {
+                title: "Les papiers du garant",
+                body: "Les papiers du garant que vous envoyez sont conservés jusqu'à ce que vous les supprimiez. Nous ne les contrôlons pas.",
+                cta: "Gérer mon garant",
+            },
+            dossier: {
+                title: "Votre dossier de location",
+                body: "Les fichiers que vous ajoutez à votre dossier de location sont conservés jusqu'à ce que vous les supprimiez.",
+                cta: "Ouvrir mon dossier de location",
+            },
         },
         verification: {
             hub: {
@@ -3885,7 +3981,7 @@ export const translations = {
                     property: "Papiers du bien",
                 },
                 list: {
-                    title: "Vos vérifications",
+                    title: "Où vous en êtes",
                     start: "Commencer",
                     view: "Voir",
                     identityTodo: "Identité : pas encore vérifiée",
@@ -3930,7 +4026,7 @@ export const translations = {
                     certificate: "Certificat de garantie contrôlé",
                     certificateDetail: "Certificat lu, puis supprimé",
                     sent: "Papiers du garant envoyés",
-                    sentDetail: "Conservés pour que le propriétaire les consulte. Nous ne les avons pas contrôlés.",
+                    sentDetail: "Conservés jusqu'à ce que vous les supprimiez. Nous ne les avons pas contrôlés.",
                     started: "Papiers du garant commencés",
                     startedDetail: "Terminez l'ajout pour les envoyer.",
                     none: "Sans garant",
@@ -4012,6 +4108,66 @@ export const translations = {
                 consent: "Je consens à l'analyse automatisée de mon document par Google Gemini, utilisée uniquement pour extraire les informations nécessaires à la vérification. Le document n'est pas conservé ensuite.",
                 consentLink: "Politique de confidentialité",
                 consentRequired: "Veuillez consentir à l'analyse automatisée du document pour continuer",
+                situationTitle: "D'abord, votre situation",
+                situationDesc: "Elle détermine les papiers que nous vous demandons.",
+                situationLabel: "Votre situation",
+                situationPlaceholder: "Choisissez votre situation",
+                situations: {
+                    student: "Étudiant",
+                    young_professional: "Jeune actif",
+                    self_employed: "Indépendant",
+                    retired: "Retraité",
+                    other: "Autre",
+                },
+                profileLabel: "Votre profil :",
+                profileStandard: "Standard",
+                propertyCount: {
+                    "1_4": "1 à 4 biens",
+                    "5_100": "5 à 100 biens",
+                    "100_plus": "Plus de 100 biens",
+                },
+                propertyLabel: "Quelle annonce ?",
+                propertyLoading: "Chargement de vos annonces…",
+                propertyPlaceholder: "Choisissez une annonce",
+                noProperties: "Vous n'avez pas encore d'annonce. Ajoutez-en une, puis faites contrôler ses papiers.",
+                addProperty: "Ajouter une annonce",
+                docTypeLabel: "Quel document ?",
+                docTypePlaceholder: "Choisissez un document",
+                recommended: "conseillé",
+                fileLabel: "Votre fichier",
+                filePick: "Choisissez un fichier ou déposez-le ici",
+                fileFormats: "PDF, JPG ou PNG, 10 Mo maximum",
+                submit: "Envoyer pour contrôle",
+                uploading: "Envoi…",
+                heic: "Photo HEIC détectée. Nous l'envoyons telle quelle.",
+                errors: {
+                    properties: "Nous n'avons pas pu charger vos annonces. Actualisez la page et réessayez.",
+                    situation: "Nous n'avons pas pu enregistrer votre situation. Réessayez.",
+                    missing: "Choisissez un document et ajoutez votre fichier.",
+                    upload: "L'envoi a échoué. Réessayez.",
+                    validation: "Ce fichier n'a pas été accepté. Vérifiez-le et réessayez.",
+                    session: "Nous n'avons pas pu lancer la vérification. Réessayez.",
+                    sessionExpired: "Ce QR code a expiré. Générez-en un nouveau.",
+                },
+                qr: {
+                    making: "Création de votre code…",
+                    intro: "Scannez ce code avec votre téléphone. Vous y prendrez les photos.",
+                    live: "En attente de votre téléphone",
+                    stepsTitle: "Comment ça marche",
+                    step1: "Ouvrez l'appareil photo de votre téléphone et scannez le code.",
+                    step2: "Choisissez votre pièce d'identité.",
+                    step3: "Photographiez-la (recto et verso pour une carte), puis prenez un selfie en direct.",
+                    step4: "Cette page passe à la suite d'elle-même une fois que c'est fait.",
+                    expiresAt: "Le code expire à {{time}}.",
+                    copy: "Copier le lien",
+                    copied: "Lien copié",
+                    retry: "Réessayer",
+                },
+                mobile: {
+                    intro: "Photographiez votre pièce d'identité, puis prenez un selfie en direct, sur ce téléphone.",
+                    loading: "Chargement…",
+                    start: "Commencer",
+                },
             },
         },
         esign: {
@@ -4587,9 +4743,9 @@ export const translations = {
                     title: "Gérer vos préférences",
                 },
             },
-            title: "Préférences des Cookies",
-            description: "Roomivo utilise des cookies pour assurer les fonctionnalités essentielles et, avec votre consentement, pour des analyses afin d'améliorer la plateforme. Consultez notre {{privacyLink}} pour plus de détails.",
-            privacyPolicy: "Politique de Confidentialité",
+            title: "Préférences des cookies",
+            description: "Nous utilisons des cookies pour faire fonctionner le site et, si vous l'acceptez, pour mesurer son utilisation. Voir notre {{privacyLink}}.",
+            privacyPolicy: "politique de confidentialité",
             essential: {
                 title: "Essentiels",
                 description: "Authentification, sécurité, fonctionnalités de base"
@@ -4603,10 +4759,11 @@ export const translations = {
                 description: "Langue, paramètres d'affichage"
             },
             actions: {
-                acceptAll: "Tout Accepter",
-                essentialOnly: "Essentiels Uniquement",
-                savePreferences: "Enregistrer les Préférences",
-                customize: "Personnaliser"
+                acceptAll: "Tout accepter",
+                essentialOnly: "Le nécessaire",
+                savePreferences: "Enregistrer mes choix",
+                customize: "Personnaliser",
+                close: "Fermer"
             }
         },
         verify: {
@@ -4625,13 +4782,13 @@ export const translations = {
                 consentRequired: "Le consentement est obligatoire pour procéder à la vérification d'identité."
             },
             biometricConsent: {
-                title: "Votre Consentement Explicite",
+                title: "Votre consentement explicite",
                 subtitle: "Le droit européen (RGPD art. 9) exige votre consentement explicite avant tout traitement biométrique.",
                 point1: "Pour vérifier votre identité, nous comparons votre selfie avec la photo de votre pièce d'identité. Il s'agit d'une comparaison faciale biométrique.",
                 point2: "Vos images sont traitées de manière transitoire et supprimées immédiatement après la vérification, quel qu'en soit le résultat. Aucune donnée biométrique n'est conservée.",
                 point3: "Vous pouvez refuser. Sans l'étape selfie, votre identité reste simplement non vérifiée — vous conservez l'accès complet à votre compte.",
                 checkbox: "Je consens explicitement au traitement de mes données biométriques (comparaison faciale par selfie) pour cette vérification d'identité.",
-                accept: "Je Consens — Continuer",
+                accept: "Je consens, continuer",
                 refuse: "Pas maintenant",
                 submitting: "Enregistrement…",
                 error: "Impossible d'enregistrer votre consentement. Veuillez réessayer."
@@ -4674,7 +4831,7 @@ export const translations = {
                 physicalGdprConsent: "Je confirme avoir obtenu le consentement explicite de mon garant pour télécharger ses données personnelles et documents sur Roomivo, en conformité avec le RGPD et les recommandations de la CNIL.",
                 physicalSubmitCta: "Finaliser l'inscription",
                 physicalConsentRequired: "Vous devez confirmer le consentement de votre garant avant de soumettre.",
-                physicalSubmitted: "Dossier garant soumis. Votre bailleur examinera les documents.",
+                physicalSubmitted: "Papiers du garant enregistrés. Ils sont conservés jusqu'à ce que vous les supprimiez.",
                 submitFailed: "Impossible de soumettre le dossier garant.",
                 assuranceMedium: "Vérifié OCR",
                 assuranceDocSubmitted: "Docs déposés",
@@ -7233,8 +7390,17 @@ export const translations = {
             }
         },
         legal: {
+            nav: {
+                label: "Pages légales",
+                privacy: "Confidentialité",
+                terms: "CGU",
+                cgv: "CGV",
+                cookies: "Cookies",
+                gdpr: "Vos droits RGPD",
+                notice: "Mentions légales",
+            },
             terms: {
-                title: 'Conditions d\'Utilisation',
+                title: 'Conditions d\'utilisation',
                 subtitle: 'Conditions Générales d\'Utilisation (CGU)',
                 description: 'En utilisant Roomivo, vous acceptez ces conditions.',
                 sections: {
@@ -7306,7 +7472,7 @@ export const translations = {
                 },
             },
             notice: {
-                title: 'Mentions Légales',
+                title: 'Mentions légales',
                 subtitle: 'Conformité Administrative',
                 editor: {
                     title: 'Éditeur du Site',
@@ -7374,7 +7540,7 @@ export const translations = {
         },
         globalFooter: {
             gdpr: "Droits RGPD",
-            help: "Aide & Support",
+            help: "Aide et assistance",
             rights: "Tous droits réservés.",
             status: "Système Opérationnel"
         },
