@@ -152,7 +152,8 @@ function NextStepPanel({ places, received, verified, t }: { places: Place[]; rec
         );
     }
 
-    const unfilmed = places.find((p) => !hasMedia(p) && p.status !== 'inactive');
+    // Only places still being let are worth filming; archived or let ones are not.
+    const unfilmed = places.find((p) => !hasMedia(p) && (p.status === 'draft' || p.status === 'active'));
     if (unfilmed) {
         return (
             <NextStep
@@ -243,7 +244,8 @@ function PlaceThread({ place, t }: { place: Place | null; t: Translate }) {
 
 function PlaceCard({ place, t }: { place: Place; t: Translate }) {
     const edit = `/properties/${place.id}/edit`;
-    const statusKey = ['active', 'draft', 'rented', 'inactive'].includes(place.status) ? place.status : 'draft';
+    // 'archived' (and any status this screen does not know) reads as archived, never as a draft to publish.
+    const statusKey = ['active', 'draft', 'rented'].includes(place.status) ? place.status : 'inactive';
     const media = hasMedia(place);
     return (
         <Card className="!p-5">

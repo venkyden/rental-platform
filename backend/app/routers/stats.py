@@ -11,7 +11,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Header
 from pydantic import BaseModel
-from sqlalchemy import Float, String, and_, case, cast, extract, func, select
+from sqlalchemy import Float, String, and_, case, cast, extract, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 logger = logging.getLogger(__name__)
@@ -680,7 +680,11 @@ async def get_landlord_places(
     props = (
         await db.execute(
             select(Property)
-            .where(and_(Property.landlord_id == current_user.id, Property.status != "deleted"))
+            .where(and_(
+                Property.landlord_id == current_user.id,
+                # `!= 'deleted'` alone drops rows whose status is NULL.
+                or_(Property.status.is_(None), Property.status != "deleted"),
+            ))
             .order_by(Property.created_at.desc())
         )
     ).scalars().all()
@@ -725,8 +729,9 @@ async def get_landlord_places(
     today = date.today()
     places = []
     for p in props:
-        media = [m for m in (p.photos or []) if isinstance(m, dict)]
-        videos = sum(1 for m in media if m.get("media_type") == "video")
+        # Older listings store photos as bare URLs; newer ones as dicts with a media_type.
+        media = [m for m in (p.photos or []) if isinstance(m, (dict, str))]
+        videos = sum(1 for m in media if isinstance(m, dict) and m.get("media_type") == "video")
         od = p.ownership_data or {}
         dpe = assess_dpe(
             self_typed_class=p.dpe_rating,

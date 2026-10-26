@@ -26,4 +26,10 @@ test.describe('deposit cap', () => {
     test('missing charges count as zero', () => {
         expect(maxDeposit({ monthly_rent: 700, charges_included: true, furnished: false })).toBe(700);
     });
+
+    test('cents never leak floating-point noise into the cap', () => {
+        expect(rentExcludingCharges({ monthly_rent: 555.55, charges: 55.55, charges_included: true, furnished: false })).toBe(500);
+        expect(maxDeposit({ monthly_rent: 555.55, charges: 55.55, charges_included: true, furnished: true })).toBe(1000);
+        expect(maxDeposit({ monthly_rent: 333.33, charges_included: false, furnished: true })).toBe(666.66);
+    });
 });
