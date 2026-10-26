@@ -304,19 +304,23 @@ function WaitingCard({ app, title, onWithdraw }: { app: TenantApplication; title
 function WithdrawDialog({ property, working, onCancel, onConfirm }: { property: string; working: boolean; onCancel: () => void; onConfirm: () => void }) {
     const { t } = useLanguage();
     const cancelRef = useRef<HTMLButtonElement>(null);
+    // The parent passes a new onCancel on every render; keep the latest in a ref
+    // so focus moves into the dialog once, on open, and back to the opener once.
+    const onCancelRef = useRef(onCancel);
+    onCancelRef.current = onCancel;
 
     useEffect(() => {
         const opener = document.activeElement as HTMLElement | null;
         cancelRef.current?.focus();
         const onKey = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') onCancel();
+            if (e.key === 'Escape') onCancelRef.current();
         };
         document.addEventListener('keydown', onKey);
         return () => {
             document.removeEventListener('keydown', onKey);
             opener?.focus?.();
         };
-    }, [onCancel]);
+    }, []);
 
     return (
         <div className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center">
