@@ -1,16 +1,12 @@
 'use client';
 
-import Link from 'next/link';
-import React, { useState } from 'react';
-import Navbar from '@/components/Navbar';
+import { useLanguage } from '@/lib/LanguageContext';
 
 const content = {
     en: {
         title: 'General Terms of Sale',
         subtitle: '(Conditions Générales de Vente — CGV)',
         updated: 'Last updated: October 2026',
-        langSwitch: '🇫🇷 Français',
-        backHome: '← Back to Home',
         sections: [
             {
                 title: '1. Scope',
@@ -76,8 +72,6 @@ const content = {
         title: 'Conditions Générales de Vente',
         subtitle: '(CGV)',
         updated: 'Dernière mise à jour : octobre 2026',
-        langSwitch: '🇬🇧 English',
-        backHome: '← Accueil',
         sections: [
             {
                 title: '1. Objet',
@@ -145,30 +139,30 @@ type Section = (typeof content)['en']['sections'][number];
 
 function SectionRenderer({ section }: { section: Section }) {
     return (
-        <section>
-            <h2 className="text-xl font-black text-zinc-900 mt-8 mb-4 uppercase tracking-tighter">{section.title}</h2>
+        <section className="mt-10">
+            <h2 className="text-[1.35rem] text-zinc-950 sm:text-[1.6rem]">{section.title}</h2>
 
             {section.paragraphs?.map((p, i) => (
-                <p key={i} className="text-zinc-600 mb-4">{p}</p>
+                <p key={i} className="mt-3 text-base leading-[1.75] text-zinc-700">{p}</p>
             ))}
 
             {'list' in section && section.list && (
-                <ul className="list-none pl-0 text-zinc-600 space-y-4 mb-4">
+                <ul className="mt-4 space-y-3 border-l-2 border-gold-line pl-4">
                     {(section.list as Array<{ label: string; detail: string }>).map((item, j) => (
-                        <li key={j} className="text-sm">
-                            <strong className="text-zinc-900 font-black block uppercase text-xs tracking-tight">{item.label}</strong> 
+                        <li key={j} className="text-base leading-[1.75] text-zinc-700">
+                            <strong className="block font-semibold text-zinc-950">{item.label}</strong>
                             {item.detail}
                         </li>
                     ))}
                 </ul>
             )}
             {'postList' in section && (
-                <p className="text-zinc-600 mb-4">{(section as { postList: string }).postList}</p>
+                <p className="mt-4 text-base leading-[1.75] text-zinc-700">{(section as { postList: string }).postList}</p>
             )}
 
             {'contact' in section && (section as { contact: { email: string } }).contact && (
-                <p className="text-zinc-600 mb-4">
-                    <a href={`mailto:${(section as { contact: { email: string } }).contact.email}`} className="text-zinc-900 font-black underline hover:text-zinc-500 transition-colors">
+                <p className="mt-3 text-base">
+                    <a href={`mailto:${(section as { contact: { email: string } }).contact.email}`} className="border-b border-gold pb-0.5 font-semibold text-gold-text hover:text-zinc-950">
                         {(section as { contact: { email: string } }).contact.email}
                     </a>
                 </p>
@@ -177,51 +171,26 @@ function SectionRenderer({ section }: { section: Section }) {
     );
 }
 
+/**
+ * The CGV as a calm, readable document: one column at a comfortable measure,
+ * in the app's language. The shell (Navbar, legal links) comes from
+ * app/legal/layout.tsx.
+ */
 export default function LegalPage() {
-    const [lang, setLang] = React.useState('en');
-    const t = lang === 'fr' ? content.fr : content.en;
+    const { language } = useLanguage();
+    const t = language === 'fr' ? content.fr : content.en;
 
     return (
-        <>
-        <Navbar />
-        <div className="min-h-screen bg-zinc-50 pt-32 pb-24 px-4 sm:px-6 lg:px-8">
-            <div className="max-w-4xl mx-auto">
-                <div className="glass-card !p-12 rounded-[3rem] border-zinc-100 shadow-2xl">
-                    <div className="flex justify-between items-start mb-12">
-                        <div>
-                            <h1 className="text-5xl font-black text-zinc-900 tracking-tighter uppercase">{t.title}</h1>
-                            <p className="text-xs font-black text-zinc-400 uppercase tracking-[0.3em] mt-4">{t.subtitle}</p>
-                            <p className="text-xs font-black text-zinc-400 uppercase tracking-[0.2em] mt-2">{t.updated}</p>
-                        </div>
-                        <button
-                            onClick={() => setLang(lang === 'en' ? 'fr' : 'en')}
-                            className="text-xs px-4 py-2 bg-zinc-900 text-white rounded-full transition-all font-black uppercase tracking-widest hover:scale-105 active:scale-95 shadow-xl"
-                        >
-                            {t.langSwitch}
-                        </button>
-                    </div>
+        <article className="max-w-[44rem] py-12 sm:py-16" lang={language}>
+            <header className="border-b border-zinc-200 pb-6">
+                <h1 className="text-zinc-950">{t.title}</h1>
+                <p className="mt-3 text-base text-zinc-600">{t.subtitle}</p>
+                <p className="mt-1 text-sm text-zinc-600">{t.updated}</p>
+            </header>
 
-                    <div className="prose prose-zinc max-w-none prose-headings:uppercase prose-headings:tracking-tighter prose-headings:font-black">
-                        {t.sections.map((section, i) => (
-                            <SectionRenderer key={i} section={section} />
-                        ))}
-                    </div>
-
-                    <div className="mt-16 pt-12 border-t border-zinc-100 flex flex-wrap gap-6">
-                        {[
-                            { label: t.backHome, path: '/' },
-                            { label: 'Terms / CGU', path: '/legal/terms' },
-                            { label: 'Privacy', path: '/legal/privacy' },
-                            { label: 'Mentions Légales', path: '/legal/mentions-legales' }
-                        ].map((link, i) => (
-                            <Link key={i} href={link.path} className="text-xs font-black text-zinc-400 hover:text-zinc-900 uppercase tracking-widest transition-colors">
-                                {link.label}
-                            </Link>
-                        ))}
-                    </div>
-                </div>
-            </div>
-        </div>
-        </>
+            {t.sections.map((section, i) => (
+                <SectionRenderer key={i} section={section} />
+            ))}
+        </article>
     );
 }
