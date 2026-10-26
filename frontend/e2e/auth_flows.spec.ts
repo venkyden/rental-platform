@@ -276,59 +276,86 @@ test.describe('Logout', () => {
 // ---------------------------------------------------------------------------
 
 test.describe('Registration error states', () => {
-    // FIXME: flaky in full-suite runs (register form timing); passes in isolation.
-    // (0a5cde8 re-enabled this without the stepper fix; restored to fixme.)
-    test.fixme('duplicate email shows inline error, not a crash', async ({ page }) => {
+    test('duplicate email shows a readable inline error, not a crash', async ({ page }) => {
         await clearSession(page);
         await stubRefreshFail(page);
+        await page.addInitScript(() => localStorage.setItem('app-language', 'en'));
 
-        await page.route('**/auth/register', route => {
-            if (route.request().method() === 'POST') {
-                route.fulfill({
-                    status: 400,
-                    contentType: 'application/json',
-                    body: JSON.stringify({ detail: 'Email already registered' }),
-                });
-            } else {
-                route.continue();
-            }
-        });
+        await page.route('**/api/v1/auth/register', route =>
+            route.fulfill({
+                status: 400,
+                contentType: 'application/json',
+                body: JSON.stringify({ detail: 'Email already registered' }),
+            }),
+        );
 
         await page.goto('/auth/register');
+        await expect(page.locator('input[name="full_name"]')).toBeVisible({ timeout: 15_000 });
+        await page.locator('input[name="full_name"]').fill('Test User');
+        await page.locator('input[name="email"]').fill('existing@roomivo.com');
+        await page.locator('input[name="password"]').fill('Password123!');
+        await page.locator('input[name="gdprConsent"]').check();
+        await page.locator('button[type="submit"]').click();
 
-        // Step 1: Role Selection
-        const tenantBtn = page.locator('button:has-text("Tenant"), button:has-text("Locataire")').first();
-        await expect(tenantBtn).toBeVisible({ timeout: 15_000 });
-        await tenantBtn.click();
-
-        // Step 2: Basic Info
-        const nameInput = page.locator('input[name="full_name"]');
-        await expect(nameInput).toBeVisible({ timeout: 5_000 });
-        await nameInput.fill('Test User');
-
-        const emailInput = page.locator('input[name="email"]');
-        await emailInput.fill('existing@roomivo.com');
-
-        const continueBtn = page.locator('button:has-text("Continue"), button:has-text("Continuer")').first();
-        await continueBtn.click();
-
-        // Step 3: Security
-        const pwInput = page.locator('input[name="password"]');
-        await expect(pwInput).toBeVisible({ timeout: 5_000 });
-        await pwInput.fill('Password123!');
-
-        const confirmPwInput = page.locator('input[name="confirmPassword"]');
-        await confirmPwInput.fill('Password123!');
-
-        // Check GDPR Consent
-        await page.locator('input[name="gdprConsent"]').check({ force: true });
-
-        // Submit
-        const submit = page.locator('button[type="submit"]').first();
-        await submit.click();
-
-        const error = page.locator('[role="alert"]').or(page.locator('text=/already|registered|exists|déjà|existe/i')).first();
+        const error = page.locator('[role="alert"]').first();
         await expect(error).toBeVisible({ timeout: 10_000 });
+        await expect(error).toContainText(/already uses this email/i);
+        await expect(error).not.toContainText('[object Object]');
+    });
+
+    test('422 validation detail is shown as a sentence, not [object Object]', async ({ page }) => {
+        await clearSession(page);
+        await stubRefreshFail(page);
+        await page.addInitScript(() => localStorage.setItem('app-language', 'en'));
+
+        await page.route('**/api/v1/auth/register', route =>
+            route.fulfill({
+                status: 422,
+                contentType: 'application/json',
+                body: JSON.stringify({ detail: [{ type: 'value_error', loc: ['body', 'password'], msg: 'Value error, Password must contain at least one special character' }] }),
+            }),
+        );
+
+        await page.goto('/auth/register');
+        await expect(page.locator('input[name="full_name"]')).toBeVisible({ timeout: 15_000 });
+        await page.locator('input[name="full_name"]').fill('Test User');
+        await page.locator('input[name="email"]').fill('new@roomivo.com');
+        await page.locator('input[name="password"]').fill('Password123!');
+        await page.locator('input[name="gdprConsent"]').check();
+        await page.locator('button[type="submit"]').click();
+
+        const error = page.locator('[role="alert"]').first();
+        await expect(error).toContainText(/needs one of these symbols/i, { timeout: 10_000 });
+    });
+
+    test('?role=landlord preselects the landlord option and ?email prefills', async ({ page }) => {
+        await clearSession(page);
+        await stubRefreshFail(page);
+        await page.addInitScript(() => localStorage.setItem('app-language', 'en'));
+
+        await page.goto('/auth/register?role=landlord&email=owner%40example.com');
+        await expect(page.locator('button[aria-pressed="true"]', { hasText: 'Letting a place' })).toBeVisible({ timeout: 15_000 });
+        await expect(page.locator('input[name="email"]')).toHaveValue('owner@example.com');
+        await expect(page.locator('text=/agency|property manager/i')).toHaveCount(0);
+    });
+
+    test('a hyphen does not count as the password symbol', async ({ page }) => {
+        await clearSession(page);
+        await stubRefreshFail(page);
+        await page.addInitScript(() => localStorage.setItem('app-language', 'en'));
+        let registerCalls = 0;
+        await page.route('**/api/v1/auth/register', route => { registerCalls += 1; return route.fulfill({ status: 201, body: '{}' }); });
+
+        await page.goto('/auth/register');
+        await expect(page.locator('input[name="full_name"]')).toBeVisible({ timeout: 15_000 });
+        await page.locator('input[name="full_name"]').fill('Test User');
+        await page.locator('input[name="email"]').fill('new@roomivo.com');
+        await page.locator('input[name="password"]').fill('Lyon-Sept2026');
+        await page.locator('input[name="gdprConsent"]').check();
+        await page.locator('button[type="submit"]').click();
+
+        await expect(page.locator('[role="alert"]').first()).toBeVisible({ timeout: 10_000 });
+        expect(registerCalls).toBe(0);
     });
 });
 

@@ -927,6 +927,28 @@ export const translations = {
         },
         // Onboarding
         onboarding: {
+            progress: {
+                label: "Your progress",
+                start: "Getting started",
+                middle: "Halfway",
+                end: "Nearly done"
+            },
+            intro: {
+                lead: "Welcome to",
+                accent: "Roomivo.",
+                sub: "A few quick questions so your space shows what matters to you. About two minutes, and you can skip any of them.",
+                roleLabel: "Who is this account for?",
+                pickRole: "Choose who this account is for.",
+                termsBefore: "I accept the",
+                termsLink: "Terms",
+                termsMiddle: "and I have read",
+                privacyLink: "how my data is used",
+                start: "Start",
+                starting: "One moment...",
+                loading: "Loading your answers...",
+                inviteFrom: "Invitation from {{name}}",
+                inviteOpen: "Open the invitation"
+            },
             stepLabel: "Personalisation",
             roleDescriptions: {
                 tenant: "Looking for a home",
@@ -944,6 +966,8 @@ export const translations = {
             teamInvite: "Team Invitation",
             view: "View",
             error: {
+                complete: "We could not save your answers. Please try again.",
+                roleSwitch: "We could not save who this account is for. Please try again.",
                 resumeFailed: "We couldn't restore your previous answers. You may need to start again.",
                 enterName: "Please enter your full name to continue.",
                 savingName: "Failed to save name. Please try again.",
@@ -958,7 +982,7 @@ export const translations = {
             title: "Welcome to Roomivo",
             back: "Back",
             continue: "Continue",
-            processing: "Processing your responses...",
+            processing: "Saving your answers...",
             step: "Question {{current}} of {{total}}",
             university: {
                 manualTitle: "Manual University Entry",
@@ -2154,6 +2178,51 @@ export const translations = {
             }
         },
         auth: {
+            password: {
+                rules: {
+                    label: "Password rules",
+                    length: "8 characters or more",
+                    letters: "A capital and a small letter",
+                    digit: "A number",
+                    symbol: "One symbol from the list",
+                    met: "Done:",
+                    unmet: "To do:",
+                    symbols: "Symbols that count: {{symbols}}. A hyphen or an underscore does not."
+                },
+                errors: {
+                    tooShort: "Your password needs at least 8 characters.",
+                    tooLong: "Your password can have at most 128 characters.",
+                    upper: "Your password needs a capital letter.",
+                    lower: "Your password needs a small letter.",
+                    digit: "Your password needs a number.",
+                    symbol: "Your password needs one of these symbols: ! @ # $ % ^ & * ( ) , . ? \" : { } | < >",
+                    generic: "Your password does not meet the rules."
+                }
+            },
+            apiErrors: {
+                emailTaken: "An account already uses this email. Sign in instead, or reset your password.",
+                badCredentials: "That email and password do not match.",
+                badPassword: "That password is not right.",
+                inactive: "This account is switched off. Write to us if you think this is a mistake.",
+                tooMany: "Too many tries. Wait a few minutes, then try again.",
+                verifyFirst: "Confirm your email first: open the link we sent you.",
+                resetLink: "This reset link has expired or was already used. Ask for a new one.",
+                verifyLink: "This confirmation link has expired or was already used.",
+                alreadyVerified: "This email is already confirmed.",
+                googleUnavailable: "Google sign-in is not available right now. Use your email instead.",
+                googleRetry: "Google sign-in did not go through. Try again.",
+                linkExpired: "This link has expired or was already used.",
+                emailInvalid: "Enter a valid email address.",
+                nameInvalid: "Your name cannot contain the signs < or >.",
+                phoneInvalid: "Enter a shorter phone number.",
+                checkFields: "Some details look wrong. Check the form and try again.",
+                network: "We can't reach Roomivo right now. Check your connection and try again.",
+                server: "Something went wrong on our side. Try again in a moment."
+            },
+            shell: {
+                home: "Roomivo, home page",
+                orEmail: "or with your email"
+            },
             logoutAction: "Log out",
             google_signin: "Sign in with Google",
             common: {
@@ -2172,43 +2241,62 @@ export const translations = {
                 }
             },
             forgotEmail: {
+                sentAccent: "inbox.",
+                sentLead: "Check your",
+                accent: "email.",
+                lead: "Find your",
                 title: "Find your email",
                 subtitle: "Find your email address",
                 desc: "Enter your registered full name and phone number and we'll send a reminder to the matching email address.",
-                fullName: "Full Name",
-                phone: "Phone Number",
+                fullName: "Full name",
+                phone: "Phone number",
                 submit: "Send reminder",
                 successTitle: "Check your inbox",
                 successDesc: "If an account matches the details you provided, we've sent a reminder to its email address.",
                 errors: {
+                    required: "Enter both your full name and your phone number.",
                     default: "Something went wrong. Please try again."
                 }
             },
             logout: {
+                accent: "out.",
+                lead: "Signing you",
                 title: "Signing you out",
-                subtitle: "Securely clearing your session...",
+                subtitle: "Closing your session on this device...",
                 success: "Logged out successfully"
             },
             verifyEmail: {
+                failedHint: "Sign in and ask for a new confirmation email from your account.",
+                failedAccent: "did not work.",
+                failedLead: "This link",
+                doneAccent: "confirmed.",
+                doneLead: "Email",
+                checkingAccent: "your link.",
+                checkingLead: "Checking",
                 errorSub: "We couldn't activate your account",
                 successSub: "Your account is now active",
                 verifyingSub: "Checking your link…",
                 title: "Email Verification",
                 verifying: "Verifying your email...",
                 success: "Success!",
-                redirecting: "Redirecting you...",
+                redirecting: "Taking you on in a moment.",
                 failed: "Verification Failed",
-                goToLogin: "Go to Login",
+                goToLogin: "Go to sign in",
                 createNewAccount: "Create New Account",
                 errors: {
-                    noToken: "No verification token found in URL",
+                    noToken: "This link is missing its code. Open the link from the email again.",
                     default: "Failed to verify email. The link may have expired."
                 }
             },
             forgotPassword: {
+                spamHint: "Nothing after a few minutes? Look in your spam folder, then try again.",
+                sentAccent: "inbox.",
+                sentLead: "Check your",
+                accent: "password?",
+                lead: "Forgot your",
                 title: "Reset your password",
                 subtitle: "Enter your email address and we'll send you a link to reset your password.",
-                emailLabel: "Email address",
+                emailLabel: "Email",
                 submit: "Send reset link",
                 sending: "Sending...",
                 backToSignIn: "Back to sign in",
@@ -2219,6 +2307,9 @@ export const translations = {
                 }
             },
             verifyEmailChange: {
+                toProfile: "Go to my profile",
+                doneAccent: "updated.",
+                doneLead: "Email",
                 verifying: "Verifying...",
                 verifyingDesc: "Verifying your new email address...",
                 missingToken: "Verification token is missing. Please check your email link.",
@@ -2227,24 +2318,32 @@ export const translations = {
                 redirecting: "Redirecting you to your profile...",
                 failedTitle: "Verification Failed",
                 failedDesc: "Failed to verify email change. The link may have expired.",
-                returnToSettings: "Return to Settings"
+                returnToSettings: "Return to settings"
             },
             error: {
+                accent: "went wrong.",
+                lead: "Something",
                 title: "Something went wrong",
                 description: "An unexpected error occurred. Please try again or return to the login page.",
                 retry: "Try again",
-                backToLogin: "Back to login",
+                backToLogin: "Back to sign in",
                 details: "Error details"
             },
             resetPassword: {
+                badLinkAccent: "does not work.",
+                badLinkLead: "This link",
+                doneAccent: "changed.",
+                doneLead: "Password",
+                accent: "password.",
+                lead: "Choose a new",
                 title: "Set new password",
                 subtitle: "Enter your new password below",
-                newPasswordLabel: "New Password",
-                confirmPasswordLabel: "Confirm Password",
-                submit: "Reset Password",
-                resetting: "Resetting...",
+                newPasswordLabel: "New password",
+                confirmPasswordLabel: "Confirm password",
+                submit: "Save my new password",
+                resetting: "Saving...",
                 successTitle: "Password Reset Successful!",
-                successDesc: "Your password has been reset successfully. You'll be redirected to the login page shortly.",
+                successDesc: "Your password is changed. Taking you to sign in.",
                 signInNow: "Sign in now",
                 requirements: "Must be 8+ characters with uppercase, lowercase, and number",
                 requestNew: "Request new reset link",
@@ -2260,14 +2359,19 @@ export const translations = {
                 }
             },
             login: {
+                forgotWhichEmail: "I don't remember which email I used",
+                newHere: "New here?",
+                forgotIt: "Forgot it?",
+                titleAccent: "back.",
+                titleLead: "Welcome",
                 createOne: "Create one here",
                 emailLabel: "Email address",
                 or: "or",
                 passwordLabel: "Password",
-                sub: "Sign in to continue where you left off.",
+                sub: "You'll land right where you left off.",
                 title: "Welcome back",
                 subtitle: "Access your account",
-                email: "Email address",
+                email: "Email",
                 password: "Password",
                 forgotPassword: "Forgot password?",
                 forgotEmail: "Forgot email?",
@@ -2279,7 +2383,7 @@ export const translations = {
                 createAccount: "Create an account",
                 connectingGoogle: "Connecting to Google...",
                 divider: "or continue with",
-                signIn: "Sign in securely",
+                signIn: "Sign in",
                 error: {
                     required: "All fields are required",
                     google: "Google sign-in did not return a credential. Please try again.",
@@ -2290,6 +2394,19 @@ export const translations = {
                 }
             },
             register: {
+                marketingOptIn: "Send me the odd bit of news. Optional.",
+                privacyLink: "how my data is used",
+                termsMiddle: "and I have read",
+                termsLink: "Terms",
+                termsBefore: "I accept the",
+                emailField: "Email",
+                landlordSub: "Listing is free. Film it once, then hear from students.",
+                landlordAccent: "place seen.",
+                landlordLead: "Let's get your",
+                tenantSub: "One account for the whole way: rooms, your papers, the lease.",
+                tenantAccent: "real home.",
+                tenantLead: "Let's find your",
+                roleLabel: "Who is this account for?",
                 alreadyHaveAccount: "Already have an account?",
                 confirmPasswordLabel: "Confirm password",
                 continue: "Continue",
@@ -2308,7 +2425,7 @@ export const translations = {
                 title: "Create your account",
                 subtitle: "Join the platform",
                 hasAccount: "Already have an account?",
-                signIn: "Sign in instead",
+                signIn: "Sign in",
                 fullName: "Full Name",
                 phone: "Phone Number",
                 optional: "(optional)",
@@ -2334,7 +2451,7 @@ export const translations = {
                     error: "You must accept the Privacy Policy",
                     marketing: "Receive offers and news (optional)"
                 },
-                signingUp: "Creating account...",
+                signingUp: "Creating your account...",
                 signUp: "Create account",
                 submit: "Create my account",
                 loading: "Creating account...",
@@ -2358,12 +2475,15 @@ export const translations = {
                     strong: "Very strong"
                 },
                 error: {
+                    terms: "Accept the Terms to create your account.",
+                    passwordRules: "Your password does not meet every rule yet. Check the list under it.",
+                    nameRequired: "Tell us your name.",
                     emailInvalid: "Please enter a valid email address",
                     required: "Name and email are required",
                     privacy: "You must accept the Privacy Policy to create an account",
                     mismatch: "Passwords do not match",
                     security: "Password does not meet security requirements",
-                    fail: "Registration failed. Please try again."
+                    fail: "We could not create your account. Please try again."
                 }
             }
         },
@@ -4692,6 +4812,28 @@ export const translations = {
         },
         // Onboarding
         onboarding: {
+            progress: {
+                label: "Votre progression",
+                start: "Premiers pas",
+                middle: "À mi-chemin",
+                end: "Presque fini"
+            },
+            intro: {
+                lead: "Bienvenue sur",
+                accent: "Roomivo.",
+                sub: "Quelques questions rapides pour que votre espace montre ce qui compte pour vous. Environ deux minutes, et vous pouvez passer n'importe laquelle.",
+                roleLabel: "À qui est destiné ce compte ?",
+                pickRole: "Choisissez à qui est destiné ce compte.",
+                termsBefore: "J'accepte les",
+                termsLink: "Conditions",
+                termsMiddle: "et j'ai lu",
+                privacyLink: "comment mes données sont utilisées",
+                start: "Commencer",
+                starting: "Un instant...",
+                loading: "Chargement de vos réponses...",
+                inviteFrom: "Invitation de {{name}}",
+                inviteOpen: "Ouvrir l'invitation"
+            },
             stepLabel: "Personnalisation",
             roleDescriptions: {
                 tenant: "Je recherche un logement",
@@ -4709,6 +4851,8 @@ export const translations = {
             teamInvite: "Invitation d'équipe",
             view: "Voir",
             error: {
+                complete: "Nous n'avons pas pu enregistrer vos réponses. Veuillez réessayer.",
+                roleSwitch: "Nous n'avons pas pu enregistrer à qui est destiné ce compte. Veuillez réessayer.",
                 resumeFailed: "Impossible de récupérer vos réponses précédentes. Vous devrez peut-être recommencer.",
                 enterName: "Veuillez entrer votre nom complet pour continuer.",
                 savingName: "Échec de l'enregistrement du nom. Veuillez réessayer.",
@@ -4723,7 +4867,7 @@ export const translations = {
             title: "Bienvenue sur Roomivo",
             back: "Retour",
             continue: "Continuer",
-            processing: "Traitement de vos réponses...",
+            processing: "Enregistrement de vos réponses...",
             step: "Question {{current}} sur {{total}}",
             university: {
                 manualTitle: "Saisie manuelle de l'université",
@@ -5915,6 +6059,51 @@ export const translations = {
             }
         },
         auth: {
+            password: {
+                rules: {
+                    label: "Règles du mot de passe",
+                    length: "8 caractères ou plus",
+                    letters: "Une majuscule et une minuscule",
+                    digit: "Un chiffre",
+                    symbol: "Un symbole de la liste",
+                    met: "Fait :",
+                    unmet: "À faire :",
+                    symbols: "Symboles acceptés : {{symbols}}. Le tiret et le tiret bas ne comptent pas."
+                },
+                errors: {
+                    tooShort: "Votre mot de passe doit contenir au moins 8 caractères.",
+                    tooLong: "Votre mot de passe peut contenir au plus 128 caractères.",
+                    upper: "Votre mot de passe doit contenir une majuscule.",
+                    lower: "Votre mot de passe doit contenir une minuscule.",
+                    digit: "Votre mot de passe doit contenir un chiffre.",
+                    symbol: "Votre mot de passe doit contenir l'un de ces symboles : ! @ # $ % ^ & * ( ) , . ? \" : { } | < >",
+                    generic: "Votre mot de passe ne respecte pas les règles."
+                }
+            },
+            apiErrors: {
+                emailTaken: "Un compte utilise déjà cet e-mail. Connectez-vous, ou réinitialisez votre mot de passe.",
+                badCredentials: "Cet e-mail et ce mot de passe ne correspondent pas.",
+                badPassword: "Ce mot de passe n'est pas le bon.",
+                inactive: "Ce compte est désactivé. Écrivez-nous si vous pensez qu'il s'agit d'une erreur.",
+                tooMany: "Trop de tentatives. Patientez quelques minutes, puis réessayez.",
+                verifyFirst: "Confirmez d'abord votre e-mail : ouvrez le lien que nous vous avons envoyé.",
+                resetLink: "Ce lien de réinitialisation a expiré ou a déjà servi. Demandez-en un nouveau.",
+                verifyLink: "Ce lien de confirmation a expiré ou a déjà servi.",
+                alreadyVerified: "Cet e-mail est déjà confirmé.",
+                googleUnavailable: "La connexion avec Google n'est pas disponible pour le moment. Utilisez votre e-mail.",
+                googleRetry: "La connexion avec Google n'a pas abouti. Réessayez.",
+                linkExpired: "Ce lien a expiré ou a déjà servi.",
+                emailInvalid: "Saisissez une adresse e-mail valide.",
+                nameInvalid: "Votre nom ne peut pas contenir les signes < ou >.",
+                phoneInvalid: "Saisissez un numéro de téléphone plus court.",
+                checkFields: "Certaines informations semblent incorrectes. Vérifiez le formulaire et réessayez.",
+                network: "Impossible de joindre Roomivo pour le moment. Vérifiez votre connexion et réessayez.",
+                server: "Un problème est survenu de notre côté. Réessayez dans un instant."
+            },
+            shell: {
+                home: "Roomivo, page d'accueil",
+                orEmail: "ou avec votre e-mail"
+            },
             logoutAction: "Se déconnecter",
             google_signin: "Se connecter avec Google",
             common: {
@@ -5933,6 +6122,10 @@ export const translations = {
                 }
             },
             forgotEmail: {
+                sentAccent: "boîte mail.",
+                sentLead: "Consultez votre",
+                accent: "e-mail.",
+                lead: "Retrouvez votre",
                 title: "Trouver votre e-mail",
                 subtitle: "Trouvez votre adresse e-mail",
                 desc: "Entrez votre nom complet et votre numéro de téléphone enregistrés ; nous enverrons un rappel à l'adresse e-mail correspondante.",
@@ -5942,34 +6135,49 @@ export const translations = {
                 successTitle: "Consultez votre boîte de réception",
                 successDesc: "Si un compte correspond aux informations fournies, nous avons envoyé un rappel à son adresse e-mail.",
                 errors: {
+                    required: "Saisissez votre nom complet et votre numéro de téléphone.",
                     default: "Une erreur s'est produite. Veuillez réessayer."
                 }
             },
             logout: {
+                accent: "en cours.",
+                lead: "Déconnexion",
                 title: "Déconnexion en cours",
-                subtitle: "Sécurisation et fermeture de votre session...",
+                subtitle: "Fermeture de votre session sur cet appareil...",
                 success: "Déconnexion réussie"
             },
             verifyEmail: {
+                failedHint: "Connectez-vous et demandez un nouvel e-mail de confirmation depuis votre compte.",
+                failedAccent: "n'a pas fonctionné.",
+                failedLead: "Ce lien",
+                doneAccent: "confirmé.",
+                doneLead: "E-mail",
+                checkingAccent: "de votre lien.",
+                checkingLead: "Vérification",
                 errorSub: "Impossible d'activer votre compte",
                 successSub: "Votre compte est maintenant actif",
                 verifyingSub: "Vérification de votre lien…",
                 title: "Vérification de l'email",
                 verifying: "Vérification de votre email...",
                 success: "Succès !",
-                redirecting: "Redirection en cours...",
+                redirecting: "Nous vous emmenons plus loin dans un instant.",
                 failed: "Échec de la vérification",
                 goToLogin: "Aller à la connexion",
                 createNewAccount: "Créer un nouveau compte",
                 errors: {
-                    noToken: "Aucun jeton de vérification trouvé dans l'URL",
+                    noToken: "Il manque le code de ce lien. Ouvrez à nouveau le lien reçu par e-mail.",
                     default: "Échec de la vérification de l'email. Le lien a peut-être expiré."
                 }
             },
             forgotPassword: {
+                spamHint: "Rien après quelques minutes ? Regardez dans vos courriers indésirables, puis réessayez.",
+                sentAccent: "boîte mail.",
+                sentLead: "Consultez votre",
+                accent: "oublié ?",
+                lead: "Mot de passe",
                 title: "Réinitialiser votre mot de passe",
                 subtitle: "Entrez votre adresse email et nous vous enverrons un lien pour réinitialiser votre mot de passe.",
-                emailLabel: "Adresse email",
+                emailLabel: "E-mail",
                 submit: "Envoyer le lien",
                 sending: "Envoi en cours...",
                 backToSignIn: "Retour à la connexion",
@@ -5980,6 +6188,9 @@ export const translations = {
                 }
             },
             verifyEmailChange: {
+                toProfile: "Aller à mon profil",
+                doneAccent: "mis à jour.",
+                doneLead: "E-mail",
                 verifying: "Vérification...",
                 verifyingDesc: "Vérification de votre nouvelle adresse e-mail...",
                 missingToken: "Le jeton de vérification est manquant. Veuillez vérifier le lien dans votre e-mail.",
@@ -5991,6 +6202,8 @@ export const translations = {
                 returnToSettings: "Retour aux paramètres"
             },
             error: {
+                accent: "est survenu.",
+                lead: "Un problème",
                 title: "Une erreur s'est produite",
                 description: "Une erreur inattendue s'est produite. Veuillez réessayer ou revenir à la page de connexion.",
                 retry: "Réessayer",
@@ -5998,14 +6211,20 @@ export const translations = {
                 details: "Détails de l'erreur"
             },
             resetPassword: {
+                badLinkAccent: "ne fonctionne pas.",
+                badLinkLead: "Ce lien",
+                doneAccent: "modifié.",
+                doneLead: "Mot de passe",
+                accent: "mot de passe.",
+                lead: "Choisissez un nouveau",
                 title: "Nouveau mot de passe",
                 subtitle: "Entrez votre nouveau mot de passe ci-dessous",
                 newPasswordLabel: "Nouveau mot de passe",
                 confirmPasswordLabel: "Confirmer le mot de passe",
-                submit: "Réinitialiser le mot de passe",
-                resetting: "Réinitialisation...",
+                submit: "Enregistrer mon nouveau mot de passe",
+                resetting: "Enregistrement...",
                 successTitle: "Mot de passe réinitialisé !",
-                successDesc: "Votre mot de passe a été réinitialisé avec succès. Vous allez être redirigé vers la page de connexion.",
+                successDesc: "Votre mot de passe est modifié. Nous vous emmenons vers la connexion.",
                 signInNow: "Se connecter maintenant",
                 requirements: "8+ caractères avec majuscule, minuscule et chiffre",
                 requestNew: "Demander un nouveau lien",
@@ -6021,26 +6240,31 @@ export const translations = {
                 }
             },
             login: {
+                forgotWhichEmail: "Je ne sais plus quel e-mail j'ai utilisé",
+                newHere: "Nouveau ici ?",
+                forgotIt: "Oublié ?",
+                titleAccent: "retour.",
+                titleLead: "Bon",
                 createOne: "Créez-en un ici",
                 emailLabel: "Adresse e-mail",
                 or: "ou",
                 passwordLabel: "Mot de passe",
-                sub: "Connectez-vous pour continuer là où vous en étiez.",
+                sub: "Vous reprenez là où vous vous étiez arrêté.",
                 title: "Bon retour parmi nous",
                 subtitle: "Accédez à votre compte",
-                email: "Adresse e-mail",
+                email: "E-mail",
                 password: "Mot de passe",
                 forgotPassword: "Mot de passe oublié ?",
                 forgotEmail: "E-mail oublié ?",
                 submit: "Se connecter en toute sécurité",
                 loading: "Connexion...",
-                signingIn: "Connexion en cours...",
+                signingIn: "Connexion...",
                 noAccount: "Vous n'avez pas de compte ?",
                 signUp: "Créez-en un maintenant",
                 createAccount: "Créer un compte",
                 connectingGoogle: "Connexion à Google...",
                 divider: "ou continuer avec",
-                signIn: "Se connecter en toute sécurité",
+                signIn: "Se connecter",
                 error: {
                     required: "Tous les champs sont obligatoires",
                     google: "La connexion Google n'a pas retourné de justificatif. Veuillez réessayer.",
@@ -6051,6 +6275,19 @@ export const translations = {
                 }
             },
             register: {
+                marketingOptIn: "Envoyez-moi des nouvelles de temps en temps. Facultatif.",
+                privacyLink: "comment mes données sont utilisées",
+                termsMiddle: "et j'ai lu",
+                termsLink: "Conditions",
+                termsBefore: "J'accepte les",
+                emailField: "E-mail",
+                landlordSub: "L'annonce est gratuite. Filmez-le une fois, puis recevez des messages d'étudiants.",
+                landlordAccent: "votre logement.",
+                landlordLead: "Faisons connaître",
+                tenantSub: "Un seul compte pour tout le parcours : les logements, votre dossier, le bail.",
+                tenantAccent: "vrai chez-vous.",
+                tenantLead: "Trouvons votre",
+                roleLabel: "À qui est destiné ce compte ?",
                 alreadyHaveAccount: "Vous avez déjà un compte ?",
                 confirmPasswordLabel: "Confirmez le mot de passe",
                 continue: "Continuer",
@@ -6069,7 +6306,7 @@ export const translations = {
                 title: "Créez votre compte",
                 subtitle: "Rejoignez la plateforme",
                 hasAccount: "Vous avez déjà un compte ?",
-                signIn: "Connectez-vous",
+                signIn: "Se connecter",
                 fullName: "Nom complet",
                 phone: "Numéro de téléphone",
                 optional: "(optionnel)",
@@ -6095,7 +6332,7 @@ export const translations = {
                     error: "Vous devez accepter la Politique de Confidentialité",
                     marketing: "Recevoir les offres et actualités (optionnel)"
                 },
-                signingUp: "Création du compte...",
+                signingUp: "Création de votre compte...",
                 signUp: "Créer un compte",
                 submit: "Créer mon compte",
                 loading: "Création...",
@@ -6119,12 +6356,15 @@ export const translations = {
                     strong: "Très fort"
                 },
                 error: {
+                    terms: "Acceptez les Conditions pour créer votre compte.",
+                    passwordRules: "Votre mot de passe ne respecte pas encore toutes les règles. Consultez la liste en dessous.",
+                    nameRequired: "Indiquez votre nom.",
                     emailInvalid: "Saisissez une adresse e-mail valide",
                     required: "Le nom et l'e-mail sont obligatoires",
                     privacy: "Vous devez accepter la politique de confidentialité pour créer un compte",
                     mismatch: "Les mots de passe ne correspondent pas",
                     security: "Le mot de passe ne répond pas aux exigences de sécurité",
-                    fail: "L'inscription a échoué. Veuillez réessayer."
+                    fail: "Nous n'avons pas pu créer votre compte. Veuillez réessayer."
                 }
             }
         },

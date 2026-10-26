@@ -3,22 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiClient } from './api';
-
-/**
- * Sanitise a redirect path returned from the API.
- * Only relative paths on the same origin are accepted.
- * External URLs (e.g. https://evil.com), protocol-relative URLs
- * (//evil.com), and anything that is not a simple /path are rejected
- * and the fallback is used instead.
- */
-function safeRedirectPath(path: unknown, fallback = '/dashboard'): string {
-    if (typeof path !== 'string' || !path) return fallback;
-    // Must start with a single / and not //
-    if (!path.startsWith('/') || path.startsWith('//')) return fallback;
-    // Must not contain a protocol (e.g. http:, javascript:)
-    if (/^[a-z][a-z\d+\-.]*:/i.test(path.slice(1))) return fallback;
-    return path;
-}
+import { safeRedirectPath } from './safeRedirect';
 
 interface User {
     id: string;
@@ -45,10 +30,15 @@ interface AuthContextType {
     loading: boolean;
     login: (email: string, password: string) => Promise<void>;
     register: (data: any) => Promise<void>;
-    logout: () => void;
+    logout: () => Promise<void>;
     checkAuth: () => Promise<void>;
-    switchRole: (targetRole: string) => Promise<any>;
+    switchRole: (targetRole: string, options?: SwitchRoleOptions) => Promise<any>;
     isAuthenticated: boolean;
+}
+
+interface SwitchRoleOptions {
+    /** Follow the server's redirect_path after switching (default true). */
+    navigate?: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -114,16 +104,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
     };
 
+    // Revoke the session on the server, forget the user here, then land on the
+    // landing page. replace() so Back does not return to a signed-in screen.
     const logout = async () => {
         try {
             await apiClient.logout();
         } finally {
             setUser(null);
-            router.push('/auth/login');
+            router.replace('/');
         }
     };
 
-    const switchRole = async (targetRole: string) => {
+    const switchRole = async (targetRole: string, { navigate = true }: SwitchRoleOptions = {}) => {
         setLoading(true);
         try {
             const data = await apiClient.switchRole(targetRole);
@@ -131,7 +123,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             // Refresh user data to get new role and available roles
             await checkAuth();
 
-            if (data.redirect_path) {
+            if (navigate && data.redirect_path) {
                 router.push(safeRedirectPath(data.redirect_path));
             }
             return data;
