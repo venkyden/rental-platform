@@ -8,6 +8,21 @@ const MAX_DECODE_ROUNDS = 4;
 const CONTROL_CHARS = /[\u0000-\u001f\u007f]/;
 const WHITESPACE = /\s/;
 const SCHEME = /^[a-z][a-z\d+\-.]*:/i;
+const BASE = 'https://roomivo.invalid';
+
+/**
+ * Resolve the way a browser would. Dot segments collapse here, so
+ * "/.//evil.com" and "/a/..//evil.com" become the protocol-relative-looking
+ * path "//evil.com", which some navigations send off-site.
+ */
+function resolvesOffSite(value: string): boolean {
+    try {
+        const url = new URL(value, BASE);
+        return url.origin !== BASE || url.pathname.startsWith('//');
+    } catch {
+        return true;
+    }
+}
 
 /** True when one form (raw or decoded) of the value is a plain same-origin path. */
 function isPlainPath(value: string): boolean {
@@ -35,13 +50,17 @@ function isPlainPath(value: string): boolean {
  * "/%5Cevil.com") are caught whichever layer ends up decoding them. Anything
  * that fails returns `fallback`. A value that passes is returned exactly as
  * given, so a legitimate query string keeps its encoding.
+ *
+ * Only the path is decoded: a query string or fragment cannot change where
+ * the browser goes, and decoding it would wrongly reject "?q=100%25".
  */
 export function safeRedirectPath(path: unknown, fallback = '/dashboard'): string {
     if (typeof path !== 'string' || !path) return fallback;
+    if (!isPlainPath(path) || resolvesOffSite(path)) return fallback;
 
-    let current = path;
+    let current = path.split(/[?#]/, 1)[0];
     for (let round = 0; ; round++) {
-        if (!isPlainPath(current)) return fallback;
+        if (!isPlainPath(current) || resolvesOffSite(current)) return fallback;
         let decoded: string;
         try {
             decoded = decodeURIComponent(current);

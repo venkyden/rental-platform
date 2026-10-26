@@ -38,6 +38,10 @@ const hostile: [string, string][] = [
     ['dot relative', './dashboard'],
     ['malformed escape', '/%E0%A4%A'],
     ['empty string', ''],
+    ['dot segment then double slash', '/.//evil.com'],
+    ['parent segment then double slash', '/a/..//evil.com'],
+    ['encoded dot segment', '/%2e//evil.com'],
+    ['double-encoded dot segment', '/%252e//evil.com'],
 ];
 
 const legitimate: string[] = [
@@ -49,6 +53,9 @@ const legitimate: string[] = [
     '/search?q=Saint%20Malo',
     '/search?city=Lyon&month=2026-09#results',
     '/settings/account',
+    '/search?q=100%25',
+    '/search?q=%E2%9C%93&city=Lyon',
+    '/properties/42?ref=a%2Fb',
 ];
 
 test.describe('safeRedirectPath', () => {
