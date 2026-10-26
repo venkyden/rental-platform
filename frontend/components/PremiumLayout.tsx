@@ -15,6 +15,9 @@ interface PremiumLayoutProps {
  * grain, the Navbar, and a centred column. Content slides up a few pixels on
  * arrival but is never hidden by the animation, and motion follows the
  * visitor's reduced-motion setting.
+ *
+ * Top padding clears the fixed Navbar: its pill ends at about 86px on phones
+ * and 100px from lg up (two-line nav labels), so content starts ~26px below.
  */
 export default function PremiumLayout({
     children,
@@ -31,7 +34,7 @@ export default function PremiumLayout({
                         initial={{ y: 8 }}
                         animate={{ y: 0 }}
                         transition={{ duration: 0.35, ease: "easeOut" }}
-                        className={`mx-auto w-full max-w-6xl flex-grow px-4 sm:px-6 lg:px-8 ${withNavbar ? 'pt-24 pb-16' : 'py-12'}`}
+                        className={`mx-auto w-full max-w-6xl flex-grow px-4 sm:px-6 lg:px-8 ${withNavbar ? 'pt-28 pb-16 lg:pt-32' : 'py-12'}`}
                     >
                         {children}
                     </motion.main>
