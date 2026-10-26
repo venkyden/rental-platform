@@ -50,3 +50,24 @@ async def test_deleted_places_stay_hidden(client):
     prop = await make_property(sm, landlord)
     await _set(sm, prop, status="deleted")
     assert await _places(client, landlord) == []
+
+
+async def test_overview_counts_match_the_landlord_home(client):
+    from tests_integration.conftest import make_application
+    from app.models.application import Application
+    sm = client._sessionmaker
+    landlord = await make_user(sm, "landlord")
+    live = await make_property(sm, landlord, status="active")
+    gone = await make_property(sm, landlord, status="active")
+    a = await make_application(sm, await make_user(sm, "tenant"), live)
+    await make_application(sm, await make_user(sm, "tenant"), gone)
+    async with sm() as s:
+        (await s.get(Application, a.id)).status = "reviewing"
+        await s.commit()
+    await _set(sm, gone, status="deleted")
+
+    r = await client.get("/stats/landlord/overview", headers=auth(landlord))
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["total_properties"] == 1
+    assert body["pending_applications"] == 1

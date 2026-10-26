@@ -129,8 +129,10 @@ async def get_landlord_stats(
 
     # 1. Properties count — total (any status) for onboarding, and active-only for the
     # "Properties" KPI, so draft listings aren't counted as if they were live.
+    # Deleted listings are gone for the landlord; NULL status is an old draft.
+    not_deleted = or_(Property.status.is_(None), Property.status != "deleted")
     result_props = await db.execute(
-        select(func.count(Property.id)).where(Property.landlord_id == current_user.id)
+        select(func.count(Property.id)).where(Property.landlord_id == current_user.id, not_deleted)
     )
     total_properties = result_props.scalar_one_or_none() or 0
 
@@ -164,8 +166,11 @@ async def get_landlord_stats(
         select(func.count(Application.id))
         .join(Application.property)
         .where(
+            # Same rule as the landlord home: waiting means pending or under review.
             and_(
-                Property.landlord_id == current_user.id, Application.status == "pending"
+                Property.landlord_id == current_user.id,
+                Application.status.in_(["pending", "reviewing"]),
+                not_deleted,
             )
         )
     )
