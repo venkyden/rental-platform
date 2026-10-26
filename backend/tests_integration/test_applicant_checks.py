@@ -41,6 +41,7 @@ async def test_income_band_from_intl_rail(client):
     tenant = await make_user(sm, "tenant")
     await _set_user(sm, tenant, income_verified=True, income_data={
         "solvency_assurance": "MEDIUM", "solvency_ratio": ">=3.0", "income_currency": "INR",
+        "solvency_reference_rent": 900,  # measured on this listing's rent
     })
     await make_application(sm, tenant, await make_property(sm, landlord, status="active"))
 
@@ -57,6 +58,7 @@ async def test_income_band_from_fr_2ddoc_rail(client):
     tenant = await make_user(sm, "tenant")
     await _set_user(sm, tenant, identity_data={
         "solvency_assurance": "HIGH", "solvency_ratio": ">=2.5", "solvency_source": "fr_2ddoc_avis",
+        "solvency_reference_rent": 900,
     })
     await make_application(sm, tenant, await make_property(sm, landlord, status="active"))
 
@@ -81,7 +83,7 @@ async def test_funds_band_and_guarantor_status(client):
     tenant = await make_user(sm, "tenant")
     await _set_user(
         sm, tenant,
-        income_data={"funds_coverage": {"funds_band": "covers_6m", "funds_source": "sponsor", "assurance": "MEDIUM"}},
+        income_data={"funds_coverage": {"funds_band": "covers_6m", "funds_source": "sponsor", "assurance": "MEDIUM", "reference_rent": 900}},
         guarantor_type="visale", guarantor_status="verified", visale_id="V123456789",
     )
     await make_application(sm, tenant, await make_property(sm, landlord, status="active"))

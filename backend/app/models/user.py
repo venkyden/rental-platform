@@ -102,16 +102,35 @@ class User(Base):
         funds = (self.income_data or {}).get("funds_coverage") or {}
         return bool(self.income_verified) or funds.get("assurance") == "MEDIUM"
 
+    def _income_band_source(self) -> Optional[dict]:
+        for source in (self.income_data or {}, self.identity_data or {}):
+            band = source.get("solvency_ratio")
+            if band in _INCOME_BANDS and source.get("solvency_assurance") not in (None, "UNVERIFIED"):
+                return source
+        return None
+
     @property
     def income_band(self) -> Optional[str]:
         """Checked income-to-rent band for the applicant card. Read from the INTL
         income rail (income_data) or the FR 2D-Doc avis rail (identity_data).
         Only a known band string ever leaves: never an amount or a currency."""
-        for source in (self.income_data or {}, self.identity_data or {}):
-            band = source.get("solvency_ratio")
-            if band in _INCOME_BANDS and source.get("solvency_assurance") not in (None, "UNVERIFIED"):
-                return band
-        return None
+        source = self._income_band_source()
+        return source.get("solvency_ratio") if source else None
+
+    @property
+    def income_band_rent(self) -> Optional[int]:
+        """The monthly rent the income band was measured against (None for bands
+        recorded before it was kept). Never sent as such: it decides whether a
+        landlord may see the band for a given listing."""
+        source = self._income_band_source()
+        rent = source.get("solvency_reference_rent") if source else None
+        return rent if isinstance(rent, int) and rent > 0 else None
+
+    @property
+    def funds_band_rent(self) -> Optional[int]:
+        funds = (self.income_data or {}).get("funds_coverage") or {}
+        rent = funds.get("reference_rent") if self.funds_band else None
+        return rent if isinstance(rent, int) and rent > 0 else None
 
     @property
     def funds_band(self) -> Optional[str]:

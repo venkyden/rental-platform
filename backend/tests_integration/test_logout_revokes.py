@@ -51,3 +51,11 @@ async def test_an_already_revoked_cookie_does_not_bump_again(client, sessionmake
 async def test_logout_without_any_credential_is_harmless(client, sessionmaker_):
     r = await client.post("/auth/logout")
     assert r.status_code == 200
+
+
+async def test_another_site_cannot_log_a_user_out(client, sessionmaker_):
+    user = await make_user(sessionmaker_)
+    r = await client.post("/auth/logout", cookies={"refresh_token": _cookie(user)},
+                          headers={"Origin": "https://evil.example"})
+    assert r.status_code == 200
+    assert await _version(sessionmaker_, user) == 1

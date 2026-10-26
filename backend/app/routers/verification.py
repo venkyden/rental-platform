@@ -1109,6 +1109,9 @@ async def fr_solvency_check(
         **(current_user.identity_data or {}),
         "solvency_assurance": solvency_assurance,
         "solvency_ratio": solvency_ratio,
+        # The rent the band was measured against, so a landlord is only shown
+        # it for a listing at or below that rent.
+        "solvency_reference_rent": int(round(monthly_rent)),
         "solvency_source": "fr_2ddoc_avis",
         "solvency_annee_des_revenus": avis.annee_des_revenus,
         "solvency_recency_flag": recency_flag,
@@ -2550,6 +2553,7 @@ async def upload_intl_solvency_document(
         "upload_date": naive_utcnow().isoformat(),
         "solvency_assurance": solvency_assurance,
         "solvency_ratio": solvency_ratio,
+        "solvency_reference_rent": int(round(monthly_rent)) if monthly_rent and monthly_rent > 0 else None,
         "income_currency": currency,
         "income_period": income_period,
         "income_period_normalised": normalised_period,
@@ -2674,6 +2678,7 @@ async def upload_intl_funds_document(
     new_income = dict(prior)
     new_income["funds_coverage"] = {
         "funds_band": funds_band,
+        "reference_rent": int(round(monthly_rent)) if monthly_rent and monthly_rent > 0 else None,
         "funds_source": funds_source,
         "document_type": document_type,
         "source_strength": source_strength,

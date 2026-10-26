@@ -13,6 +13,8 @@ export interface ApplicantSummary {
     income_band?: string | null;
     funds_band?: string | null;
     funds_from_sponsor?: boolean;
+    /** A band exists but was measured on a lower rent than this listing's. */
+    band_below_listing_rent?: boolean;
     guarantor_type?: string | null;
     guarantor_status?: string | null;
 }
@@ -78,8 +80,12 @@ export function applicantChecks(tenant: ApplicantSummary | null | undefined, t: 
             detail: tenant.funds_from_sponsor ? t('applicants.checks.fundsSponsor', { band }) : band,
         });
     }
-    if (!incomeBand && !fundsBand && (tenant.solvency_verified ?? tenant.income_verified)) {
-        rows.push({ key: 'income', label: t('applicants.checks.incomeNoBand'), detail: t('applicants.checks.incomeNoBandHow') });
+    if (!incomeBand && !fundsBand && (tenant.solvency_verified || tenant.income_verified || tenant.band_below_listing_rent)) {
+        rows.push({
+            key: 'income',
+            label: t('applicants.checks.incomeNoBand'),
+            detail: tenant.band_below_listing_rent ? t('applicants.checks.incomeLowerRent') : t('applicants.checks.incomeNoBandHow'),
+        });
     }
 
     if (tenant.guarantor_status === 'verified') {

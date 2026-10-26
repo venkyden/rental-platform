@@ -14,6 +14,7 @@ from app.models.property import Property
 from app.models.user import User
 from app.models.visits_and_leases import Lease, VisitSlot
 from app.routers.auth import get_current_user
+from app.services.lease_rules import max_deposit, validate_deposit
 
 router = APIRouter(tags=["Visits & Leases"])
 
@@ -84,14 +85,35 @@ async def generate_lease_directly(
     if not property_obj or property_obj.landlord_id != current_user.id:
         raise HTTPException(status_code=403, detail="Not authorized")
 
-    # Get or create tenant (simplified for UI)
+    # The tenant must have applied to this place and been accepted. Anything
+    # else (a stranger, an unknown email) gets the same answer, so this cannot
+    # be used to learn who has an account, nor to tie a stranger to the place.
+    from app.models.application import Application, ApplicationStatus
+
     result = await db.execute(select(User).where(User.email == request.tenant_email))
     tenant = result.scalar_one_or_none()
-
-    if not tenant:
+    accepted = None
+    if tenant:
+        accepted = (
+            await db.execute(
+                select(Application.id).where(
+                    Application.property_id == property_id,
+                    Application.tenant_id == tenant.id,
+                    Application.status == ApplicationStatus.APPROVED,
+                ).limit(1)
+            )
+        ).first()
+    if not tenant or accepted is None:
         raise HTTPException(
-            status_code=404, detail=f"No user found with email {request.tenant_email}"
+            status_code=404, detail="No accepted applicant with that email for this property"
         )
+
+    deposit = request.deposit_amount
+    if deposit is None:
+        deposit = max_deposit(request.lease_type, request.rent_amount)
+    deposit_errors = validate_deposit(request.lease_type, deposit, request.rent_amount)
+    if deposit_errors:
+        raise HTTPException(status_code=422, detail=deposit_errors[0])
 
     # Create dummy lease entry just to satisfy the download endpoint
     lease = Lease(
@@ -100,7 +122,7 @@ async def generate_lease_directly(
         tenant_id=tenant.id,
         start_date=datetime.strptime(request.start_date, "%Y-%m-%d").date(),
         rent_amount=request.rent_amount,
-        deposit_amount=request.deposit_amount or (request.rent_amount * 2),
+        deposit_amount=deposit,
         charges_amount=request.charges_amount or 0,
         lease_type=request.lease_type,
         status="generated",

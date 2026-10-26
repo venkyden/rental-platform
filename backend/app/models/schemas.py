@@ -210,6 +210,9 @@ class TenantSummary(BaseModel):
     income_band: Optional[str] = None
     funds_band: Optional[str] = None
     funds_from_sponsor: bool = False
+    # True when a band exists but was measured against a lower rent than this
+    # listing's: the landlord sees "checked against a lower rent", not the band.
+    band_below_listing_rent: bool = False
     guarantor_type: Optional[str] = None
     guarantor_status: Optional[str] = None
 
