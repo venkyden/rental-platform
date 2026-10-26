@@ -261,7 +261,8 @@ export default function LeaseWizard() {
             toast.success('Bail enregistré avec succès !');
             
             if (response.data?.lease_id) {
-                router.push(`/leases/${response.data.lease_id}`);
+                // Each lease opens on its signing page, as from the lease list.
+                router.push(`/leases/${response.data.lease_id}/sign`);
             } else {
                 router.push('/dashboard');
             }

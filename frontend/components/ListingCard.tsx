@@ -85,7 +85,7 @@ export default function ListingCard({ property, onToggleSave, index = 0 }: Listi
                     {property.ownership_verified && (
                         <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-zinc-900/90 backdrop-blur text-white text-xs font-bold uppercase tracking-wider rounded-full">
                             <ShieldCheck className="w-3 h-3" />
-                            {t('listing.gpsVerified', undefined, 'Photos vérifiées GPS')}
+                            {t('listing.propertyPapersChecked', undefined, 'Property papers checked')}
                         </span>
                     )}
                     {property.dpe_rating && (

@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { Shield, FileText, ChevronLeft, Lock } from 'lucide-react';
+import { Shield, ChevronLeft } from 'lucide-react';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import Navbar from '@/components/Navbar';
 import PremiumLayout from '@/components/PremiumLayout';
@@ -28,18 +28,18 @@ export default function DocumentsPage() {
                         </button>
                         <div className="space-y-2">
                             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900/5 border border-zinc-900/10 text-zinc-900 text-xs font-black uppercase tracking-[0.2em]">
-                                Encrypted Storage
+                                {t('documents.badge', undefined, 'Checked, then deleted')}
                             </div>
                             <h1 className="text-5xl sm:text-7xl font-black tracking-tighter text-zinc-900 uppercase leading-none">
                                 {t('documents.title', undefined, 'Secure Vault')}
                             </h1>
                             <p className="text-xs font-black text-zinc-400 uppercase tracking-[0.4em]">
-                                {t('documents.subtitle', undefined, 'Manage your verified credentials')}
+                                {t('documents.subtitle', undefined, 'What happens to the documents you submit')}
                             </p>
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                    <div className="max-w-2xl">
                         {/* Main Status Card */}
                         <motion.div 
                             initial={{ opacity: 0, x: -20 }}
@@ -52,53 +52,20 @@ export default function DocumentsPage() {
                                 <div className="w-20 h-20 bg-zinc-900/5 rounded-[2rem] flex items-center justify-center shadow-inner">
                                     <Shield className="w-10 h-10 text-zinc-900" />
                                 </div>
-                                <div>
-                                    <h2 className="text-3xl font-black tracking-tighter uppercase">{t('documents.verification', undefined, 'Compliance Status')}</h2>
-                                    <div className="flex items-center gap-2 mt-2">
-                                        <div className="w-2 h-2 rounded-full bg-zinc-900 animate-pulse shadow-[0_0_8px_rgba(0,0,0,0.2)]" />
-                                        <span className="text-xs font-black text-zinc-900 uppercase tracking-widest">Action Required</span>
-                                    </div>
-                                </div>
+                                <h2 className="text-3xl font-black tracking-tighter uppercase">{t('documents.verification', undefined, 'Verification status')}</h2>
                             </div>
 
                             <p className="text-xl text-zinc-500 font-medium leading-relaxed mb-12">
-                                {t('documents.description', undefined, 'Your documents are encrypted and stored securely. Maintain your profile to ensure fast application approvals.')}
+                                {t('documents.description', undefined, 'Identity documents, tax notices and payslips you submit for a check are deleted once the check ends. What Roomivo keeps is the signed result of each check.')}
                             </p>
 
                             <button
-                                onClick={() => router.push('/verify/identity')}
+                                onClick={() => router.push('/verification')}
                                 className="w-full py-6 bg-zinc-900 text-white rounded-[2rem] text-sm font-black uppercase tracking-[0.4em] hover:scale-[1.02] active:scale-95 transition-all shadow-2xl"
                             >
-                                {t('documents.updateButton', undefined, 'Update My Profile')} →
+                                {t('documents.resultsButton', undefined, 'See my check results')} →
                             </button>
                         </motion.div>
-
-                        {/* Document Types Grid */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
-                            {[
-                                { title: 'Identity', icon: Shield, color: 'text-zinc-900', bg: 'bg-zinc-900/5', count: 0 },
-                                { title: 'Income', icon: FileText, color: 'text-zinc-900', bg: 'bg-zinc-900/5', count: 0 },
-                                { title: 'Receipts', icon: Lock, color: 'text-zinc-900', bg: 'bg-zinc-900/5', count: 0 },
-                                { title: 'Guarantor', icon: Shield, color: 'text-zinc-900', bg: 'bg-zinc-900/5', count: 0 }
-                            ].map((doc, idx) => (
-                                <motion.div 
-                                    key={idx}
-                                    initial={{ opacity: 0, y: 20 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ delay: idx * 0.1 }}
-                                    className="glass-card !p-10 rounded-[2.5rem] border-zinc-100 hover:shadow-xl transition-all group"
-                                >
-                                    <div className={`w-14 h-14 ${doc.bg} rounded-2xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform`}>
-                                        <doc.icon className={`w-7 h-7 ${doc.color}`} />
-                                    </div>
-                                    <h3 className="text-xl font-black uppercase tracking-tight mb-2">{doc.title}</h3>
-                                    <div className="flex justify-between items-center">
-                                        <p className="text-xs font-black text-zinc-400 uppercase tracking-widest">{doc.count} Files</p>
-                                        <button className="text-xs font-black text-zinc-900 uppercase tracking-widest hover:translate-x-1 transition-transform">Add +</button>
-                                    </div>
-                                </motion.div>
-                            ))}
-                        </div>
                     </div>
                 </div>
             </PremiumLayout>

@@ -26,10 +26,11 @@ export const translations = {
             propertyFallback: "Property",
         },
         documents: {
-            description: "Your documents are encrypted and stored securely. Keep your profile up to date for faster application approvals.",
-            subtitle: "Your verified documents in one place",
+            badge: "Checked, then deleted",
+            description: "Identity documents, tax notices and payslips you submit for a check are deleted once the check ends. What Roomivo keeps is the signed result of each check.",
+            subtitle: "What happens to the documents you submit",
             title: "My documents",
-            updateButton: "Update my profile",
+            resultsButton: "See my check results",
             verification: "Verification status",
         },
         verification: {
@@ -271,7 +272,7 @@ export const translations = {
             availableFrom: "Available from",
             publishedBy: "Listed by",
             identityVerified: "verified identity",
-            gpsVerified: "GPS-verified photos",
+            propertyPapersChecked: "Property papers checked",
             noPhotos: "Photos coming soon",
             colocationFrom: "From",
             roomsAvailable: "{{available}}/{{total}} rooms available",
@@ -835,9 +836,9 @@ export const translations = {
                 title: "Guarantor Verification",
                 description: "French landlords typically require a rent guarantee. Select the option that matches your situation.",
                 visale: "Visale (Action Logement)",
-                visaleDesc: "Free government guarantee for students and CDI < 1500€/mo.",
-                garantme: "Garantme (Private Guarantee)",
-                garantmeDesc: "Private guarantee with a 3.5% premium, ideal for foreign students and freelancers.",
+                visaleDesc: "A free rent guarantee from Action Logement. Check your eligibility on visale.fr.",
+                garantme: "Garantme (private company)",
+                garantmeDesc: "A paid guarantee from a private company. Upload the certificate if you already have one.",
                 physical: "Physical Guarantor",
                 physicalDesc: "A physical person living in France who will co-sign your lease.",
                 none: "No Guarantor",
@@ -905,13 +906,13 @@ export const translations = {
                         title: "Verify Your Identity",
                         description: "Tenants only share their verified profiles with verified landlords.",
                         benefit1: "Access full tenant profiles and documents",
-                        benefit2: "Get a \"Verified Landlord\" badge on your listings",
+                        benefit2: "Your listings show that your identity was checked",
                         benefit3: "Build trust with prospective tenants",
                         cta: "Verify Now",
                     },
                     property_docs: {
-                        title: "Verify Property Ownership",
-                        description: "Upload proof of ownership to accept applications.",
+                        title: "Check your property papers",
+                        description: "Upload a property document to accept applications. We check that the name on it matches yours: this shows you control the property, not that you own it.",
                         benefit1: "Title deed or property certificate",
                         benefit2: "Required before signing leases",
                         benefit3: "Protects both you and tenants",
@@ -1464,7 +1465,8 @@ export const translations = {
                 rentExceeded: "Exceeds zone limit by {{amount}}€/mo",
                 dpe: "Energy Rating (DPE)",
                 dpeBanWarning: "Class {{rating}} properties banned for lease from {{year}}",
-                dpeCompliant: "All properties energy compliant",
+                noIssues: "No issues in the checks we run",
+                checksRun: "Checked: energy rating (DPE class F or G), rent above the reference rent where one applies, deposit return deadlines and lease end notices. This is not a full legal review.",
                 noticePeriod: "Notice Period (Préavis)",
                 noticeExpiring: "Lease ends in {{days}} days (Notice period active)",
                 noticeFurnished: "1 month notice (Furnished)",
@@ -1528,13 +1530,13 @@ export const translations = {
                         employment: "Employment Verification",
                         income: "Income Verification",
                         guarantor: "Guarantor Verification",
-                        property: "Ownership Verification"
+                        property: "Property papers check"
                     },
                     identityTitle: "Identity Verification",
                     propertyTitle: "Property papers",
                     resourceTitle: "Resource Verification",
                     identityDesc: "Capture live photos of your government-issued ID.",
-                    propertyDesc: "Send the property tax notice for this listing. We check that your name matches it.",
+                    propertyDesc: "Upload a document for this property, such as the property tax notice. We check that the name on it matches yours; this does not prove ownership.",
                     resourceDesc: "Upload your professional or financial documents.",
                     success: {
                         identity: "Identity Verified!",
@@ -2007,8 +2009,16 @@ export const translations = {
                 description: "Understanding the application, guarantors, and lease."
             },
             landlord: {
-                title: "Pricing Guide (Landlord)",
-                description: "Market trends and rent estimation."
+                title: "Landlord's Guide",
+                description: "What Roomivo helps you do, step by step.",
+                steps: {
+                    film: { title: "1. Film the home", body: "Scan the QR code from your listing with your phone and take photos and one video, room by room. Each photo records where it was taken." },
+                    energy: { title: "2. Energy rating (DPE)", body: "Enter the class from your energy diagnostic. Roomivo flags a home rated G: since 1 January 2025 it cannot be let under a new lease." },
+                    deposit: { title: "3. Deposit limit", body: "The law caps the deposit on the rent excluding charges: one month for an unfurnished home, two months for a furnished one, none for a bail mobilité. The listing form applies this cap." },
+                    applicants: { title: "4. Checked applicants", body: "Applicants can check their identity and income on Roomivo. With each application you see the result of each check and its level of confidence." },
+                    lease: { title: "5. Lease from the official model", body: "Generate the lease from the official model (Décret n° 2015-587) with its mandatory annexes. Roomivo does not write custom clauses." },
+                    esign: { title: "6. Electronic signature", body: "You and the tenant sign the lease online. Once both have signed, each of you can download the proof of signature." }
+                }
             }
         },
         properties: {
@@ -2123,8 +2133,8 @@ export const translations = {
                         naturalRisksLabel: "Natural and Technological Risks (ERP)",
                         naturalRisksDesc: "I self-certify that the Natural & Technological Risks (ERP) report will be provided to the tenant.",
                         rentControlWarning: "Warning: The monthly base rent per sqm (€{{rentPerSqm}}/m²) exceeds the maximum majorated reference rent (€{{maxRentPerSqm}}/m²). A rent supplement is required.",
-                        depositWarningUnfurnished: "Warning: The security deposit cannot exceed 1 month's rent for unfurnished properties.",
-                        depositWarningFurnished: "Warning: The security deposit cannot exceed 2 months' rent for furnished properties.",
+                        depositWarningUnfurnished: "Warning: the security deposit cannot exceed 1 month of rent excluding charges for an unfurnished home.",
+                        depositWarningFurnished: "Warning: the security deposit cannot exceed 2 months of rent excluding charges for a furnished home.",
                         decencyWarning: "Warning: The habitable surface is below the legal decency standard of 9m² per occupant."
                     },
                     narrative: {
@@ -2157,7 +2167,7 @@ export const translations = {
                         synchronizing: "Publishing...",
                         mediaRequired: "Photos or videos are required before publishing — at least one per room.",
                         scanPrompt: "Scan the QR code with your phone to capture photos and videos",
-                        gpsTrust: "Photos captured with your phone through this QR code are GPS-verified on site. GPS-verified listings display a trust badge and get more applications.",
+                        gpsTrust: "Photos taken with your phone through this QR code record where they were taken. A photo taken at the address shows a location mark on the listing.",
                         published: "Your listing is now live.",
                         publishFailed: "Publishing failed. Please try again.",
                         return: "Back to dashboard"
@@ -2512,7 +2522,8 @@ export const translations = {
                 deleteConfirm: "Delete this property? This cannot be undone.",
                 portfolio: "Property management",
             },
-            locationTitle: "Verified location",
+            locationTitle: "Location",
+            videoDownloadHint: "Filmed by the owner",
             criteria: {
                 title: "Landlord criteria",
                 whatLandlordRequires: "What this landlord requires",
@@ -2657,7 +2668,9 @@ export const translations = {
                     cafEligibleDesc: "This property is eligible for housing assistance (APL/CAF).",
                     typeLabel: "Rent Type",
                     chargesPlaceholder: "ex: 100",
-                    depositLimit: "Max 1 month rent (Unfurnished) or 2 months (Furnished)",
+                    depositLimit: "Maximum: 1 month of rent excluding charges (unfurnished) or 2 months (furnished). No deposit for a bail mobilité.",
+                    preset1mHC: "1 month excluding charges (€{{amount}})",
+                    preset2mHC: "2 months excluding charges (€{{amount}})",
                     depositWarning: "French law limits security deposit based on furnishing status.",
                     guarantor: {
                         title: "Guarantor Information",
@@ -2737,7 +2750,7 @@ export const translations = {
                 message: "Message Landlord"
             },
             status: {
-                verified: "Verified",
+                verified: "Property papers checked",
                 published: "Published",
                 draft: "Draft",
                 available: "Available From",
@@ -2867,7 +2880,7 @@ export const translations = {
                 ccDesc: "Charges Included",
                 ccFull: "Rent CC",
                 chargesPlaceholder: "ex: 100",
-                depositLimit: "Max 1 month rent (Unfurnished) or 2 months (Furnished)",
+                depositLimit: "Maximum: 1 month of rent excluding charges (unfurnished) or 2 months (furnished). No deposit for a bail mobilité.",
                 depositWarning: "French law limits security deposits based on furnishing status.",
                 guarantor: {
                     elanNotice: "ELAN Law compliant",
@@ -3334,7 +3347,7 @@ export const translations = {
             discovery: "Marketplace Discovery",
             subtitle: "Find your next home",
             welcome_user: "Your Next Home, {{name}}",
-            resultsCount: "Explore {{count}} curated listings tailored to your preferences.",
+            resultsCount: "{{count}} listings found.",
             smart: {
                 bedrooms: "Bedrooms: {{count}}+",
                 bathrooms: "Bathrooms: {{count}}+",
@@ -3362,7 +3375,7 @@ export const translations = {
                 caf: "CAF Eligible",
                 searchButton: "Search",
                 resetExploration: "Reset Exploration",
-                setupMatchProfile: "Setup Match Profile",
+                clearAll: "Clear filters",
                 highMatch: "High Match",
                 verified: "Verified",
                 allTypes: "All Types",
@@ -3376,19 +3389,19 @@ export const translations = {
             status: {
                 loading: "Initializing Discovery...",
                 error: "Impossible to load listings.",
-                noResults: "Market Vacant",
-                noResultsDesc: "Try expanding your search parameters to discover hidden gems."
+                noResults: "No listings found",
+                noResultsDesc: "No listing fits these filters. Change or clear them to see more."
             }
         },
         legal: {
             terms: {
                 title: 'Terms of Use',
                 subtitle: 'Conditions Générales d\'Utilisation (CGU)',
-                description: 'By using Roomivo, you agree to these terms governing our automated trust ecosystem.',
+                description: 'By using Roomivo, you agree to these terms.',
                 sections: {
                     service: {
                         title: '1. Service Description',
-                        content: 'Roomivo is a high-fidelity technology platform for secure rental transactions. We provide digital infrastructure for identity verification and financial assessment. We are not a real estate agency.'
+                        content: 'Roomivo is a technology platform where landlords publish listings and tenants apply. It provides tools to check identity and income documents, generate a lease from the official model and sign it electronically. Roomivo is not a real estate agency and does not act on behalf of either party.'
                     },
                     obligations: {
                         title: '2. User Obligations',
@@ -3396,7 +3409,7 @@ export const translations = {
                     },
                     fraud: {
                         title: '3. Fraud Prevention',
-                        content: 'Our AI systems actively monitor for discrepancies. Manipulation of the Trust Score is prohibited and may be reported to legal authorities.'
+                        content: 'Identity and income checks are automated: a program reads the document you submit and gives a result with its level of confidence. Submitting a forged document, or one that belongs to someone else, is prohibited; the account is closed and the facts may be reported to the authorities.'
                     },
                     listings: {
                         title: '4. Listings and Owners\' Statements',
@@ -3829,11 +3842,11 @@ export const translations = {
                 terms: {
                     title: 'Terms of Use',
                     subtitle: 'Conditions Générales d\'Utilisation (CGU)',
-                    description: 'By using Roomivo, you agree to these terms governing our automated trust ecosystem.',
+                    description: 'By using Roomivo, you agree to these terms.',
                     sections: {
                         service: {
                             title: '1. Service Description',
-                            content: 'Roomivo is a high-fidelity technology platform for secure rental transactions. We provide digital infrastructure for identity verification and financial assessment. We are not a real estate agency.'
+                            content: 'Roomivo is a technology platform where landlords publish listings and tenants apply. It provides tools to check identity and income documents, generate a lease from the official model and sign it electronically. Roomivo is not a real estate agency and does not act on behalf of either party.'
                         },
                         obligations: {
                             title: '2. User Obligations',
@@ -3841,7 +3854,7 @@ export const translations = {
                         },
                         fraud: {
                             title: '3. Fraud Prevention',
-                            content: 'Our AI systems actively monitor for discrepancies. Manipulation of the Trust Score is prohibited and may be reported to legal authorities.'
+                            content: 'Identity and income checks are automated: a program reads the document you submit and gives a result with its level of confidence. Submitting a forged document, or one that belongs to someone else, is prohibited; the account is closed and the facts may be reported to the authorities.'
                         },
                         liability: {
                             title: '4. Limitation of Liability',
@@ -3888,10 +3901,11 @@ export const translations = {
     },
     fr: {
         documents: {
-            description: "Vos documents sont chiffrés et stockés en toute sécurité. Gardez votre profil à jour pour des candidatures validées plus vite.",
-            subtitle: "Vos documents vérifiés au même endroit",
+            badge: "Vérifiés, puis supprimés",
+            description: "Les pièces d'identité, avis d'imposition et bulletins de paie que vous déposez pour une vérification sont supprimés à la fin de celle-ci. Roomivo conserve uniquement le résultat signé de chaque vérification.",
+            subtitle: "Ce que deviennent les documents que vous déposez",
             title: "Mes documents",
-            updateButton: "Mettre à jour mon profil",
+            resultsButton: "Voir les résultats de mes vérifications",
             verification: "Statut de vérification",
         },
         verification: {
@@ -4342,7 +4356,7 @@ export const translations = {
             availableFrom: "Disponible à partir du",
             publishedBy: "Publié par",
             identityVerified: "identité vérifiée",
-            gpsVerified: "Photos vérifiées GPS",
+            propertyPapersChecked: "Papiers du bien vérifiés",
             noPhotos: "Photos en cours d'ajout",
             colocationFrom: "À partir de",
             roomsAvailable: "{{available}}/{{total}} chambres disponibles",
@@ -4720,9 +4734,9 @@ export const translations = {
                 title: "Garant & Cautionnement",
                 description: "Les bailleurs en France exigent généralement une garantie. Sélectionnez l'option qui correspond à votre situation.",
                 visale: "Garantie Visale (Action Logement)",
-                visaleDesc: "Garantie d'État gratuite pour les étudiants et CDI de moins de 1500 €/mois.",
-                garantme: "Garantme (Garant Privé)",
-                garantmeDesc: "Garant privé avec frais de 3,5 %, idéal pour les étudiants étrangers et freelances.",
+                visaleDesc: "Une garantie de loyer gratuite d'Action Logement. Vérifiez votre éligibilité sur visale.fr.",
+                garantme: "Garantme (société privée)",
+                garantmeDesc: "Une garantie payante proposée par une société privée. Déposez le certificat si vous en avez déjà un.",
                 physical: "Garant Physique (Particulier)",
                 physicalDesc: "Une personne physique résidant en France qui co-signera votre bail.",
                 none: "Sans Garant",
@@ -4790,13 +4804,13 @@ export const translations = {
                         title: "Vérifiez votre identité",
                         description: "Les locataires ne partagent leur profil vérifié qu'avec des propriétaires vérifiés.",
                         benefit1: "Accédez aux profils complets et documents des locataires",
-                        benefit2: "Obtenez un badge \"Propriétaire Vérifié\" sur vos annonces",
+                        benefit2: "Vos annonces indiquent que votre identité a été vérifiée",
                         benefit3: "Établissez la confiance avec les futurs locataires",
                         cta: "Vérifier maintenant",
                     },
                     property_docs: {
-                        title: "Vérifiez la propriété",
-                        description: "Téléchargez une preuve de propriété pour accepter des candidatures.",
+                        title: "Faites vérifier les papiers du bien",
+                        description: "Déposez un document du bien pour accepter des candidatures. Nous vérifions que le nom qui y figure correspond au vôtre : cela montre que vous avez la maîtrise du bien, pas que vous en êtes propriétaire.",
                         benefit1: "Titre de propriété ou certificat de propriété",
                         benefit2: "Obligatoire avant la signature du bail",
                         benefit3: "Protège à la fois vous et vos locataires",
@@ -5328,7 +5342,8 @@ export const translations = {
                 rentExceeded: "Dépasse la limite de la zone de {{amount}}€/mois",
                 dpe: "Diagnostic Performance (DPE)",
                 dpeBanWarning: "Les biens de classe {{rating}} seront interdits à la location en {{year}}",
-                dpeCompliant: "Tous les biens sont énergétiquement conformes",
+                noIssues: "Aucun problème dans les contrôles que nous effectuons",
+                checksRun: "Contrôlés : classe énergétique (DPE F ou G), loyer au-dessus du loyer de référence lorsqu'il s'applique, délais de restitution du dépôt de garantie et préavis de fin de bail. Ce n'est pas un audit juridique complet.",
                 noticePeriod: "Délai de Préavis",
                 noticeExpiring: "Le bail se termine dans {{days}} jours (Préavis en cours)",
                 noticeFurnished: "Préavis de 1 mois (Meublé)",
@@ -5392,13 +5407,13 @@ export const translations = {
                         employment: "Vérification d'Emploi",
                         income: "Vérification de Revenus",
                         guarantor: "Vérification de Garant",
-                        property: "Vérification de Propriété"
+                        property: "Vérification des papiers du bien"
                     },
                     identityTitle: "Vérification d'Identité",
                     propertyTitle: "Papiers du bien",
                     resourceTitle: "Vérification des Ressources",
                     identityDesc: "Capturez des photos en direct de votre pièce d'identité officielle.",
-                    propertyDesc: "Envoyez l'avis de taxe foncière de cette annonce. Nous vérifions que votre nom y figure.",
+                    propertyDesc: "Déposez un document de ce bien, comme l'avis de taxe foncière. Nous vérifions que le nom qui y figure correspond au vôtre ; cela ne prouve pas la propriété.",
                     resourceDesc: "Téléchargez vos documents professionnels ou financiers.",
                     success: {
                         identity: "Identité Vérifiée !",
@@ -5888,8 +5903,16 @@ export const translations = {
                 description: "Comprendre le dossier, les garants et le bail."
             },
             landlord: {
-                title: "Guide des Prix (Propriétaire)",
-                description: "Tendances du marché et estimation du loyer."
+                title: "Guide du Propriétaire",
+                description: "Ce que Roomivo vous aide à faire, étape par étape.",
+                steps: {
+                    film: { title: "1. Filmer le logement", body: "Scannez le QR code de votre annonce avec votre téléphone et prenez des photos et une vidéo, pièce par pièce. Chaque photo enregistre l'endroit où elle a été prise." },
+                    energy: { title: "2. Classe énergétique (DPE)", body: "Indiquez la classe de votre diagnostic de performance énergétique. Roomivo signale un logement classé G : depuis le 1er janvier 2025, il ne peut plus être loué par un nouveau bail." },
+                    deposit: { title: "3. Plafond du dépôt de garantie", body: "La loi plafonne le dépôt de garantie sur le loyer hors charges : un mois pour un logement vide, deux mois pour un meublé, aucun pour un bail mobilité. Le formulaire de l'annonce applique ce plafond." },
+                    applicants: { title: "4. Candidats vérifiés", body: "Les candidats peuvent vérifier leur identité et leurs revenus sur Roomivo. Avec chaque candidature, vous voyez le résultat de chaque vérification et son niveau de confiance." },
+                    lease: { title: "5. Bail selon le modèle officiel", body: "Générez le bail à partir du modèle officiel (décret n° 2015-587) avec ses annexes obligatoires. Roomivo ne rédige aucune clause sur mesure." },
+                    esign: { title: "6. Signature électronique", body: "Vous et le locataire signez le bail en ligne. Une fois les deux signatures faites, chacun peut télécharger la preuve de signature." }
+                }
             }
         },
         properties: {
@@ -6004,8 +6027,8 @@ export const translations = {
                         naturalRisksLabel: "État des risques et pollutions (ERP)",
                         naturalRisksDesc: "Je certifie sur l'honneur que l'état des risques et pollutions (ERP) sera fourni au locataire.",
                         rentControlWarning: "Attention : Le loyer de base par m² (€{{rentPerSqm}}/m²) dépasse le loyer de référence majoré (€{{maxRentPerSqm}}/m²). Un complément de loyer est obligatoire.",
-                        depositWarningUnfurnished: "Attention : Le dépôt de garantie ne peut pas dépasser 1 mois de loyer pour les logements non meublés.",
-                        depositWarningFurnished: "Attention : Le dépôt de garantie ne peut pas dépasser 2 mois de loyer pour les logements meublés.",
+                        depositWarningUnfurnished: "Attention : le dépôt de garantie ne peut pas dépasser 1 mois de loyer hors charges pour un logement vide.",
+                        depositWarningFurnished: "Attention : le dépôt de garantie ne peut pas dépasser 2 mois de loyer hors charges pour un logement meublé.",
                         decencyWarning: "Attention : La surface habitable est inférieure au critère de décence légal de 9m² par occupant."
                     },
                     narrative: {
@@ -6038,7 +6061,7 @@ export const translations = {
                         synchronizing: "Publication...",
                         mediaRequired: "Des photos ou vidéos sont requises avant publication — au moins une par pièce.",
                         scanPrompt: "Scannez le QR code avec votre téléphone pour capturer photos et vidéos",
-                        gpsTrust: "Les photos prises avec votre téléphone via ce QR code sont vérifiées par GPS sur place. Les annonces vérifiées GPS affichent un badge de confiance et reçoivent plus de candidatures.",
+                        gpsTrust: "Les photos prises avec votre téléphone via ce QR code enregistrent l'endroit où elles ont été prises. Une photo prise à l'adresse affiche une marque de localisation sur l'annonce.",
                         published: "Votre annonce est en ligne.",
                         publishFailed: "La publication a échoué. Veuillez réessayer.",
                         return: "Retour au tableau de bord"
@@ -6499,7 +6522,9 @@ export const translations = {
                     hcDesc: "Hors charges",
                     typeLabel: "Type de loyer",
                     chargesPlaceholder: "ex : 100",
-                    depositLimit: "Maximum 1 mois de loyer (vide) ou 2 mois (meublé)",
+                    depositLimit: "Maximum : 1 mois de loyer hors charges (vide) ou 2 mois (meublé). Aucun dépôt pour un bail mobilité.",
+                    preset1mHC: "1 mois hors charges ({{amount}} €)",
+                    preset2mHC: "2 mois hors charges ({{amount}} €)",
                     depositWarning: "La loi française plafonne le dépôt de garantie selon que le logement est loué vide ou meublé.",
                     flexibleDuration: "Flexible / indéterminée",
                     guarantor: {
@@ -6589,7 +6614,7 @@ export const translations = {
                 message: "Contacter le Propriétaire"
             },
             status: {
-                verified: "Vérifié",
+                verified: "Papiers du bien vérifiés",
                 published: "Publié",
                 draft: "Brouillon",
                 available: "Disponible à partir du",
@@ -6718,7 +6743,7 @@ export const translations = {
                 ccDesc: "Charges Comprises",
                 ccFull: "Loyer CC",
                 chargesPlaceholder: "ex: 100",
-                depositLimit: "Max 1 mois de loyer (Non-meublé) ou 2 mois (Meublé)",
+                depositLimit: "Maximum : 1 mois de loyer hors charges (vide) ou 2 mois (meublé). Aucun dépôt pour un bail mobilité.",
                 depositWarning: "La loi française limite le dépôt de garantie selon l'ameublement.",
                 guarantor: {
                     elanNotice: "Conforme à la Loi ELAN",
@@ -6744,7 +6769,8 @@ export const translations = {
             guarantorReq: "Garant requis",
             noGuarantor: "Sans garant",
             loginToView: "Connectez-vous pour voir les détails",
-            locationTitle: "Localisation Vérifiée",
+            locationTitle: "Emplacement",
+            videoDownloadHint: "Filmée par le propriétaire",
             criteria: {
                 title: "Critères du bailleur",
                 whatLandlordRequires: "Ce que demande le bailleur",
@@ -7238,7 +7264,7 @@ export const translations = {
             discovery: "Découverte du Marché",
             subtitle: "Trouvez votre futur chez-vous",
             welcome_user: "Votre futur chez-vous, {{name}}",
-            resultsCount: "Explorez {{count}} annonces sélectionnées selon vos préférences.",
+            resultsCount: "{{count}} annonces trouvées.",
             smart: {
                 bedrooms: "Chambres : {{count}}+",
                 bathrooms: "Salles de bain : {{count}}+",
@@ -7266,7 +7292,7 @@ export const translations = {
                 caf: "Éligible CAF",
                 searchButton: "Rechercher",
                 resetExploration: "Réinitialiser l'exploration",
-                setupMatchProfile: "Configurer le profil",
+                clearAll: "Effacer les filtres",
                 highMatch: "Compatibilité Élevée",
                 verified: "Vérifié",
                 allTypes: "Tous les types",
@@ -7280,8 +7306,8 @@ export const translations = {
             status: {
                 loading: "Initialisation de la découverte...",
                 error: "Impossible de charger les annonces.",
-                noResults: "Marché Vacant",
-                noResultsDesc: "Essayez d'élargir vos paramètres de recherche pour découvrir des pépites."
+                noResults: "Aucune annonce trouvée",
+                noResultsDesc: "Aucune annonce ne correspond à ces filtres. Modifiez-les ou effacez-les pour en voir davantage."
             },
             detail: {
                 matrix: {
@@ -7296,11 +7322,11 @@ export const translations = {
             terms: {
                 title: 'Conditions d\'Utilisation',
                 subtitle: 'Conditions Générales d\'Utilisation (CGU)',
-                description: 'En utilisant Roomivo, vous acceptez ces conditions régissant notre écosystème de confiance automatisé.',
+                description: 'En utilisant Roomivo, vous acceptez ces conditions.',
                 sections: {
                     service: {
                         title: '1. Description du Service',
-                        content: 'Roomivo est une plateforme technologique pour les transactions locatives sécurisées. Nous fournissons l\'infrastructure numérique pour la vérification d\'identité et l\'évaluation financière. Nous ne sommes pas une agence immobilière.'
+                        content: 'Roomivo est une plateforme technologique sur laquelle les propriétaires publient des annonces et les locataires candidatent. Elle fournit des outils pour vérifier des documents d\'identité et de revenus, générer un bail à partir du modèle officiel et le signer électroniquement. Roomivo n\'est pas une agence immobilière et n\'agit pour le compte d\'aucune des parties.'
                     },
                     obligations: {
                         title: '2. Obligations de l\'Utilisateur',
@@ -7308,7 +7334,7 @@ export const translations = {
                     },
                     fraud: {
                         title: '3. Prévention de la Fraude',
-                        content: 'Nos systèmes d\'IA surveillent activement les anomalies. La manipulation du Trust Score est interdite et peut être signalée aux autorités légales.'
+                        content: 'Les vérifications d\'identité et de revenus sont automatisées : un programme lit le document que vous déposez et donne un résultat avec son niveau de confiance. Il est interdit de déposer un document falsifié ou appartenant à une autre personne ; le compte est alors fermé et les faits peuvent être signalés aux autorités.'
                     },
                     listings: {
                         title: '4. Annonces et déclarations des propriétaires',
@@ -7741,11 +7767,11 @@ export const translations = {
                 terms: {
                     title: 'Conditions d\'Utilisation',
                     subtitle: 'Conditions Générales d\'Utilisation (CGU)',
-                    description: 'En utilisant Roomivo, vous acceptez ces conditions régissant notre écosystème de confiance automatisé.',
+                    description: 'En utilisant Roomivo, vous acceptez ces conditions.',
                     sections: {
                         service: {
                             title: '1. Description du Service',
-                            content: 'Roomivo est une plateforme technologique pour les transactions locatives sécurisées. Nous fournissons l\'infrastructure numérique pour la vérification d\'identité et l\'évaluation financière. Nous ne sommes pas une agence immobilière.'
+                            content: 'Roomivo est une plateforme technologique sur laquelle les propriétaires publient des annonces et les locataires candidatent. Elle fournit des outils pour vérifier des documents d\'identité et de revenus, générer un bail à partir du modèle officiel et le signer électroniquement. Roomivo n\'est pas une agence immobilière et n\'agit pour le compte d\'aucune des parties.'
                         },
                         obligations: {
                             title: '2. Obligations de l\'Utilisateur',
@@ -7753,7 +7779,7 @@ export const translations = {
                         },
                         fraud: {
                             title: '3. Prévention de la Fraude',
-                            content: 'Nos systèmes d\'IA surveillent activement les anomalies. La manipulation du Trust Score est interdite et peut être signalée aux autorités légales.'
+                            content: 'Les vérifications d\'identité et de revenus sont automatisées : un programme lit le document que vous déposez et donne un résultat avec son niveau de confiance. Il est interdit de déposer un document falsifié ou appartenant à une autre personne ; le compte est alors fermé et les faits peuvent être signalés aux autorités.'
                         },
                         liability: {
                             title: '4. Limitation de Responsabilité',

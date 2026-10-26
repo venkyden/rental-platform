@@ -441,7 +441,7 @@ export default function GuarantorVerifyPage() {
                                                         </div>
                                                         <div>
                                                             <h3 className="font-bold text-zinc-900 text-base">{t('verify.guarantor.garantme', undefined, 'Garantme (Private Guarantee)')}</h3>
-                                                            <p className="text-sm text-zinc-500 font-medium leading-normal mt-1">{t('verify.guarantor.garantmeDesc', undefined, 'Private guarantee with a 3.5% premium.')}</p>
+                                                            <p className="text-sm text-zinc-500 font-medium leading-normal mt-1">{t('verify.guarantor.garantmeDesc', undefined, 'A paid guarantee from a private company. Upload the certificate if you already have one.')}</p>
                                                         </div>
                                                     </div>
                                                     <span className="text-zinc-900 font-bold text-xs uppercase tracking-widest shrink-0 transition-transform group-hover:translate-x-1">&rarr;</span>

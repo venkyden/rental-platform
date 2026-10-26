@@ -75,6 +75,22 @@ function SearchContent() {
     const [orderDir, setOrderDir] = useState<string>('desc');
     const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
     const [savedOnly, setSavedOnly] = useState(false);
+
+    const resetFilters = () => {
+        setLocation('');
+        setPriceRange(3000);
+        setPropertyType('');
+        setFurnishedMode('');
+        setTypology('');
+        setCafOnly(false);
+        setColocation(false);
+        setSavedOnly(false);
+        setMinBedrooms(null);
+        setMinBathrooms(null);
+        setAmenities([]);
+        setMoveIn(null);
+        setStayMonths(null);
+    };
     const ITEMS_PER_PAGE = 12;
 
     useEffect(() => {
@@ -250,7 +266,7 @@ function SearchContent() {
                                 transition={{ delay: 0.3 }}
                                 className="text-base sm:text-lg lg:text-xl text-zinc-500 font-medium max-w-sm ml-auto leading-relaxed"
                             >
-                                {t('search.resultsCount', { count: properties.length }, `Explore ${properties.length} curated listings tailored to your preferences.`)}
+                                {t('search.resultsCount', { count: properties.length }, `${properties.length} listings found.`)}
                             </motion.p>
                         </div>
                     </div>
@@ -373,21 +389,7 @@ function SearchContent() {
 
                         <div className="flex bg-zinc-100 p-1 rounded-2xl ml-auto">
                             <button 
-                                onClick={() => { 
-                                    setLocation('');
-                                    setPriceRange(3000);
-                                    setPropertyType('');
-                                    setFurnishedMode('');
-                                    setTypology('');
-                                    setCafOnly(false);
-                                    setColocation(false);
-                                    setSavedOnly(false);
-                                    setMinBedrooms(null);
-                                    setMinBathrooms(null);
-                                    setAmenities([]);
-                                    setMoveIn(null);
-                                    setStayMonths(null);
-                                }}
+                                onClick={resetFilters}
                                 className="px-5 py-3 rounded-xl text-zinc-400 hover:text-zinc-900 hover:bg-zinc-200/50 transition-all flex items-center gap-2 group"
                             >
                                 <X className="w-3.5 h-3.5" />
@@ -449,21 +451,17 @@ function SearchContent() {
                             <div className="w-32 h-32 bg-zinc-50 rounded-full flex items-center justify-center mx-auto mb-12 shadow-inner">
                                 <Sparkles className="w-12 h-12 text-zinc-300" />
                             </div>
-                            <h3 className="text-4xl font-black mb-6 uppercase tracking-tighter">{t('search.status.noResults', undefined, 'Market Vacant')}</h3>
+                            <h3 className="text-4xl font-black mb-6 uppercase tracking-tighter">{t('search.status.noResults', undefined, 'No listings found')}</h3>
                             <p className="text-xl text-zinc-500 font-medium max-w-sm mx-auto leading-relaxed mb-12">
-                                {user 
-                                    ? "No properties match your profile exactly. Try adjusting your preferences to find the perfect fit." 
-                                    : t('search.status.noResultsDesc', undefined, 'Try expanding your search parameters to discover hidden gems.')}
+                                {t('search.status.noResultsDesc', undefined, 'No listing fits these filters. Change or clear them to see more.')}
                             </p>
                             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                                {!user && (
-                                    <button 
-                                        onClick={() => router.push('/onboarding')}
-                                        className="px-16 py-6 bg-zinc-900 text-white text-xs font-black uppercase tracking-[0.4em] rounded-[2rem] shadow-2xl hover:scale-105 active:scale-95 transition-all"
-                                    >
-                                        {t('search.filters.setupMatchProfile', undefined, 'Setup Match Profile')}
-                                    </button>
-                                )}
+                                <button
+                                    onClick={resetFilters}
+                                    className="px-16 py-6 bg-zinc-900 text-white text-xs font-black uppercase tracking-[0.4em] rounded-[2rem] shadow-2xl hover:scale-105 active:scale-95 transition-all"
+                                >
+                                    {t('search.filters.clearAll', undefined, 'Clear filters')}
+                                </button>
                             </div>
                         </motion.div>
                     ) : (

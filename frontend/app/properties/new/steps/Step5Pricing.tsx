@@ -1,6 +1,7 @@
 
 import { motion } from 'framer-motion';
 import { PropertyFormData, TFn } from './types';
+import { maxDeposit as depositCap, rentExcludingCharges } from '@/lib/deposit';
 
 interface Props {
     formData: PropertyFormData;
@@ -14,8 +15,9 @@ export default function Step5Pricing({ formData, updateFormData, t, showRentCont
     const baseRent = formData.monthly_rent || 0;
     const chargesAmount = formData.charges || 0;
     const totalRent = formData.charges_included ? baseRent : baseRent + chargesAmount;
-    const maxDepositMonths = formData.furnished ? 2 : 1;
-    const maxDeposit = Math.max(baseRent, totalRent) * maxDepositMonths;
+    // The legal cap is on rent excluding charges (loi 89-462 art. 22 / 25-6).
+    const rentHC = rentExcludingCharges(formData);
+    const maxDeposit = depositCap(formData);
 
     return (
         <div className="space-y-12">
@@ -35,7 +37,7 @@ export default function Step5Pricing({ formData, updateFormData, t, showRentCont
                         <p className="text-xs font-bold text-zinc-400 uppercase tracking-wider">
                             {t('property.create.pricing.baseRentHC', undefined, 'Loyer Hors Charges')}
                         </p>
-                        <p className="text-3xl font-black tracking-tight text-white">€{baseRent}</p>
+                        <p className="text-3xl font-black tracking-tight text-white">€{rentHC}</p>
                     </div>
 
                     <div className="space-y-1">
@@ -57,7 +59,7 @@ export default function Step5Pricing({ formData, updateFormData, t, showRentCont
             </div>
 
             {/* Monthly rent */}
-            <div className="grid grid-cols-2 gap-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
                 <div className="space-y-6">
                     <label className="text-xs font-black uppercase tracking-[0.4em] text-zinc-400">
                         {t('properties.new.steps.pricing.monthlyRent')} (HC)
@@ -93,7 +95,7 @@ export default function Step5Pricing({ formData, updateFormData, t, showRentCont
             </div>
 
             {/* Charges + deposit */}
-            <div className="grid grid-cols-2 gap-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
                 <div className="space-y-4">
                     <label className="text-xs font-black uppercase tracking-[0.2em] text-zinc-400">
                         {t('property.create.pricing.charges', undefined, 'Monthly Charges')}
@@ -129,33 +131,24 @@ export default function Step5Pricing({ formData, updateFormData, t, showRentCont
                     <div className="flex flex-wrap gap-2 pt-1">
                         <button
                             type="button"
-                            onClick={() => updateFormData({ deposit: totalRent })}
+                            onClick={() => updateFormData({ deposit: rentHC })}
                             className="px-3 py-1.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-900 text-xs font-bold rounded-lg transition-all"
                         >
-                            {t('property.create.pricing.preset1mTotal', undefined, `1 mois CC (${totalRent}€)`)}
+                            {t('property.create.pricing.preset1mHC', { amount: rentHC }, `1 month excluding charges (€${rentHC})`)}
                         </button>
-                        {baseRent !== totalRent && (
-                            <button
-                                type="button"
-                                onClick={() => updateFormData({ deposit: baseRent })}
-                                className="px-3 py-1.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-900 text-xs font-bold rounded-lg transition-all"
-                            >
-                                {t('property.create.pricing.preset1mBase', undefined, `1 mois HC (${baseRent}€)`)}
-                            </button>
-                        )}
                         {formData.furnished && (
                             <button
                                 type="button"
-                                onClick={() => updateFormData({ deposit: totalRent * 2 })}
+                                onClick={() => updateFormData({ deposit: rentHC * 2 })}
                                 className="px-3 py-1.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-900 text-xs font-bold rounded-lg transition-all"
                             >
-                                {t('property.create.pricing.preset2mTotal', undefined, `2 mois CC (${totalRent * 2}€)`)}
+                                {t('property.create.pricing.preset2mHC', { amount: rentHC * 2 }, `2 months excluding charges (€${rentHC * 2})`)}
                             </button>
                         )}
                     </div>
 
                     <p className="text-xs text-zinc-400 font-medium">
-                        {t('property.create.pricing.depositLimit', undefined, 'Max 1 month rent (Unfurnished) or 2 months (Furnished)')}
+                        {t('property.create.pricing.depositLimit', undefined, 'Maximum: 1 month of rent excluding charges (unfurnished) or 2 months (furnished). No deposit for a bail mobilité.')}
                     </p>
                     {formData.deposit !== undefined &&
                         baseRent > 0 &&
@@ -170,7 +163,7 @@ export default function Step5Pricing({ formData, updateFormData, t, showRentCont
             </div>
 
             {/* Charges-included / CAF */}
-            <div className="grid grid-cols-2 gap-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
                 <button
                     type="button"
                     onClick={() => updateFormData({ charges_included: !formData.charges_included })}
@@ -325,7 +318,7 @@ export default function Step5Pricing({ formData, updateFormData, t, showRentCont
                         animate={{ opacity: 1, y: 0 }}
                         className="space-y-6 pl-4 border-l-2 border-zinc-200"
                     >
-                        <div className="grid grid-cols-2 gap-8">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
                             <div className="space-y-4">
                                 <label className="text-xs font-black uppercase tracking-[0.2em] text-zinc-400">
                                     {t('properties.new.steps.pricing.loyerReferenceLabel')}
