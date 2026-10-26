@@ -206,7 +206,12 @@ class TenantSummary(BaseModel):
     employment_verified: bool = False
     income_verified: bool = False
     solvency_verified: bool = False
+    # Banded results only (User.income_band / funds_band): never an amount.
+    income_band: Optional[str] = None
+    funds_band: Optional[str] = None
+    funds_from_sponsor: bool = False
     guarantor_type: Optional[str] = None
+    guarantor_status: Optional[str] = None
 
     class Config:
         from_attributes = True

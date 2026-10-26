@@ -19,7 +19,7 @@ interface AgencyStats {
     applications: number;
     webhook_count: number;
     member_count: number;
-    avg_rental_days: number;
+    avg_rental_days: number | null;
     conversion_rate: number;
     managed_revenue: number;
 }
@@ -68,7 +68,7 @@ export default function AgencyDashboard() {
             + `Active Mandates,${stats.active_mandates}\n`
             + `Leased,${stats.leased}\n`
             + `Pending Applications,${stats.applications}\n`
-            + `Average Rental Days,${stats.avg_rental_days}\n`
+            + `Average Rental Days,${stats.avg_rental_days ?? ''}\n`
             + `Occupancy Conversion,${stats.conversion_rate}%\n`
             + `Managed Revenue,${stats.managed_revenue}€\n`;
         const encodedUri = encodeURI(csvContent);

@@ -52,6 +52,7 @@
   "GET /api/v1/stats/agency/overview",
   "GET /api/v1/stats/landlord/alerts",
   "GET /api/v1/stats/landlord/overview",
+  "GET /api/v1/stats/landlord/places",
   "GET /api/v1/stats/landlord/revenue-chart",
   "GET /api/v1/stats/landlord/visits",
   "GET /api/v1/stats/public/overview",
