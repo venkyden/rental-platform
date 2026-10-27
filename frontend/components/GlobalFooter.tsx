@@ -13,51 +13,56 @@ export default function GlobalFooter() {
     // Hide on landing as it has its own hero-driven navigation/footer
     if (pathname === '/' || pathname === '/fr' || pathname === '/en') return null;
 
+    // The app footer in the landing's quiet style: paper, a hairline rule,
+    // sentence-case links in zinc-700 (well above 4.5:1 on paper).
+    const linkClass = 'inline-flex min-h-11 items-center text-sm text-zinc-700 transition-colors hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold rounded-sm';
+
     return (
-        <footer className="relative z-10 bg-white/50 backdrop-blur-md border-t border-zinc-100 mt-32">
-            <div className="max-w-7xl mx-auto py-16 px-6 lg:px-12">
-                <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-12">
-                    <div className="space-y-6">
+        <footer className="relative z-10 border-t border-zinc-200 bg-paper">
+            <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+                <div className="flex flex-col items-start justify-between gap-8 lg:flex-row">
+                    <div className="space-y-3">
                         <RoomivoBrand variant="wordmark" size="sm" />
-                        <p className="text-sm text-zinc-400 font-medium max-w-xs leading-relaxed uppercase tracking-widest">
+                        <p className="max-w-xs font-display text-base italic text-gold-text">
                             {t('landing.footer.slogan', undefined, 'Rent securely in France')}
                         </p>
                     </div>
 
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-12 lg:gap-16">
-                        <div className="space-y-6">
-                            <h4 className="text-xs font-black uppercase tracking-[0.3em] text-zinc-900">{t('landing.footer.legal')}</h4>
-                            <ul className="space-y-4">
+                    <div className="grid grid-cols-2 gap-x-12 gap-y-6 sm:gap-x-16">
+                        <div>
+                            <h2 className="font-sans text-sm font-semibold tracking-normal text-zinc-950">{t('landing.footer.legal')}</h2>
+                            <ul className="mt-1">
                                 <li>
-                                    <Link href="/legal/terms" className="text-xs font-bold text-zinc-400 hover:text-zinc-900 transition-colors uppercase tracking-widest">
+                                    <Link href="/legal/terms" className={linkClass}>
                                         {t('legal.terms.title')}
                                     </Link>
                                 </li>
                                 <li>
-                                    <Link href="/legal/privacy" className="text-xs font-bold text-zinc-400 hover:text-zinc-900 transition-colors uppercase tracking-widest">
+                                    <Link href="/legal/privacy" className={linkClass}>
                                         {t('legal.privacy.title')}
                                     </Link>
                                 </li>
                                 <li>
-                                    <Link href="/legal/mentions-legales" className="text-xs font-bold text-zinc-400 hover:text-zinc-900 transition-colors uppercase tracking-widest">
+                                    <Link href="/legal/mentions-legales" className={linkClass}>
                                         {t('legal.notice.title')}
                                     </Link>
                                 </li>
                             </ul>
                         </div>
 
-                        <div className="space-y-6">
-                            <h4 className="text-xs font-black uppercase tracking-[0.3em] text-zinc-900">{t('landing.footer.support')}</h4>
-                            <ul className="space-y-4">
+                        <div>
+                            <h2 className="font-sans text-sm font-semibold tracking-normal text-zinc-950">{t('landing.footer.support')}</h2>
+                            <ul className="mt-1">
                                 <li>
-                                    <Link href="/support" className="text-xs font-bold text-zinc-400 hover:text-zinc-900 transition-colors uppercase tracking-widest">
+                                    <Link href="/support" className={linkClass}>
                                         {t('globalFooter.help')}
                                     </Link>
                                 </li>
                                 <li>
-                                    <button 
+                                    <button
+                                        type="button"
                                         onClick={() => window.dispatchEvent(new CustomEvent('open-cookie-settings'))}
-                                        className="text-xs font-bold text-zinc-400 hover:text-zinc-900 transition-colors uppercase tracking-widest cursor-pointer text-left"
+                                        className={`${linkClass} cursor-pointer text-left`}
                                     >
                                         {t('cookies.actions.customize')}
                                     </button>
@@ -67,11 +72,9 @@ export default function GlobalFooter() {
                     </div>
                 </div>
 
-                <div className="mt-16 pt-8 border-t border-zinc-100 flex flex-col md:flex-row justify-between items-center gap-6">
-                    <p className="text-xs font-black text-zinc-400 uppercase tracking-[0.3em]">
-                        &copy; {currentYear} Roomivo • {t('globalFooter.rights')}
-                    </p>
-                </div>
+                <p className="mt-8 border-t border-zinc-200 pt-6 text-[13px] text-zinc-600">
+                    &copy; {currentYear} Roomivo · {t('globalFooter.rights')}
+                </p>
             </div>
         </footer>
     );

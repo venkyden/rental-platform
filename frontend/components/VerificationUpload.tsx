@@ -2,22 +2,30 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { toast } from 'react-hot-toast';
-import { Camera, Upload, ArrowRight, RefreshCcw } from 'lucide-react';
+import { Camera, Upload, ArrowRight, RefreshCcw, ChevronDown, Loader2 } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 import { QRCodeSVG } from 'qrcode.react';
-import { motion, Variants } from 'framer-motion';
 import { useLanguage } from '@/lib/LanguageContext';
 import { useAuth } from '@/lib/useAuth';
 import BiometricConsentScreen from '@/components/BiometricConsentScreen';
+import { Button } from '@/components/ui/Button';
+import { TallLink } from '@/components/tenant/TallLink';
+import { Card } from '@/components/ui/Card';
+import { Chip } from '@/components/ui/Chip';
 
-const containerVariants: Variants = {
-    hidden: { opacity: 0 },
-    show: { opacity: 1, transition: { staggerChildren: 0.1 } }
-};
-const itemVariants: Variants = {
-    hidden: { opacity: 0, y: 15 },
-    show: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 300, damping: 24 } }
-};
+// Quiet form parts in the landing look: a small sentence-case label over a
+// white field with a gold focus ring.
+const labelClass = 'block text-sm font-semibold text-zinc-800';
+const selectClass = 'mt-2 block min-h-12 w-full cursor-pointer appearance-none rounded-2xl border border-zinc-300 bg-white py-3 pl-4 pr-11 text-[15px] text-zinc-950 outline-none transition-colors hover:border-gold focus-visible:border-gold focus-visible:ring-2 focus-visible:ring-gold/40 disabled:opacity-50';
+
+function SelectField({ children, ...rest }: React.SelectHTMLAttributes<HTMLSelectElement>) {
+    return (
+        <div className="relative">
+            <select className={selectClass} {...rest}>{children}</select>
+            <ChevronDown className="pointer-events-none absolute right-4 top-1/2 mt-1 h-4 w-4 -translate-y-1/2 text-zinc-500" aria-hidden="true" />
+        </div>
+    );
+}
 
 interface VerificationUploadProps {
     verificationType: 'identity' | 'employment' | 'property';
@@ -144,7 +152,7 @@ export default function VerificationUpload({ verificationType, propertyId, onSuc
                     setProperties(data);
                     if (data.length === 1) setSelectedPropertyId(data[0].id);
                 })
-                .catch(() => setError('Failed to load your properties. Please refresh and try again.'))
+                .catch(() => setError(t('verification.upload.errors.properties')))
                 .finally(() => setLoadingProps(false));
         }
     }, [verificationType, propertyId]);
@@ -182,7 +190,7 @@ export default function VerificationUpload({ verificationType, propertyId, onSuc
             setQrSession({ code: data.verification_code, captureUrl: data.capture_url, expiresAt: data.expires_at });
             startSseConnection(data.verification_code);
         } catch {
-            setError('Failed to create verification session');
+            setError(t('verification.upload.errors.session'));
             setQrLoading(false);
         }
     };
@@ -208,13 +216,13 @@ export default function VerificationUpload({ verificationType, propertyId, onSuc
             try {
                 const res = await apiClient.client.get(`/verification/identity/session/${code}/status`);
                 if (res.data.completed) { clearInterval(pollRef.current!); onSuccessAction(); }
-            } catch { clearInterval(pollRef.current!); setError('Verification session expired. Please refresh the QR code.'); }
+            } catch { clearInterval(pollRef.current!); setError(t('verification.upload.errors.sessionExpired')); }
         }, 3000);
     };
 
     const copyToClipboard = (url: string) => {
         navigator.clipboard.writeText(url);
-        toast.success('Link copied');
+        toast.success(t('verification.upload.qr.copied'));
     };
 
 
@@ -228,7 +236,7 @@ export default function VerificationUpload({ verificationType, propertyId, onSuc
             await checkAuth();
             setDocumentType(''); // re-trigger recommended-doc selection for the new situation
         } catch {
-            setError('Failed to save your situation. Please try again.');
+            setError(t('verification.upload.errors.situation'));
         } finally {
             setSavingSituation(false);
         }
@@ -315,7 +323,7 @@ export default function VerificationUpload({ verificationType, propertyId, onSuc
         if (e.target.files) {
             const selectedFiles = Array.from(e.target.files);
             const hasHeic = selectedFiles.some(f => /\.heic|\.heif$/i.test(f.name));
-            if (hasHeic) toast.success('HEIC image detected. Uploading directly.');
+            if (hasHeic) toast.success(t('verification.upload.heic'));
             setFiles(selectedFiles);
             setError('');
         }
@@ -333,7 +341,7 @@ export default function VerificationUpload({ verificationType, propertyId, onSuc
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!files.length || !documentType) {
-            setError('Please select a document type and upload all required files');
+            setError(t('verification.upload.errors.missing'));
             return;
         }
         if (!requireConsent()) return;
@@ -356,10 +364,10 @@ export default function VerificationUpload({ verificationType, propertyId, onSuc
             const errorMessage = typeof detail === 'string'
                 ? detail
                 : Array.isArray(detail)
-                    ? detail[0]?.msg || 'Validation error'
+                    ? detail[0]?.msg || t('verification.upload.errors.validation')
                     : typeof detail === 'object' && detail !== null
                         ? detail.msg || JSON.stringify(detail)
-                        : 'Upload failed. Please try again.';
+                        : t('verification.upload.errors.upload');
             setError(errorMessage);
         } finally {
             setUploading(false);
@@ -371,30 +379,27 @@ export default function VerificationUpload({ verificationType, propertyId, onSuc
     // employment-document checklist later in the flow (getEmploymentDocumentTypes)
     // ════════════════════════════════════════════════════════════════════════
 
+    // The hub around this component owns the step's title and intro, so the
+    // views below start straight at the form, with no heading of their own.
+
     if (verificationType === 'identity' && (user?.role || 'tenant') === 'tenant' && !user?.preferences?.tenant?.situation) {
         return (
-            <div className="w-full flex flex-col items-center justify-center py-12">
-                <div className="text-center mb-12 max-w-md">
-                    <h3 className="text-4xl font-black tracking-tighter mb-6 uppercase leading-none">
-                        {t('dashboard.verification.verification.situationTitle', undefined, 'Your Situation')}
-                    </h3>
-                    <p className="text-zinc-500 font-medium text-lg leading-relaxed">
-                        {t('dashboard.verification.verification.situationDesc', undefined, 'This determines which documents we ask for during verification.')}
-                    </p>
-                </div>
-                <div className="w-full max-w-sm space-y-3">
+            <div className="w-full max-w-xl">
+                <h3 className="text-zinc-950">{t('verification.upload.situationTitle')}</h3>
+                <p className="mt-1 text-[15px] text-zinc-600">{t('verification.upload.situationDesc')}</p>
+                <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
                     {SITUATION_OPTIONS.map(opt => (
                         <button
                             key={opt.value}
                             type="button"
                             disabled={savingSituation}
                             onClick={() => handleSituationChange(opt.value)}
-                            className="w-full text-left px-8 py-5 bg-zinc-50 hover:bg-zinc-900 hover:text-white rounded-2xl text-sm font-black uppercase tracking-widest transition-all disabled:opacity-50">
-                            {t(`onboarding.questions.tenant.situation.options.${opt.value}`, undefined, opt.label)}
+                            className="flex min-h-12 items-center rounded-[1.25rem] border border-zinc-200 bg-white px-5 py-3 text-left text-[15px] font-semibold text-zinc-950 transition-colors hover:border-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold disabled:opacity-50">
+                            {t(`verification.upload.situations.${opt.value}`, undefined, opt.label)}
                         </button>
                     ))}
                 </div>
-                {error && <p className="text-xs font-black uppercase tracking-[0.3em] text-red-500 mt-8">{error}</p>}
+                {error && <ErrorNote message={error} />}
             </div>
         );
     }
@@ -416,102 +421,61 @@ export default function VerificationUpload({ verificationType, propertyId, onSuc
     if (verificationType === 'identity' && !isMobile) {
         return (
             <div className="w-full">
-                <div className="text-center mb-16">
-                    <h3 className="text-4xl sm:text-5xl font-black tracking-tighter mb-6 uppercase leading-none">
-                        {t('dashboard.verification.verification.identityTitle', undefined, 'Identity Verification')}
-                    </h3>
-                    <p className="text-zinc-500 font-medium max-w-md mx-auto text-lg leading-relaxed">
-                        {t('dashboard.verification.verification.identityDesc', undefined, 'For ultimate security, capture live photos of your government ID using your smartphone.')}
-                    </p>
-                </div>
-
                 {qrLoading && (
-                    <div className="py-20 flex flex-col items-center">
-                        <div className="w-16 h-16 border-4 border-zinc-900/20 border-t-zinc-900 rounded-full animate-spin mb-6" />
-                        <p className="text-zinc-400 font-black text-xs uppercase tracking-[0.4em] animate-pulse">
-                            {t('dashboard.verification.verification.actions.generatingSession', undefined, 'Establishing Secure Link...')}
-                        </p>
-                    </div>
+                    <p className="flex items-center gap-3 py-10 text-[15px] text-zinc-600" role="status">
+                        <Loader2 className="h-5 w-5 animate-spin text-gold-ink motion-reduce:animate-none" aria-hidden="true" />
+                        {t('verification.upload.qr.making')}
+                    </p>
                 )}
 
                 {!qrLoading && !qrSession && error && (
-                    <div className="py-16 flex flex-col items-center text-center space-y-6">
-                        <div className="p-4 rounded-2xl bg-zinc-900 text-white shadow-xl max-w-sm">
-                            <p className="text-xs font-black uppercase tracking-[0.3em]">{error}</p>
-                        </div>
-                        <button onClick={() => { setError(''); createQrSession(); }}
-                            className="px-6 py-3 bg-zinc-100 text-zinc-900 font-black rounded-2xl text-xs uppercase tracking-[0.3em] hover:bg-zinc-200 transition-colors">
-                            {t('common.actions.retry', undefined, 'Try Again')}
-                        </button>
+                    <div className="max-w-xl">
+                        <ErrorNote message={error} />
+                        <Button variant="secondary" className="mt-4" onClick={() => { setError(''); createQrSession(); }}>
+                            {t('verification.upload.qr.retry')}
+                        </Button>
                     </div>
                 )}
 
                 {qrSession && (
-                    <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="space-y-16">
-                        <div className="flex justify-center relative">
-                            <div className="absolute inset-0 bg-zinc-900/5 rounded-full blur-[100px] animate-pulse" />
-                            <div className="p-10 bg-white rounded-[3rem] shadow-[0_64px_128px_-32px_rgba(0,0,0,0.2)] border border-white/40 relative z-10 group">
-                                <QRCodeSVG value={qrSession.captureUrl} size={240} level="H" includeMargin={false} />
-                                <div className="mt-8 flex items-center justify-center gap-3">
-                                    <div className="w-2 h-2 rounded-full bg-zinc-900 animate-ping" />
-                                    <span className="text-xs font-black uppercase tracking-[0.3em] text-zinc-900">
-                                        {t('dashboard.verification.verification.status.live', undefined, 'Live Connection Active')}
-                                    </span>
-                                </div>
+                    <div className="grid items-start gap-6 md:grid-cols-[auto_minmax(0,1fr)]">
+                        <Card className="flex flex-col items-center">
+                            <div className="rounded-2xl bg-white p-2">
+                                <QRCodeSVG value={qrSession.captureUrl} size={200} level="H" includeMargin={false} />
+                            </div>
+                            <p className="mt-4 flex items-center gap-2 text-[13px] font-semibold text-zinc-700" role="status">
+                                <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
+                                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-gold opacity-60 motion-reduce:animate-none" />
+                                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-gold-ink" />
+                                </span>
+                                {t('verification.upload.qr.live')}
+                            </p>
+                        </Card>
+
+                        <div className="min-w-0">
+                            <p className="text-[15px] text-zinc-700">{t('verification.upload.qr.intro')}</p>
+                            <h3 className="mt-5 text-[1.15rem] text-zinc-950">{t('verification.upload.qr.stepsTitle')}</h3>
+                            <ol className="mt-3 space-y-3">
+                                {[1, 2, 3, 4].map((n) => (
+                                    <li key={n} className="flex items-start gap-3 text-[15px] text-zinc-700">
+                                        <span className="flex h-6 w-6 flex-none items-center justify-center rounded-full border border-gold-line bg-gold-wash font-display text-[13px] text-gold-text" aria-hidden="true">{n}</span>
+                                        <span>{t(`verification.upload.qr.step${n}`)}</span>
+                                    </li>
+                                ))}
+                            </ol>
+                            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-zinc-200 pt-4">
+                                <p className="text-[13px] text-zinc-600">
+                                    {t('verification.upload.qr.expiresAt', { time: new Date(qrSession.expiresAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) })}
+                                </p>
+                                <button
+                                    type="button"
+                                    onClick={() => copyToClipboard(qrSession.captureUrl)}
+                                    className="inline-flex min-h-11 items-center border-b border-gold text-sm font-semibold text-gold-text hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
+                                    {t('verification.upload.qr.copy')}
+                                </button>
                             </div>
                         </div>
-
-                        <div className="grid md:grid-cols-2 gap-10">
-                            <motion.div whileHover={{ y: -8 }} className="glass-card !p-10 border-none shadow-xl">
-                                <h4 className="text-xs font-black uppercase tracking-[0.4em] text-zinc-900 mb-8">
-                                    {t('dashboard.verification.verification.instructions.title', undefined, 'Instructions')}
-                                </h4>
-                                <ul className="space-y-6">
-                                    {[
-                                        t('dashboard.verification.verification.instructions.step1', undefined, 'Open your phone camera & scan QR'),
-                                        t('dashboard.verification.verification.instructions.step2', undefined, 'Choose your document type'),
-                                        t('dashboard.verification.verification.instructions.step3', undefined, 'Take one photo: hold your ID beside your face'),
-                                        t('dashboard.verification.verification.instructions.step4', undefined, 'Wait for this screen to auto-sync'),
-                                    ].map((step, i) => (
-                                        <li key={i} className="flex items-start gap-5 text-base font-bold text-zinc-700">
-                                            <span className="w-8 h-8 shrink-0 rounded-xl bg-zinc-100 flex items-center justify-center text-zinc-900 text-xs font-black">{i + 1}</span>
-                                            <span className="pt-1">{step}</span>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </motion.div>
-
-                            <motion.div whileHover={{ y: -8 }} className="glass-card !p-10 flex flex-col justify-center border-none shadow-xl relative overflow-hidden group">
-                                <div className="absolute top-0 right-0 w-32 h-32 bg-zinc-900/5 rounded-bl-[100%] group-hover:scale-110 transition-transform duration-700" />
-                                <h4 className="text-xs font-black uppercase tracking-[0.4em] text-zinc-400 mb-8">
-                                    {t('dashboard.verification.verification.status.title', undefined, 'Session Status')}
-                                </h4>
-                                <div className="flex items-center gap-6 py-6 px-8 rounded-3xl bg-zinc-50 mb-8 border border-zinc-100">
-                                    <div className="relative flex h-5 w-5">
-                                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-zinc-400 opacity-75"></span>
-                                        <span className="relative inline-flex rounded-full h-5 w-5 bg-zinc-900"></span>
-                                    </div>
-                                    <div>
-                                        <p className="text-lg font-black uppercase tracking-widest text-zinc-900 leading-none mb-1">
-                                            {t('dashboard.verification.verification.status.awaiting', undefined, 'Awaiting Capture')}
-                                        </p>
-                                        <p className="text-xs font-black uppercase tracking-[0.2em] text-zinc-500">
-                                            {t('dashboard.verification.verification.status.synced', undefined, 'Synchronized with Cloud')}
-                                        </p>
-                                    </div>
-                                </div>
-                                <div className="mt-auto flex items-center justify-between">
-                                    <p className="text-xs font-black text-zinc-400 uppercase tracking-widest">
-                                        {t('dashboard.verification.verification.status.expiresAt', undefined, 'Expires at')} <span className="text-zinc-900">{new Date(qrSession.expiresAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                                    </p>
-                                    <button onClick={() => copyToClipboard(qrSession.captureUrl)}
-                                        className="text-xs font-black uppercase tracking-widest text-zinc-900 hover:text-zinc-700 transition-colors">
-                                        {t('dashboard.verification.verification.actions.copy', undefined, 'Copy Link')}
-                                    </button>
-                                </div>
-                            </motion.div>
-                        </div>
-                    </motion.div>
+                    </div>
                 )}
             </div>
         );
@@ -523,27 +487,19 @@ export default function VerificationUpload({ verificationType, propertyId, onSuc
 
     if (verificationType === 'identity' && isMobile) {
         return (
-            <div className="w-full flex flex-col items-center justify-center py-12">
-                <div className="text-center mb-8">
-                    <h3 className="text-4xl font-black tracking-tighter mb-4 uppercase leading-none">
-                        {t('dashboard.verification.verification.identityTitle', undefined, 'Identity Verification')}
-                    </h3>
-                    <p className="text-zinc-500 font-medium max-w-sm mx-auto text-lg leading-relaxed">
-                        Ready to securely capture your ID documents and face.
-                    </p>
-                </div>
+            <div className="w-full max-w-xl">
+                <p className="text-[15px] text-zinc-700">{t('verification.upload.mobile.intro')}</p>
                 {qrLoading ? (
-                    <div className="flex flex-col items-center gap-4">
-                        <div className="w-12 h-12 border-4 border-zinc-900/20 border-t-zinc-900 rounded-full animate-spin" />
-                        <p className="text-xs font-black uppercase tracking-[0.3em] text-zinc-400">Loading...</p>
-                    </div>
+                    <p className="mt-5 flex items-center gap-3 text-[15px] text-zinc-600" role="status">
+                        <Loader2 className="h-5 w-5 animate-spin text-gold-ink motion-reduce:animate-none" aria-hidden="true" />
+                        {t('verification.upload.mobile.loading')}
+                    </p>
                 ) : (
-                    <button onClick={createQrSession}
-                        className="w-full py-6 bg-zinc-900 text-white rounded-[2rem] text-xs font-black uppercase tracking-[0.4em] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.3)] hover:bg-zinc-800 transition-all active:scale-95">
-                        Start Verification
-                    </button>
+                    <Button arrow className="mt-5 w-full sm:w-auto" onClick={createQrSession}>
+                        {t('verification.upload.mobile.start')}
+                    </Button>
                 )}
-                {error && <p className="text-xs font-black uppercase tracking-[0.3em] text-red-500 mt-6">{error}</p>}
+                {error && <ErrorNote message={error} />}
             </div>
         );
     }
@@ -552,157 +508,154 @@ export default function VerificationUpload({ verificationType, propertyId, onSuc
     // RENDER — employment & property: standard file upload form
     // ════════════════════════════════════════════════════════════════════════
 
+    // Landlords: their profile decides whether company papers are offered.
+    // Shown only when it is known, never as a placeholder.
+    const profileLine = (() => {
+        const role = user?.role || 'tenant';
+        const rolePrefs = user?.preferences?.[role] || user?.preferences || {};
+        let questionId = 'contract_type';
+        if (role === 'landlord' || role === 'property_manager') questionId = 'property_count';
+        else if (rolePrefs.situation) questionId = 'situation';
+        else if (rolePrefs.contract_type) questionId = 'contract_type';
+        const value = rolePrefs[questionId];
+        if (!value) return '';
+        if (value === '1_4' || value === '5_100' || value === '100_plus') return t(`verification.upload.propertyCount.${value}`);
+        const translationRole = (role === 'landlord' || role === 'property_manager') ? 'landlord' : 'tenant';
+        const translated = t(`onboarding.questions.${translationRole}.${questionId}.options.${value}`, undefined, '');
+        if (translated) return translated;
+        return typeof value === 'string' ? value.replace(/_/g, ' ') : String(value);
+    })();
+
     return (
-        <div className="w-full">
-            <div className="text-center mb-16">
-                <h3 className="text-4xl font-black tracking-tighter mb-6 uppercase leading-none">
-                    {verificationType === 'property'
-                        ? t('dashboard.verification.verification.propertyTitle', undefined, 'Ownership Verification')
-                        : t('dashboard.verification.verification.resourceTitle', undefined, 'Resource Verification')}
-                </h3>
-                <p className="text-zinc-500 font-medium max-w-md mx-auto text-lg leading-relaxed">
-                    {verificationType === 'property'
-                        ? t('dashboard.verification.verification.propertyDesc', undefined, 'Upload proof of ownership for this listing.')
-                        : t('dashboard.verification.verification.resourceDesc', undefined, 'Upload your professional or financial documents.')}
-                </p>
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-12 max-w-2xl mx-auto">
-                <motion.div initial="hidden" animate="show" variants={containerVariants} className="space-y-12">
-
-                    <motion.div variants={itemVariants} className="glass-card !p-10 border-none shadow-2xl relative overflow-hidden">
-                        <div className="absolute top-0 right-0 w-24 h-24 bg-zinc-900/5 rounded-bl-full" />
-
-                        {verificationType === 'property' && !propertyId && (
-                            <div className="mb-8">
-                                <label className="text-xs font-black uppercase tracking-[0.4em] text-zinc-400 block mb-2">
-                                    {loadingProps ? 'Loading properties...' : 'Select Property'}
-                                </label>
-                                {properties.length > 0 ? (
-                                    <select value={selectedPropertyId} onChange={e => setSelectedPropertyId(e.target.value)} required
-                                        className="w-full bg-zinc-50 border-none rounded-2xl px-6 py-4 text-sm font-medium focus:ring-2 focus:ring-zinc-900/10 transition-all outline-none appearance-none">
-                                        <option value="">Choose a property...</option>
-                                        {properties.map(p => <option key={p.id} value={p.id}>{p.title} - {p.city}</option>)}
-                                    </select>
-                                ) : !loadingProps && (
-                                    <p className="text-xs text-zinc-900 font-bold uppercase tracking-widest">No properties found. Please add a property first.</p>
-                                )}
-                            </div>
-                        )}
-
-                        {/* Profile situation — editable for tenant employment verification, since it
-                            drives which KYC documents getEmploymentDocumentTypes() below requests */}
-                        {verificationType === 'employment' && (user?.role || 'tenant') === 'tenant' ? (
-                            <div className="mb-8">
-                                <label className="text-xs font-black uppercase tracking-[0.4em] text-zinc-400 block mb-2">
-                                    {t('dashboard.verification.verification.steps.detectedProfile', undefined, 'Your Situation')}
-                                </label>
-                                <select
-                                    value={user?.preferences?.tenant?.situation || ''}
-                                    onChange={e => handleSituationChange(e.target.value)}
-                                    disabled={savingSituation}
-                                    required
-                                    className="w-full bg-zinc-50 border-none rounded-2xl px-6 py-4 text-sm font-medium focus:ring-2 focus:ring-zinc-900/10 transition-all outline-none appearance-none disabled:opacity-50">
-                                    <option value="">{t('dashboard.verification.verification.steps.selectSituation', undefined, 'Select your situation...')}</option>
-                                    {SITUATION_OPTIONS.map(opt => (
-                                        <option key={opt.value} value={opt.value}>
-                                            {t(`onboarding.questions.tenant.situation.options.${opt.value}`, undefined, opt.label)}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-                        ) : (
-                            <div className="mb-8">
-                                <label className="text-xs font-black uppercase tracking-[0.4em] text-zinc-400 block mb-2">
-                                    {t('dashboard.verification.verification.steps.detectedProfile', undefined, 'Current Profile Situation')}
-                                </label>
-                                <p className="text-sm font-black text-zinc-900 uppercase tracking-widest">
-                                    {(() => {
-                                        const role = user?.role || 'tenant';
-                                        const rolePrefs = user?.preferences?.[role] || user?.preferences || {};
-                                        let questionId = 'contract_type';
-                                        if (role === 'landlord' || role === 'property_manager') questionId = 'property_count';
-                                        else if (rolePrefs.situation) questionId = 'situation';
-                                        else if (rolePrefs.contract_type) questionId = 'contract_type';
-                                        const value = rolePrefs[questionId] || 'Standard';
-                                        if (value === '1_4') return '1 - 4 Properties';
-                                        if (value === '5_100') return '5 - 100 Properties';
-                                        if (value === '100_plus') return '100+ Properties';
-                                        const translationRole = (role === 'landlord' || role === 'property_manager') ? 'landlord' : 'tenant';
-                                        const translated = t(`onboarding.questions.${translationRole}.${questionId}.options.${value}`, undefined, '');
-                                        if (translated) return translated;
-                                        return typeof value === 'string' ? value.replace(/_/g, ' ') : String(value);
-                                    })()}
-                                </p>
-                            </div>
-                        )}
-
-                        <label className="text-xs font-black uppercase tracking-[0.4em] text-zinc-400 block mb-6">
-                            {t('dashboard.verification.verification.steps.selectType', undefined, '1. Select Document Type')}
+        <form onSubmit={handleSubmit} className="w-full max-w-2xl space-y-5">
+            <Card className="space-y-6 p-5 sm:p-6">
+                {verificationType === 'property' && !propertyId && (
+                    <div>
+                        <label htmlFor="vu-property" className={labelClass}>
+                            {loadingProps ? t('verification.upload.propertyLoading') : t('verification.upload.propertyLabel')}
                         </label>
-                        <select value={documentType} onChange={e => { setDocumentType(e.target.value); setFiles([]); }}
-                            className="w-full bg-zinc-50 border-2 border-transparent focus:border-zinc-900/10 rounded-2xl px-8 py-5 text-base font-black text-zinc-900 focus:ring-0 transition-all appearance-none cursor-pointer"
+                        {properties.length > 0 ? (
+                            <SelectField id="vu-property" value={selectedPropertyId} onChange={e => setSelectedPropertyId(e.target.value)} required>
+                                <option value="">{t('verification.upload.propertyPlaceholder')}</option>
+                                {properties.map(p => <option key={p.id} value={p.id}>{p.title} - {p.city}</option>)}
+                            </SelectField>
+                        ) : !loadingProps && (
+                            <div className="mt-2 rounded-2xl border border-dashed border-zinc-300 p-4">
+                                <p className="text-[15px] text-zinc-700">{t('verification.upload.noProperties')}</p>
+                                <TallLink href="/properties/new" className="mt-1">{t('verification.upload.addProperty')}</TallLink>
+                            </div>
+                        )}
+                    </div>
+                )}
+
+                {/* Profile situation — editable for tenant employment verification, since it
+                    drives which KYC documents getEmploymentDocumentTypes() below requests */}
+                {verificationType === 'employment' && (user?.role || 'tenant') === 'tenant' ? (
+                    <div>
+                        <label htmlFor="vu-situation" className={labelClass}>{t('verification.upload.situationLabel')}</label>
+                        <SelectField
+                            id="vu-situation"
+                            value={user?.preferences?.tenant?.situation || ''}
+                            onChange={e => handleSituationChange(e.target.value)}
+                            disabled={savingSituation}
                             required>
-                            <option value="">Choose a document...</option>
-                            {documentTypes.map(type => (
-                                <option key={type.value} value={type.value}>
-                                    {type.label} {(type as any).recommended ? ` (Recommended)` : ''}
+                            <option value="">{t('verification.upload.situationPlaceholder')}</option>
+                            {SITUATION_OPTIONS.map(opt => (
+                                <option key={opt.value} value={opt.value}>
+                                    {t(`verification.upload.situations.${opt.value}`, undefined, opt.label)}
                                 </option>
                             ))}
-                        </select>
-                    </motion.div>
+                        </SelectField>
+                    </div>
+                ) : profileLine ? (
+                    <p className="text-sm text-zinc-600">
+                        {t('verification.upload.profileLabel')} <span className="font-semibold text-zinc-900">{profileLine}</span>
+                    </p>
+                ) : null}
 
-                    <motion.div variants={itemVariants} className="glass-card !p-10 border-none shadow-2xl">
-                        <label className="text-xs font-black uppercase tracking-[0.4em] text-zinc-400 block mb-8">
-                            {t('dashboard.verification.verification.steps.secureCapture', undefined, '2. Upload Document')}
-                        </label>
-                        <div className="relative group">
-                            <input type="file" onChange={handleFileChange} accept="image/*,application/pdf" className="absolute inset-0 opacity-0 cursor-pointer z-20" required />
-                            <div className="w-full py-16 border-2 border-dashed border-zinc-200 rounded-[2.5rem] flex flex-col items-center gap-6 group-hover:border-zinc-900/50 group-hover:bg-zinc-900/5 transition-all duration-500">
-                                <div className="w-16 h-16 rounded-2xl bg-zinc-100 flex items-center justify-center text-zinc-400 group-hover:bg-zinc-900 group-hover:text-white transition-all duration-500 shadow-lg">
-                                    <Upload className="w-8 h-8" />
-                                </div>
-                                <div className="text-center">
-                                    <p className="text-sm font-black uppercase tracking-widest text-zinc-900 mb-2">
-                                        {files.length > 0 ? files[0].name : 'Select or Drop Document'}
-                                    </p>
-                                    <p className="text-xs font-black uppercase tracking-[0.2em] text-zinc-400">PDF, JPG, or PNG max 10MB</p>
-                                </div>
-                            </div>
+                {/* Document types as a short list of choices: long names wrap
+                    instead of being clipped inside a select on a phone. */}
+                <fieldset>
+                    <legend className={labelClass}>{t('verification.upload.docTypeLabel')}</legend>
+                    <div className="mt-2 grid gap-2">
+                        {documentTypes.map(type => {
+                            const picked = documentType === type.value;
+                            return (
+                                <label
+                                    key={type.value}
+                                    className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-[1.25rem] px-4 py-3 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-gold ${
+                                        picked ? 'border-2 border-gold bg-gold-wash' : 'border border-zinc-200 bg-white hover:border-gold'
+                                    }`}
+                                >
+                                    <input
+                                        type="radio"
+                                        name="vu-document-type"
+                                        value={type.value}
+                                        checked={picked}
+                                        onChange={() => { setDocumentType(type.value); setFiles([]); }}
+                                        required
+                                        className="sr-only"
+                                    />
+                                    <span
+                                        aria-hidden="true"
+                                        className={`h-5 w-5 flex-none rounded-full ${picked ? 'border-[6px] border-gold-ink bg-white' : 'border-2 border-zinc-400'}`}
+                                    />
+                                    <span className="min-w-0 flex-1 text-[15px] font-semibold leading-snug text-zinc-950">{type.label}</span>
+                                    {(type as any).recommended && <Chip tone="done">{t('verification.upload.recommended')}</Chip>}
+                                </label>
+                            );
+                        })}
+                    </div>
+                </fieldset>
+
+                <div>
+                    <p className={labelClass} id="vu-file-label">{t('verification.upload.fileLabel')}</p>
+                    <div className="group relative mt-2">
+                        <input type="file" onChange={handleFileChange} accept="image/*,application/pdf" aria-labelledby="vu-file-label" className="peer absolute inset-0 z-20 cursor-pointer opacity-0" required />
+                        <div className="flex w-full flex-col items-center gap-3 rounded-[1.5rem] border-2 border-dashed border-gold-line bg-paper px-4 py-8 text-center transition-colors group-hover:border-gold peer-focus-visible:border-gold peer-focus-visible:ring-2 peer-focus-visible:ring-gold/40">
+                            <span className="flex h-12 w-12 items-center justify-center rounded-full border border-gold-line bg-gold-wash text-gold-ink" aria-hidden="true">
+                                <Upload className="h-5 w-5" />
+                            </span>
+                            <p className="max-w-full break-words text-[15px] font-semibold text-zinc-950">
+                                {files.length > 0 ? files[0].name : t('verification.upload.filePick')}
+                            </p>
+                            <p className="text-[13px] text-zinc-600">{t('verification.upload.fileFormats')}</p>
                         </div>
-                    </motion.div>
+                    </div>
+                </div>
+            </Card>
 
-                    {error && (
-                        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
-                            className="p-6 rounded-2xl bg-zinc-900 text-white text-center shadow-2xl">
-                            <p className="text-xs font-black uppercase tracking-[0.3em]">{error}</p>
-                        </motion.div>
-                    )}
+            {error && <ErrorNote message={error} />}
 
-                    {/* AI-processing consent (GDPR — documents analysed transiently, then discarded) */}
-                    <label className="flex items-start gap-3 px-2 cursor-pointer select-none">
-                        <input
-                            type="checkbox"
-                            checked={consent}
-                            onChange={(e) => setConsent(e.target.checked)}
-                            className="mt-0.5 h-4 w-4 shrink-0 accent-zinc-900"
-                        />
-                        <span className="text-xs text-zinc-500 leading-relaxed">
-                            {t('verification.upload.consent', undefined,
-                                'I consent to secure, automated analysis of my uploaded document to extract only the information required for verification. Documents are processed transiently and permanently deleted immediately after — they are never stored.')}{' '}
-                            <a href="/legal/privacy" target="_blank" rel="noopener noreferrer" className="underline text-zinc-700 hover:text-zinc-900">
-                                {t('verification.upload.consentLink', undefined, 'Privacy Policy')}
-                            </a>
-                        </span>
-                    </label>
+            {/* AI-processing consent (GDPR — documents analysed transiently, then discarded) */}
+            <label className="flex cursor-pointer select-none items-start gap-3 px-1 py-1">
+                <input
+                    type="checkbox"
+                    checked={consent}
+                    onChange={(e) => setConsent(e.target.checked)}
+                    className="mt-0.5 h-5 w-5 shrink-0 accent-gold-ink"
+                />
+                <span className="text-[13px] leading-relaxed text-zinc-600">
+                    {t('verification.upload.consent', undefined,
+                        'I consent to secure, automated analysis of my uploaded document to extract only the information required for verification. Documents are processed transiently and permanently deleted immediately after — they are never stored.')}{' '}
+                    <a href="/legal/privacy" target="_blank" rel="noopener noreferrer" className="font-semibold text-gold-text underline underline-offset-2 hover:text-zinc-950">
+                        {t('verification.upload.consentLink', undefined, 'Privacy Policy')}
+                    </a>
+                </span>
+            </label>
 
-                    <motion.button whileHover={{ scale: 1.02, y: -4 }} whileTap={{ scale: 0.98 }}
-                        type="submit" disabled={uploading || files.length === 0 || !consent}
-                        className="w-full py-6 bg-zinc-900 text-white rounded-[2rem] text-xs font-black uppercase tracking-[0.4em] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.3)] disabled:opacity-50 transition-all">
-                        {uploading ? 'Uploading...' : 'Submit for Verification'}
-                    </motion.button>
-                </motion.div>
-            </form>
-        </div>
+            <Button type="submit" disabled={uploading || files.length === 0 || !consent} className="w-full sm:w-auto">
+                {uploading && <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />}
+                {uploading ? t('verification.upload.uploading') : t('verification.upload.submit')}
+            </Button>
+        </form>
+    );
+}
+
+function ErrorNote({ message }: { message: string }) {
+    return (
+        <p role="alert" className="mt-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            {message}
+        </p>
     );
 }

@@ -2,7 +2,6 @@
 
 import { motion, Variants } from 'framer-motion';
 import { useLanguage } from '@/lib/LanguageContext';
-import PremiumLayout from '@/components/PremiumLayout';
 import { LEGAL_ENTITY } from '@/lib/legalEntity';
 
 export default function MentionsLegalesPage() {
@@ -31,83 +30,83 @@ export default function MentionsLegalesPage() {
     };
 
     return (
-        <PremiumLayout withNavbar={true}>
-            <div className="max-w-4xl mx-auto px-6 py-24">
+        <>
+            <div className="max-w-[44rem] py-12 sm:py-16">
                 <motion.div
                     variants={containerVariants}
                     initial="hidden"
                     animate="visible"
-                    className="space-y-16"
+                    className="space-y-10"
                 >
                     {/* Header */}
-                    <motion.div variants={sectionVariants} className="text-center space-y-4">
-                        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-zinc-900 text-white text-xs font-black uppercase tracking-[0.2em] shadow-xl">
+                    <motion.div variants={sectionVariants} className="space-y-3 border-b border-zinc-200 pb-6">
+                        <div className="font-display text-lg italic text-gold-text">
                             {t('legal.notice.subtitle', undefined, 'Administrative Compliance')}
                         </div>
-                        <h1 className="text-6xl sm:text-7xl font-black tracking-tighter text-zinc-900 uppercase">
+                        <h1 className="text-zinc-950">
                             {t('legal.notice.title')}
                         </h1>
-                        <p className="text-xl text-zinc-500 font-medium max-w-2xl mx-auto">
+                        <p className="text-base text-zinc-600 sm:text-lg">
                             {t('legal.notice.subtitle')}
                         </p>
                     </motion.div>
 
                     {/* Content Sections */}
-                    <div className="space-y-12">
-                        <motion.section variants={sectionVariants} className="glass-card !p-12 rounded-[3rem] border-zinc-100">
-                            <h2 className="text-2xl font-black tracking-tight text-zinc-900 mb-8 uppercase">
+                    <div className="space-y-10">
+                        <motion.section variants={sectionVariants}>
+                            <h2 className="mb-3 text-[1.35rem] text-zinc-950 sm:text-[1.6rem]">
                                 {t('legal.notice.editor.title')}
                             </h2>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-zinc-600">
                                 <div className="space-y-2">
-                                    <p className="text-xs font-black text-zinc-400 uppercase tracking-widest">{t('legal.notice.editor.labels.company', undefined, 'Publisher')}</p>
+                                    <p className="text-sm text-zinc-600">{t('legal.notice.editor.labels.company', undefined, 'Publisher')}</p>
                                     <p className="font-bold text-zinc-900">{t('legal.notice.editor.company')}</p>
                                 </div>
                                 <div className="space-y-2">
-                                    <p className="text-xs font-black text-zinc-400 uppercase tracking-widest">{t('legal.notice.editor.labels.form', undefined, 'Legal Status')}</p>
+                                    <p className="text-sm text-zinc-600">{t('legal.notice.editor.labels.form', undefined, 'Legal Status')}</p>
                                     <p className="font-bold text-zinc-900">{t('legal.notice.editor.form')}</p>
                                 </div>
                                 <div className="space-y-2">
-                                    <p className="text-xs font-black text-zinc-400 uppercase tracking-widest">{t('legal.notice.editor.labels.capital', undefined, 'Registration')}</p>
+                                    <p className="text-sm text-zinc-600">{t('legal.notice.editor.labels.capital', undefined, 'Registration')}</p>
                                     <p className="font-bold text-zinc-900">{t('legal.notice.editor.capital')}</p>
                                 </div>
                                 <div className="space-y-2">
-                                    <p className="text-xs font-black text-zinc-400 uppercase tracking-widest">{t('legal.notice.editor.labels.hq', undefined, 'Contact')}</p>
+                                    <p className="text-sm text-zinc-600">{t('legal.notice.editor.labels.hq', undefined, 'Contact')}</p>
                                     <p className="font-bold text-zinc-900">{t('legal.notice.editor.hq')}</p>
                                 </div>
                                 {entityRows.map((row) => (
                                     <div key={row.key} className="space-y-2">
-                                        <p className="text-xs font-black text-zinc-400 uppercase tracking-widest">{t(`legal.notice.editor.labels.${row.key}`)}</p>
+                                        <p className="text-sm text-zinc-600">{t(`legal.notice.editor.labels.${row.key}`)}</p>
                                         <p className="font-bold text-zinc-900">{row.value}</p>
                                     </div>
                                 ))}
                             </div>
-                            <p className="mt-8 text-sm text-zinc-500 leading-relaxed border-l-2 border-zinc-200 pl-4">
+                            <p className="mt-6 text-sm text-zinc-600 leading-relaxed border-l-2 border-gold-line pl-4">
                                 {t('legal.notice.editor.note', undefined, 'Roomivo is run by its founders, student-entrepreneurs under the SNEE (Statut National Étudiant-Entrepreneur), incubated by Audencia Pôle Entrepreneuriat and PÉPITE Pays de la Loire (French Ministry of Higher Education).')}
                             </p>
                         </motion.section>
 
-                        <motion.section variants={sectionVariants} className="glass-card !p-12 rounded-[3rem] border-zinc-100">
-                            <h2 className="text-2xl font-black tracking-tight text-zinc-900 mb-8 uppercase">
+                        <motion.section variants={sectionVariants}>
+                            <h2 className="mb-3 text-[1.35rem] text-zinc-950 sm:text-[1.6rem]">
                                 {t('legal.notice.contactPoints.title')}
                             </h2>
-                            <p className="text-zinc-600 leading-relaxed">
+                            <p className="text-base leading-[1.75] text-zinc-700">
                                 {t('legal.notice.contactPoints.content')}
                             </p>
                         </motion.section>
 
-                        <motion.section variants={sectionVariants} className="glass-card !p-12 rounded-[3rem] border-zinc-100">
-                            <h2 className="text-2xl font-black tracking-tight text-zinc-900 mb-8 uppercase">
+                        <motion.section variants={sectionVariants}>
+                            <h2 className="mb-3 text-[1.35rem] text-zinc-950 sm:text-[1.6rem]">
                                 {t('legal.notice.infrastructure.title', undefined, 'Infrastructure')}
                             </h2>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-zinc-600">
                                 <div className="space-y-2">
-                                    <p className="text-xs font-black text-zinc-400 uppercase tracking-widest">{t('legal.notice.infrastructure.frontend.title', undefined, 'Hosting Provider')}</p>
+                                    <p className="text-sm text-zinc-600">{t('legal.notice.infrastructure.frontend.title', undefined, 'Hosting Provider')}</p>
                                     <p className="font-bold text-zinc-900">{t('legal.notice.infrastructure.frontend.company', undefined, 'Render Services, Inc.')}</p>
                                     <p className="text-sm">{t('legal.notice.infrastructure.frontend.address', undefined, '525 Brannan Street, Suite 300, San Francisco, CA 94107, USA')}</p>
                                 </div>
                                 <div className="space-y-2">
-                                    <p className="text-xs font-black text-zinc-400 uppercase tracking-widest">{t('legal.notice.infrastructure.backend.title', undefined, 'Data Region')}</p>
+                                    <p className="text-sm text-zinc-600">{t('legal.notice.infrastructure.backend.title', undefined, 'Data Region')}</p>
                                     <p className="font-bold text-zinc-900">{t('legal.notice.infrastructure.backend.company', undefined, 'European Union — Frankfurt, Germany')}</p>
                                     <p className="text-sm">{t('legal.notice.infrastructure.backend.address', undefined, 'Personal data is hosted within the EU (GDPR-compliant region).')}</p>
                                 </div>
@@ -118,14 +117,14 @@ export default function MentionsLegalesPage() {
                     {/* Contact Disclaimer */}
                     <motion.div 
                         variants={sectionVariants}
-                        className="pt-12 border-t border-zinc-100 text-center"
+                        className="border-t border-zinc-200 pt-6"
                     >
-                        <p className="text-xs font-black text-zinc-400 uppercase tracking-[0.3em]">
+                        <p className="text-sm text-zinc-600">
                             Roomivo Technologies Private Limited — Audencia Pôle Entrepreneuriat / PÉPITE Pays de la Loire
                         </p>
                     </motion.div>
                 </motion.div>
             </div>
-        </PremiumLayout>
+        </>
     );
 }

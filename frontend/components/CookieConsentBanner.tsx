@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '@/lib/LanguageContext';
-import { Shield, Cookie, ChevronRight, X, Check } from 'lucide-react';
+import { X, Check } from 'lucide-react';
 
 const COOKIE_CONSENT_KEY = 'roomivo_cookie_consent';
 
@@ -30,7 +30,7 @@ function storeConsent(consent: ConsentState) {
 }
 
 export default function CookieConsentBanner() {
-    const { t, language } = useLanguage();
+    const { t } = useLanguage();
     const [visible, setVisible] = useState(false);
     const [showDetails, setShowDetails] = useState(false);
     const [analytics, setAnalytics] = useState(false);
@@ -78,149 +78,125 @@ export default function CookieConsentBanner() {
     };
 
     const privacyLink = (
-        <Link 
-            href="/legal/privacy" 
-            className="text-zinc-900 font-medium hover:underline decoration-zinc-900/30 underline-offset-4"
+        <Link
+            href="/legal/privacy"
+            className="font-semibold text-gold-text underline underline-offset-2 hover:text-zinc-950"
         >
             {t('cookies.privacyPolicy')}
         </Link>
     );
 
+    const optional = [
+        { id: 'analytics', on: analytics, toggle: () => setAnalytics(!analytics) },
+        { id: 'preferences', on: preferences, toggle: () => setPreferences(!preferences) },
+    ] as const;
+
+    // A compact paper card in the landing look. On a phone it sits at the
+    // bottom and stays short (about a quarter of the screen) until the visitor
+    // opens the choices; then it scrolls inside itself.
     return (
         <AnimatePresence>
             {visible && (
                 <motion.div
-                    initial={{ y: 100, opacity: 0 }}
+                    initial={{ y: 40, opacity: 0 }}
                     animate={{ y: 0, opacity: 1 }}
-                    exit={{ y: 100, opacity: 0 }}
+                    exit={{ y: 40, opacity: 0 }}
                     transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-                    className="fixed bottom-6 left-6 right-6 z-[100] pointer-events-none flex justify-center"
+                    className="pointer-events-none fixed inset-x-3 bottom-3 z-[100] flex justify-center sm:inset-x-6 sm:bottom-6"
                 >
-                    <div className="w-full max-w-2xl pointer-events-auto overflow-hidden">
-                        <div className="bg-white/80 backdrop-blur-xl border border-zinc-200 shadow-[0_20px_50px_rgba(0,0,0,0.1)]_20px_50px_rgba(0,0,0,0.3)] rounded-3xl overflow-hidden">
-                            <div className="p-6 sm:p-8">
-                                <div className="flex items-start gap-4">
-                                    <div className="w-12 h-12 shrink-0 flex items-center justify-center bg-zinc-100 rounded-2xl">
-                                        <Cookie className="w-6 h-6 text-zinc-900" />
-                                    </div>
-                                    <div className="flex-1">
-                                        <div className="flex items-center justify-between mb-2">
-                                            <h3 className="text-xl font-semibold text-zinc-900">
-                                                {t('cookies.title')}
-                                            </h3>
-                                            {!showDetails && (
-                                                <button 
-                                                    onClick={() => setVisible(false)}
-                                                    className="p-1 text-zinc-400 hover:text-zinc-600 transition-colors"
-                                                >
-                                                    <X className="w-5 h-5" />
-                                                </button>
-                                            )}
-                                        </div>
-                                        <p className="text-zinc-600 leading-relaxed text-sm sm:text-base">
-                                            {t('cookies.description').split('{{privacyLink}}').map((part, i, arr) => (
-                                                <span key={i}>
-                                                    {part}
-                                                    {i < arr.length - 1 && privacyLink}
-                                                </span>
-                                            ))}
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <AnimatePresence>
-                                    {showDetails && (
-                                        <motion.div
-                                            initial={{ height: 0, opacity: 0 }}
-                                            animate={{ height: 'auto', opacity: 1 }}
-                                            exit={{ height: 0, opacity: 0 }}
-                                            className="overflow-hidden"
-                                        >
-                                            <div className="mt-8 space-y-4 pt-6 border-t border-zinc-100">
-                                                {/* Essential */}
-                                                <div className="flex items-center justify-between p-4 bg-zinc-50 rounded-2xl border border-zinc-100">
-                                                    <div>
-                                                        <span className="block text-sm font-semibold text-zinc-900">{t('cookies.essential.title')}</span>
-                                                        <p className="text-xs text-zinc-500">{t('cookies.essential.description')}</p>
-                                                    </div>
-                                                    <div className="flex items-center gap-2 text-zinc-900 bg-zinc-100 px-3 py-1 rounded-full text-xs font-bold tracking-wider uppercase">
-                                                        <Check className="w-3 h-3" />
-                                                        {t('common.requiredByLaw')}
-                                                    </div>
-                                                </div>
-
-                                                {/* Analytics */}
-                                                <label className="flex items-center justify-between p-4 hover:bg-zinc-50 rounded-2xl transition-colors cursor-pointer group">
-                                                    <div>
-                                                        <span className="block text-sm font-semibold text-zinc-900 group-hover:text-zinc-600 transition-colors">{t('cookies.analytics.title')}</span>
-                                                        <p className="text-xs text-zinc-500">{t('cookies.analytics.description')}</p>
-                                                    </div>
-                                                    <button
-                                                        type="button"
-                                                        role="switch"
-                                                        aria-checked={analytics}
-                                                        onClick={() => setAnalytics(!analytics)}
-                                                        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:ring-offset-2 ${analytics ? 'bg-zinc-900' : 'bg-zinc-200'}`}
-                                                    >
-                                                        <span
-                                                            aria-hidden="true"
-                                                            className={`inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${analytics ? 'translate-x-5' : 'translate-x-0'}`}
-                                                        />
-                                                    </button>
-                                                </label>
-
-                                                {/* Preferences */}
-                                                <label className="flex items-center justify-between p-4 hover:bg-zinc-50 rounded-2xl transition-colors cursor-pointer group">
-                                                    <div>
-                                                        <span className="block text-sm font-semibold text-zinc-900 group-hover:text-zinc-600 transition-colors">{t('cookies.preferences.title')}</span>
-                                                        <p className="text-xs text-zinc-500">{t('cookies.preferences.description')}</p>
-                                                    </div>
-                                                    <button
-                                                        type="button"
-                                                        role="switch"
-                                                        aria-checked={preferences}
-                                                        onClick={() => setPreferences(!preferences)}
-                                                        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:ring-offset-2 ${preferences ? 'bg-zinc-900' : 'bg-zinc-200'}`}
-                                                    >
-                                                        <span
-                                                            aria-hidden="true"
-                                                            className={`inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${preferences ? 'translate-x-5' : 'translate-x-0'}`}
-                                                        />
-                                                    </button>
-                                                </label>
-                                            </div>
-                                        </motion.div>
-                                    )}
-                                </AnimatePresence>
-
-                                <div className="mt-8 flex flex-col sm:flex-row items-center gap-3">
-                                    <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
-                                        <button
-                                            onClick={acceptAll}
-                                            className="flex-1 sm:flex-none px-6 py-3 bg-zinc-900 text-white text-sm font-bold rounded-2xl hover:bg-zinc-800 transition-all active:scale-95 shadow-lg shadow-zinc-900/10"
-                                        >
-                                            {t('cookies.actions.acceptAll')}
-                                        </button>
-                                        <button
-                                            onClick={showDetails ? saveCustom : rejectOptional}
-                                            className="flex-1 sm:flex-none px-6 py-3 bg-white text-zinc-900 text-sm font-semibold rounded-2xl border border-zinc-200 hover:bg-zinc-50 transition-all active:scale-95"
-                                        >
-                                            {showDetails ? t('cookies.actions.savePreferences') : t('cookies.actions.essentialOnly')}
-                                        </button>
-                                    </div>
-                                    {!showDetails && (
-                                        <button
-                                            onClick={() => setShowDetails(true)}
-                                            className="w-full sm:w-auto px-4 py-2 text-zinc-500 text-sm font-medium hover:text-zinc-900 transition-colors flex items-center justify-center gap-1 group"
-                                        >
-                                            {t('cookies.actions.customize')}
-                                            <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                                        </button>
-                                    )}
-                                </div>
-                            </div>
+                    <section
+                        role="region"
+                        aria-labelledby="cookie-banner-title"
+                        className="pointer-events-auto max-h-[85dvh] w-full max-w-xl overflow-y-auto rounded-[1.5rem] border border-gold-line bg-paper p-4 shadow-[0_18px_40px_-22px_rgba(60,42,10,0.55)] sm:p-5"
+                    >
+                        <div className="flex items-start justify-between gap-3">
+                            <h2 id="cookie-banner-title" className="text-[1.1rem] text-zinc-950 sm:text-[1.2rem]">
+                                {t('cookies.title')}
+                            </h2>
+                            {!showDetails && (
+                                <button
+                                    type="button"
+                                    onClick={() => setVisible(false)}
+                                    aria-label={t('cookies.actions.close')}
+                                    className="-mr-2 -mt-2 flex h-11 w-11 flex-none items-center justify-center rounded-full text-zinc-600 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                                >
+                                    <X className="h-5 w-5" aria-hidden="true" />
+                                </button>
+                            )}
                         </div>
-                    </div>
+                        <p className="mt-1 text-[13px] leading-relaxed text-zinc-700 sm:text-sm">
+                            {t('cookies.description').split('{{privacyLink}}').map((part, i, arr) => (
+                                <span key={i}>
+                                    {part}
+                                    {i < arr.length - 1 && privacyLink}
+                                </span>
+                            ))}
+                        </p>
+
+                        {showDetails && (
+                            <ul className="mt-4 rounded-[1.25rem] border border-zinc-200 bg-white px-4">
+                                <li className="flex items-center justify-between gap-4 border-b border-zinc-200 py-3">
+                                    <span>
+                                        <span className="block text-sm font-semibold text-zinc-950">{t('cookies.essential.title')}</span>
+                                        <span className="block text-[13px] text-zinc-600">{t('cookies.essential.description')}</span>
+                                    </span>
+                                    <span className="inline-flex flex-none items-center gap-1.5 rounded-full border border-gold-line bg-gold-wash px-3 py-1 text-xs font-semibold text-gold-text">
+                                        <Check className="h-3 w-3" strokeWidth={3.5} aria-hidden="true" />
+                                        {t('common.requiredByLaw')}
+                                    </span>
+                                </li>
+                                {optional.map((row) => (
+                                    <li key={row.id} className="flex items-center justify-between gap-4 border-b border-zinc-200 py-3 last:border-b-0">
+                                        <span id={`cookie-${row.id}`}>
+                                            <span className="block text-sm font-semibold text-zinc-950">{t(`cookies.${row.id}.title`)}</span>
+                                            <span className="block text-[13px] text-zinc-600">{t(`cookies.${row.id}.description`)}</span>
+                                        </span>
+                                        <button
+                                            type="button"
+                                            role="switch"
+                                            aria-checked={row.on}
+                                            aria-labelledby={`cookie-${row.id}`}
+                                            onClick={row.toggle}
+                                            className="flex min-h-11 flex-none items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold rounded-full"
+                                        >
+                                            <span className={`relative inline-flex h-6 w-11 rounded-full transition-colors ${row.on ? 'bg-gold-ink' : 'bg-zinc-300'}`}>
+                                                <span
+                                                    aria-hidden="true"
+                                                    className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${row.on ? 'translate-x-5' : 'translate-x-0'}`}
+                                                />
+                                            </span>
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+
+                        <div className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+                            <button
+                                type="button"
+                                onClick={acceptAll}
+                                className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full bg-gold-ink px-3 text-sm sm:px-5 font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 sm:flex-none"
+                            >
+                                {t('cookies.actions.acceptAll')}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={showDetails ? saveCustom : rejectOptional}
+                                className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full border border-zinc-300 bg-white px-3 text-sm sm:px-5 font-bold text-zinc-800 hover:border-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold sm:flex-none"
+                            >
+                                {showDetails ? t('cookies.actions.savePreferences') : t('cookies.actions.essentialOnly')}
+                            </button>
+                            {!showDetails && (
+                                <button
+                                    type="button"
+                                    onClick={() => setShowDetails(true)}
+                                    className="col-span-2 inline-flex min-h-11 items-center justify-center text-sm font-semibold text-gold-text hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold sm:ml-auto sm:w-auto"
+                                >
+                                    <span className="border-b border-gold pb-0.5">{t('cookies.actions.customize')}</span>
+                                </button>
+                            )}
+                        </div>
+                    </section>
                 </motion.div>
             )}
         </AnimatePresence>
