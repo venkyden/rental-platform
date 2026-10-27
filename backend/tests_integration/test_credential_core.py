@@ -312,7 +312,7 @@ async def test_issue_mine_with_solvency(client):
         u = await s.get(User, tenant.id)
         u.identity_verified = True
         u.identity_data = {"identity_assurance": "MEDIUM"}
-        u.income_data = {"solvency_assurance": "HIGH", "solvency_ratio": ">=3.0"}
+        u.income_data = {"solvency_assurance": "HIGH", "solvency_ratio": ">=3.0", "solvency_reference_rent": 750}
         await s.commit()
 
     r = await client.post("/credentials/issue-mine", headers=auth(tenant))
@@ -320,6 +320,8 @@ async def test_issue_mine_with_solvency(client):
     claims = r.json()["claims"]
     assert claims["solvency_ratio"] == ">=3.0"
     assert claims["solvency_assurance"] == "HIGH"
+    # the band travels with the rent it was measured on
+    assert claims["solvency_reference_rent_eur"] == 750
 
 
 @pytest.mark.asyncio
@@ -349,3 +351,40 @@ async def test_issue_mine_shareable_url_is_verifiable(client):
     assert rv.status_code == 200
     assert rv.json()["credential_id"] == cid
     assert rv.json()["signature_valid"] is True
+
+
+@pytest.mark.asyncio
+async def test_issue_mine_withholds_a_band_without_its_rent(client):
+    """A tenant chose the rent their band was measured on. Without that rent the
+    band says nothing a landlord can use, so it is not signed."""
+    from app.models.user import User
+    sm = client._sessionmaker
+    tenant = await make_user(sm, role="tenant")
+    async with sm() as s:
+        u = await s.get(User, tenant.id)
+        u.identity_verified = True
+        u.identity_data = {"identity_assurance": "MEDIUM"}
+        u.income_data = {"solvency_assurance": "MEDIUM", "solvency_ratio": ">=3.0"}
+        await s.commit()
+    r = await client.post("/credentials/issue-mine", headers=auth(tenant))
+    assert r.status_code == 201, r.text
+    assert "solvency_ratio" not in r.json()["claims"]
+
+
+@pytest.mark.asyncio
+async def test_issue_mine_signs_the_tax_notice_band(client):
+    """The French tax-notice rail stores its band in identity_data; it reaches
+    the credential like the income rail does."""
+    from app.models.user import User
+    sm = client._sessionmaker
+    tenant = await make_user(sm, role="tenant")
+    async with sm() as s:
+        u = await s.get(User, tenant.id)
+        u.identity_verified = True
+        u.identity_data = {"identity_assurance": "MEDIUM", "solvency_assurance": "HIGH",
+                           "solvency_ratio": ">=2.5", "solvency_reference_rent": 640}
+        await s.commit()
+    r = await client.post("/credentials/issue-mine", headers=auth(tenant))
+    assert r.status_code == 201, r.text
+    claims = r.json()["claims"]
+    assert claims["solvency_ratio"] == ">=2.5" and claims["solvency_reference_rent_eur"] == 640

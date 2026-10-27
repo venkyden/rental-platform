@@ -778,13 +778,22 @@ class TestIssueMineFundsClaim:
         user.income_data = {
             "funds_coverage": {
                 "funds_band": "covers_12m_plus", "funds_source": "sponsor",
-                "assurance": "MEDIUM",
+                "assurance": "MEDIUM", "reference_rent": 700,
             }
         }
         claims = _build_claims_for_user(user)
         assert claims["funds_coverage_band"] == "covers_12m_plus"
         assert claims["funds_coverage_source"] == "sponsor"
         assert claims["funds_coverage_assurance"] == "MEDIUM"
+        assert claims["funds_coverage_reference_rent_eur"] == 700
+
+    def test_funds_band_without_its_rent_not_emitted(self):
+        """A band measured on an unknown rent says nothing: it is not signed."""
+        from app.routers.credentials import _build_claims_for_user
+        user = _mock_user_id_verified()
+        user.income_data = {"funds_coverage": {"funds_band": "covers_6m", "assurance": "MEDIUM"}}
+        claims = _build_claims_for_user(user)
+        assert "funds_coverage_band" not in claims
 
     def test_unverified_funds_not_emitted(self):
         from app.routers.credentials import _build_claims_for_user
@@ -816,7 +825,7 @@ class TestEvidencePdfRows:
             "funds_coverage_assurance": "MEDIUM",
         })
         labels = self._labels(rows)
-        assert "Identité vérifiée" in labels          # was silently dropped before the fix
+        assert "Identité" in labels          # was silently dropped before the fix
         assert "Contrôle du bien (documentaire — n'atteste PAS la propriété)" in labels
         assert "Capacité fiscale (fonds)" in labels
         # property value cell uses the qualification label, not Oui/Non
@@ -833,9 +842,9 @@ class TestEvidencePdfRows:
             "property_assurance": "MEDIUM",
         })
         labels = self._labels(rows)
-        assert "Identité vérifiée" in labels
+        assert "Identité" in labels
         assert "Contrôle du bien (documentaire — n'atteste PAS la propriété)" in labels
-        ident = next(r for r in rows if r[0] == "Identité vérifiée")
+        ident = next(r for r in rows if r[0] == "Identité")
         assert ident[1] == "Oui"
 
     def test_no_internal_tier_words_in_assurance_cells(self):
@@ -846,7 +855,7 @@ class TestEvidencePdfRows:
             "funds_coverage_assurance": "MEDIUM",
         })
         for _, _, assur in rows:
-            assert assur in ("Vérifié ✓", "Non vérifié")  # never HIGH/MEDIUM/INTERMÉDIAIRE
+            assert assur in ("Vérifié ✓", "Contrôlé ✓", "Non contrôlé")  # never HIGH/MEDIUM/INTERMÉDIAIRE
 
     def test_unverified_identity_row_hidden(self):
         from app.services.credential import _evidence_claim_rows

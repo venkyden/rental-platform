@@ -136,10 +136,13 @@ async def create_application(
     new_app = result.scalar_one()
 
     # Notify Landlord
+    # The applicant's name reaches the landlord only once the landlord's own
+    # identity is checked, as for the application itself; never the email.
+    landlord = await db.get(User, new_app.property.landlord_id)
     notification_service = NotificationService(db)
     await notification_service.notify_application_received(
         landlord_id=new_app.property.landlord_id,
-        tenant_name=current_user.full_name or current_user.email,
+        tenant_name=(current_user.full_name or None) if landlord and landlord.identity_verified else None,
         property_title=new_app.property.title,
         application_id=new_app.id,
     )

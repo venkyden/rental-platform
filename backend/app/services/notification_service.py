@@ -54,12 +54,14 @@ class NotificationService:
     async def notify_application_received(
         self,
         landlord_id: UUID,
-        tenant_name: str,
+        tenant_name: Optional[str],
         property_title: str,
         application_id: UUID,
     ):
-        """Notify landlord of new application"""
+        """Notify landlord of new application. `tenant_name` is None when the
+        landlord may not see who applied yet: the message then says "Someone"."""
         action_url = "/applications/received"
+        tenant_name = tenant_name or "Someone"
 
         # 1. Always create in-app notification
         await self.create_notification(

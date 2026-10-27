@@ -210,3 +210,31 @@ async def test_lease_generator_for_an_accepted_applicant_caps_the_deposit(client
 
     over = await _generate(client, landlord, prop, tenant.email, deposit_amount=1600)
     assert over.status_code == 422
+
+
+# ── Round three: the "someone applied" notification ──
+
+async def _apply_and_read_bell(client, landlord_checked: bool):
+    sm = client._sessionmaker
+    landlord = await make_user(sm, "landlord")
+    if landlord_checked:
+        await _set(sm, landlord, identity_verified=True)
+    tenant = await make_user(sm, "tenant")
+    await _set(sm, tenant, full_name="Asha Rao")
+    prop = await make_property(sm, landlord, status="active")
+    r = await client.post("/applications", json={"property_id": str(prop.id)}, headers=auth(tenant))
+    assert r.status_code == 201, r.text
+    bell = (await client.get("/notifications", headers=auth(landlord))).json()
+    items = bell["notifications"] if isinstance(bell, dict) else bell
+    return tenant, " ".join(f'{n.get("title")} {n.get("message")}' for n in items)
+
+
+async def test_unchecked_landlord_is_not_told_who_applied(client):
+    tenant, text = await _apply_and_read_bell(client, landlord_checked=False)
+    assert "Someone applied" in text
+    assert "Asha" not in text and tenant.email not in text
+
+
+async def test_checked_landlord_is_told_who_applied(client):
+    _, text = await _apply_and_read_bell(client, landlord_checked=True)
+    assert "Asha Rao applied" in text

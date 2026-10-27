@@ -244,6 +244,11 @@ class IssueMineResponse(BaseModel):
     shareable_url: str
 
 
+def _reference_rent(value) -> Optional[int]:
+    """A stored reference rent, if it is a real positive whole number of euros."""
+    return value if isinstance(value, int) and not isinstance(value, bool) and value > 0 else None
+
+
 def _build_claims_for_user(current_user) -> dict:
     """Assemble banded claims from the user's verified state. Never inflates."""
     identity_data = current_user.identity_data or {}
@@ -251,21 +256,31 @@ def _build_claims_for_user(current_user) -> dict:
     ownership_data = current_user.ownership_data or {}
 
     identity_assurance = identity_data.get("identity_assurance", "UNVERIFIED")
-    solvency_assurance = income_data.get("solvency_assurance", "UNVERIFIED")
-    solvency_ratio = income_data.get("solvency_ratio")
 
     claims: dict = {"identity_assurance": identity_assurance}
 
-    if solvency_ratio and solvency_assurance != "UNVERIFIED":
-        claims["solvency_ratio"] = solvency_ratio
-        claims["solvency_assurance"] = solvency_assurance
+    # A band only means something against the rent it was measured on (the
+    # tenant types it), so it is signed with that rent or not at all. Same
+    # sources and order as the landlord's applicant card: the income rail,
+    # then the French tax-notice rail.
+    for source in (income_data, identity_data):
+        ratio = source.get("solvency_ratio")
+        assurance = source.get("solvency_assurance", "UNVERIFIED")
+        rent = _reference_rent(source.get("solvency_reference_rent"))
+        if isinstance(ratio, str) and ratio.startswith(("<", ">")) and assurance != "UNVERIFIED" and rent:
+            claims["solvency_ratio"] = ratio
+            claims["solvency_assurance"] = assurance
+            claims["solvency_reference_rent_eur"] = rent
+            break
 
     # Fiscal-capacity (funds) claim — MEDIUM only, never inflated
     funds = income_data.get("funds_coverage") or {}
-    if funds.get("assurance") == "MEDIUM" and funds.get("funds_band") not in (None, "unavailable"):
+    funds_rent = _reference_rent(funds.get("reference_rent"))
+    if funds.get("assurance") == "MEDIUM" and funds.get("funds_band") not in (None, "unavailable") and funds_rent:
         claims["funds_coverage_band"] = funds["funds_band"]
         claims["funds_coverage_source"] = funds.get("funds_source", "self")
         claims["funds_coverage_assurance"] = "MEDIUM"
+        claims["funds_coverage_reference_rent_eur"] = funds_rent
 
     dpe_assurance = ownership_data.get("dpe_assurance") or ownership_data.get("assurance")
     control_label = ownership_data.get("label")
