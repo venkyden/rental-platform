@@ -65,10 +65,10 @@ function claimSentence(key: string, value: string, claims: Record<string, string
             return value === 'HIGH'
                 ? (fr ? "Identité confirmée auprès des registres de l'État" : 'Identity confirmed against state registries')
                 : value === 'MEDIUM'
-                ? (fr ? "Pièce d'identité vérifiée + selfie concordant" : 'ID document verified + matching selfie')
+                ? (fr ? "Pièce d'identité contrôlée + selfie concordant" : 'ID document checked + matching selfie')
                 : null;
         case 'solvency_assurance':
-            return value === 'UNVERIFIED' ? null : (fr ? 'Revenus vérifiés (capacité fiscale)' : 'Income verified (fiscal capacity)');
+            return value === 'UNVERIFIED' ? null : (fr ? 'Revenus contrôlés (capacité fiscale)' : 'Income checked (fiscal capacity)');
         case 'funds_coverage_assurance': {
             if (value === 'UNVERIFIED') return null;
             const band = claims['funds_coverage_band'];
@@ -93,10 +93,10 @@ function claimSentence(key: string, value: string, claims: Record<string, string
             const sponsor = claims['funds_coverage_source'] === 'sponsor'
                 ? (fr ? ' (via un garant/sponsor)' : ' (via a sponsor/guarantor)')
                 : '';
-            return fr ? `Fonds vérifiés${span}${sponsor}` : `Funds verified${span}${sponsor}`;
+            return fr ? `Fonds contrôlés${span}${sponsor}` : `Funds checked${span}${sponsor}`;
         }
         case 'property_control_assurance':
-            return fr ? 'Documents de contrôle du bien vérifiés' : 'Property-control documents verified';
+            return fr ? 'Papiers du bien contrôlés' : 'Property-control documents checked';
         default:
             return null; // raw bands / labels / sources are inputs to other sentences
     }

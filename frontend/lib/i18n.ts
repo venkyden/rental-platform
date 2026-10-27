@@ -258,7 +258,7 @@ export const translations = {
         },
         esign: {
             title: "Electronic signature",
-            subtitle: "Both verified parties sign the landlord-provided lease. Roomivo did not draft the wording and does not certify its legal compliance; it attests verified identities, document integrity, and timestamps.",
+            subtitle: "Both parties, identities checked, sign the landlord-provided lease. Roomivo did not draft the wording and does not certify its legal compliance; it attests checked identities, document integrity, and timestamps.",
             loading: "Loading signing status…",
             list: {
                 title: "My leases",
@@ -288,13 +288,13 @@ export const translations = {
                 clear: "Clear",
                 orTyped: "Or type your full name",
                 typedPlaceholder: "Full legal name",
-                consent: "I consent to signing this lease electronically (eIDAS simple signature). I confirm my identity has been verified by Roomivo.",
+                consent: "I consent to signing this lease electronically (eIDAS simple signature). I confirm my identity has been checked by Roomivo.",
                 submit: "Sign the lease",
                 waitingOther: "You have signed. Waiting for the other party to sign.",
             },
             done: {
                 title: "Lease signed by both parties",
-                body: "A tamper-evident proof of signature is available. It records both verified signers, the document fingerprint (SHA-256), and timestamps, sealed with Roomivo’s Ed25519 signature.",
+                body: "A tamper-evident proof of signature is available. It records both checked signers, the document fingerprint (SHA-256), and timestamps, sealed with Roomivo’s Ed25519 signature.",
                 download: "Download proof of signature",
             },
             legality: {
@@ -327,7 +327,7 @@ export const translations = {
             tenantRequired: "Add a short bio to your profile before applying — landlords need to know who they are dealing with.",
             landlordCard: {
                 title: "Who offers this home",
-                identityVerified: "Verified identity",
+                identityVerified: "Checked identity",
                 memberSince: "Member since",
             },
         },
@@ -344,7 +344,7 @@ export const translations = {
             availableNow: "Available now",
             availableFrom: "Available from",
             publishedBy: "Listed by",
-            identityVerified: "verified identity",
+            identityVerified: "checked identity",
             propertyPapersChecked: "Property papers checked",
             noPhotos: "Photos coming soon",
             colocationFrom: "From",
@@ -752,14 +752,14 @@ export const translations = {
                         generic: "Verification failed. Please try again."
                     },
                     bands: {
-                        covers_12m_plus: "Funds verified — covers 12+ months of rent",
-                        covers_6m: "Funds verified — covers 6–11 months of rent",
-                        covers_3m: "Funds verified — covers 3–5 months of rent",
-                        covers_under_3m: "Funds verified — covers under 3 months of rent",
-                        amount_only: "Funds verified"
+                        covers_12m_plus: "Funds checked — covers 12+ months of rent",
+                        covers_6m: "Funds checked — covers 6–11 months of rent",
+                        covers_3m: "Funds checked — covers 3–5 months of rent",
+                        covers_under_3m: "Funds checked — covers under 3 months of rent",
+                        amount_only: "Funds checked"
                     },
-                    incomeVerified: "Income verified (fiscal capacity)",
-                    successNote: "Your document was analysed and discarded — only the verified band is kept.",
+                    incomeVerified: "Income checked (fiscal capacity)",
+                    successNote: "Your document was analysed and discarded — only the checked band is kept.",
                     submit: "Submit for verification",
                     submitting: "Verifying…"
                 },
@@ -810,7 +810,7 @@ export const translations = {
                 },
                 qrCode: {
                     title: "Upload Property Photos",
-                    description: "Scan this QR code with your phone to upload GPS-verified photos of the property",
+                    description: "Scan this QR code with your phone to take the property photos on site",
                     codeLabel: "Verification Code:",
                     copyLinkLabel: "Or copy this link:",
                     copyButton: "Copy",
@@ -819,7 +819,7 @@ export const translations = {
                         title: "Instructions:",
                         step1: "Open the link on your mobile phone",
                         step2: "Allow camera and location permissions",
-                        step3: "Make sure you're AT the property location (GPS verified)",
+                        step3: "Take the photos at the property itself",
                         step4: "Take photos of each room",
                         step5: "Photos will be automatically watermarked with the address"
                     },
@@ -849,7 +849,7 @@ export const translations = {
                 subtitle: "European law (GDPR Art. 9) requires your explicit consent before any biometric processing.",
                 point1: "To verify your identity, we compare your selfie with the photo on your ID document. This is a biometric face-match.",
                 point2: "Your images are processed transiently and deleted immediately after the check — whatever the outcome. Nothing biometric is stored.",
-                point3: "You can refuse. Without the selfie step your identity simply stays unverified — you keep full access to your account.",
+                point3: "You can refuse. Without the selfie step your identity simply is not checked — you keep full access to your account.",
                 checkbox: "I explicitly consent to the processing of my biometric data (selfie face-match) for this identity verification.",
                 accept: "I consent, continue",
                 refuse: "Not now",
@@ -886,7 +886,7 @@ export const translations = {
                 uploadCertificateInstruction: "Upload the certificate issued by Visale or Garantme. The name on the document must match your account.",
                 uploadFiles: "Upload Guarantor ID + 3 Payslips + Proof of Address",
                 success: "Guarantor successfully registered!",
-                verificationFailed: "Certificate could not be verified. Make sure the document is valid and the name matches your account.",
+                verificationFailed: "Certificate could not be checked. Make sure the document is valid and the name matches your account.",
                 deleteConfirm: "Are you sure you want to remove this guarantor? Your trust score will be reduced.",
                 removed: "Guarantor removed successfully.",
                 physicalInstructions: "Please upload the required dossiers for your physical guarantor. Under French Alur law, the landlord can request these.",
@@ -896,7 +896,7 @@ export const translations = {
                 physicalConsentRequired: "You must confirm your guarantor's consent before submitting.",
                 physicalSubmitted: "Guarantor papers saved. They are kept until you remove them.",
                 submitFailed: "Failed to submit the guarantor dossier.",
-                assuranceMedium: "OCR verified",
+                assuranceMedium: "OCR checked",
                 assuranceDocSubmitted: "Docs on file",
                 statusSubmitted: "Submitted",
                 visaleFranceOnly: "France only",
@@ -918,9 +918,9 @@ export const translations = {
                 tenant: {
                     identity: {
                         title: "Verify Your Identity to Apply",
-                        description: "Landlords trust verified tenants. Complete ID verification to submit your application.",
-                        benefit1: "Stand out with a verified badge",
-                        benefit2: "Landlords respond 3x faster to verified applicants",
+                        description: "Landlords trust checked tenants. Complete ID verification to submit your application.",
+                        benefit1: "Landlords see that your identity was checked",
+                        benefit2: "You only check once, then apply anywhere on Roomivo",
                         benefit3: "Takes only 2 minutes with your ID",
                         cta: "Verify Now",
                     },
@@ -941,7 +941,7 @@ export const translations = {
                 landlord: {
                     identity: {
                         title: "Verify Your Identity",
-                        description: "Tenants only share their verified profiles with verified landlords.",
+                        description: "Tenants only share their checked profiles with checked landlords.",
                         benefit1: "Access full tenant profiles and documents",
                         benefit2: "Your listings show that your identity was checked",
                         benefit3: "Build trust with prospective tenants",
@@ -1417,8 +1417,8 @@ export const translations = {
                 title: "Agency dashboard",
                 uploadCarteG: "Upload",
                 uploadKbis: "Upload",
-                verifiedLicense: "Verified manager licence",
-                verifiedStatus: "Verified status",
+                verifiedLicense: "Checked manager licence",
+                verifiedStatus: "Checked status",
                 viewAllProperties: "View all properties",
                 webhooksApi: "Webhooks API",
                 welcome: "Welcome back",
@@ -1533,7 +1533,7 @@ export const translations = {
                 email: "Email Verification",
                 identity: "Identity Verification",
                 employment: "Employment Verification",
-                verified: "Verified",
+                verified: "Checked",
                 pending: "Pending",
                 start: "Start Verification",
                 progressLabel: "Verification Progress",
@@ -1552,7 +1552,7 @@ export const translations = {
                     identity: "Identity",
                     employment: "Employment",
                     ownership: "Ownership",
-                    verified: "Verified",
+                    verified: "Checked",
                     pending: "Pending",
                     start: "Start",
                     resend: "Resend",
@@ -1571,10 +1571,10 @@ export const translations = {
                     propertyDesc: "Upload a document for this property, such as the property tax notice. We check that the name on it matches yours; this does not prove ownership.",
                     resourceDesc: "Upload your professional or financial documents.",
                     success: {
-                        identity: "Identity Verified!",
-                        identityMsg: "Your identity has been successfully verified. You now have full access to high-trust rental listings.",
-                        employment: "Employment Verified!",
-                        employmentMsg: "Your employment has been successfully verified. This significantly improves your profile standing."
+                        identity: "Identity Checked!",
+                        identityMsg: "Your identity has been successfully checked. You now have full access to high-trust rental listings.",
+                        employment: "Employment Checked!",
+                        employmentMsg: "Your employment has been successfully checked. This significantly improves your profile standing."
                     },
                     status: {
                         title: "Session Status",
@@ -1729,11 +1729,11 @@ export const translations = {
                     noActivity: "No recent activity",
                     compliance: "Compliance & Verifications",
                     kbisRegistration: "Kbis Registration",
-                    verifiedStatus: "Verified Company Status",
+                    verifiedStatus: "Checked Company Status",
                     kbisRequired: "Extract less than 3 months old required",
                     uploadKbis: "Upload Kbis",
                     carteG: "Carte G (Professional License)",
-                    verifiedLicense: "Verified Property Management License",
+                    verifiedLicense: "Checked Property Management License",
                     carteGRequired: "Required for property management in France",
                     uploadCarteG: "Upload Carte G"
                 }
@@ -2029,8 +2029,8 @@ export const translations = {
             moveIn: "MOVE-IN",
             moveOut: "MOVE-OUT",
             distance: "Distance",
-            verified: "Verified",
-            unverified: "Unverified"
+            verified: "Checked",
+            unverified: "Not checked"
         },
         guide: {
             back: "Back",
@@ -2212,7 +2212,7 @@ export const translations = {
                 },
                 sidebar: {
                     title: "Listing tips",
-                    description: "Listings with detailed descriptions and a verified address get far more interest from tenants.",
+                    description: "Listings with a detailed description and a precise address are easier for students to judge.",
                     optimizationRank: "Listing quality",
                     rankValue: "Excellent",
                     networkReach: "Visibility",
@@ -2279,7 +2279,7 @@ export const translations = {
             layout: {
                 trustBadge: {
                     security: "Encrypted Connection",
-                    verified: "Verified Profiles",
+                    verified: "Checked Profiles",
                     privacy: "Privacy Protected"
                 }
             },
@@ -2567,9 +2567,9 @@ export const translations = {
                 guarantorIncomeMultiple: "Income must be at least {{multiple}}x rent",
                 acceptedTenantTypes: "Accepted tenant types",
                 howToProve: "How you prove it",
-                identityMedium: "Identity verified via Roomivo — MEDIUM assurance (OCR + selfie liveness), FR and INTL rails both supported.",
-                solvencyMedium: "Solvency verified via avis d'imposition 2D-Doc (FR) or funds-coverage rail (INTL) — both MEDIUM.",
-                guarantorMedium: "Guarantor certificates (Visale/Garantme) verified — MEDIUM.",
+                identityMedium: "Identity checked via Roomivo — MEDIUM assurance (OCR + selfie liveness), FR and INTL rails both supported.",
+                solvencyMedium: "Solvency checked via avis d'imposition 2D-Doc (FR) or funds-coverage rail (INTL) — both MEDIUM.",
+                guarantorMedium: "Guarantor certificates (Visale/Garantme) checked — MEDIUM.",
             },
             neighborhoodMap: {
                 loading: "Loading map…",
@@ -2585,7 +2585,7 @@ export const translations = {
             },
             media: {
                 noMedia: "No photos yet",
-                gpsVerified: "GPS-verified",
+                gpsVerified: "Taken on site",
             },
             share: {
                 copied: "Link copied to clipboard",
@@ -2943,8 +2943,8 @@ export const translations = {
         "dossier": {
                 "hub": {
                     "title": "My Trust Dossier",
-                    "subtitle": "Your verified rental passport",
-                    "desc": "Compile your verified credentials into a secure, shareable proof.",
+                    "subtitle": "Your checked rental passport",
+                    "desc": "Compile your checked credentials into a secure, shareable proof.",
                     "compileBtn": "Generate My Dossier",
                     "compiling": "Compiling...",
                     "shareTitle": "Share with Landlords",
@@ -2959,8 +2959,8 @@ export const translations = {
                     "shareError": "Failed to generate share link"
                 },
                 "viewer": {
-                    "title": "Verified Trust Dossier",
-                    "desc": "This document is verified and secured by Roomivo. It contains checked facts only.",
+                    "title": "Trust Dossier",
+                    "desc": "This document sums up the checks Roomivo ran. It shows results only, never the papers behind them.",
                     "expired": "This link has expired.",
                     "notFound": "Dossier not found or you do not have permission.",
                     "downloadBtn": "Download PDF"
@@ -3410,7 +3410,7 @@ export const translations = {
                 resetExploration: "Reset Exploration",
                 clearAll: "Clear filters",
                 highMatch: "High Match",
-                verified: "Verified",
+                verified: "Checked",
                 allTypes: "All Types",
                 wishlist: "Wishlist"
             },
@@ -3704,8 +3704,8 @@ export const translations = {
             withdrawConfirm: "Are you sure you want to withdraw this application? This action cannot be undone.",
             withdrawSuccess: "Application withdrawn successfully",
             trustScore: "Trust Score",
-            verified: "Verified",
-            unverified: "Unverified",
+            verified: "Checked",
+            unverified: "Not checked",
             employment: "Employment",
             identity: "Identity",
             resources: "Resources",
@@ -3871,7 +3871,7 @@ export const translations = {
                 frequency: "Frequency",
                 primaryMethod: "Primary Method",
                 privacyNotice: "Privacy Protected",
-                privacyDesc: "Your personal contact details are only shared with verified parties after mutual identification. All initial communication is secured via Roomivo messaging.",
+                privacyDesc: "Your personal contact details are only shared with checked parties after mutual identification. All initial communication is secured via Roomivo messaging.",
                 options: {
                     instant: "Instant",
                     daily: "Daily",
@@ -3985,7 +3985,7 @@ export const translations = {
                     title: "Où vous en êtes",
                     start: "Commencer",
                     view: "Voir",
-                    identityTodo: "Identité : pas encore vérifiée",
+                    identityTodo: "Identité : pas encore contrôlée",
                     incomeTodo: "Revenus : pas encore ajoutés",
                     guarantorTodo: "Garant : facultatif",
                     propertyTodo: "Papiers du bien : pas encore contrôlés",
@@ -3995,7 +3995,7 @@ export const translations = {
                     title: "Votre",
                     accent: "identité.",
                     intro: "Choisissez une pièce d'identité, puis prenez un selfie en direct. Nous comparons les deux, gardons le résultat et supprimons les photos.",
-                    done: "Identité vérifiée",
+                    done: "Identité contrôlée",
                     detail: "Pièce d'identité lue, avec un selfie en direct",
                     kept: "Nous avons gardé le résultat et supprimé les photos.",
                 },
@@ -4004,7 +4004,7 @@ export const translations = {
                     accent: "revenus.",
                     intro: "Indiquez d'où viennent vos justificatifs. Nous les lisons, gardons le résultat et les supprimons.",
                     locked: "Vérifiez d'abord votre identité : vos revenus sont rattachés à la personne à qui ils appartiennent.",
-                    done: "Revenus vérifiés",
+                    done: "Revenus contrôlés",
                     kept: "Nous avons gardé le résultat et supprimé les papiers. Jamais le montant.",
                     optionsLabel: "D'où viennent vos justificatifs ?",
                     french: {
@@ -4070,7 +4070,7 @@ export const translations = {
             },
             intl: {
                 bands: {
-                    amount_only: "Fonds vérifiés",
+                    amount_only: "Fonds contrôlés",
                 },
                 docTypeLabel: "Type de document",
                 errors: {
@@ -4087,7 +4087,7 @@ export const translations = {
                     sponsor: "Un garant / parent",
                 },
                 fundsSourceLabel: "À qui appartiennent ces fonds ?",
-                incomeVerified: "Revenus vérifiés (capacité fiscale)",
+                incomeVerified: "Revenus contrôlés (capacité fiscale)",
                 paths: {
                     funds: "Épargne / prise en charge",
                     income: "Revenus étrangers",
@@ -4173,7 +4173,7 @@ export const translations = {
         },
         esign: {
             title: "Signature électronique",
-            subtitle: "Les deux parties vérifiées signent le bail fourni par le bailleur. Roomivo n'en a pas rédigé les clauses et n'atteste pas de sa conformité légale ; il atteste l'identité vérifiée des signataires, l'intégrité du document et l'horodatage.",
+            subtitle: "Les deux parties, dont l'identité a été contrôlée, signent le bail fourni par le bailleur. Roomivo n'en a pas rédigé les clauses et n'atteste pas de sa conformité légale ; il atteste l'identité contrôlée des signataires, l'intégrité du document et l'horodatage.",
             loading: "Chargement du statut de signature…",
             list: {
                 title: "Mes baux",
@@ -4203,13 +4203,13 @@ export const translations = {
                 clear: "Effacer",
                 orTyped: "Ou saisissez votre nom complet",
                 typedPlaceholder: "Nom légal complet",
-                consent: "Je consens à signer ce bail électroniquement (signature simple eIDAS). Je confirme que mon identité a été vérifiée par Roomivo.",
+                consent: "Je consens à signer ce bail électroniquement (signature simple eIDAS). Je confirme que mon identité a été contrôlée par Roomivo.",
                 submit: "Signer le bail",
                 waitingOther: "Vous avez signé. En attente de la signature de l'autre partie.",
             },
             done: {
                 title: "Bail signé par les deux parties",
-                body: "Une preuve de signature infalsifiable est disponible. Elle enregistre les deux signataires vérifiés, l'empreinte du document (SHA-256) et les horodatages, scellés par la signature Ed25519 de Roomivo.",
+                body: "Une preuve de signature infalsifiable est disponible. Elle enregistre les deux signataires contrôlés, l'empreinte du document (SHA-256) et les horodatages, scellés par la signature Ed25519 de Roomivo.",
                 download: "Télécharger la preuve de signature",
             },
             legality: {
@@ -4322,14 +4322,14 @@ export const translations = {
                         generic: "La vérification a échoué. Veuillez réessayer."
                     },
                     bands: {
-                        covers_12m_plus: "Fonds vérifiés — couvrent 12 mois de loyer ou plus",
-                        covers_6m: "Fonds vérifiés — couvrent 6 à 11 mois de loyer",
-                        covers_3m: "Fonds vérifiés — couvrent 3 à 5 mois de loyer",
-                        covers_under_3m: "Fonds vérifiés — couvrent moins de 3 mois de loyer",
-                        amount_only: "Fonds vérifiés"
+                        covers_12m_plus: "Fonds contrôlés — couvrent 12 mois de loyer ou plus",
+                        covers_6m: "Fonds contrôlés — couvrent 6 à 11 mois de loyer",
+                        covers_3m: "Fonds contrôlés — couvrent 3 à 5 mois de loyer",
+                        covers_under_3m: "Fonds contrôlés — couvrent moins de 3 mois de loyer",
+                        amount_only: "Fonds contrôlés"
                     },
-                    incomeVerified: "Revenus vérifiés (capacité fiscale)",
-                    successNote: "Votre document a été analysé puis supprimé — seule la tranche vérifiée est conservée.",
+                    incomeVerified: "Revenus contrôlés (capacité fiscale)",
+                    successNote: "Votre document a été analysé puis supprimé — seule la tranche contrôlée est conservée.",
                     submit: "Soumettre pour vérification",
                     submitting: "Vérification…"
                 },
@@ -4380,7 +4380,7 @@ export const translations = {
                 },
                 qrCode: {
                     title: "Télécharger les Photos du Bien",
-                    description: "Scannez ce code QR avec votre téléphone pour télécharger des photos du bien vérifiées par GPS",
+                    description: "Scannez ce code QR avec votre téléphone pour prendre les photos du bien sur place",
                     codeLabel: "Code de Vérification :",
                     copyLinkLabel: "Ou copiez ce lien :",
                     copyButton: "Copier",
@@ -4389,7 +4389,7 @@ export const translations = {
                         title: "Instructions :",
                         step1: "Ouvrez le lien sur votre téléphone mobile",
                         step2: "Autorisez les permissions d'appareil photo et de localisation",
-                        step3: "Assurez-vous d'être SUR PLACE (vérification GPS)",
+                        step3: "Prenez les photos dans le logement lui-même",
                         step4: "Prenez des photos de chaque pièce",
                         step5: "Les photos seront automatiquement marquées avec l'adresse"
                     },
@@ -4414,7 +4414,7 @@ export const translations = {
             tenantRequired: "Ajoutez une courte bio à votre profil avant de candidater — les propriétaires doivent savoir à qui ils ont affaire.",
             landlordCard: {
                 title: "Qui propose ce logement",
-                identityVerified: "Identité vérifiée",
+                identityVerified: "Identité contrôlée",
                 memberSince: "Membre depuis",
             },
         },
@@ -4431,8 +4431,8 @@ export const translations = {
             availableNow: "Disponible immédiatement",
             availableFrom: "Disponible à partir du",
             publishedBy: "Publié par",
-            identityVerified: "identité vérifiée",
-            propertyPapersChecked: "Papiers du bien vérifiés",
+            identityVerified: "identité contrôlée",
+            propertyPapersChecked: "Papiers du bien contrôlés",
             noPhotos: "Photos en cours d'ajout",
             colocationFrom: "À partir de",
             roomsAvailable: "{{available}}/{{total}} chambres disponibles",
@@ -4787,7 +4787,7 @@ export const translations = {
                 subtitle: "Le droit européen (RGPD art. 9) exige votre consentement explicite avant tout traitement biométrique.",
                 point1: "Pour vérifier votre identité, nous comparons votre selfie avec la photo de votre pièce d'identité. Il s'agit d'une comparaison faciale biométrique.",
                 point2: "Vos images sont traitées de manière transitoire et supprimées immédiatement après la vérification, quel qu'en soit le résultat. Aucune donnée biométrique n'est conservée.",
-                point3: "Vous pouvez refuser. Sans l'étape selfie, votre identité reste simplement non vérifiée — vous conservez l'accès complet à votre compte.",
+                point3: "Vous pouvez refuser. Sans l'étape selfie, votre identité reste simplement non contrôlée — vous conservez l'accès complet à votre compte.",
                 checkbox: "Je consens explicitement au traitement de mes données biométriques (comparaison faciale par selfie) pour cette vérification d'identité.",
                 accept: "Je consens, continuer",
                 refuse: "Pas maintenant",
@@ -4824,7 +4824,7 @@ export const translations = {
                 uploadCertificateInstruction: "Téléchargez le certificat émis par Visale ou Garantme. Le nom sur le document doit correspondre à votre compte.",
                 uploadFiles: "Télécharger pièce d'identité, 3 bulletins de paie et justificatif de domicile du garant",
                 success: "Garant enregistré avec succès !",
-                verificationFailed: "Le certificat n'a pas pu être vérifié. Assurez-vous que le document est valide et que le nom correspond à votre compte.",
+                verificationFailed: "Le certificat n'a pas pu être contrôlé. Assurez-vous que le document est valide et que le nom correspond à votre compte.",
                 deleteConfirm: "Êtes-vous sûr de vouloir supprimer ce garant ? Votre score de confiance sera diminué.",
                 removed: "Garant supprimé avec succès.",
                 physicalInstructions: "Veuillez télécharger les dossiers requis pour votre garant physique. Conformément à la loi Alur, le propriétaire peut les vérifier.",
@@ -4834,7 +4834,7 @@ export const translations = {
                 physicalConsentRequired: "Vous devez confirmer le consentement de votre garant avant de soumettre.",
                 physicalSubmitted: "Papiers du garant enregistrés. Ils sont conservés jusqu'à ce que vous les supprimiez.",
                 submitFailed: "Impossible de soumettre le dossier garant.",
-                assuranceMedium: "Vérifié OCR",
+                assuranceMedium: "Contrôlé (lecture automatique)",
                 assuranceDocSubmitted: "Docs déposés",
                 statusSubmitted: "Soumis",
                 visaleFranceOnly: "France uniquement",
@@ -4856,9 +4856,9 @@ export const translations = {
                 tenant: {
                     identity: {
                         title: "Vérifiez votre identité pour postuler",
-                        description: "Les propriétaires font confiance aux locataires vérifiés. Complétez la vérification d'identité pour soumettre votre candidature.",
-                        benefit1: "Démarquez-vous avec un badge vérifié",
-                        benefit2: "Les propriétaires répondent 3x plus vite aux candidats vérifiés",
+                        description: "Les propriétaires font confiance aux locataires contrôlés. Complétez la vérification d'identité pour soumettre votre candidature.",
+                        benefit1: "Les propriétaires voient que votre identité a été contrôlée",
+                        benefit2: "Un seul contrôle, puis vous postulez partout sur Roomivo",
                         benefit3: "Seulement 2 minutes avec votre pièce d'identité",
                         cta: "Vérifier maintenant",
                     },
@@ -4879,9 +4879,9 @@ export const translations = {
                 landlord: {
                     identity: {
                         title: "Vérifiez votre identité",
-                        description: "Les locataires ne partagent leur profil vérifié qu'avec des propriétaires vérifiés.",
+                        description: "Les locataires ne partagent leur profil contrôlé qu'avec des propriétaires contrôlés.",
                         benefit1: "Accédez aux profils complets et documents des locataires",
-                        benefit2: "Vos annonces indiquent que votre identité a été vérifiée",
+                        benefit2: "Vos annonces indiquent que votre identité a été contrôlée",
                         benefit3: "Établissez la confiance avec les futurs locataires",
                         cta: "Vérifier maintenant",
                     },
@@ -5352,8 +5352,8 @@ export const translations = {
                 title: "Tableau de bord agence",
                 uploadCarteG: "Téléverser",
                 uploadKbis: "Téléverser",
-                verifiedLicense: "Carte professionnelle vérifiée",
-                verifiedStatus: "Statut vérifié",
+                verifiedLicense: "Carte professionnelle contrôlée",
+                verifiedStatus: "Statut contrôlé",
                 viewAllProperties: "Voir tous les biens",
                 webhooksApi: "API Webhooks",
                 welcome: "Bon retour",
@@ -5450,7 +5450,7 @@ export const translations = {
                 email: "Vérification E-mail",
                 identity: "Vérification d'Identité",
                 employment: "Vérification d'Emploi",
-                verified: "Vérifié",
+                verified: "Contrôlé",
                 pending: "En attente",
                 start: "Démarrer la vérification",
                 progressLabel: "Progression de la vérification",
@@ -5469,7 +5469,7 @@ export const translations = {
                     identity: "Identité",
                     employment: "Emploi",
                     ownership: "Propriété",
-                    verified: "Vérifié",
+                    verified: "Contrôlé",
                     pending: "En attente",
                     start: "Démarrer",
                     resend: "Renvoyer",
@@ -5488,10 +5488,10 @@ export const translations = {
                     propertyDesc: "Déposez un document de ce bien, comme l'avis de taxe foncière. Nous vérifions que le nom qui y figure correspond au vôtre ; cela ne prouve pas la propriété.",
                     resourceDesc: "Téléchargez vos documents professionnels ou financiers.",
                     success: {
-                        identity: "Identité Vérifiée !",
-                        identityMsg: "Votre identité a été vérifiée avec succès. Vous avez maintenant un accès complet aux annonces de haute confiance.",
-                        employment: "Emploi Vérifié !",
-                        employmentMsg: "Votre situation professionnelle a été vérifiée avec succès. Cela améliore considérablement votre profil."
+                        identity: "Identité Contrôlée !",
+                        identityMsg: "Votre identité a été contrôlée avec succès. Vous avez maintenant un accès complet aux annonces de haute confiance.",
+                        employment: "Emploi Contrôlé !",
+                        employmentMsg: "Votre situation professionnelle a été contrôlée avec succès. Cela améliore considérablement votre profil."
                     },
                     status: {
                         title: "Statut de la session",
@@ -5664,11 +5664,11 @@ export const translations = {
                     noActivity: "Aucune activité récente",
                     compliance: "Conformité & Vérifications",
                     kbisRegistration: "Enregistrement Kbis",
-                    verifiedStatus: "Statut entreprise vérifié",
+                    verifiedStatus: "Statut entreprise contrôlé",
                     kbisRequired: "Extrait de moins de 3 mois requis",
                     uploadKbis: "Charger le Kbis",
                     carteG: "Carte G (Carte Professionnelle)",
-                    verifiedLicense: "Licence de gestion immobilière vérifiée",
+                    verifiedLicense: "Licence de gestion immobilière contrôlée",
                     carteGRequired: "Requis pour la gestion immobilière en France",
                     uploadCarteG: "Charger la Carte G"
                 }
@@ -5736,7 +5736,7 @@ export const translations = {
                 seeAll: "Voir les {{count}} candidatures",
                 resultsOnly: "Vous voyez les résultats, jamais leurs papiers.",
                 verifyTitle: "Vérifiez votre identité pour les lire.",
-                verifyBody: "Les candidats ne partagent leurs vérifications qu’avec des propriétaires qui ont vérifié leur propre identité.",
+                verifyBody: "Les candidats ne partagent leurs contrôles qu’avec des propriétaires dont l’identité a elle-même été contrôlée.",
                 verifyAction: "Vérifier mon identité",
                 leaseLabel: "Vous avez dit oui",
                 leaseTitle: "Préparez le bail avec {{name}}.",
@@ -5963,8 +5963,8 @@ export const translations = {
             moveIn: "ENTRÉE",
             moveOut: "SORTIE",
             distance: "Distance",
-            verified: "Vérifié",
-            unverified: "Non Vérifié"
+            verified: "Contrôlé",
+            unverified: "Non Contrôlé"
         },
         guide: {
             back: "Retour",
@@ -5982,7 +5982,7 @@ export const translations = {
                     film: { title: "1. Filmer le logement", body: "Scannez le QR code de votre annonce avec votre téléphone et prenez des photos et une vidéo, pièce par pièce. Chaque photo enregistre l'endroit où elle a été prise." },
                     energy: { title: "2. Classe énergétique (DPE)", body: "Indiquez la classe de votre diagnostic de performance énergétique. Roomivo signale un logement classé G : depuis le 1er janvier 2025, il ne peut plus être loué par un nouveau bail." },
                     deposit: { title: "3. Plafond du dépôt de garantie", body: "La loi plafonne le dépôt de garantie sur le loyer hors charges : un mois pour un logement vide, deux mois pour un meublé, aucun pour un bail mobilité. Le formulaire de l'annonce applique ce plafond." },
-                    applicants: { title: "4. Candidats vérifiés", body: "Les candidats peuvent vérifier leur identité et leurs revenus sur Roomivo. Avec chaque candidature, vous voyez le résultat de chaque vérification et son niveau de confiance." },
+                    applicants: { title: "4. Candidats contrôlés", body: "Les candidats peuvent faire contrôler leur identité et leurs revenus sur Roomivo. Avec chaque candidature, vous voyez le résultat de chaque vérification et son niveau de confiance." },
                     lease: { title: "5. Bail selon le modèle officiel", body: "Générez le bail à partir du modèle officiel (décret n° 2015-587) avec ses annexes obligatoires. Roomivo ne rédige aucune clause sur mesure." },
                     esign: { title: "6. Signature électronique", body: "Vous et le locataire signez le bail en ligne. Une fois les deux signatures faites, chacun peut télécharger la preuve de signature." }
                 }
@@ -6146,7 +6146,7 @@ export const translations = {
                 },
                 sidebar: {
                     title: "Conseils pour l'annonce",
-                    description: "Les annonces avec une description détaillée et une adresse vérifiée suscitent beaucoup plus d'intérêt de la part des locataires.",
+                    description: "Une description détaillée et une adresse précise aident les étudiants à se décider.",
                     optimizationRank: "Qualité de l'annonce",
                     rankValue: "Excellente",
                     networkReach: "Visibilité",
@@ -6213,7 +6213,7 @@ export const translations = {
             layout: {
                 trustBadge: {
                     security: "Connexion chiffrée",
-                    verified: "Profils Vérifiés",
+                    verified: "Profils Contrôlés",
                     privacy: "Confidentialité Protégée"
                 }
             },
@@ -6491,7 +6491,7 @@ export const translations = {
             },
             media: {
                 noMedia: "Pas encore de photos",
-                gpsVerified: "Vérifié GPS",
+                gpsVerified: "Pris sur place",
             },
             size: "Surface",
             success: {
@@ -6687,7 +6687,7 @@ export const translations = {
                 message: "Contacter le Propriétaire"
             },
             status: {
-                verified: "Papiers du bien vérifiés",
+                verified: "Papiers du bien contrôlés",
                 published: "Publié",
                 draft: "Brouillon",
                 available: "Disponible à partir du",
@@ -6854,9 +6854,9 @@ export const translations = {
                 guarantorIncomeMultiple: "Revenus ≥ {{multiple}}x le loyer",
                 acceptedTenantTypes: "Profils de locataires acceptés",
                 howToProve: "Comment le prouver",
-                identityMedium: "Identité vérifiée via Roomivo — assurance MEDIUM (OCR + selfie liveness), rails FR et INTL pris en charge.",
-                solvencyMedium: "Solvabilité vérifiée via l'avis d'imposition 2D-Doc (FR) ou le rail de couverture de fonds (INTL) — MEDIUM.",
-                guarantorMedium: "Certificats de garantie (Visale/Garantme) vérifiés — MEDIUM.",
+                identityMedium: "Identité contrôlée via Roomivo — assurance MEDIUM (OCR + selfie liveness), rails FR et INTL pris en charge.",
+                solvencyMedium: "Solvabilité contrôlée via l'avis d'imposition 2D-Doc (FR) ou le rail de couverture de fonds (INTL) — MEDIUM.",
+                guarantorMedium: "Certificats de garantie (Visale/Garantme) contrôlés — MEDIUM.",
             },
             neighborhoodMap: {
                 loading: "Chargement de la carte…",
@@ -6908,8 +6908,8 @@ export const translations = {
         "dossier": {
                 "hub": {
                     "title": "Mon Dossier de Confiance",
-                    "subtitle": "Votre passeport locatif vérifié",
-                    "desc": "Compilez vos attestations vérifiées en un document sécurisé et partageable.",
+                    "subtitle": "Votre passeport locatif contrôlé",
+                    "desc": "Compilez vos attestations contrôlées en un document sécurisé et partageable.",
                     "compileBtn": "Générer mon dossier",
                     "compiling": "Génération en cours...",
                     "shareTitle": "Partager avec un propriétaire",
@@ -6924,8 +6924,8 @@ export const translations = {
                     "shareError": "Échec de la création du lien"
                 },
                 "viewer": {
-                    "title": "Dossier de Confiance Vérifié",
-                    "desc": "Ce document est vérifié et sécurisé par Roomivo. Il ne contient que des faits validés.",
+                    "title": "Dossier de confiance",
+                    "desc": "Ce document résume les contrôles faits par Roomivo. Il montre des résultats, jamais les papiers derrière.",
                     "expired": "Ce lien a expiré.",
                     "notFound": "Dossier introuvable ou vous n'avez pas la permission.",
                     "downloadBtn": "Télécharger le PDF"
@@ -7367,7 +7367,7 @@ export const translations = {
                 resetExploration: "Réinitialiser l'exploration",
                 clearAll: "Effacer les filtres",
                 highMatch: "Compatibilité Élevée",
-                verified: "Vérifié",
+                verified: "Contrôlé",
                 allTypes: "Tous les types",
                 wishlist: "Favoris"
             },
@@ -7669,8 +7669,8 @@ export const translations = {
             withdrawConfirm: "Êtes-vous sûr de vouloir retirer votre candidature ? Cette action est irréversible.",
             withdrawSuccess: "Candidature retirée avec succès",
             trustScore: "Score de confiance",
-            verified: "Vérifié",
-            unverified: "Non vérifié",
+            verified: "Contrôlé",
+            unverified: "Non contrôlé",
             employment: "Emploi",
             identity: "Identité",
             resources: "Ressources",
@@ -7836,7 +7836,7 @@ export const translations = {
                 frequency: "Fréquence",
                 primaryMethod: "Méthode principale",
                 privacyNotice: "Confidentialité protégée",
-                privacyDesc: "Vos coordonnées personnelles ne sont partagées avec des tiers vérifiés qu'après identification mutuelle. Toute communication initiale est sécurisée via la messagerie Roomivo.",
+                privacyDesc: "Vos coordonnées personnelles ne sont partagées avec des tiers contrôlés qu'après identification mutuelle. Toute communication initiale est sécurisée via la messagerie Roomivo.",
                 options: {
                     instant: "Instantané",
                     daily: "Quotidien",

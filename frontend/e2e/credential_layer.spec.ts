@@ -176,7 +176,7 @@ test.describe('Credential layer — public verify page (/c)', () => {
         // Switch to French
         await page.locator('button:has-text("FR")').first().click();
         await expect(page.locator('text=/Attestation valide/i').first()).toBeVisible();
-        await expect(page.locator("text=/Pièce d'identité vérifiée/i").first()).toBeVisible();
+        await expect(page.locator("text=/Pièce d'identité contrôlée/i").first()).toBeVisible();
     });
 
     test('revoked credential shows the revoked banner', async ({ page }) => {
