@@ -743,7 +743,7 @@ export default function GuarantorVerifyPage() {
                                                     try {
                                                         setSubmitting(true);
                                                         await apiClient.client.post('/verification/guarantor/physical/submit', { consent: true });
-                                                        toast.success(t('verify.guarantor.physicalSubmitted', undefined, 'Guarantor dossier submitted. Your landlord will review the documents.'));
+                                                        toast.success(t('verify.guarantor.physicalSubmitted', undefined, 'Guarantor papers saved. They are kept until you remove them.'));
                                                         await checkAuth();
                                                         router.push('/dashboard');
                                                     } catch (error: any) {

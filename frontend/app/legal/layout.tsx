@@ -26,8 +26,9 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
 
     return (
         <PremiumLayout withNavbar={true}>
-            <nav aria-label={t('legal.nav.label')} className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-                <ul className="flex min-w-max gap-x-6 border-b border-zinc-200">
+            <nav aria-label={t('legal.nav.label')}>
+                {/* Wraps on phones, so every legal page is visible without a sideways swipe. */}
+                <ul className="flex flex-wrap gap-x-6 border-b border-zinc-200">
                     {navItems.map((item) => {
                         const active = pathname === item.path;
                         return (
