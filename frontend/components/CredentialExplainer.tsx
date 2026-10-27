@@ -31,8 +31,8 @@ export default function CredentialExplainer({ role, compact = false }: Props) {
                 </div>
                 <p className="text-sm text-zinc-300 font-medium leading-relaxed">
                     {fr
-                        ? "Votre profil vérifié remplace le dossier papier : une attestation signée par Roomivo prouve votre identité et vos revenus, sans transmettre un seul document. C'est le signal le plus fort que vous puissiez offrir à un bailleur."
-                        : 'Your verified profile stands in for the paper dossier: a certificate signed by Roomivo proves your identity and income without handing over a single document. It is the strongest signal you can offer a landlord.'}
+                        ? "Votre profil contrôlé remplace le dossier papier : une attestation signée par Roomivo indique ce qui a été contrôlé, sans transmettre un seul document."
+                        : 'Your checked profile stands in for the paper dossier: a certificate signed by Roomivo states what was checked, without handing over a single document.'}
                 </p>
                 <Link
                     href="/verification"
@@ -49,20 +49,20 @@ export default function CredentialExplainer({ role, compact = false }: Props) {
               {
                   icon: EyeOff,
                   text: fr
-                      ? "Fini l'envoi de votre carte d'identité et de votre avis d'imposition par e-mail : l'attestation partage des résultats vérifiés, jamais vos documents."
-                      : 'No more emailing your ID card and tax notice: the certificate shares verified results, never your documents.',
+                      ? "Fini l'envoi de votre carte d'identité et de votre avis d'imposition par e-mail : l'attestation partage des résultats, jamais vos documents."
+                      : 'No more emailing your ID card and tax notice: the certificate shares results, never your documents.',
               },
               {
                   icon: Share2,
                   text: fr
-                      ? 'Elle fonctionne partout — Roomivo, Leboncoin, PAP. Le bailleur la vérifie en quelques secondes, sans créer de compte.'
-                      : 'It works everywhere — Roomivo, Leboncoin, PAP. The landlord checks it in seconds, no account needed.',
+                      ? 'Elle fonctionne aussi en dehors de Roomivo : le bailleur l\'ouvre en quelques secondes, sans créer de compte.'
+                      : 'It works outside Roomivo too: the landlord opens it in seconds, no account needed.',
               },
               {
                   icon: ShieldCheck,
                   text: fr
-                      ? "Sans garant ? Un profil vérifié est l'alternative la plus crédible que vous puissiez présenter."
-                      : "No guarantor? A verified profile is the most credible alternative you can present.",
+                      ? "Pas de garant ? Visale est une garantie gratuite d'Action Logement : voyez sur visale.fr si vous y avez droit."
+                      : "No guarantor? Visale is a free guarantee from Action Logement: see visale.fr to find out whether you qualify.",
               },
           ]
         : [
@@ -90,7 +90,7 @@ export default function CredentialExplainer({ role, compact = false }: Props) {
         <div className="p-8 rounded-[2.5rem] bg-zinc-50 border border-zinc-100 space-y-6 text-left">
             <div className="space-y-2">
                 <div className="text-xs font-black uppercase tracking-[0.3em] text-zinc-400">
-                    {fr ? 'Attestation vérifiée' : 'Verified certificate'}
+                    {fr ? 'Attestation de contrôle' : 'Check certificate'}
                 </div>
                 <h3 className="text-xl font-black text-zinc-900 tracking-tight">
                     {tenant
@@ -100,11 +100,11 @@ export default function CredentialExplainer({ role, compact = false }: Props) {
                 <p className="text-sm text-zinc-500 font-medium leading-relaxed">
                     {tenant
                         ? (fr
-                            ? "Une fois votre identité — et si vous le souhaitez vos revenus — vérifiés, Roomivo émet une attestation signée : un lien, un QR code et un code court. Elle énonce des faits vérifiés (« identité vérifiée », « revenus vérifiés ») sans jamais montrer vos documents."
-                            : 'Once your identity — and, if you wish, your income — are verified, Roomivo issues a signed certificate: a link, a QR code and a short code. It states verified facts ("identity verified", "income verified") without ever showing your documents.')
+                            ? "Une fois votre identité — et si vous le souhaitez vos revenus — contrôlés, Roomivo émet une attestation signée : un lien, un QR code et un code court. Elle énonce ce qui a été contrôlé (« identité contrôlée », « revenus contrôlés ») sans jamais montrer vos documents."
+                            : 'Once your identity — and, if you wish, your income — are checked, Roomivo issues a signed certificate: a link, a QR code and a short code. It states what was checked ("identity checked", "income checked") without ever showing your documents.')
                         : (fr
-                            ? "Les candidats vous envoient un lien ou un code court au lieu d'un dossier papier. Ouvrez-le pour voir ce que Roomivo a vérifié — identité, revenus — sans manipuler les documents de qui que ce soit."
-                            : 'Applicants send you a link or a short code instead of a paper dossier. Open it to see what Roomivo verified — identity, income — without handling anyone\'s documents.')}
+                            ? "Les candidats vous envoient un lien ou un code court au lieu d'un dossier papier. Ouvrez-le pour voir ce que Roomivo a contrôlé — identité, revenus — sans manipuler les documents de qui que ce soit."
+                            : 'Applicants send you a link or a short code instead of a paper dossier. Open it to see what Roomivo checked — identity, income — without handling anyone\'s documents.')}
                 </p>
             </div>
 
@@ -123,8 +123,8 @@ export default function CredentialExplainer({ role, compact = false }: Props) {
                 <Clock className="w-4 h-4 text-zinc-400 shrink-0 mt-0.5" />
                 <p className="text-xs text-zinc-400 font-medium leading-relaxed">
                     {fr
-                        ? "L'attestation expire après 30 jours et peut être révoquée à tout moment. Elle ne contient que des faits vérifiés — jamais de documents ni de chiffres bruts."
-                        : 'The certificate expires after 30 days and can be revoked at any time. It contains only verified facts — never raw documents or figures.'}
+                        ? "L'attestation expire après 30 jours et peut être révoquée à tout moment. Elle ne contient que des résultats de contrôle — jamais de documents ni de chiffres bruts."
+                        : 'The certificate expires after 30 days and can be revoked at any time. It contains only check results — never raw documents or figures.'}
                 </p>
             </div>
         </div>

@@ -11,7 +11,8 @@ const base =
   'inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold transition disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-paper';
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-gold-ink text-white hover:-translate-y-0.5 active:translate-y-0',
+  // Disabled gold washes out to an unreadable pale; disabled reads as plain grey instead.
+  primary: 'bg-gold-ink text-white hover:-translate-y-0.5 active:translate-y-0 disabled:bg-zinc-200 disabled:text-zinc-600 disabled:opacity-100',
   secondary: 'border border-zinc-300 bg-white text-zinc-800 hover:border-gold',
   dark: 'bg-ink text-white hover:-translate-y-0.5 active:translate-y-0',
   onInk: 'border border-white/25 text-white hover:border-gold',

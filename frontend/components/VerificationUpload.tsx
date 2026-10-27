@@ -303,8 +303,9 @@ export default function VerificationUpload({ verificationType, propertyId, onSuc
             const landlordPrefs = user?.preferences?.landlord || {};
             const isProfessional = landlordPrefs.property_count === '5_100' || landlordPrefs.property_count === '100_plus';
             return [
-                { value: 'property_deed', label: t('docs.property_deed', undefined, 'Property Deed (Titre de propriété)'), captures: 1, recommended: !isProfessional },
+                // The check matches the owner's name on the tax notice, so that is the one to send.
                 { value: 'property_tax_notice', label: t('docs.property_tax_notice', undefined, 'Property Tax Notice (Taxe foncière)'), captures: 1, recommended: true },
+                { value: 'property_deed', label: t('docs.property_deed', undefined, 'Property Deed (Titre de propriété)'), captures: 1, recommended: false },
                 ...(isProfessional ? [
                     { value: 'kbis', label: t('docs.company_kbis', undefined, 'Company Kbis (Professional Landlord)'), captures: 1, recommended: true },
                     { value: 'management_mandate', label: t('docs.management_mandate', undefined, 'Management Mandate (for Agencies)'), captures: 1 },

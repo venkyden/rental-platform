@@ -125,7 +125,7 @@ body {
 
 /* ─── Buttons: the landing's pills ─── */
 @utility btn-primary {
-  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-gold-ink px-7 py-3.5 text-sm font-bold text-white transition-transform hover:-translate-y-0.5 active:translate-y-0 disabled:pointer-events-none disabled:opacity-50;
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-gold-ink px-7 py-3.5 text-sm font-bold text-white transition-transform hover:-translate-y-0.5 active:translate-y-0 disabled:pointer-events-none disabled:bg-zinc-200 disabled:text-zinc-600;
   -webkit-appearance: none;
 }
 

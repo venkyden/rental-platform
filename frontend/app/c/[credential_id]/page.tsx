@@ -59,6 +59,12 @@ interface VerifyResponse {
 
 // Plain-language statements of what was verified. Internal tiers (HIGH/MEDIUM)
 // are intentionally NOT shown to the landlord — only the affirmative fact.
+function euros(value: unknown, fr: boolean): string | null {
+    const n = typeof value === 'number' ? value : Number(value);
+    if (!Number.isFinite(n) || n <= 0) return null;
+    return new Intl.NumberFormat(fr ? 'fr-FR' : 'en-GB', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
+}
+
 function claimSentence(key: string, value: string, claims: Record<string, string>, fr: boolean): string | null {
     switch (key) {
         case 'identity_assurance':
@@ -67,8 +73,24 @@ function claimSentence(key: string, value: string, claims: Record<string, string
                 : value === 'MEDIUM'
                 ? (fr ? "Pièce d'identité contrôlée + selfie concordant" : 'ID document checked + matching selfie')
                 : null;
-        case 'solvency_assurance':
-            return value === 'UNVERIFIED' ? null : (fr ? 'Revenus contrôlés (capacité fiscale)' : 'Income checked (fiscal capacity)');
+        case 'solvency_assurance': {
+            if (value === 'UNVERIFIED') return null;
+            // The band is only meaningful against the rent it was measured on.
+            const ratio: Record<string, [string, string]> = {
+                '>=3.0': ['au moins 3 fois', 'at least 3 times'],
+                '>=2.5': ['au moins 2,5 fois', 'at least 2.5 times'],
+                '>=2.0': ['au moins 2 fois', 'at least 2 times'],
+                '<2.0': ['moins de 2 fois', 'less than 2 times'],
+            };
+            const band = ratio[claims['solvency_ratio']];
+            const rent = euros(claims['solvency_reference_rent_eur'], fr);
+            if (band && rent) {
+                return fr
+                    ? `Revenus contrôlés : ${band[0]} un loyer de ${rent} (capacité fiscale)`
+                    : `Income checked: ${band[1]} a rent of ${rent} (fiscal capacity)`;
+            }
+            return fr ? 'Revenus contrôlés (capacité fiscale)' : 'Income checked (fiscal capacity)';
+        }
         case 'funds_coverage_assurance': {
             if (value === 'UNVERIFIED') return null;
             const band = claims['funds_coverage_band'];
@@ -87,8 +109,11 @@ function claimSentence(key: string, value: string, claims: Record<string, string
                       covers_under_3m: 'under 3 months',
                       amount_only: '',
                   };
+            const rent = euros(claims['funds_coverage_reference_rent_eur'], fr);
             const span = months[band]
-                ? (fr ? ` couvrant ${months[band]} de loyer` : ` covering ${months[band]} of rent`)
+                ? (fr
+                    ? ` couvrant ${months[band]} de loyer${rent ? ` à ${rent} par mois` : ''}`
+                    : ` covering ${months[band]} of rent${rent ? ` at ${rent} a month` : ''}`)
                 : '';
             const sponsor = claims['funds_coverage_source'] === 'sponsor'
                 ? (fr ? ' (via un garant/sponsor)' : ' (via a sponsor/guarantor)')
@@ -250,7 +275,7 @@ export default function CredentialVerifyPage() {
                         <ShieldCheck className="w-7 h-7 text-zinc-900" />
                         <span className="text-2xl font-bold tracking-tight text-zinc-900">Roomivo</span>
                     </div>
-                    <p className="text-sm text-zinc-500">{fr ? 'Attestation de vérification' : 'Verification certificate'}</p>
+                    <p className="text-sm text-zinc-500">{fr ? 'Attestation de contrôle' : 'Check certificate'}</p>
                     <div className="flex items-center justify-center gap-5 pt-2">
                         <Image
                             src="/images/pepite-snee.jpg"
@@ -281,7 +306,7 @@ export default function CredentialVerifyPage() {
                         <p className="text-sm text-zinc-700 pt-1">
                             {fr ? 'Bailleur : ' : 'Landlord entity: '}<span className="font-semibold">{data.claims.entity_verified.denomination}</span>
                             {data.claims.entity_verified.gerant_match
-                                ? <span className="text-emerald-600">{fr ? ' — gérant vérifié ✓' : ' — manager verified ✓'}</span>
+                                ? <span className="text-emerald-600">{fr ? ' — gérant contrôlé ✓' : ' — manager checked ✓'}</span>
                                 : <span className="text-amber-600">{fr ? ' — lien gérant non confirmé' : ' — manager link unconfirmed'}</span>}
                         </p>
                     )}
@@ -331,10 +356,10 @@ export default function CredentialVerifyPage() {
                             </p>
                             <p className={`text-sm font-medium ${match ? 'text-emerald-700' : 'text-amber-800'}`}>
                                 {match
-                                    ? (fr ? 'Le titulaire du compte correspond au bailleur vérifié ✓' : 'The account holder matches the verified landlord ✓')
+                                    ? (fr ? 'Le titulaire du compte correspond au bailleur contrôlé ✓' : 'The account holder matches the checked landlord ✓')
                                     : (fr
-                                        ? '⚠ Le titulaire du compte ne correspond pas au bailleur vérifié — n’envoyez rien.'
-                                        : '⚠ The account holder does not match the verified landlord — do not send anything.')}
+                                        ? '⚠ Le titulaire du compte ne correspond pas au bailleur contrôlé — n’envoyez rien.'
+                                        : '⚠ The account holder does not match the checked landlord — do not send anything.')}
                             </p>
                             <p className="text-xs text-zinc-400 leading-relaxed">
                                 {fr

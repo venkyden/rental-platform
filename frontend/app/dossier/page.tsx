@@ -101,7 +101,7 @@ export default function DossierHub() {
           </div>
           <div className="p-6 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
             <div className="space-y-2 text-sm text-slate-600 dark:text-slate-400">
-              <div className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-green-500" /> Verified by Roomivo</div>
+              <div className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-green-500" /> Checked by Roomivo</div>
               <div className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-green-500" /> Your documents stay private</div>
             </div>
             <button 
