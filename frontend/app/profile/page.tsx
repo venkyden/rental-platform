@@ -163,7 +163,7 @@ export default function ProfilePage() {
                                 if (!hasPrefs) {
                                     return (
                                         <p className="text-zinc-500 text-sm">
-                                            No preferences set yet. <Link href="/profile/preferences" className="text-zinc-900 font-black uppercase tracking-widest hover:underline">Set them now</Link>
+                                            {t('profileHub.empty', undefined, 'No preferences set yet.')} <Link href="/profile/preferences" className="font-semibold text-gold-text underline underline-offset-2 hover:text-zinc-950">{t('profileHub.setNow', undefined, 'Set them now')}</Link>
                                         </p>
                                     );
                                 }
@@ -172,22 +172,22 @@ export default function ProfilePage() {
                                         {role === 'tenant' ? (
                                             <>
                                                 <div className="p-4 bg-zinc-50 rounded-2xl border border-zinc-100">
-                                                    <span className="text-xs font-bold text-zinc-400 uppercase tracking-widest block mb-1">Location</span>
+                                                    <span className="text-xs font-bold text-zinc-400 uppercase tracking-widest block mb-1">{t('profileHub.location', undefined, 'Location')}</span>
                                                     <span className="font-bold text-zinc-900">{rolePrefs.location_preference?.address || (typeof rolePrefs.location_preference === 'string' ? rolePrefs.location_preference : 'Selected on map') || 'Any'}</span>
                                                 </div>
                                                  <div className="p-4 bg-zinc-50 rounded-2xl border border-zinc-100">
-                                                     <span className="text-xs font-bold text-zinc-400 uppercase tracking-widest block mb-1">Max Budget</span>
+                                                     <span className="text-xs font-bold text-zinc-400 uppercase tracking-widest block mb-1">{t('profileHub.maxBudget', undefined, 'Max Budget')}</span>
                                                      <span className="font-black text-zinc-900 notranslate" translate="no">{rolePrefs.budget ? `${rolePrefs.budget}€` : 'Any'}</span>
                                                  </div>
                                             </>
                                         ) : (
                                             <>
                                                 <div className="p-4 bg-zinc-50 rounded-2xl border border-zinc-100">
-                                                    <span className="text-xs font-bold text-zinc-400 uppercase tracking-widest block mb-1">Location</span>
+                                                    <span className="text-xs font-bold text-zinc-400 uppercase tracking-widest block mb-1">{t('profileHub.location', undefined, 'Location')}</span>
                                                     <span className="font-bold text-zinc-900">{rolePrefs.location?.name || rolePrefs.location?.address || (typeof rolePrefs.location === 'string' ? rolePrefs.location : 'Selected on map') || 'Any'}</span>
                                                 </div>
                                                  <div className="p-4 bg-zinc-50 rounded-2xl border border-zinc-100">
-                                                     <span className="text-xs font-bold text-zinc-400 uppercase tracking-widest block mb-1">Urgency</span>
+                                                     <span className="text-xs font-bold text-zinc-400 uppercase tracking-widest block mb-1">{t('profileHub.urgency', undefined, 'Urgency')}</span>
                                                      <span className="font-black text-zinc-900 capitalize">{rolePrefs.urgency || 'Any'}</span>
                                                  </div>
                                             </>
@@ -203,7 +203,7 @@ export default function ProfilePage() {
                                     <div className="w-10 h-10 bg-zinc-100 rounded-xl flex items-center justify-center text-zinc-500 group-hover:bg-white group-hover:text-zinc-900 transition-colors">
                                         <Settings className="w-5 h-5" />
                                     </div>
-                                    <span className="font-bold text-zinc-900">Account Settings</span>
+                                    <span className="font-bold text-zinc-900">{t('profileHub.account', undefined, 'Account settings')}</span>
                                 </div>
                                 <ChevronRight className="w-5 h-5 text-zinc-300 group-hover:text-zinc-900 transition-colors" />
                             </Link>
@@ -213,7 +213,7 @@ export default function ProfilePage() {
                                     <div className="w-10 h-10 bg-zinc-100 rounded-xl flex items-center justify-center text-zinc-500 group-hover:bg-white group-hover:text-zinc-900 transition-colors">
                                         <Bell className="w-5 h-5" />
                                     </div>
-                                    <span className="font-bold text-zinc-900">Notifications</span>
+                                    <span className="font-bold text-zinc-900">{t('profileHub.notifications', undefined, 'Notifications')}</span>
                                 </div>
                                 <ChevronRight className="w-5 h-5 text-zinc-300 group-hover:text-zinc-900 transition-colors" />
                             </Link>
@@ -223,7 +223,7 @@ export default function ProfilePage() {
                                     <div className="w-10 h-10 bg-zinc-100 rounded-xl flex items-center justify-center text-zinc-500 group-hover:bg-white group-hover:text-zinc-900 transition-colors">
                                         <Shield className="w-5 h-5" />
                                     </div>
-                                    <span className="font-bold text-zinc-900">Privacy & GDPR</span>
+                                    <span className="font-bold text-zinc-900">{t('profileHub.privacy', undefined, 'Privacy and your data')}</span>
                                 </div>
                                 <ChevronRight className="w-5 h-5 text-zinc-300 group-hover:text-zinc-900 transition-colors" />
                             </Link>

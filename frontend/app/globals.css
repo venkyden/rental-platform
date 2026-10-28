@@ -68,6 +68,29 @@ body {
   p { @apply leading-relaxed text-zinc-600; }
 }
 
+/* Older screens still put font-black, uppercase and wide tracking on their
+   headings, which the serif turns into shouting capitals. Unlayered rules beat
+   Tailwind's layered utilities, so this keeps every heading in the landing's
+   voice without editing each page. The landing's own headings (font-display)
+   are left exactly as designed. */
+h1:not(.font-display),
+h2:not(.font-display),
+h3:not(.font-display) {
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: -0.02em;
+}
+
+/* Same for actions and form labels inside a page: the landing's buttons and
+   labels are sentence case. Scoped to <main>, so the Navbar is untouched. */
+main :is(button, a, label) {
+  text-transform: none;
+  letter-spacing: normal;
+}
+main :is(button, a, label).font-black {
+  font-weight: 700;
+}
+
 /* ─── Surfaces ───
    `glass` and `glass-card` were translucent blurred panels. They now draw the
    landing's flat white card so the ~100 screens using them match it without

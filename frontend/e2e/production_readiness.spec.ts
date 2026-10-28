@@ -367,7 +367,7 @@ test.describe('2. KYC — Identity (verify/identity)', () => {
             route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ detail: 'Service unavailable' }) }),
         );
         await page.goto('/verify/identity');
-        await expect(page.locator('text=/session|unavailable|error|failed/i').first()).toBeVisible({ timeout: 15_000 });
+        await expect(page.locator('text=/session|unavailable|error|failed|couldn.t/i').first()).toBeVisible({ timeout: 15_000 });
     });
 
     // F — SSE dies, polling fails — user must not be stuck forever
@@ -792,7 +792,7 @@ test.describe('6. Applications', () => {
             route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ detail: 'Server error' }) }),
         );
         await page.goto('/applications');
-        await expect(page.locator('text=/error|failed|wrong/i').first()).toBeVisible({ timeout: 10_000 });
+        await expect(page.locator('text=/error|failed|wrong|couldn.t/i').first()).toBeVisible({ timeout: 10_000 });
     });
 
     // B — Loading resolves
@@ -850,12 +850,11 @@ test.describe('6. Applications', () => {
         const withdrawBtn = page.locator('button:has-text("Withdraw"), button:has-text("Cancel")').first();
         await expect(withdrawBtn).toBeVisible({ timeout: 10_000 });
         await withdrawBtn.click();
-        // Confirm button lives in the modal overlay (destructive rose button);
-        // scope to it so we don't match the card's withdraw button behind the modal.
-        const confirmBtn = page.locator('.fixed.z-50 button.bg-rose-600').first();
+        // Confirm inside the dialog, so we don't match the card's withdraw button behind it.
+        const confirmBtn = page.getByRole('alertdialog').getByRole('button', { name: 'Withdraw' });
         await expect(confirmBtn).toBeVisible({ timeout: 5_000 });
-        await confirmBtn.click({ force: true });
-        await expect(page.locator('text=/error|failed|wrong/i').first()).toBeVisible({ timeout: 8_000 });
+        await confirmBtn.click();
+        await expect(page.locator('text=/error|failed|wrong|couldn.t/i').first()).toBeVisible({ timeout: 8_000 });
     });
 });
 

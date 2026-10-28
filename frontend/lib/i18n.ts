@@ -2055,6 +2055,7 @@ export const translations = {
             }
         },
         properties: {
+            filters: { all: "All", draft: "Drafts", active: "Live", archived: "Archived", rented: "Let", inactive: "Archived" },
             addProperty: "Add a property",
             description: "Manage your listings and track how they perform.",
             edit: {
@@ -2535,6 +2536,16 @@ export const translations = {
                 }
             }
         },
+        profileHub: {
+            empty: "No preferences set yet.",
+            setNow: "Set them now",
+            account: "Account settings",
+            notifications: "Notifications",
+            privacy: "Privacy and your data",
+            location: "Location",
+            maxBudget: "Max budget",
+            urgency: "Urgency",
+        },
         profile: {
             preferences: {
                 title: "Rental preferences",
@@ -2775,6 +2786,7 @@ export const translations = {
                 publishFail: "Failed to publish property"
             },
             actions: {
+                publishNow: "Publish listing",
                 archive: "Archive",
                 preview: "Preview",
                 unarchive: "Unarchive",
@@ -6010,6 +6022,7 @@ export const translations = {
             }
         },
         properties: {
+            filters: { all: "Tous", draft: "Brouillons", active: "En ligne", archived: "Archivés", rented: "Loué", inactive: "Archivé" },
             addProperty: "Ajouter un bien",
             description: "Gérez vos annonces et suivez leurs performances.",
             edit: {
@@ -6402,7 +6415,7 @@ export const translations = {
                 agencyLink: "Vous gérez des logements pour des propriétaires ? Créez un compte agence",
                 agencyChosen: "Compte agence",
                 agencyUndo: "Pas une agence ?",
-                agencyAccent: "logements vus.",
+                agencyAccent: "vos logements.",
                 agencySub: "Pour les agences qui louent des logements pour le compte de leurs propriétaires. Publier est gratuit.",
                 landlordAccent: "votre logement.",
                 landlordLead: "Faisons connaître",
@@ -6489,6 +6502,16 @@ export const translations = {
                     fail: "Nous n'avons pas pu créer votre compte. Veuillez réessayer."
                 }
             }
+        },
+        profileHub: {
+            empty: "Aucune préférence pour l’instant.",
+            setNow: "Les définir",
+            account: "Paramètres du compte",
+            notifications: "Notifications",
+            privacy: "Confidentialité et vos données",
+            location: "Lieu",
+            maxBudget: "Budget maximum",
+            urgency: "Urgence",
         },
         profile: {
             preferences: {
@@ -6700,6 +6723,7 @@ export const translations = {
                 publishFail: "Échec de la publication du bien"
             },
             actions: {
+                publishNow: "Publier l’annonce",
                 archive: "Archiver",
                 preview: "Aperçu",
                 unarchive: "Désarchiver",

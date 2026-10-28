@@ -69,7 +69,7 @@ export default function LeasesListPage() {
                                         key={lease.id}
                                         type="button"
                                         onClick={() => router.push(`/leases/${lease.id}/sign`)}
-                                        className="w-full flex items-center justify-between gap-4 border border-zinc-150 hover:border-zinc-900 rounded-2xl p-5 text-left transition-colors"
+                                        className="w-full flex items-center justify-between gap-4 border border-zinc-200 hover:border-zinc-900 rounded-2xl p-5 text-left transition-colors"
                                     >
                                         <div className="min-w-0">
                                             <div className="font-black uppercase tracking-tight text-zinc-900">
