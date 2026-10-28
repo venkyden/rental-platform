@@ -491,12 +491,9 @@ async def logout(
     if user is None:
         # The access token lives 30 minutes; a tab left open longer logs out
         # without one. The refresh cookie still names the session, so revoke
-        # through it, under the same checks /refresh applies.
-        # The cookie is SameSite=None, so another site could post here with it;
-        # only Roomivo's own pages (or a client that sends no Origin) may revoke.
-        origin = request.headers.get("origin")
-        from_us = origin is None or origin in settings.ALLOWED_ORIGINS
-        cookie = request.cookies.get("refresh_token") if from_us else None
+        # through it, under the same checks /refresh applies. Other sites are
+        # already refused by _require_trusted_origin.
+        cookie = request.cookies.get("refresh_token")
         payload = verify_token(cookie) if cookie else None
         if payload and payload.get("type") == "refresh":
             candidate = await _user_for_token(db, payload)

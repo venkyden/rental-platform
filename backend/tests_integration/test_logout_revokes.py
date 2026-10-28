@@ -57,5 +57,5 @@ async def test_another_site_cannot_log_a_user_out(client, sessionmaker_):
     user = await make_user(sessionmaker_)
     r = await client.post("/auth/logout", cookies={"refresh_token": _cookie(user)},
                           headers={"Origin": "https://evil.example"})
-    assert r.status_code == 200
+    assert r.status_code == 403
     assert await _version(sessionmaker_, user) == 1
