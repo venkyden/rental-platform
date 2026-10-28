@@ -81,12 +81,13 @@ test.describe('Credential layer — verification page', () => {
         );
     });
 
-    test('explainer gives the feature context before the generate button', async ({ page }) => {
+    test('the hub offers a link that shares results, never papers', async ({ page }) => {
         await page.goto('/verification');
-        await expect(page.locator('text=/without handing over your documents/i').first()).toBeVisible({ timeout: 10_000 });
-        await expect(page.locator('text=/Leboncoin/i').first()).toBeVisible();
-        await expect(page.locator('text=/expires after 30 days/i').first()).toBeVisible();
-        await expect(page.locator('button:has-text("Generate my verified certificate")').first()).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'Share your checks' })).toBeVisible({ timeout: 10_000 });
+        await expect(page.getByText(/shows your results, never your papers/i)).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Make my link' })).toBeVisible();
+        // No competitor names on the page.
+        await expect(page.locator('text=/Leboncoin|PAP\\b/')).toHaveCount(0);
     });
 
     test('issuing a credential shows the bilingual share panel', async ({ page }) => {
@@ -110,23 +111,17 @@ test.describe('Credential layer — verification page', () => {
             }),
         );
         await page.goto('/verification');
-        await page.locator('button:has-text("Generate my verified certificate")').first().click();
+        await page.getByRole('button', { name: 'Make my link' }).click();
         await expect(page.locator('text=/Certificate issued/i').first()).toBeVisible({ timeout: 10_000 });
         await expect(page.locator('text=/c\\/cred-test-123456/').first()).toBeVisible();
         await expect(page.locator('text=/Anti-phishing tip/i').first()).toBeVisible();
     });
 
-    test('guarantor tab explains the credential as the no-guarantor alternative', async ({ page }) => {
-        await page.goto('/verification');
-        await page.locator('button:has-text("Guarantor")').first().click({ force: true });
-        await expect(page.locator('text=/No guarantor\\? You have something better/i').first()).toBeVisible({ timeout: 10_000 });
-    });
-
-    test('explainer is French for French users', async ({ page }) => {
+    test('the share section is French for French users', async ({ page }) => {
         await page.addInitScript(() => localStorage.setItem('app-language', 'fr'));
         await page.goto('/verification');
-        await expect(page.locator('text=/sans transmettre vos documents/i').first()).toBeVisible({ timeout: 10_000 });
-        await expect(page.locator('button:has-text("Générer mon attestation vérifiée")').first()).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'Partager vos vérifications' })).toBeVisible({ timeout: 10_000 });
+        await expect(page.getByRole('button', { name: 'Créer mon lien' })).toBeVisible();
     });
 });
 
@@ -139,9 +134,9 @@ test.describe('Credential layer — guarantor selection page', () => {
         );
     });
 
-    test('selection screen pitches the verified profile as guarantor alternative', async ({ page }) => {
+    test('selection screen offers the checks link alongside the guarantor options', async ({ page }) => {
         await page.goto('/verify/guarantor');
-        await expect(page.locator('text=/No guarantor\\? You have something better/i').first()).toBeVisible({ timeout: 10_000 });
+        await expect(page.locator('text=/Your checks, in one link/i').first()).toBeVisible({ timeout: 10_000 });
         await expect(page.locator('a:has-text("Generate my certificate")').first()).toBeVisible();
     });
 });

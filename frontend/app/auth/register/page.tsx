@@ -28,9 +28,13 @@ import {
 
 type Field = 'full_name' | 'email' | 'password' | 'terms';
 
-/** `?role=` preselects who the account is for; only the two public roles count. */
-function roleFromParam(value: string | null): AccountRole {
-    return value === 'landlord' ? 'landlord' : 'tenant';
+/** Who a new account is for. Agencies sign up here too (founder decision,
+ * 2026-10-27); existing accounts are never switched to an agency later. */
+type SignupRole = AccountRole | 'property_manager';
+
+/** `?role=` preselects who the account is for. */
+function roleFromParam(value: string | null): SignupRole {
+    return value === 'landlord' || value === 'property_manager' ? value : 'tenant';
 }
 
 function RegisterContent() {
@@ -40,7 +44,7 @@ function RegisterContent() {
     const { checkAuth } = useAuth();
 
     const returnUrl = searchParams.get('returnUrl');
-    const [role, setRole] = useState<AccountRole>(() => roleFromParam(searchParams.get('role')));
+    const [role, setRole] = useState<SignupRole>(() => roleFromParam(searchParams.get('role')));
     const [fullName, setFullName] = useState('');
     const [email, setEmail] = useState(() => searchParams.get('email') ?? '');
     const [password, setPassword] = useState('');
@@ -169,6 +173,7 @@ function RegisterContent() {
     }
 
     const tenant = role === 'tenant';
+    const agency = role === 'property_manager';
     const safeReturn = returnUrl ? safeRedirectPath(returnUrl, '') : '';
     const loginHref = safeReturn ? `/auth/login?returnUrl=${encodeURIComponent(safeReturn)}` : '/auth/login';
     const busy = loading || googleLoading;
@@ -176,11 +181,24 @@ function RegisterContent() {
     return (
         <div className="flex flex-col">
             <RoleSwitch
-                value={role}
+                value={agency ? null : role}
                 onChange={(r) => { setRole(r); setError(''); }}
                 label={t('auth.register.roleLabel', undefined, 'Who is this account for?')}
                 disabled={busy}
             />
+            {agency ? (
+                <p className="mt-3 text-sm text-zinc-700">
+                    <span className="font-semibold">{t('auth.register.agencyChosen', undefined, 'Agency account')}</span>
+                    {' · '}
+                    <button type="button" disabled={busy} onClick={() => setRole('landlord')} className="min-h-11 font-semibold text-gold-text underline underline-offset-2 hover:text-zinc-950">
+                        {t('auth.register.agencyUndo', undefined, 'Not an agency?')}
+                    </button>
+                </p>
+            ) : (
+                <button type="button" disabled={busy} onClick={() => { setRole('property_manager'); setError(''); }} className="mt-2 min-h-11 self-start text-sm text-zinc-600 underline underline-offset-2 hover:text-zinc-950">
+                    {t('auth.register.agencyLink', undefined, 'Managing places for clients? Sign up as an agency')}
+                </button>
+            )}
 
             <div className="mt-7">
                 <AuthHeading
@@ -189,10 +207,14 @@ function RegisterContent() {
                         : t('auth.register.landlordLead', undefined, "Let's get your")}
                     accent={tenant
                         ? t('auth.register.tenantAccent', undefined, 'real home.')
-                        : t('auth.register.landlordAccent', undefined, 'place seen.')}
+                        : agency
+                            ? t('auth.register.agencyAccent', undefined, 'places seen.')
+                            : t('auth.register.landlordAccent', undefined, 'place seen.')}
                     sub={tenant
                         ? t('auth.register.tenantSub', undefined, 'One account for the whole way: rooms, your papers, the lease.')
-                        : t('auth.register.landlordSub', undefined, 'Listing is free. Film it once, then hear from students.')}
+                        : agency
+                            ? t('auth.register.agencySub', undefined, 'For agencies letting places on behalf of their owners. Listing is free.')
+                            : t('auth.register.landlordSub', undefined, 'Listing is free. Film it once, then hear from students.')}
                 />
             </div>
 

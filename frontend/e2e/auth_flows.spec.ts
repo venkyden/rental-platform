@@ -336,7 +336,28 @@ test.describe('Registration error states', () => {
         await page.goto('/auth/register?role=landlord&email=owner%40example.com');
         await expect(page.locator('button[aria-pressed="true"]', { hasText: 'Letting a place' })).toBeVisible({ timeout: 15_000 });
         await expect(page.locator('input[name="email"]')).toHaveValue('owner@example.com');
-        await expect(page.locator('text=/agency|property manager/i')).toHaveCount(0);
+    });
+
+    test('agencies can sign up from the link under the switch, and undo it', async ({ page }) => {
+        await clearSession(page);
+        await stubRefreshFail(page);
+        await page.addInitScript(() => localStorage.setItem('app-language', 'en'));
+
+        await page.goto('/auth/register');
+        await page.getByRole('button', { name: /sign up as an agency/i }).click();
+        await expect(page.getByText('Agency account')).toBeVisible();
+        await expect(page.locator('button[aria-pressed="true"]')).toHaveCount(0);
+        await page.getByRole('button', { name: /not an agency/i }).click();
+        await expect(page.locator('button[aria-pressed="true"]', { hasText: 'Letting a place' })).toBeVisible();
+    });
+
+    test('?role=property_manager preselects the agency account', async ({ page }) => {
+        await clearSession(page);
+        await stubRefreshFail(page);
+        await page.addInitScript(() => localStorage.setItem('app-language', 'en'));
+
+        await page.goto('/auth/register?role=property_manager');
+        await expect(page.getByText('Agency account')).toBeVisible({ timeout: 15_000 });
     });
 
     test('a hyphen does not count as the password symbol', async ({ page }) => {

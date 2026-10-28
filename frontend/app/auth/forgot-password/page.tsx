@@ -45,7 +45,7 @@ export default function ForgotPasswordPage() {
 
     if (submitted) {
         return (
-            <div className="flex flex-col">
+            <div className="flex flex-col" data-testid="success">
                 <AuthHeading
                     lead={t('auth.forgotPassword.sentLead', undefined, 'Check your')}
                     accent={t('auth.forgotPassword.sentAccent', undefined, 'inbox.')}
