@@ -8,7 +8,7 @@ detailed journals. Audit status from the 2026-05-30 full audit.
 |---|---|---|---|---|
 | Authentication & accounts | `auth.py` | `/auth/*`, `AuthContext` | [auth](auth/journal.md) | ✅ fixed (async email, tz tokens) |
 | Listings & French compliance | `properties.py`, `location.py`, `media.py` | `/search`, `/properties/*` | [listings-compliance](listings-compliance/journal.md) | ✅ fixed (rent control) |
-| Search & AI matching | `properties.py` (recommendations), `matching_service` | `/search`, `SearchMap` | [search-matching](search-matching/journal.md) | 🟡 reviewed |
+| Search & AI matching | `properties.py` (recommendations); `matching_service` deleted 2026-12-08 | `/search`, `SearchMap` | [search-matching](search-matching/journal.md) | 🟡 reviewed |
 | Applications | `applications.py` | `/applications/*` | [applications](applications/journal.md) | 🟡 reviewed (IDOR notes) |
 | Visits & leases | `visits.py`, `leases.py`, `lease_generator` | `/leases/*`, `VisitScheduler` | [leases-visits](leases-visits/journal.md) | 🟡 reviewed |
 | Verification / KYC | `verification.py`, `identity.py`, `webhooks.py` | `/verify/*`, `/verification` | [verification-kyc](verification-kyc/journal.md) | 🟡 reviewed |
