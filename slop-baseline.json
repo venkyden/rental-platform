@@ -1,0 +1,998 @@
+{
+  "total_code_lines": 79927,
+  "by_language": {
+    "Python": 33554,
+    "TSX": 32049,
+    "TypeScript": 13583,
+    "JavaScript": 389,
+    "CSS": 167,
+    "Shell": 140,
+    "SQL": 45
+  },
+  "files_scanned": 454,
+  "duplicate_lines_estimate": 6062,
+  "duplicate_share": 0.076,
+  "top_duplicate_file_sets": [
+    {
+      "files": [
+        "backend/app/routers/verification.py"
+      ],
+      "shared_windows": 95
+    },
+    {
+      "files": [
+        "frontend/e2e/production_readiness.spec.ts"
+      ],
+      "shared_windows": 64
+    },
+    {
+      "files": [
+        "backend/tests/test_intl_identity.py"
+      ],
+      "shared_windows": 51
+    },
+    {
+      "files": [
+        "backend/app/routers/properties.py"
+      ],
+      "shared_windows": 49
+    },
+    {
+      "files": [
+        "frontend/app/applications/[id]/lease/page.tsx",
+        "frontend/app/leases/new/page.tsx"
+      ],
+      "shared_windows": 46
+    },
+    {
+      "files": [
+        "frontend/components/ProtectedRoute.tsx"
+      ],
+      "shared_windows": 43
+    },
+    {
+      "files": [
+        "frontend/app/legal/cookies/page.tsx",
+        "frontend/app/legal/gdpr/page.tsx"
+      ],
+      "shared_windows": 39
+    },
+    {
+      "files": [
+        "frontend/app/properties/[id]/edit/page.tsx",
+        "frontend/app/properties/new/steps/Step4Layout.tsx"
+      ],
+      "shared_windows": 35
+    },
+    {
+      "files": [
+        "backend/tests/test_properties.py"
+      ],
+      "shared_windows": 35
+    },
+    {
+      "files": [
+        "frontend/app/properties/[id]/edit/page.tsx"
+      ],
+      "shared_windows": 33
+    },
+    {
+      "files": [
+        "frontend/app/verify/guarantor/page.tsx"
+      ],
+      "shared_windows": 33
+    },
+    {
+      "files": [
+        "backend/tests/test_statelessness_retrofit.py"
+      ],
+      "shared_windows": 30
+    },
+    {
+      "files": [
+        "frontend/app/auth/forgot-password/page.tsx",
+        "frontend/app/auth/login/page.tsx"
+      ],
+      "shared_windows": 29
+    },
+    {
+      "files": [
+        "frontend/app/settings/preferences/page.tsx",
+        "frontend/app/settings/privacy/page.tsx"
+      ],
+      "shared_windows": 25
+    },
+    {
+      "files": [
+        "frontend/app/properties/[id]/edit/page.tsx",
+        "frontend/app/properties/new/steps/Step3Details.tsx"
+      ],
+      "shared_windows": 23
+    }
+  ],
+  "oversized_files": [
+    {
+      "file": "frontend/lib/i18n.ts",
+      "lang": "TypeScript",
+      "code_lines": 6583
+    },
+    {
+      "file": "backend/app/routers/verification.py",
+      "lang": "Python",
+      "code_lines": 2116
+    },
+    {
+      "file": "frontend/app/properties/[id]/edit/page.tsx",
+      "lang": "TSX",
+      "code_lines": 1848
+    },
+    {
+      "file": "backend/app/routers/properties.py",
+      "lang": "Python",
+      "code_lines": 1290
+    },
+    {
+      "file": "frontend/app/properties/[id]/PropertyDetailClient.tsx",
+      "lang": "TSX",
+      "code_lines": 1134
+    },
+    {
+      "file": "frontend/e2e/production_readiness.spec.ts",
+      "lang": "TypeScript",
+      "code_lines": 1122
+    },
+    {
+      "file": "backend/app/routers/auth.py",
+      "lang": "Python",
+      "code_lines": 906
+    },
+    {
+      "file": "frontend/app/capture/[code]/page.tsx",
+      "lang": "TSX",
+      "code_lines": 848
+    },
+    {
+      "file": "frontend/components/ProtectedRoute.tsx",
+      "lang": "TSX",
+      "code_lines": 754
+    },
+    {
+      "file": "backend/tests/test_intl_identity.py",
+      "lang": "Python",
+      "code_lines": 745
+    },
+    {
+      "file": "frontend/app/verify/guarantor/page.tsx",
+      "lang": "TSX",
+      "code_lines": 699
+    },
+    {
+      "file": "backend/app/services/identity.py",
+      "lang": "Python",
+      "code_lines": 699
+    },
+    {
+      "file": "frontend/components/VerificationUpload.tsx",
+      "lang": "TSX",
+      "code_lines": 614
+    },
+    {
+      "file": "backend/tests/comprehensive_test.py",
+      "lang": "Python",
+      "code_lines": 584
+    },
+    {
+      "file": "backend/app/services/lease_generator.py",
+      "lang": "Python",
+      "code_lines": 579
+    },
+    {
+      "file": "frontend/app/leases/new/page.tsx",
+      "lang": "TSX",
+      "code_lines": 566
+    },
+    {
+      "file": "frontend/app/verification/page.tsx",
+      "lang": "TSX",
+      "code_lines": 543
+    },
+    {
+      "file": "backend/app/routers/stats.py",
+      "lang": "Python",
+      "code_lines": 533
+    },
+    {
+      "file": "backend/tests_integration/test_verification_kyc.py",
+      "lang": "Python",
+      "code_lines": 522
+    },
+    {
+      "file": "frontend/e2e/walkthrough.spec.ts",
+      "lang": "TypeScript",
+      "code_lines": 509
+    },
+    {
+      "file": "frontend/components/onboarding/onboardingQuestions.ts",
+      "lang": "TypeScript",
+      "code_lines": 507
+    },
+    {
+      "file": "frontend/app/admin/disputes/page.tsx",
+      "lang": "TSX",
+      "code_lines": 486
+    },
+    {
+      "file": "frontend/app/auth/register/page.tsx",
+      "lang": "TSX",
+      "code_lines": 485
+    },
+    {
+      "file": "frontend/app/search/page.tsx",
+      "lang": "TSX",
+      "code_lines": 476
+    },
+    {
+      "file": "backend/tests/test_properties.py",
+      "lang": "Python",
+      "code_lines": 473
+    },
+    {
+      "file": "backend/app/routers/team.py",
+      "lang": "Python",
+      "code_lines": 464
+    },
+    {
+      "file": "backend/app/services/employment.py",
+      "lang": "Python",
+      "code_lines": 457
+    },
+    {
+      "file": "backend/tests/test_statelessness_retrofit.py",
+      "lang": "Python",
+      "code_lines": 456
+    },
+    {
+      "file": "frontend/app/properties/new/page.tsx",
+      "lang": "TSX",
+      "code_lines": 445
+    },
+    {
+      "file": "frontend/app/settings/preferences/page.tsx",
+      "lang": "TSX",
+      "code_lines": 439
+    },
+    {
+      "file": "frontend/components/onboarding/QuestionRenderer.tsx",
+      "lang": "TSX",
+      "code_lines": 438
+    },
+    {
+      "file": "frontend/app/verify-capture/[code]/page.tsx",
+      "lang": "TSX",
+      "code_lines": 432
+    },
+    {
+      "file": "frontend/app/legal/cgv/page.tsx",
+      "lang": "TSX",
+      "code_lines": 427
+    },
+    {
+      "file": "frontend/e2e/landing.spec.ts",
+      "lang": "TypeScript",
+      "code_lines": 422
+    },
+    {
+      "file": "frontend/app/dashboard/page.tsx",
+      "lang": "TSX",
+      "code_lines": 416
+    },
+    {
+      "file": "backend/app/routers/messages.py",
+      "lang": "Python",
+      "code_lines": 416
+    },
+    {
+      "file": "frontend/app/applications/received/page.tsx",
+      "lang": "TSX",
+      "code_lines": 415
+    },
+    {
+      "file": "frontend/app/properties/new/steps/Step5Pricing.tsx",
+      "lang": "TSX",
+      "code_lines": 412
+    },
+    {
+      "file": "backend/app/routers/dispute.py",
+      "lang": "Python",
+      "code_lines": 406
+    },
+    {
+      "file": "frontend/app/applications/[id]/lease/page.tsx",
+      "lang": "TSX",
+      "code_lines": 403
+    },
+    {
+      "file": "backend/app/services/credential.py",
+      "lang": "Python",
+      "code_lines": 401
+    },
+    {
+      "file": "frontend/app/c/[credential_id]/page.tsx",
+      "lang": "TSX",
+      "code_lines": 399
+    },
+    {
+      "file": "backend/app/routers/bulk.py",
+      "lang": "Python",
+      "code_lines": 395
+    },
+    {
+      "file": "backend/app/routers/erp_webhooks.py",
+      "lang": "Python",
+      "code_lines": 393
+    },
+    {
+      "file": "frontend/components/landing/home/HomeExperience.tsx",
+      "lang": "TSX",
+      "code_lines": 390
+    },
+    {
+      "file": "frontend/components/DocumentCapture.tsx",
+      "lang": "TSX",
+      "code_lines": 381
+    },
+    {
+      "file": "frontend/app/disputes/[id]/page.tsx",
+      "lang": "TSX",
+      "code_lines": 370
+    },
+    {
+      "file": "frontend/app/properties/page.tsx",
+      "lang": "TSX",
+      "code_lines": 370
+    },
+    {
+      "file": "backend/tests_integration/test_auth_criticals.py",
+      "lang": "Python",
+      "code_lines": 370
+    },
+    {
+      "file": "frontend/components/TeamManager.tsx",
+      "lang": "TSX",
+      "code_lines": 368
+    },
+    {
+      "file": "backend/tests/test_go_live_stress.py",
+      "lang": "Python",
+      "code_lines": 367
+    },
+    {
+      "file": "backend/tests/test_verification_fixes.py",
+      "lang": "Python",
+      "code_lines": 361
+    },
+    {
+      "file": "frontend/lib/smartSearch.ts",
+      "lang": "TypeScript",
+      "code_lines": 358
+    },
+    {
+      "file": "frontend/components/Navbar.tsx",
+      "lang": "TSX",
+      "code_lines": 353
+    },
+    {
+      "file": "backend/app/services/storage.py",
+      "lang": "Python",
+      "code_lines": 346
+    },
+    {
+      "file": "backend/app/main.py",
+      "lang": "Python",
+      "code_lines": 340
+    },
+    {
+      "file": "frontend/e2e/auth_flows.spec.ts",
+      "lang": "TypeScript",
+      "code_lines": 338
+    },
+    {
+      "file": "frontend/app/applications/page.tsx",
+      "lang": "TSX",
+      "code_lines": 334
+    },
+    {
+      "file": "backend/app/services/lease_templates.py",
+      "lang": "Python",
+      "code_lines": 332
+    },
+    {
+      "file": "frontend/components/AddressAutocomplete.tsx",
+      "lang": "TSX",
+      "code_lines": 325
+    },
+    {
+      "file": "frontend/components/ConversationView.tsx",
+      "lang": "TSX",
+      "code_lines": 321
+    },
+    {
+      "file": "frontend/app/leases/[id]/incident/page.tsx",
+      "lang": "TSX",
+      "code_lines": 321
+    },
+    {
+      "file": "backend/tests/test_dossier.py",
+      "lang": "Python",
+      "code_lines": 320
+    },
+    {
+      "file": "frontend/app/onboarding/page.tsx",
+      "lang": "TSX",
+      "code_lines": 313
+    },
+    {
+      "file": "backend/tests_integration/test_property_verification.py",
+      "lang": "Python",
+      "code_lines": 308
+    },
+    {
+      "file": "frontend/app/properties/new/steps/Step4Layout.tsx",
+      "lang": "TSX",
+      "code_lines": 305
+    },
+    {
+      "file": "backend/app/models/property_schemas.py",
+      "lang": "Python",
+      "code_lines": 305
+    },
+    {
+      "file": "backend/tests/test_verification_guarantor.py",
+      "lang": "Python",
+      "code_lines": 305
+    },
+    {
+      "file": "frontend/app/settings/account/page.tsx",
+      "lang": "TSX",
+      "code_lines": 300
+    },
+    {
+      "file": "frontend/app/auth/login/page.tsx",
+      "lang": "TSX",
+      "code_lines": 299
+    },
+    {
+      "file": "backend/app/workers/tasks.py",
+      "lang": "Python",
+      "code_lines": 299
+    },
+    {
+      "file": "frontend/components/OnboardingQuestionnaire.tsx",
+      "lang": "TSX",
+      "code_lines": 295
+    },
+    {
+      "file": "backend/app/routers/leases.py",
+      "lang": "Python",
+      "code_lines": 295
+    },
+    {
+      "file": "backend/tests/test_intl_rails.py",
+      "lang": "Python",
+      "code_lines": 291
+    },
+    {
+      "file": "backend/app/core/segment_routing.py",
+      "lang": "Python",
+      "code_lines": 290
+    },
+    {
+      "file": "backend/tests_integration/test_auth_batch1_edge.py",
+      "lang": "Python",
+      "code_lines": 286
+    },
+    {
+      "file": "frontend/components/EsignManager.tsx",
+      "lang": "TSX",
+      "code_lines": 281
+    },
+    {
+      "file": "frontend/components/LeaseManager.tsx",
+      "lang": "TSX",
+      "code_lines": 278
+    },
+    {
+      "file": "frontend/app/disputes/new/page.tsx",
+      "lang": "TSX",
+      "code_lines": 278
+    },
+    {
+      "file": "backend/app/routers/gdpr.py",
+      "lang": "Python",
+      "code_lines": 273
+    },
+    {
+      "file": "frontend/components/RentalDossier.tsx",
+      "lang": "TSX",
+      "code_lines": 271
+    },
+    {
+      "file": "backend/app/routers/credentials.py",
+      "lang": "Python",
+      "code_lines": 271
+    },
+    {
+      "file": "backend/tests/test_admin.py",
+      "lang": "Python",
+      "code_lines": 270
+    },
+    {
+      "file": "frontend/lib/SegmentContext.tsx",
+      "lang": "TSX",
+      "code_lines": 267
+    },
+    {
+      "file": "frontend/e2e/verification_flows.spec.ts",
+      "lang": "TypeScript",
+      "code_lines": 267
+    },
+    {
+      "file": "backend/tests/test_deposit_binding.py",
+      "lang": "Python",
+      "code_lines": 266
+    },
+    {
+      "file": "backend/app/services/notification_service.py",
+      "lang": "Python",
+      "code_lines": 265
+    },
+    {
+      "file": "backend/tests_integration/test_walkthrough_answers.py",
+      "lang": "Python",
+      "code_lines": 264
+    },
+    {
+      "file": "frontend/lib/api.ts",
+      "lang": "TypeScript",
+      "code_lines": 262
+    },
+    {
+      "file": "frontend/app/dashboard/agency/page.tsx",
+      "lang": "TSX",
+      "code_lines": 251
+    }
+  ],
+  "functions_defined_in_multiple_files": {
+    "override_db": [
+      "backend/tests/test_anti_phishing.py",
+      "backend/tests/test_avatar_purge.py",
+      "backend/tests/test_gdpr_purge_parity.py",
+      "backend/tests/test_relying_party_ux.py",
+      "backend/tests/test_verification_fixes.py",
+      "backend/tests/test_verification_guarantor.py"
+    ],
+    "make_client": [
+      "backend/tests/test_biometric_consent.py",
+      "backend/tests/test_credential_roundtrip.py",
+      "backend/tests/test_dossier.py",
+      "backend/tests/test_intl_identity.py",
+      "backend/tests/test_statelessness_retrofit.py",
+      "backend/tests/test_verification_fixes.py"
+    ],
+    "getStatusStyles": [
+      "frontend/app/applications/page.tsx",
+      "frontend/app/applications/received/page.tsx",
+      "frontend/app/disputes/[id]/page.tsx",
+      "frontend/app/disputes/page.tsx"
+    ],
+    "clearSession": [
+      "frontend/e2e/auth_flows.spec.ts",
+      "frontend/e2e/interaction_smoothness.spec.ts",
+      "frontend/e2e/qa_interactive_surfaces.spec.ts",
+      "frontend/e2e/qa_navigation_smoothness_regression.spec.ts"
+    ],
+    "makeContainerVariants": [
+      "frontend/app/auth/forgot-password/page.tsx",
+      "frontend/app/auth/login/page.tsx",
+      "frontend/app/auth/register/page.tsx"
+    ],
+    "makeItemVariants": [
+      "frontend/app/auth/forgot-password/page.tsx",
+      "frontend/app/auth/login/page.tsx",
+      "frontend/app/auth/register/page.tsx"
+    ],
+    "nextStep": [
+      "frontend/app/auth/register/page.tsx",
+      "frontend/app/properties/[id]/edit/page.tsx",
+      "frontend/app/properties/new/page.tsx"
+    ],
+    "prevStep": [
+      "frontend/app/auth/register/page.tsx",
+      "frontend/app/properties/[id]/edit/page.tsx",
+      "frontend/app/properties/new/page.tsx"
+    ],
+    "mockAuthSession": [
+      "frontend/e2e/credential_layer.spec.ts",
+      "frontend/e2e/production_readiness.spec.ts",
+      "frontend/e2e/verification_flows.spec.ts"
+    ],
+    "handle_pageBegin": [
+      "backend/app/services/credential.py",
+      "backend/app/services/esign.py",
+      "backend/app/services/lease_pdf.py"
+    ],
+    "calculate_distance": [
+      "backend/app/routers/properties.py",
+      "backend/app/services/matching_service.py",
+      "backend/app/utils/location.py"
+    ],
+    "as_dict": [
+      "backend/app/services/lease_generation.py",
+      "backend/app/services/lease_legality.py",
+      "backend/app/services/lease_rules.py"
+    ],
+    "verify_document": [
+      "backend/app/services/employment.py",
+      "backend/app/services/identity.py",
+      "backend/app/services/property.py"
+    ],
+    "_extract_document_data": [
+      "backend/app/services/employment.py",
+      "backend/app/services/identity.py",
+      "backend/app/services/property.py"
+    ],
+    "_get_rejection_reason": [
+      "backend/app/services/employment.py",
+      "backend/app/services/identity.py",
+      "backend/app/services/property.py"
+    ],
+    "get_unread_count": [
+      "backend/app/routers/messages.py",
+      "backend/app/routers/notifications.py",
+      "backend/app/services/notification_service.py"
+    ],
+    "_send": [
+      "backend/app/routers/reports.py",
+      "backend/tests_integration/test_auth_criticals.py",
+      "backend/tests_integration/test_content_reports.py"
+    ],
+    "client": [
+      "backend/tests/conftest.py",
+      "backend/tests/test_refresh_reuse.py",
+      "backend/tests_integration/conftest.py"
+    ],
+    "_listing_not_taken_down": [
+      "backend/tests/test_bios.py",
+      "backend/tests/test_go_live_stress.py",
+      "backend/tests/test_properties.py"
+    ],
+    "_get_db": [
+      "backend/tests/test_bios.py",
+      "backend/tests/test_deposit_binding.py",
+      "backend/tests_integration/conftest.py"
+    ],
+    "commit": [
+      "backend/tests/test_credential_roundtrip.py",
+      "backend/tests/test_dossier.py",
+      "backend/tests/test_erp_webhook_ssrf.py"
+    ],
+    "override_get_db": [
+      "backend/tests/test_go_live_stress.py",
+      "backend/tests/test_properties.py",
+      "backend/tests/test_property_edge_cases_stress.py"
+    ],
+    "_raise": [
+      "backend/tests_integration/test_fr_2ddoc.py",
+      "backend/tests_integration/test_fr_solvency.py",
+      "backend/tests_integration/test_property_verification.py"
+    ],
+    "startCamera": [
+      "frontend/components/CameraCapture.tsx",
+      "frontend/components/DocumentCapture.tsx"
+    ],
+    "capturePhoto": [
+      "frontend/components/CameraCapture.tsx",
+      "frontend/components/DocumentCapture.tsx"
+    ],
+    "stopCamera": [
+      "frontend/components/CameraCapture.tsx",
+      "frontend/components/DocumentCapture.tsx"
+    ],
+    "copyLink": [
+      "frontend/app/c/[credential_id]/page.tsx",
+      "frontend/components/CredentialSharePanel.tsx"
+    ],
+    "loadUnreadCount": [
+      "frontend/components/NotificationBell.tsx",
+      "frontend/components/UnifiedInbox.tsx"
+    ],
+    "formatDate": [
+      "frontend/components/ConversationView.tsx",
+      "frontend/components/UnifiedInbox.tsx"
+    ],
+    "copyToClipboard": [
+      "frontend/components/QRCodeDisplay.tsx",
+      "frontend/components/VerificationUpload.tsx"
+    ],
+    "formatPhone": [
+      "frontend/app/auth/register/page.tsx",
+      "frontend/components/ProtectedRoute.tsx"
+    ],
+    "getPasswordStrength": [
+      "frontend/app/auth/register/page.tsx",
+      "frontend/components/ProtectedRoute.tsx"
+    ],
+    "progress": [
+      "frontend/components/DocumentCapture.tsx",
+      "frontend/components/OnboardingQuestionnaire.tsx"
+    ],
+    "loadSlots": [
+      "frontend/components/VisitBookingWizard.tsx",
+      "frontend/components/VisitScheduler.tsx"
+    ],
+    "Handler": [
+      "frontend/components/LocationPicker.tsx",
+      "frontend/components/RadiusLocationPicker.tsx"
+    ],
+    "formatTime": [
+      "frontend/components/ConversationView.tsx",
+      "frontend/components/NotificationBell.tsx"
+    ],
+    "isMobileDevice": [
+      "frontend/components/DocumentCapture.tsx",
+      "frontend/components/VerificationUpload.tsx"
+    ],
+    "submit": [
+      "frontend/app/report/page.tsx",
+      "frontend/components/landing/home/HomeExperience.tsx"
+    ],
+    "fetchStats": [
+      "frontend/app/dashboard/page.tsx",
+      "frontend/components/dashboard/TenantFeatures.tsx"
+    ],
+    "send": [
+      "backend/tests/test_cors_safety_net.py",
+      "frontend/components/walkthrough/QuestionBox.tsx"
+    ],
+    "loadDisputes": [
+      "frontend/app/admin/disputes/page.tsx",
+      "frontend/app/disputes/page.tsx"
+    ],
+    "LoadingFallback": [
+      "frontend/app/auth/reset-password/page.tsx",
+      "frontend/app/auth/verify-email/page.tsx"
+    ],
+    "getStatusLabel": [
+      "frontend/app/disputes/[id]/page.tsx",
+      "frontend/app/disputes/page.tsx"
+    ],
+    "openEdit": [
+      "frontend/app/settings/preferences/page.tsx",
+      "frontend/e2e/walkthrough.spec.ts"
+    ],
+    "compressImage": [
+      "frontend/app/capture/[code]/page.tsx",
+      "frontend/app/verify-capture/[code]/page.tsx"
+    ],
+    "updateFormData": [
+      "frontend/app/properties/[id]/edit/page.tsx",
+      "frontend/app/properties/new/page.tsx"
+    ],
+    "validateStep": [
+      "frontend/app/properties/[id]/edit/page.tsx",
+      "frontend/app/properties/new/page.tsx"
+    ],
+    "isVideo": [
+      "frontend/app/lib/api/media.ts",
+      "frontend/lib/api.ts"
+    ],
+    "validateForm": [
+      "frontend/app/applications/[id]/lease/page.tsx",
+      "frontend/app/leases/new/page.tsx"
+    ],
+    "loadApplications": [
+      "frontend/app/applications/page.tsx",
+      "frontend/app/applications/received/page.tsx"
+    ],
+    "safeRedirectPath": [
+      "frontend/lib/AuthContext.tsx",
+      "frontend/lib/safeRedirect.ts"
+    ],
+    "login": [
+      "backend/app/routers/auth.py",
+      "frontend/lib/AuthContext.tsx"
+    ],
+    "register": [
+      "backend/app/routers/auth.py",
+      "frontend/lib/AuthContext.tsx"
+    ],
+    "logout": [
+      "backend/app/routers/auth.py",
+      "frontend/lib/AuthContext.tsx"
+    ],
+    "stubAuthFailures": [
+      "frontend/e2e/qa_interactive_surfaces.spec.ts",
+      "frontend/e2e/qa_navigation_smoothness_regression.spec.ts"
+    ],
+    "stubRefreshFail": [
+      "frontend/e2e/auth_flows.spec.ts",
+      "frontend/e2e/interaction_smoothness.spec.ts"
+    ],
+    "listing": [
+      "frontend/e2e/furnished_rule.spec.ts",
+      "frontend/e2e/landing.spec.ts"
+    ],
+    "_normalize": [
+      "backend/app/services/fr_2ddoc.py",
+      "backend/app/services/iban.py"
+    ],
+    "_connect": [
+      "backend/app/core/cache.py",
+      "backend/app/services/storage.py"
+    ],
+    "band_solvency_ratio": [
+      "backend/app/services/fr_2ddoc.py",
+      "backend/app/services/fx_normalise.py"
+    ],
+    "send_email": [
+      "backend/app/services/email.py",
+      "backend/app/services/notification_delivery.py"
+    ],
+    "_send_via_resend": [
+      "backend/app/services/email.py",
+      "backend/app/services/notification_delivery.py"
+    ],
+    "compile_dossier": [
+      "backend/app/api/v1/endpoints/dossiers.py",
+      "backend/app/services/dossier_service.py"
+    ],
+    "verify_signature": [
+      "backend/app/routers/webhooks.py",
+      "backend/app/services/credential.py"
+    ],
+    "_get_file_hash": [
+      "backend/app/services/employment.py",
+      "backend/app/services/identity.py"
+    ],
+    "_fuzzy_name_match": [
+      "backend/app/services/employment.py",
+      "backend/app/services/identity.py"
+    ],
+    "mark_as_read": [
+      "backend/app/routers/messages.py",
+      "backend/app/services/notification_service.py"
+    ],
+    "submit_feedback": [
+      "backend/app/routers/feedback.py",
+      "backend/app/services/feedback_service.py"
+    ],
+    "is_zone_tendue": [
+      "backend/app/models/property_schemas.py",
+      "backend/app/services/zone_tendue.py"
+    ],
+    "upload_media": [
+      "backend/app/routers/media.py",
+      "backend/app/routers/properties.py"
+    ],
+    "decorator": [
+      "backend/app/core/cache.py",
+      "backend/app/core/circuit_breaker.py"
+    ],
+    "wrapper": [
+      "backend/app/core/cache.py",
+      "backend/app/core/circuit_breaker.py"
+    ],
+    "_override_db": [
+      "backend/tests/test_anti_phishing.py",
+      "backend/tests/test_gdpr_domain_audit.py"
+    ],
+    "_clear_overrides": [
+      "backend/tests/test_auth.py",
+      "backend/tests/test_dossier.py"
+    ],
+    "_where_sql": [
+      "backend/tests/test_colocation.py",
+      "backend/tests/test_typology_filters.py"
+    ],
+    "_build": [
+      "backend/tests/test_colocation.py",
+      "backend/tests/test_typology_filters.py"
+    ],
+    "_biometric_consent_granted": [
+      "backend/tests/test_intl_identity.py",
+      "backend/tests/test_statelessness_retrofit.py"
+    ],
+    "_user": [
+      "backend/tests/test_esign.py",
+      "backend/tests/test_statelessness_retrofit.py"
+    ],
+    "_override_db_and_user": [
+      "backend/tests/test_gdpr_purge_parity.py",
+      "backend/tests/test_verification_guarantor.py"
+    ],
+    "flush": [
+      "backend/tests/test_credential_roundtrip.py",
+      "backend/tests/test_dossier.py"
+    ],
+    "refresh": [
+      "backend/tests/test_credential_roundtrip.py",
+      "backend/tests/test_dossier.py"
+    ],
+    "close": [
+      "backend/tests/test_credential_roundtrip.py",
+      "backend/tests/test_dossier.py"
+    ],
+    "scalar": [
+      "backend/tests/test_credential_roundtrip.py",
+      "backend/tests/test_dossier.py"
+    ],
+    "fake_get_db": [
+      "backend/tests/test_credential_roundtrip.py",
+      "backend/tests/test_dossier.py"
+    ],
+    "_client": [
+      "backend/tests/test_deposit_binding.py",
+      "backend/tests/test_gdpr_domain_audit.py"
+    ],
+    "mock_add": [
+      "backend/tests/test_properties.py",
+      "backend/tests/test_property_edge_cases_stress.py"
+    ],
+    "_reset": [
+      "backend/tests_integration/test_auth_criticals.py",
+      "backend/tests_integration/test_email_case.py"
+    ],
+    "_change": [
+      "backend/tests_integration/test_auth_criticals.py",
+      "backend/tests_integration/test_email_case.py"
+    ],
+    "_alembic": [
+      "backend/tests_integration/test_email_case.py",
+      "backend/tests_integration/test_protected_criteria_migration.py"
+    ],
+    "_sign": [
+      "backend/tests_integration/test_credential_core.py",
+      "backend/tests_integration/test_verification_kyc.py"
+    ],
+    "_register": [
+      "backend/tests_integration/test_auth_batch1.py",
+      "backend/tests_integration/test_auth_batch1_edge.py"
+    ],
+    "session_factory": [
+      "backend/tests_integration/test_auth_batch1.py",
+      "backend/tests_integration/test_auth_batch1_edge.py"
+    ],
+    "_get": [
+      "backend/tests_integration/test_auth_batch1.py",
+      "backend/tests_integration/test_auth_batch1_edge.py"
+    ],
+    "_delete": [
+      "backend/tests_integration/test_auth_batch1.py",
+      "backend/tests_integration/test_auth_batch1_edge.py"
+    ],
+    "_reload": [
+      "backend/tests_integration/test_auth_criticals.py",
+      "backend/tests_integration/test_landlord_criticals.py"
+    ],
+    "json": [
+      "backend/tests_integration/test_ors_directions.py",
+      "backend/tests_integration/test_property_verification.py"
+    ],
+    "aclose": [
+      "backend/tests_integration/test_ors_directions.py",
+      "backend/tests_integration/test_property_verification.py"
+    ],
+    "_make_verified_tenant": [
+      "backend/tests_integration/test_fr_2ddoc.py",
+      "backend/tests_integration/test_fr_solvency.py"
+    ],
+    "_patch_pipeline": [
+      "backend/tests_integration/test_fr_2ddoc.py",
+      "backend/tests_integration/test_fr_solvency.py"
+    ],
+    "_listing": [
+      "backend/tests_integration/test_listing_filters.py",
+      "backend/tests_integration/test_walkthrough_answers.py"
+    ]
+  }
+}

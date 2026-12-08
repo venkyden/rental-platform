@@ -24,6 +24,18 @@ jobs:
           path: ./
           extra_args: --only-verified
 
+  # ── Slop guard ────────────────────────────────────────────────────────
+  # Fails if duplicated code rises more than 0.5 point above slop-baseline.json
+  # or a file newly crosses 250 code lines. Refresh the baseline only in cleanup
+  # PRs. Rules: "Anti-bloat rules" in CLAUDE.md.
+  slop-guard:
+    name: Slop Guard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare against baseline
+        run: python3 -I .agents/skills/roomivo-slopfix/scripts/slop_scan.py . --check slop-baseline.json
+
   # ── Dependency audit ──────────────────────────────────────────────────
   # Fails on any known advisory in backend requirements and on high/critical
   # advisories in shipped (non-dev) frontend packages. 2ddoc-parser is pinned
