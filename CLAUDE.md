@@ -67,8 +67,8 @@ not determined yet.
 1. **Rental marketplace** — landlords publish, tenants search and apply. Roomivo is a
    **passive publisher** (Leboncoin's legal basis): it never matches, recommends, or
    brokers counterparties. Counterparty matching was removed 2026-07-04 (PR #29);
-   `matching_service.py` is DISABLED and no router may import it without a lawyer
-   opinion blessing a *support publicitaire* framing.
+   `matching_service.py` was deleted 2026-12-08 (dead code); nothing may rebuild
+   matching without a lawyer opinion blessing a *support publicitaire* framing.
 2. **Trust layer** — a **stateless verification and document layer**, used internally
    (verified profiles/listings on the marketplace) and externally (portable signed
    credentials for users of Leboncoin, Facebook Marketplace, PAP). Verify identity,
