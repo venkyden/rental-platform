@@ -45,7 +45,7 @@ For each batch: propose diff → human approves → apply → run pytest + Playw
 ## Phase 4 — Guardrails (so the slop doesn't grow back)
 - **CLAUDE.md**: add an "Anti-bloat rules" section: search for an existing helper before writing one; no new file over 250 code lines without a reason in the PR; shared fixtures live in `conftest.py` / `e2e/fixtures`; no ad-hoc scripts outside `scripts/`; delete code you replace in the same PR.
 - **CI** (`.github/workflows/ci.yml`): commit `slop-baseline.json` and add a step
-  `python3 .claude/skills/roomivo-slopfix/scripts/slop_scan.py . --check slop-baseline.json`
+  `python3 .agents/skills/roomivo-slopfix/scripts/slop_scan.py . --check slop-baseline.json`
   (fails if duplication rises > 0.5 pt or a new file crosses 250 lines). Refresh the baseline only in cleanup PRs.
 - **Lint**: Ruff with `F401` (unused imports), `F841` (unused variables), `ERA` (commented-out code), `C901` (complexity); ESLint `no-unused-vars`, `import/no-duplicates`, `max-lines`.
 - **Warranty habit**: for two weeks after a cleanup, every bug report is first checked against the cleanup diff.
