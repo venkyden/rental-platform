@@ -158,6 +158,13 @@ async def _resolve_shared_link(token: str, db: AsyncSession, current_user: User 
     if dossier.status != "ready" or not dossier.pdf_s3_key:
         raise HTTPException(status_code=404, detail="Dossier PDF not ready")
 
+    # The dossier renders its credential's claims: once that credential is
+    # revoked, expired or gone, every share link to it dies with it.
+    from app.models.credential import Credential
+    credential = await db.scalar(select(Credential).where(Credential.id == dossier.credential_id))
+    if credential is None or credential.revoked or credential.expires_at < naive_utcnow():
+        raise HTTPException(status_code=410, detail="The credential behind this dossier is no longer valid")
+
     return link, dossier
 
 
