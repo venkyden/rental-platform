@@ -14,20 +14,21 @@ from app.core.rate_limit import limiter
 
 
 class AddressEnrichRequest(BaseModel):
-    address: str
-    city: str
-    postal_code: str
-    country: str = "France"
+    address: str = Field(..., max_length=300)
+    city: str = Field(..., max_length=100)
+    postal_code: str = Field(..., max_length=20)
+    country: str = Field("France", max_length=60)
 
 
 @router.post("/enrich")
-async def enrich_address(request: AddressEnrichRequest):
+@limiter.limit("20/minute")  # anonymous, and every call reaches outside geocoding/POI services
+async def enrich_address(request: Request, body: AddressEnrichRequest):
     """
     Geocode address and get nearby public transport and landmarks.
     Returns GPS coordinates, transit options, and nearby POIs.
     """
     result = await enrich_property_location(
-        request.address, request.city, request.postal_code, request.country
+        body.address, body.city, body.postal_code, body.country
     )
 
     return result
