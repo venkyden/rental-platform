@@ -1,0 +1,18 @@
+test-driven-development <- github.com/obra/superpowers
+systematic-debugging <- github.com/obra/superpowers
+verification-before-completion <- github.com/obra/superpowers
+writing-plans <- github.com/obra/superpowers
+executing-plans <- github.com/obra/superpowers
+requesting-code-review <- github.com/obra/superpowers
+improve-claude-md <- github.com/dexhorthy/slopfiles
+differential-review <- github.com/trailofbits/skills
+sharp-edges <- github.com/trailofbits/skills
+supply-chain-risk-auditor <- github.com/trailofbits/skills
+semgrep <- github.com/trailofbits/skills
+modern-python <- github.com/trailofbits/skills
+agentic-actions-auditor <- github.com/trailofbits/skills
+entry-point-analyzer <- github.com/trailofbits/skills
+webapp-testing <- github.com/anthropics/skills
+frontend-design <- github.com/anthropics/skills
+mcp-builder <- github.com/anthropics/skills
+roomivo-slopfix <- built for Roomivo (method reverse-engineered from Slopfix, odra.dev/slopfix)
