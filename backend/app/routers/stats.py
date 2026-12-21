@@ -86,8 +86,8 @@ class AgencyOverview(BaseModel):
 
 
 class RevenueChartPoint(BaseModel):
+    # Views are not recorded per day, so the series carries none.
     date: str
-    views: int
     applications: int
     revenue: float
 
@@ -568,16 +568,10 @@ async def get_landlord_revenue_chart(
                 rev += float(rent)
         
         apps = apps_by_date.get(day_str, 0)
-        
-        # Simulated views count to look visually appealing and proportional to apps
-        import random
-        random.seed(day.toordinal())
-        views = apps * random.randint(4, 8) + random.randint(3, 7)
 
         points.append(
             RevenueChartPoint(
                 date=day_str,
-                views=views,
                 applications=apps,
                 revenue=rev
             )

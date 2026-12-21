@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_db
 from app.models.user import User
 from app.routers.auth import get_current_user
-from app.services.notification_service import NotificationService
+from app.services.notification_service import NotificationService, current_link
 
 router = APIRouter(prefix="/notifications", tags=["Notifications"])
 
@@ -49,13 +49,15 @@ async def list_notifications(
         unread_only=unread_only,
         limit=min(limit, 50),  # Cap at 50
     )
+    role = getattr(current_user.role, "value", current_user.role)
+    is_landlord = role in ("landlord", "property_manager")
     return [
         NotificationResponse(
             id=str(n.id),
             type=n.type,
             title=n.title,
             message=n.message,
-            action_url=n.action_url,
+            action_url=current_link(n.action_url, is_landlord),
             read=n.read,
             created_at=n.created_at,
         )

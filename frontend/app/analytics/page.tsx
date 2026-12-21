@@ -30,7 +30,6 @@ interface AnalyticsStats {
 
 interface ChartPoint {
     date: string;
-    views: number;
     applications: number;
     revenue: number;
 }
@@ -79,7 +78,7 @@ export default function AnalyticsPage() {
     );
 
     // Dynamic trend/delta calculations based on timeseries halves
-    const calculateTrendDelta = (points: ChartPoint[] | undefined, metric: 'views' | 'applications' | 'revenue') => {
+    const calculateTrendDelta = (points: ChartPoint[] | undefined, metric: 'applications' | 'revenue') => {
         if (!points || points.length < 2) return { value: '0%', isPositive: true };
 
         const half = Math.floor(points.length / 2);
@@ -116,7 +115,6 @@ export default function AnalyticsPage() {
         );
     }
 
-    const viewsDelta = calculateTrendDelta(chartData?.points, 'views');
     const revenueDelta = calculateTrendDelta(chartData?.points, 'revenue');
     const appsDelta = calculateTrendDelta(chartData?.points, 'applications');
 
@@ -176,11 +174,6 @@ export default function AnalyticsPage() {
                             value={stats?.total_views.toLocaleString(language === 'fr' ? 'fr-FR' : 'en-US') ?? '0'}
                             icon={<TrendingUp className="w-5 h-5" />}
                             loading={statsLoading}
-                            delta={{
-                                value: viewsDelta.value,
-                                isPositive: viewsDelta.isPositive,
-                                timeframe: t('analytics.trend.vsPrevPeriod', undefined, 'vs prev period')
-                            }}
                         />
                         <KpiCard
                             label={t('analytics.occupancy', undefined, 'Occupancy Rate')}
@@ -215,14 +208,14 @@ export default function AnalyticsPage() {
                     {/* Core Interactive Charts Grid */}
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
                         
-                        {/* Left Main Chart - Views over Time */}
+                        {/* Left Main Chart - Applications over Time (views are not recorded per day) */}
                         <div className="lg:col-span-2 glass-card !p-10 rounded-[2.5rem] border-zinc-100 shadow-xl relative overflow-hidden text-left flex flex-col">
                             <div className="mb-8">
                                 <h3 className="text-xs font-black uppercase tracking-[0.4em] text-zinc-400 mb-2">
-                                    {t('analytics.viewsOverTime', undefined, 'Views Over Time')}
+                                    {t('analytics.applicationsOverTime', undefined, language === 'fr' ? 'Candidatures dans le temps' : 'Applications Over Time')}
                                 </h3>
                                 <h2 className="text-3xl font-black text-zinc-950 tracking-tight">
-                                    {t('analytics.trafficGrowth', undefined, 'Traffic & Visibility')}
+                                    {t('analytics.applicationsReceived', undefined, language === 'fr' ? 'Candidatures reçues' : 'Applications received')}
                                     <span className="text-xs text-zinc-400 font-bold uppercase tracking-widest ml-3">
                                         {period} Timeline
                                     </span>
@@ -233,7 +226,7 @@ export default function AnalyticsPage() {
                                 {chartLoading ? (
                                     <div className="w-full h-full bg-zinc-50 animate-pulse rounded-2xl" />
                                 ) : chartData?.points ? (
-                                    <RevenueChart points={chartData.points} metric="views" />
+                                    <RevenueChart points={chartData.points} metric="applications" />
                                 ) : (
                                     <div className="w-full h-full flex items-center justify-center text-zinc-400 text-sm font-black uppercase tracking-widest">
                                         No data available

@@ -164,6 +164,7 @@ jobs:
           tests/test_erp_webhook_ssrf.py tests/test_client_ip.py
           tests/test_cookie_csrf.py tests/test_refresh_reuse.py
           tests/test_cache_reconnect.py tests/test_esign_step_up.py
+          tests/test_notification_links.py tests/test_stats.py
           -v --tb=short
 
       - name: Build schema (migrations) for integration tests
