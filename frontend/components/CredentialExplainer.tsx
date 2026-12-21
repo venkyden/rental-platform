@@ -26,7 +26,7 @@ export default function CredentialExplainer({ role, compact = false }: Props) {
                 <div className="flex items-center gap-3">
                     <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0" />
                     <p className="text-xs font-black uppercase tracking-widest">
-                        {fr ? 'Pas de garant ? Montrez patte blanche.' : 'No guarantor? Show them they can trust you.'}
+                        {fr ? 'Pas de garant ? Montrez que vous êtes fiable.' : 'No guarantor? Show them they can trust you.'}
                     </p>
                 </div>
                 <p className="text-sm text-zinc-300 font-medium leading-relaxed">
