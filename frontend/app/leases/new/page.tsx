@@ -177,33 +177,33 @@ export default function LeaseWizard() {
     const validateForm = () => {
         const today = new Date().toISOString().split('T')[0];
         if (startDate < today) {
-            toast.error('Lease start date cannot be in the past');
+            toast.error(t('lease.error.startDatePast'));
             return false;
         }
         if (rentAmount <= 0) {
-            toast.error('Rent amount must be greater than 0');
+            toast.error(t('lease.error.rentPositive'));
             return false;
         }
         if (chargesAmount < 0) {
-            toast.error('Charges cannot be negative');
+            toast.error(t('lease.error.chargesNegative'));
             return false;
         }
 
         // French Law Validations
         if (leaseType === 'vide' && depositAmount > rentAmount * 1) {
-            toast.error('Loi ALUR Compliance: Unfurnished lease deposit is capped at 1 month of rent');
+            toast.error(t('lease.error.depositUnfurnished'));
             return false;
         }
         if (leaseType === 'meuble' && depositAmount > rentAmount * 2) {
-            toast.error('Loi ALUR Compliance: Furnished lease deposit is capped at 2 months of rent');
+            toast.error(t('lease.error.depositFurnished'));
             return false;
         }
         if (leaseType === 'mobilite' && depositAmount > 0) {
-            toast.error('Bail Mobilité Compliance: Security deposit is forbidden');
+            toast.error(t('lease.error.depositMobilite'));
             return false;
         }
         if (leaseType === 'mobilite' && (durationMonths < 1 || durationMonths > 10)) {
-            toast.error('Bail Mobilité Compliance: Lease duration must be 1 to 10 months');
+            toast.error(t('lease.error.durationMobilite'));
             return false;
         }
 
@@ -234,10 +234,10 @@ export default function LeaseWizard() {
 
             setGeneratedHtml(response.data);
             setStep(3); // Preview
-            toast.success('Bail généré avec succès !');
+            toast.success(t('lease.success'));
         } catch (error: any) {
             console.error('Generation error:', error);
-            toast.error(error.response?.data?.detail || 'Erreur lors de la génération');
+            toast.error(error.response?.data?.detail || t('lease.error.generationFailed'));
         } finally {
             setGenerating(false);
         }
@@ -258,7 +258,7 @@ export default function LeaseWizard() {
                 guarantor_name: guarantorName || undefined,
                 landlord_signature: landlordSignature
             });
-            toast.success('Bail enregistré avec succès !');
+            toast.success(t('lease.saved'));
             
             if (response.data?.lease_id) {
                 router.push(`/leases/${response.data.lease_id}`);
@@ -412,7 +412,7 @@ export default function LeaseWizard() {
                                                 <option value="vide">{t('lease.vide.name')} (Loi 1989)</option>
                                                 <option value="mobilite">{t('lease.mobilite.name')}</option>
                                                 <option value="etudiant">{t('lease.etudiant.name')}</option>
-                                                <option value="colocation">Colocation Meublée</option>
+                                                <option value="colocation">Colocation meublée</option>
                                                 <option value="code_civil">Bail Code Civil</option>
                                             </select>
                                         </div>
@@ -445,7 +445,7 @@ export default function LeaseWizard() {
                                                         className="w-full px-5 py-4 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl text-sm font-semibold outline-none focus:ring-2 focus:ring-zinc-950"
                                                         disabled={leaseType === 'etudiant' || leaseType === 'meuble' || leaseType === 'vide'}
                                                     >
-                                                        <option value={9}>9 mois (Étudiant)</option>
+                                                        <option value={9}>9 mois (bail étudiant)</option>
                                                         <option value={12}>12 mois (1 An)</option>
                                                         <option value={36}>36 mois (3 Ans)</option>
                                                     </select>

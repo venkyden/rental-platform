@@ -119,7 +119,7 @@ export default function VerificationPage() {
                 subjectRole: res.data.subject_role,
             });
         } catch {
-            toast.error('Impossible d\'émettre l\'attestation. Vérifiez vos étapes de vérification.');
+            toast.error(t('verification.credential.issueFailed'));
         } finally {
             setIssuingCredential(false);
         }

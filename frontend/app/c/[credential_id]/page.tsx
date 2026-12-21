@@ -229,7 +229,7 @@ export default function CredentialVerifyPage() {
                 <span className="font-semibold text-white">roomivo.app</span>
                 <span className="text-zinc-400">{fr ? ' → entrez le code ' : ' → enter the code '}</span>
                 <span className="font-mono font-semibold text-amber-400">{credentialId.slice(0, 12)}…</span>
-                <span className="text-zinc-400">{fr ? ' — ne faites jamais confiance à un lien entrant.' : ' — never trust an incoming link.'}</span>
+                <span className="text-zinc-400">{fr ? ' — ne vous fiez jamais à un lien reçu.' : ' — never trust an incoming link.'}</span>
             </div>
 
             <div className="max-w-lg mx-auto px-4 py-10 space-y-6">
@@ -406,7 +406,7 @@ export default function CredentialVerifyPage() {
                 {/* QR code */}
                 <div className="bg-white rounded-2xl border border-zinc-200 p-6 flex flex-col items-center gap-3">
                     <p className="text-xs text-zinc-400 uppercase tracking-wide font-medium">
-                        {fr ? 'QR code à partager' : 'QR code to share'}
+                        {fr ? 'Code QR à partager' : 'QR code to share'}
                     </p>
                     <QRCodeSVG value={verifyUrl} size={160} level="M" />
                     <p className="text-xs text-zinc-400 text-center">{fr ? 'Scannez pour vérifier directement' : 'Scan to verify directly'}</p>
