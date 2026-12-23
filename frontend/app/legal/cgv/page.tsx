@@ -117,7 +117,7 @@ const content = {
                 title: '10. Complaints & Mediation',
                 paragraphs: [
                     'For any complaint regarding a paid service, contact us at legal@roomivo.eu. We will acknowledge your complaint within 48 hours and aim to resolve it within 15 business days.',
-                    'If we are unable to resolve your complaint, you may refer the dispute to the consumer mediation service designated in our Legal Notice (Mentions Légales). You may also use the EU Online Dispute Resolution platform at https://ec.europa.eu/consumers/odr.',
+                    'If we are unable to resolve your complaint, you may refer the dispute to the consumer mediation service designated in our Legal Notice (Mentions Légales).',
                 ],
             },
             {
@@ -259,7 +259,7 @@ const content = {
                 title: '10. Réclamations et Médiation',
                 paragraphs: [
                     'Pour toute réclamation relative à un service payant, contactez legal@roomivo.eu. Nous accuserons réception sous 48 heures et viserons une résolution sous 15 jours ouvrés.',
-                    'À défaut, vous pouvez saisir le service de médiation désigné dans nos Mentions Légales. Vous pouvez également utiliser la plateforme de résolution en ligne de l\'UE : https://ec.europa.eu/consumers/odr.',
+                    'À défaut, vous pouvez saisir le service de médiation désigné dans nos Mentions Légales.',
                 ],
             },
             {

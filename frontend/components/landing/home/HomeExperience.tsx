@@ -354,7 +354,6 @@ function Thread({ audience }: { audience: Audience }) {
       body: tenant
         ? t('landing.home.stations.check.tenant.body', undefined, 'We read your documents, confirm what they say, and delete them. The landlord sees the result, never the papers. No guarantor? Visale is a free guarantee from Action Logement: see visale.fr to find out whether you qualify, and we will check your certificate.')
         : t('landing.home.stations.check.landlord.body', undefined, "Applicants can have their identity and their income checked. You get a clear result, with no folder of strangers' papers to keep."),
-      link: { href: '/trust', label: t('landing.home.stations.check.link', undefined, 'How we check, and what we keep') },
       sketch: tenant ? <PhoneScan /> : <PhoneApplicant />,
     },
     {
@@ -399,12 +398,6 @@ function Thread({ audience }: { audience: Audience }) {
               <div className={i % 2 ? 'lg:order-2' : ''}>
                 <h3 className="font-display text-[clamp(1.75rem,3.2vw,2.6rem)] font-medium leading-[1.05] tracking-[-0.025em] text-zinc-950">{s.title}</h3>
                 <p className="mt-4 max-w-[30rem] text-[1.05rem] leading-relaxed text-zinc-600">{s.body}</p>
-                {s.link && (
-                  <Link href={s.link.href} className="mt-5 inline-flex items-center gap-2 border-b border-gold pb-0.5 text-sm font-semibold text-[#8a5e07] hover:text-zinc-950">
-                    {s.link.label}
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Link>
-                )}
               </div>
 
               <div key={`${audience}-screen-${i}`} className={i % 2 ? 'lg:order-1 lg:rotate-2' : 'lg:-rotate-2'}>

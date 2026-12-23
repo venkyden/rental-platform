@@ -379,7 +379,7 @@ export default function CapturePage({ params }: { params: Promise<{ code: string
                     successCount++;
                 } catch {
                     showToast(
-                        fr ? 'Impossible de mettre le média en attente. Réessayez une fois reconnecté.' : 'Offline queueing unavailable. Please try again when online.',
+                        fr ? 'Impossible de garder ce fichier hors connexion. Réessayez une fois reconnecté.' : 'Offline queueing unavailable. Please try again when online.',
                         'error'
                     );
                 }
@@ -435,7 +435,7 @@ export default function CapturePage({ params }: { params: Promise<{ code: string
         if (isOffline) {
             showToast(
                 fr
-                    ? `${successCount} média${successCount !== 1 ? 's' : ''} en attente — envoi automatique dès le retour du réseau.`
+                    ? `${successCount} fichier${successCount !== 1 ? 's' : ''} en attente — envoi automatique dès le retour du réseau.`
                     : `${successCount} file${successCount !== 1 ? 's' : ''} queued — they will upload as soon as you're back online.`,
                 'info'
             );
@@ -510,14 +510,14 @@ export default function CapturePage({ params }: { params: Promise<{ code: string
                         >
                             <div className="space-y-6 mb-10">
                                 <div className="text-xs font-black uppercase tracking-[0.4em] text-zinc-400">
-                                    {fr ? 'Médias du logement' : 'Property media'}
+                                    {fr ? 'Photos et vidéos du logement' : 'Property media'}
                                 </div>
                                 <h1 className="text-5xl font-black tracking-tighter uppercase leading-[0.9]">
                                     {fr ? <>Capturez<br />sur place</> : <>Capture<br />on-site</>}
                                 </h1>
                                 <p className="text-xl text-zinc-500 font-medium leading-relaxed">
                                     {fr
-                                        ? "Prenez des photos et vidéos du logement depuis le logement lui-même. Votre position géolocalisée certifie votre annonce."
+                                        ? "Prenez les photos et vidéos sur place, dans le logement. Votre position GPS montre qu'elles ont bien été prises là."
                                         : 'Capture photos and video tours while you are at the property. Your GPS location certifies your listing.'}
                                 </p>
                             </div>
@@ -548,13 +548,13 @@ export default function CapturePage({ params }: { params: Promise<{ code: string
                                             {fr ? 'Option recommandée' : 'Recommended Feature'}
                                         </span>
                                         <h3 className="text-lg font-black uppercase tracking-tight text-white">
-                                            {fr ? 'Vidéo de présentation (Tour Virtuel)' : 'Video Tour Walkthrough'}
+                                            {fr ? 'Visite vidéo' : 'Video Tour Walkthrough'}
                                         </h3>
                                     </div>
                                 </div>
                                 <p className="text-sm text-zinc-300 font-medium leading-relaxed mb-6">
                                     {fr
-                                        ? 'Enregistrez une vidéo continue en marchant depuis l\'entrée pour montrer l\'agencement, les pièces et la luminosité (Max 100 Mo, 1 vidéo par annonce).'
+                                        ? 'Enregistrez une vidéo continue en marchant depuis l\'entrée pour montrer l\'agencement, les pièces et la luminosité (100 Mo max., une vidéo par annonce).'
                                         : 'Record a continuous video walkthrough starting from the main entrance, walking through all rooms to highlight room layout, space, and natural light (Max 100MB, 1 video per listing).'}
                                 </p>
                                 <button
@@ -652,7 +652,7 @@ export default function CapturePage({ params }: { params: Promise<{ code: string
                         >
                             <div className="space-y-8 flex-1">
                                 <div className="text-xs font-black uppercase tracking-[0.4em] text-zinc-400">
-                                    {fr ? 'Vérifiez vos médias' : 'Check your media'}
+                                    {fr ? 'Vérifiez vos photos et vidéos' : 'Check your media'}
                                 </div>
                                 <div className="grid grid-cols-1 gap-6 max-h-[60vh] overflow-y-auto pr-2 custom-scrollbar">
                                     {previewUrls.map((url, i) => (
@@ -666,7 +666,7 @@ export default function CapturePage({ params }: { params: Promise<{ code: string
                                             <div className="absolute bottom-6 left-6 text-white text-xs font-black uppercase tracking-widest pointer-events-none flex items-center gap-2">
                                                 {files[i].type.startsWith('video') ? (
                                                     <span className="px-3 py-1 bg-white text-zinc-900 rounded-full font-extrabold flex items-center gap-1.5">
-                                                        <Video className="w-3 h-3" /> {fr ? 'Vidéo Tour' : 'Video Tour'}
+                                                        <Video className="w-3 h-3" /> {fr ? 'Visite vidéo' : 'Video Tour'}
                                                     </span>
                                                 ) : (
                                                     <span className="px-3 py-1 bg-black/60 backdrop-blur-md rounded-full">
@@ -684,7 +684,7 @@ export default function CapturePage({ params }: { params: Promise<{ code: string
                                     onClick={handleUpload}
                                     className="w-full py-8 bg-zinc-900 text-white text-xs font-black uppercase tracking-[0.4em] rounded-[2.5rem] shadow-2xl hover:scale-105 active:scale-95 transition-all"
                                 >
-                                    {fr ? 'Envoyer les médias' : 'Send media files'}
+                                    {fr ? 'Envoyer les photos et vidéos' : 'Send media files'}
                                 </button>
                                 <div className="grid grid-cols-2 gap-3">
                                     <button
@@ -722,7 +722,7 @@ export default function CapturePage({ params }: { params: Promise<{ code: string
                                     {fr ? 'Envoi en cours' : 'Sending'}
                                 </h2>
                                 <p className="text-zinc-500 font-medium">
-                                    {fr ? 'Vos médias sont transmis de manière sécurisée…' : 'Your media files are being uploaded securely…'}
+                                    {fr ? 'Envoi sécurisé de vos photos et vidéos…' : 'Your media files are being uploaded securely…'}
                                 </p>
                             </div>
                         </motion.div>
@@ -740,11 +740,11 @@ export default function CapturePage({ params }: { params: Promise<{ code: string
                             </div>
                             <div className="space-y-4">
                                 <h2 className="text-5xl font-black tracking-tighter uppercase">
-                                    {fr ? 'Médias bien reçus' : 'Media received'}
+                                    {fr ? 'Photos et vidéos bien reçues' : 'Media received'}
                                 </h2>
                                 <p className="text-xl text-zinc-500 font-medium max-w-xs mx-auto">
                                     {fr
-                                        ? 'Vos médias ont été ajoutés au dossier du logement.'
+                                        ? 'Elles sont ajoutées à votre annonce.'
                                         : 'Your photos and video have been added to the property file.'}
                                 </p>
                             </div>
@@ -753,7 +753,7 @@ export default function CapturePage({ params }: { params: Promise<{ code: string
                                     onClick={() => { setFiles([]); setPreviewUrls([]); setStep('intro'); }}
                                     className="w-full py-8 bg-zinc-900 text-white text-xs font-black uppercase tracking-[0.4em] rounded-[2.5rem] shadow-2xl"
                                 >
-                                    {fr ? "Capturer d'autres médias" : 'Capture more media'}
+                                    {fr ? "Ajouter d'autres photos ou vidéos" : 'Capture more media'}
                                 </button>
                                 {walk && (
                                     <button
@@ -882,7 +882,7 @@ export default function CapturePage({ params }: { params: Promise<{ code: string
                                 onClick={() => { setFiles([]); setPreviewUrls([]); setStep('intro'); }}
                                 className="text-xs font-black uppercase tracking-[0.4em] text-zinc-400"
                             >
-                                {fr ? "Reprendre d'autres photos/vidéos" : 'Take more photos/videos'}
+                                {fr ? "Prendre d'autres photos ou vidéos" : 'Take more photos/videos'}
                             </button>
                         </motion.div>
                     )}
