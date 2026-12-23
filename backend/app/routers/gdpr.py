@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from app.core.timeutils import naive_utcnow
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
@@ -278,16 +278,65 @@ async def delete_user_data(
             if key: await storage.delete_file(key)
         prop.status = "inactive"
 
-    # Delete any other documents associated with the user
-    docs_result = await db.execute(select(Document).where(Document.user_id == current_user.id))
-    for doc in docs_result.scalars().all():
-        if doc.extra_data and isinstance(doc.extra_data, dict):
-            key = doc.extra_data.get("storage_key")
-            if key: await storage.delete_file(key)
+    # Source documents from the retired /documents vault. Every object lived
+    # under documents/{user_id}/, including uploads whose row was never written
+    # (the upload crashed after storing the file), so clear the folder, then rows.
+    await storage.delete_files_by_prefix(f"documents/{current_user.id}")
+    await db.execute(delete(Document).where(Document.user_id == current_user.id))
+
+    # 1b. The person's data in other tables. Kept on purpose (Art. 17(3)(b)/(e)):
+    # leases and disputes (legal claims), and biometric consent records (proof
+    # that consent was given).
+    from app.models.application import Application
+    from app.models.credential import Credential
+    from app.models.dossier import TrustDossier
+    from app.models.feedback import Feedback
+    from app.models.messages import Message
+    from app.models.notification import Notification
+    from app.models.property import SavedProperty
+    from app.models.team import TeamMember
+    from app.models.user import OnboardingResponse, VerificationRecord
+    from app.models.webhook_subscriptions import WebhookSubscription
+
+    # Credentials stay verifiable as revoked, but no longer carry the name.
+    await db.execute(
+        update(Credential)
+        .where(Credential.subject_user_id == current_user.id)
+        .values(
+            revoked=True,
+            revoked_at=func.coalesce(Credential.revoked_at, naive_utcnow()),
+            subject_display_name=None,
+        )
+    )
+    # Share links go with their dossier (ON DELETE CASCADE).
+    await db.execute(delete(TrustDossier).where(TrustDossier.user_id == current_user.id))
+    # The other party keeps the conversation; the erased person's words go.
+    await db.execute(
+        update(Message)
+        .where(Message.sender_id == current_user.id)
+        .values(content="[Message supprimé : compte effacé]", extra_data={})
+    )
+    await db.execute(delete(Application).where(Application.tenant_id == current_user.id))
+    # Invites to this person, and the team this landlord invited (third parties).
+    await db.execute(
+        delete(TeamMember).where(
+            (func.lower(TeamMember.email) == current_user.email.lower())
+            | (TeamMember.member_user_id == current_user.id)
+            | (TeamMember.landlord_id == current_user.id)
+        )
+    )
+    for model, column in (
+        (OnboardingResponse, OnboardingResponse.user_id),
+        (Notification, Notification.user_id),
+        (Feedback, Feedback.user_id),
+        (VerificationRecord, VerificationRecord.user_id),
+        (SavedProperty, SavedProperty.user_id),
+        (WebhookSubscription, WebhookSubscription.landlord_id),
+    ):
+        await db.execute(delete(model).where(column == current_user.id))
 
     # 2. Database Anonymisation
     # Reports this person filed keep their content, not who sent them.
-    from sqlalchemy import func
     from app.models.content_report import ContentReport
     await db.execute(
         update(ContentReport)

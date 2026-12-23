@@ -15,9 +15,7 @@ from decimal import Decimal
 from typing import BinaryIO, Optional, Dict, Any
 from app.core.config import settings
 from app.services.french_government_api import french_gov_service
-from app.core.database import AsyncSessionLocal
-from app.models.document import DocumentExtraction
-from sqlalchemy import select
+from app.core.cache import OCR_CACHE_TTL_SECONDS, cache
 
 logger = logging.getLogger(__name__)
 
@@ -95,26 +93,23 @@ class EmploymentVerificationService:
         file_hash = self._get_file_hash(file_content)
         cached_extraction = None
 
-        # Try to get from cache
-        async with AsyncSessionLocal() as session:
-            stmt = select(DocumentExtraction).where(DocumentExtraction.file_hash == file_hash)
-            result = await session.execute(stmt)
-            db_extraction = result.scalar_one_or_none()
-            
-            if db_extraction:
-                logger.info(f"OCR Cache Hit for hash {file_hash}")
-                data = db_extraction.extraction_data
-                cached_extraction = EmploymentData(
-                    employer_name=data.get("employer_name", "Unknown"),
-                    employee_name=data.get("employee_name", "Unknown"),
-                    gross_salary=Decimal(str(data.get("gross_salary", 0))),
-                    net_salary=Decimal(str(data.get("net_salary", 0))),
-                    pay_period=data.get("pay_period", ""),
-                    employment_type=data.get("employment_type") or "Unknown",
-                    siret=data.get("siret"),
-                    job_title=data.get("job_title"),
-                    confidence_score=data.get("confidence_score", 1.0),
-                )
+        # Short-lived OCR cache (Redis, 10 min): spares a second Gemini call on
+        # a retried upload. Never persisted: the extraction holds PII.
+        cache_key = f"ocr:payslip:{file_hash}"
+        data = await cache.get(cache_key)
+        if data:
+            logger.info("Payslip OCR cache hit")
+            cached_extraction = EmploymentData(
+                employer_name=data.get("employer_name", "Unknown"),
+                employee_name=data.get("employee_name", "Unknown"),
+                gross_salary=Decimal(str(data.get("gross_salary", 0))),
+                net_salary=Decimal(str(data.get("net_salary", 0))),
+                pay_period=data.get("pay_period", ""),
+                employment_type=data.get("employment_type") or "Unknown",
+                siret=data.get("siret"),
+                job_title=data.get("job_title"),
+                confidence_score=data.get("confidence_score", 1.0),
+            )
 
         # Extract data using AI if not cached
         if cached_extraction:
@@ -122,30 +117,18 @@ class EmploymentVerificationService:
         else:
             extracted_data = await self._extract_document_data(file_content, file_type, document_type)
             
-            # Store in cache if successful
             if extracted_data:
-                async with AsyncSessionLocal() as session:
-                    new_extraction = DocumentExtraction(
-                        file_hash=file_hash,
-                        extraction_data={
-                            "employer_name": extracted_data.employer_name,
-                            "employee_name": extracted_data.employee_name,
-                            "gross_salary": float(extracted_data.gross_salary),
-                            "net_salary": float(extracted_data.net_salary),
-                            "pay_period": extracted_data.pay_period,
-                            "employment_type": extracted_data.employment_type,
-                            "siret": extracted_data.siret,
-                            "job_title": extracted_data.job_title,
-                            "confidence_score": float(extracted_data.confidence_score),
-                        }
-                    )
-                    session.add(new_extraction)
-                    try:
-                        await session.commit()
-                    except Exception as e:
-                        # Handle potential race condition or DB error
-                        await session.rollback()
-                        logger.warning(f"Failed to cache extraction: {e}")
+                await cache.set(cache_key, {
+                    "employer_name": extracted_data.employer_name,
+                    "employee_name": extracted_data.employee_name,
+                    "gross_salary": float(extracted_data.gross_salary),
+                    "net_salary": float(extracted_data.net_salary),
+                    "pay_period": extracted_data.pay_period,
+                    "employment_type": extracted_data.employment_type,
+                    "siret": extracted_data.siret,
+                    "job_title": extracted_data.job_title,
+                    "confidence_score": float(extracted_data.confidence_score),
+                }, ttl=OCR_CACHE_TTL_SECONDS)
 
         if not extracted_data:
             return {
