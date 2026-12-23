@@ -95,6 +95,11 @@ async def generate_lease_directly(
             status_code=404, detail=f"No user found with email {request.tenant_email}"
         )
 
+    # Décret 2015-981, same rule as /leases/create: no furnished lease for a home
+    # whose owner marked a required item absent or not working.
+    from app.routers.leases import _refuse_furnished_lease_with_missing_items
+    _refuse_furnished_lease_with_missing_items(request.lease_type, property_obj)
+
     # Deposit: loi 89 art. 22 / loi ELAN art. 25-12, same rule as /leases/create.
     # The old `deposit_amount or rent * 2` turned a bail mobilité's 0 into two
     # months, and never checked a typed amount against the cap.
