@@ -151,3 +151,34 @@ def test_unknown_credential_is_404():
     client = make_client(session, make_verified_user())
     res = client.get("/credentials/does-not-exist")
     assert res.status_code == 404
+
+
+def test_evidence_pdf_is_served_while_valid():
+    session = FakeCredentialSession()
+    client = make_client(session, make_verified_user())
+    issued = _issue(client)
+    res = client.get(f"/credentials/{issued['credential_id']}/evidence.pdf")
+    assert res.status_code == 200, res.text
+    assert res.content.startswith(b"%PDF")
+
+
+def test_evidence_pdf_is_refused_once_revoked():
+    # A revoked credential must not keep producing fresh "valid" evidence.
+    session = FakeCredentialSession()
+    client = make_client(session, make_verified_user())
+    issued = _issue(client)
+    assert client.post(f"/credentials/{issued['credential_id']}/revoke").status_code == 200
+    res = client.get(f"/credentials/{issued['credential_id']}/evidence.pdf")
+    assert res.status_code == 410
+
+
+def test_evidence_pdf_is_refused_once_expired():
+    from datetime import timedelta
+    from app.core.timeutils import naive_utcnow
+
+    session = FakeCredentialSession()
+    client = make_client(session, make_verified_user())
+    issued = _issue(client)
+    session.rows[issued["credential_id"]].expires_at = naive_utcnow() - timedelta(seconds=1)
+    res = client.get(f"/credentials/{issued['credential_id']}/evidence.pdf")
+    assert res.status_code == 410

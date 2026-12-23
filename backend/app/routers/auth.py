@@ -755,6 +755,7 @@ async def _send_google_link_notice(to_email: str, password_removed: bool) -> Non
 
 
 @router.post("/google", response_model=Token)
+@limiter.limit("20/minute")  # same budget as registration: it can create accounts
 async def google_auth(
     request: Request,
     response: Response,

@@ -3,6 +3,7 @@ Leases Router - Lease Generation and Management.
 Provides endpoints for generating, downloading, and managing lease documents.
 """
 
+import logging
 import os
 import tempfile
 from datetime import datetime
@@ -20,10 +21,12 @@ from app.models.application import Application
 from app.models.property import Property
 from app.models.user import User
 from app.models.visits_and_leases import Lease
-from app.routers.auth import get_current_user, get_current_user_optional
+from app.routers.auth import get_current_user
 from app.services.lease_generator import lease_generator
 from app.services.lease_rules import FURNISHED_REQUIRED_ITEMS, LEASE_TYPES, max_deposit, validate_deposit
 from app.services.walkthrough_catalogue import bedroom_count, furnished_gaps
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/leases", tags=["leases"])
 
@@ -246,20 +249,13 @@ async def create_lease(
 @router.get("/{lease_id}/download")
 async def download_lease_pdf(
     lease_id: UUID,
-    token: Optional[str] = None,
-    current_user_dep: Optional[User] = Depends(get_current_user_optional),
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """
-    Download lease as PDF.
+    Download lease as PDF. Header auth only: a token in the query string would
+    leak into browser history, proxy logs and Referer headers.
     """
-    # Authenticate via header or param
-    if current_user_dep:
-        current_user = current_user_dep
-    elif token:
-        current_user = await get_current_user(token=token, db=db)
-    else:
-        raise HTTPException(status_code=401, detail="Not authenticated")
 
     # Get lease
     result = await db.execute(select(Lease).where(Lease.id == lease_id))
@@ -322,12 +318,11 @@ async def download_lease_pdf(
         if os.path.exists(tmp_path):
             os.remove(tmp_path)
         raise HTTPException(status_code=400, detail=str(e))
-    except Exception as e:
+    except Exception:
         if os.path.exists(tmp_path):
             os.remove(tmp_path)
-        raise HTTPException(
-            status_code=500, detail=f"Failed to generate PDF: {str(e)}"
-        )
+        logger.exception("Lease PDF generation failed for lease %s", lease_id)
+        raise HTTPException(status_code=500, detail="Failed to generate PDF")
 
 
 @router.get("/{lease_id}", response_model=LeaseResponse)
