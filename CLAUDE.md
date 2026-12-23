@@ -22,10 +22,16 @@ they disagree with the roadmap, ask the founder (roadmap open decision 6).
   native.
 - **Landing page (rebuilt 2026-10-06, PR #86):** `frontend/components/landing/home/`. One
   page with an audience switch, a sentence search (`frontend/lib/smartSearch.ts`) and a
-  four-stop thread with phone wireframes. The credential-layer explainer and the
-  verify-by-code box (`CredentialLayerSection`) are at `/trust`. Dossier:
+  four-stop thread with phone wireframes. The `/trust` page (credential-layer explainer and
+  verify-by-code box) is parked with the credential layer. Dossier:
   `docs/features/landing/DOSSIER.md`.
-- **Copy rules for marketing pages (home, `/trust`):**
+- **Credential layer parked (2026-12-23):** issue / public verify (`/c`) / evidence PDF / revoke,
+  the trust dossier (`/dossier`, `/d/share`) and the `/trust` page are out of the live app. The
+  full code is on branch `archive/credential-layer`. Still live: the signing key in
+  `services/credential.py` and `/credentials/public-key(s)`, because e-sign signs leases with the
+  same key; the credential and dossier tables and their GDPR erasure. Sections below that
+  describe the credential layer are dormant until it returns.
+- **Copy rules for marketing pages (home):**
   - no claims about the market or competitors, and no brand-level promises;
   - no "what we couldn't check" wording. This applies to marketing copy only: the
     credential, verify and dossier pages keep their "does not prove" disclosure, and the

@@ -16,7 +16,7 @@ from app.models.user import User, VerificationRecord, OnboardingResponse
 from app.models.application import Application
 from app.models.content_report import ContentReport
 from app.models.dispute import Dispute
-from app.models.document import Document, DocumentExtraction
+from app.models.document import Document
 from app.models.feature_flag import FeatureFlag
 from app.models.feedback import Feedback
 from app.models.inventory import Inventory, InventoryItem

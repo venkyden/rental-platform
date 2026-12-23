@@ -117,15 +117,6 @@ test.describe('Landing page', () => {
         }
     });
 
-    test('"How we check" opens the trust page with the verify-by-code box', async ({ page }) => {
-        await home(page).getByRole('link', { name: /How we check, and what we keep/ }).click();
-        await expect(page).toHaveURL(/\/trust$/);
-        await expect(page.getByPlaceholder('Credential code')).toBeVisible();
-        await page.getByPlaceholder('Credential code').fill('ABC123');
-        await page.getByRole('button', { name: 'Check' }).click();
-        await expect(page).toHaveURL(/\/c\/ABC123/);
-    });
-
     test('final call offers a door to each side', async ({ page }) => {
         await expect(page.getByRole('heading', { name: 'Ready when you are.' })).toBeVisible();
         await expect(home(page).locator('a[href="/search"]')).toContainText('Find a room');

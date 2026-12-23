@@ -244,6 +244,10 @@ class CacheLayer:
 # Global cache instance
 cache = CacheLayer()
 
+# OCR extractions hold names, ID numbers and salaries: keep them only long
+# enough to spare a second Gemini call on a retried upload.
+OCR_CACHE_TTL_SECONDS = 600
+
 
 # Convenience functions
 async def get_cached_property(property_id: str):

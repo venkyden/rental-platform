@@ -8,8 +8,7 @@ import secrets
 from datetime import datetime
 from typing import List, Optional
 
-from fastapi import (APIRouter, Depends, File, Form, HTTPException, UploadFile,
-                     status)
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -30,55 +29,31 @@ except PermissionError:
 
 
 @router.post("/upload", status_code=status.HTTP_201_CREATED)
-async def upload_document(
-    file: UploadFile = File(...),
-    document_type: str = Form("other"),
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
-):
-    """Generic document upload using Cloud Storage"""
-    # Loi ALUR restriction on document types requested from tenants
-    from app.services.french_compliance import validate_alur_document_type
-    alur_error = validate_alur_document_type(document_type)
-    if alur_error:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=alur_error
-        )
+async def upload_document(current_user: User = Depends(get_current_user)):  # noqa: ARG001 — auth stays required
+    """Refused: Roomivo does not keep source documents (CLAUDE.md boundary).
 
-    from io import BytesIO
-    from app.services.storage import storage
-
-    content = await file.read()
-    
-    # Save file to Cloud Storage
-    storage_result = await storage.upload_file(
-        file_data=BytesIO(content),
-        filename=file.filename,
-        content_type=file.content_type,
-        folder=f"documents/{current_user.id}"
-    )
-    
-    file_url = storage_result["url"]
-
-    # Create record
-    doc = Document(
-        user_id=current_user.id,
-        file_url=file_url,
-        file_name=file.filename,
-        mime_type=file.content_type,
-        size_bytes=len(content),
-        document_type=document_type,
-        verification_status="pending",
-        # Store key for easier deletion (GDPR)
-        extra_data={"storage_key": storage_result.get("key")}
+    This used to store IDs, payslips and tax notices in object storage for good.
+    Identity, income, guarantor and property documents go through the checks,
+    which verify and discard them; anything else stays with the user.
+    """
+    raise HTTPException(
+        status_code=status.HTTP_410_GONE,
+        detail=(
+            "Roomivo ne conserve pas vos justificatifs. Faites vérifier votre identité, "
+            "vos revenus ou votre garant ; gardez les autres pièces et transmettez-les "
+            "directement au propriétaire."
+        ),
     )
 
-    db.add(doc)
-    await db.commit()
-    await db.refresh(doc)
 
-    return doc
+def _document_storage_key(doc: Document) -> Optional[str]:
+    """Storage key of a legacy stored document, recovered from its URL.
+
+    Rows never kept the key (the column the upload wrote to did not exist), but
+    every object lived under documents/{user_id}/, which the URL still carries.
+    """
+    url = (doc.file_url or "").split("?", 1)[0]
+    return "documents/" + url.split("documents/", 1)[1] if "documents/" in url else None
 
 
 @router.get("", response_model=List[dict])  # Simple dict response for now
@@ -100,7 +75,6 @@ async def list_documents(
             "document_type": d.document_type,
             "verification_status": d.verification_status,
             "created_at": d.created_at,
-            "file_url": d.file_url,
         }
         for d in docs
     ]
@@ -110,17 +84,9 @@ async def list_documents(
 
 
 @router.post("/verify/income", status_code=status.HTTP_201_CREATED)
-async def submit_income_proof(
-    file: UploadFile = File(...),
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
-):
-    """Submit Income Proof (Payslip/Tax Return)"""
-    doc = await upload_document(
-        file=file, document_type="payslip", current_user=current_user, db=db
-    )
-
-    return {"message": "Income proof submitted", "document_id": str(doc.id)}
+async def submit_income_proof(current_user: User = Depends(get_current_user)):
+    """Refused, like /upload: income is checked through /verification, not stored."""
+    return await upload_document(current_user=current_user)
 
 
 @router.delete("/{document_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -150,7 +116,7 @@ async def delete_document(
     # must remove both the record and the object)
     from app.services.storage import storage
 
-    storage_key = (doc.extra_data or {}).get("storage_key")
+    storage_key = _document_storage_key(doc)
     if storage_key:
         await storage.purge_object(storage_key, "delete_document")
 
