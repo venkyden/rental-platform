@@ -84,8 +84,8 @@ class NotificationService:
     ):
         """Notify landlord of new application. `tenant_name` is None when the
         landlord may not see who applied yet: the message then says "Someone"."""
-        action_url = "/applications/received"
         tenant_name = tenant_name or "Someone"
+        action_url = "/applications/received"
 
         # 1. Always create in-app notification
         await self.create_notification(

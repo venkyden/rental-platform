@@ -303,10 +303,9 @@ async def _tied_to_property(db: AsyncSession, user_id: UUID, property_id: UUID) 
     from app.models.visits_and_leases import Lease, VisitSlot
 
     for model in (Application, VisitSlot, Lease):
-        hit = await db.execute(
+        if await db.scalar(
             select(model.id).where(model.property_id == property_id, model.tenant_id == user_id).limit(1)
-        )
-        if hit.first() is not None:
+        ):
             return True
     return False
 
@@ -329,10 +328,16 @@ async def create_conversation(
         raise HTTPException(
             status_code=403, detail="Only property owner can initiate conversations"
         )
+    # The reply names the tenant, and applicants are shown only to landlords
+    # whose own identity is checked (see applications._for_landlord).
+    if not current_user.identity_verified:
+        raise HTTPException(
+            status_code=403, detail="Identity verification required to contact applicants"
+        )
 
     # A landlord may only write to someone tied to this property: an applicant,
     # a visitor or a tenant on a lease. An unknown email and a stranger get the
-    # same answer, so this cannot be used to learn who has an account.
+    # same answer, so this can't be used to learn who has an account.
     tenant = (
         await db.execute(select(User).where(User.email == data.tenant_email))
     ).scalar_one_or_none()

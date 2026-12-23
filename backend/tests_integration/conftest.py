@@ -193,28 +193,18 @@ async def make_slot(sm, prop, landlord) -> VisitSlot:
         return slot
 
 
-async def make_application(sm, tenant, prop) -> Application:
+async def make_application(sm, tenant, prop, status="pending") -> Application:
     async with sm() as s:
         a = Application(
             id=uuid.uuid4(),
             tenant_id=tenant.id,
             property_id=prop.id,
-            status="pending",
+            status=status,
         )
         s.add(a)
         await s.commit()
         await s.refresh(a)
         return a
-
-
-async def approved_application(sm, tenant, prop):
-    """An application the landlord has accepted (quick-lease needs one)."""
-    row = await make_application(sm, tenant, prop)
-    async with sm() as s:
-        (await s.get(Application, row.id)).status = "approved"
-        await s.commit()
-    return row
-
 
 
 def auth(user) -> dict:

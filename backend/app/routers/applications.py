@@ -28,10 +28,11 @@ router = APIRouter(prefix="/applications", tags=["Applications"])
 def _for_landlord(application: Application, landlord: User) -> ApplicationResponse:
     """What a landlord may see of an application. Applicants are told their
     checks are shared only with landlords whose own identity has been checked,
-    so until then the landlord sees that an application exists, not who sent it."""
+    so until then the landlord sees that an application exists, not who sent it
+    (the cover letter is free text and may name them)."""
     response = ApplicationResponse.model_validate(application)
     if not landlord.identity_verified:
-        return response.model_copy(update={"tenant": None})
+        return response.model_copy(update={"tenant": None, "cover_letter": None})
     if response.tenant is not None:
         response = response.model_copy(update={"tenant": _bands_for_listing(response.tenant, application)})
     return response
@@ -137,14 +138,13 @@ async def create_application(
     )
     new_app = result.scalar_one()
 
-    # Notify Landlord
-    # The applicant's name reaches the landlord only once the landlord's own
-    # identity is checked, as for the application itself; never the email.
+    # Notify Landlord. Same rule as _for_landlord: the applicant's name only
+    # once the landlord's identity is checked; never the email.
     landlord = await db.get(User, new_app.property.landlord_id)
     notification_service = NotificationService(db)
     await notification_service.notify_application_received(
         landlord_id=new_app.property.landlord_id,
-        tenant_name=(current_user.full_name or None) if landlord and landlord.identity_verified else None,
+        tenant_name=current_user.full_name if landlord and landlord.identity_verified else None,
         property_title=new_app.property.title,
         application_id=new_app.id,
     )
@@ -261,11 +261,11 @@ async def update_application_status(
         raise HTTPException(
             status_code=403, detail="Not authorized to manage this application"
         )
-    # A landlord cannot see an applicant until their own identity is checked,
-    # so they cannot answer one either.
+    # A landlord can't see an applicant until their own identity is checked,
+    # so they can't answer one either.
     if not current_user.identity_verified:
         raise HTTPException(
-            status_code=403, detail="Check your identity before answering applicants"
+            status_code=403, detail="Identity verification required to answer applicants"
         )
 
     # 3. Landlords decide; they don't act for the tenant. Withdrawing is the

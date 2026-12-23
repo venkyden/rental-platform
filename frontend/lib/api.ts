@@ -243,9 +243,7 @@ class ApiClient {
     }
 
     async logout(): Promise<void> {
-        // The request must carry the bearer token: the server only revokes the
-        // session (bumps refresh_token_version) for a user it can identify.
-        // Clear the in-memory token afterwards, whatever the outcome.
+        // Send the access token: the server only revokes a session it can identify.
         try {
             await this.client.post('/auth/logout');
         } catch (e) {

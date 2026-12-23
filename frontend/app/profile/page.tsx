@@ -39,8 +39,7 @@ function BioSection() {
             await checkAuth?.();
             toast.success(t('bio.saved', undefined, 'Profile updated'));
             const returnTo = searchParams?.get('returnTo');
-            // The shared guard: a hand-rolled prefix check let '/%09/evil.com' through.
-            const safe = returnTo ? safeRedirectPath(returnTo, '') : '';
+            const safe = safeRedirectPath(returnTo, '');
             if (safe) router.push(safe);
         } catch (e: any) {
             const detail = e.response?.data?.detail;

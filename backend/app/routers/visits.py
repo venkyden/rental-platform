@@ -92,27 +92,25 @@ async def generate_lease_directly(
     if not current_user.identity_verified:
         raise HTTPException(status_code=403, detail="Identity verification required to create leases")
 
-    # The tenant must have applied to this place and been accepted. Anything
-    # else (a stranger, an unknown email) gets the same answer, so this cannot
-    # be used to learn who has an account, nor to tie a stranger to the place.
+    # The tenant must have applied for this home and been approved, same rule as
+    # /leases/create. A stranger and an unknown email get the same answer, so
+    # this can't be used to learn who has an account.
     from app.models.application import Application, ApplicationStatus
 
     result = await db.execute(select(User).where(User.email == request.tenant_email))
     tenant = result.scalar_one_or_none()
-    accepted = None
-    if tenant:
-        accepted = (
-            await db.execute(
-                select(Application.id).where(
-                    Application.property_id == property_id,
-                    Application.tenant_id == tenant.id,
-                    Application.status == ApplicationStatus.APPROVED,
-                ).limit(1)
-            )
-        ).first()
-    if not tenant or accepted is None:
+
+    # Row lock: a concurrent withdraw waits, then sees the lease was created.
+    application = tenant and await db.scalar(
+        select(Application).where(
+            Application.property_id == property_id,
+            Application.tenant_id == tenant.id,
+            Application.status == ApplicationStatus.APPROVED.value,
+        ).with_for_update()
+    )
+    if not application:
         raise HTTPException(
-            status_code=404, detail="No accepted applicant with that email for this property"
+            status_code=404, detail="No approved applicant with that email for this property"
         )
 
     # Décret 2015-981, same rule as /leases/create: no furnished lease for a home
@@ -149,6 +147,7 @@ async def generate_lease_directly(
         status="generated",
     )
     db.add(lease)
+    application.status = "lease_created"
     await db.commit()
     await db.refresh(lease)
 

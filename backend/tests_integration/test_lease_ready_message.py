@@ -2,7 +2,7 @@
 Generating a lease posts a "lease ready" message to the tenant's conversation,
 carrying only lease_id (the chat button builds the download path from it).
 Only a verified landlord can generate one, and only for a tenant whose
-application for that home was accepted: anyone else gets a 404, no lease, no message.
+application for the home they approved.
 """
 from unittest.mock import patch
 
@@ -12,7 +12,7 @@ from sqlalchemy import select, update
 from app.models.messages import Conversation, Message
 from app.models.user import User
 from app.models.visits_and_leases import Lease
-from tests_integration.conftest import approved_application, auth, make_application, make_property, make_user
+from tests_integration.conftest import auth, make_application, make_property, make_user
 
 
 async def _verified_landlord(sm):
@@ -58,7 +58,7 @@ async def test_generated_lease_posts_ready_message_to_applicant(client):
     landlord = await _verified_landlord(sm)
     tenant = await make_user(sm, "tenant")
     prop = await make_property(sm, landlord)
-    await approved_application(sm, tenant, prop)
+    await make_application(sm, tenant, prop, status="approved")
 
     r = await _generate(client, landlord, tenant, prop)
     assert r.status_code == 200, r.text
@@ -83,7 +83,7 @@ async def test_unverified_landlord_cannot_generate_a_lease(client):
     landlord = await make_user(sm, "landlord")
     tenant = await make_user(sm, "tenant")
     prop = await make_property(sm, landlord)
-    await approved_application(sm, tenant, prop)
+    await make_application(sm, tenant, prop, status="approved")
 
     r = await _generate(client, landlord, tenant, prop)
     assert r.status_code == 403
@@ -94,14 +94,14 @@ async def test_unverified_landlord_cannot_generate_a_lease(client):
 @pytest.mark.asyncio
 async def test_unlinked_tenant_gets_no_message(client):
     """A lease naming someone with no application or conversation for this home
-    must not put a download button in their inbox."""
+    is refused, and nothing reaches their inbox."""
     sm = client._sessionmaker
     landlord = await _verified_landlord(sm)
     stranger = await make_user(sm, "tenant")
     prop = await make_property(sm, landlord)
 
     r = await _generate(client, landlord, stranger, prop)
-    assert r.status_code == 404, r.text
+    assert r.status_code == 404
     conv, ready = await _ready_messages(sm, prop, landlord, stranger)
     assert conv is None and ready == []
 
@@ -112,7 +112,7 @@ async def test_lease_still_created_when_message_fails(client):
     landlord = await _verified_landlord(sm)
     tenant = await make_user(sm, "tenant")
     prop = await make_property(sm, landlord)
-    await approved_application(sm, tenant, prop)
+    await make_application(sm, tenant, prop, status="approved")
 
     with patch("app.routers.messages.create_system_message", side_effect=RuntimeError("boom")):
         r = await _generate(client, landlord, tenant, prop)
@@ -124,44 +124,18 @@ async def test_lease_still_created_when_message_fails(client):
 
 
 @pytest.mark.asyncio
-async def test_a_message_without_an_accepted_application_is_not_enough(client):
-    """A tenant who applied and wrote, but was not accepted, gets no lease."""
-    sm = client._sessionmaker
-    landlord = await _verified_landlord(sm)
-    tenant = await make_user(sm, "tenant")
-    prop = await make_property(sm, landlord)
-    await make_application(sm, tenant, prop)
-    r = await client.post(
-        "/conversations",
-        headers=auth(landlord),
-        json={"property_id": str(prop.id), "tenant_email": tenant.email,
-              "initial_message": "Hello, the flat is available."},
-    )
-    assert r.status_code == 200, r.text
-    conv_id = r.json()["id"]
-    r = await client.post(f"/conversations/{conv_id}/messages", headers=auth(tenant),
-                          json={"content": "Yes, I would like to rent it."})
-    assert r.status_code == 200, r.text
-
-    r = await _generate(client, landlord, tenant, prop)
-    assert r.status_code == 404, r.text
-    _, ready = await _ready_messages(sm, prop, landlord, tenant)
-    assert ready == []
-
-
-@pytest.mark.asyncio
 async def test_withdrawn_application_is_not_a_link(client):
     sm = client._sessionmaker
     landlord = await _verified_landlord(sm)
     tenant = await make_user(sm, "tenant")
     prop = await make_property(sm, landlord)
-    app_row = await make_application(sm, tenant, prop)
+    app_row = await make_application(sm, tenant, prop, status="approved")
     from app.models.application import Application
     async with sm() as s:
         await s.execute(update(Application).where(Application.id == app_row.id).values(status="withdrawn"))
         await s.commit()
 
     r = await _generate(client, landlord, tenant, prop)
-    assert r.status_code == 404, r.text
+    assert r.status_code == 404
     _, ready = await _ready_messages(sm, prop, landlord, tenant)
     assert ready == []

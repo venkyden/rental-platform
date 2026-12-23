@@ -493,10 +493,9 @@ async def logout(
     """Logout user and revoke sessions"""
     user = current_user
     if user is None:
-        # The access token lives 30 minutes; a tab left open longer logs out
-        # without one. The refresh cookie still names the session, so revoke
-        # through it, under the same checks /refresh applies. Other sites are
-        # already refused by _require_trusted_origin.
+        # The access token is short-lived; a tab left open longer logs out
+        # without a valid one. The refresh cookie still names the session, so
+        # revoke through it (other sites are refused by _require_trusted_origin).
         cookie = request.cookies.get("refresh_token")
         payload = verify_token(cookie) if cookie else None
         if payload and payload.get("type") == "refresh":
