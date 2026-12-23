@@ -1,4 +1,5 @@
 import io
+from app.utils.images import UPLOAD_IMAGE_FORMATS
 import logging
 
 logger = logging.getLogger(__name__)
@@ -25,7 +26,7 @@ def apply_watermark(file_content: bytes, watermark_text: str = "DOCUMENT POUR LO
 
     try:
         # Load the image
-        img = Image.open(io.BytesIO(file_content))
+        img = Image.open(io.BytesIO(file_content), formats=UPLOAD_IMAGE_FORMATS)
         
         # Convert to RGB if necessary (to avoid issues with PNG transparency or CMYK)
         if img.mode != "RGB":

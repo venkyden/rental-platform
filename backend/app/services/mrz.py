@@ -10,6 +10,7 @@ nationality: extracted internally for checksum only, never stored or emitted (GD
 """
 import re
 import logging
+from app.utils.images import UPLOAD_IMAGE_FORMATS
 from dataclasses import dataclass
 
 from app.core.config import settings
@@ -103,7 +104,7 @@ def _tesseract_extract(image_bytes: bytes) -> tuple[str, str]:
     if not _TESSERACT_AVAILABLE:
         return "", ""
     try:
-        img = Image.open(_io.BytesIO(image_bytes))
+        img = Image.open(_io.BytesIO(image_bytes), formats=UPLOAD_IMAGE_FORMATS)
         cfg = (
             "--psm 6 --oem 1 "
             "-c tessedit_char_whitelist=ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<"
