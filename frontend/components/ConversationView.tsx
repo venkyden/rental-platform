@@ -8,6 +8,8 @@ import { ArrowLeft, Building2, ArrowRight, Download, CheckCheck, Send, Loader2, 
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 interface Message {
     id: string;
     conversation_id: string;
@@ -59,10 +61,12 @@ export default function ConversationView({ conversationId, onClose, onArchive }:
 
     // The lease endpoint takes the login header only, so a plain link can't
     // authenticate: fetch the PDF through apiClient, then save it.
-    const downloadLease = async (messageId: string, downloadUrl: string) => {
+    // Build the path from the lease id, never from a URL carried by the
+    // message, so a message can't point the authenticated request elsewhere.
+    const downloadLease = async (messageId: string, leaseId: string) => {
         setDownloadingLease(messageId);
         try {
-            const response = await apiClient.client.get(downloadUrl, { responseType: 'blob' });
+            const response = await apiClient.client.get(`/leases/${encodeURIComponent(leaseId)}/download`, { responseType: 'blob' });
             const blobUrl = window.URL.createObjectURL(new Blob([response.data], { type: 'application/pdf' }));
             const link = document.createElement('a');
             link.href = blobUrl;
@@ -302,10 +306,10 @@ export default function ConversationView({ conversationId, onClose, onArchive }:
                                                     </p>
 
                                                     {/* Metadata actions for special message types */}
-                                                    {msg.message_type === 'lease_generated' && msg.metadata?.download_url && (
+                                                    {msg.message_type === 'lease_generated' && UUID_RE.test(String(msg.metadata?.lease_id ?? '')) && (
                                                         <button
                                                             type="button"
-                                                            onClick={() => downloadLease(msg.id, msg.metadata.download_url)}
+                                                            onClick={() => downloadLease(msg.id, msg.metadata.lease_id)}
                                                             disabled={downloadingLease === msg.id}
                                                             className={`flex items-center gap-3 w-fit px-6 py-3 rounded-2xl text-xs font-black uppercase tracking-widest transition-all disabled:opacity-50 ${
                                                                 isOwn 

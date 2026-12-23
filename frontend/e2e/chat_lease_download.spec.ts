@@ -4,8 +4,11 @@ import { mockAuthSession } from './fixtures/auth';
 /**
  * "Download Lease" in a chat message. The lease endpoint accepts the login
  * header only, so the button must fetch the PDF through the API client (with
- * the header) rather than link to it.
+ * the header) rather than link to it, and build the path from the lease id,
+ * never from a URL carried by the message.
  */
+
+const LEASE_ID = '3f2b8c1e-9a4d-4e7f-8b2a-1c5d6e7f8a9b';
 
 const CONVERSATION = {
     id: 'conv-1',
@@ -24,7 +27,7 @@ const CONVERSATION = {
             sender_name: 'Owner',
             content: 'Your lease is ready.',
             message_type: 'lease_generated',
-            metadata: { lease_id: 'lease-1', download_url: '/leases/lease-1/download' },
+            metadata: { lease_id: LEASE_ID, download_url: 'https://attacker.example/steal' },
             is_read: true,
             created_at: '2026-12-01T10:00:00Z',
         },
@@ -42,7 +45,9 @@ test('chat lease button downloads the PDF with the login header', async ({ page 
     await page.route('**/api/v1/conversations/conv-1', route => route.fulfill(json(CONVERSATION)));
 
     let authHeader: string | undefined;
-    await page.route('**/api/v1/leases/lease-1/download', route => {
+    let attackerHit = false;
+    await page.route('https://attacker.example/**', route => { attackerHit = true; return route.abort(); });
+    await page.route(`**/api/v1/leases/${LEASE_ID}/download`, route => {
         authHeader = route.request().headers()['authorization'];
         return route.fulfill({ status: 200, contentType: 'application/pdf', body: '%PDF-1.4 test' });
     });
@@ -55,4 +60,6 @@ test('chat lease button downloads the PDF with the login header', async ({ page 
     await button.click();
     expect((await download).suggestedFilename()).toBe('lease.pdf');
     expect(authHeader).toBe('Bearer test-token');
+    // The URL in the message is ignored: the path is built from the lease id.
+    expect(attackerHit).toBe(false);
 });
