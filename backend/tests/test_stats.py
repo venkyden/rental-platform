@@ -70,8 +70,10 @@ def test_revenue_chart_as_landlord(landlord_client):
     data = resp.json()
     assert "points" in data
     assert len(data["points"]) > 0
-    assert "views" in data["points"][0]
     assert "revenue" in data["points"][0]
+    assert "applications" in data["points"][0]
+    # Views are not recorded per day; the series used to carry random numbers.
+    assert "views" not in data["points"][0]
 
 
 def test_visits_as_landlord(landlord_client):

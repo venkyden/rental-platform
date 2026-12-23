@@ -26,7 +26,7 @@ export const translations = {
             propertyFallback: "Property",
         },
         documents: {
-            description: "Your documents are encrypted and stored securely. Keep your profile up to date for faster application approvals.",
+            description: "Your documents are encrypted and stored securely. Keep your profile up to date so your applications are ready to send.",
             subtitle: "Your verified documents in one place",
             title: "My documents",
             updateButton: "Update my profile",
@@ -398,7 +398,7 @@ export const translations = {
             },
             liveUpdates: "Live Platform Activity",
             cta: {
-                tenant: { title: "Looking for a home?", desc: "Join thousands of tenants finding verified homes in France.", button: "Browse Listings" },
+                tenant: { title: "Looking for a home?", desc: "Browse verified homes and apply in a few clicks.", button: "Browse Listings" },
                 landlord: { title: "Are you a landlord?", desc: "List your property and find the perfect, verified tenant.", button: "List Property" }
             },
             compliance: {
@@ -691,9 +691,9 @@ export const translations = {
                 title: "Guarantor Verification",
                 description: "French landlords typically require a rent guarantee. Select the option that matches your situation.",
                 visale: "Visale (Action Logement)",
-                visaleDesc: "Free government guarantee for students and CDI < 1500€/mo.",
+                visaleDesc: "Free guarantee from Action Logement. Check on visale.fr whether you qualify.",
                 garantme: "Garantme (Private Guarantee)",
-                garantmeDesc: "Private guarantee with a 3.5% premium, ideal for foreign students and freelancers.",
+                garantmeDesc: "Paid private guarantor, open to international students and freelancers.",
                 physical: "Physical Guarantor",
                 physicalDesc: "A physical person living in France who will co-sign your lease.",
                 none: "No Guarantor",
@@ -738,7 +738,7 @@ export const translations = {
                         title: "Verify Your Identity to Apply",
                         description: "Landlords trust verified tenants. Complete ID verification to submit your application.",
                         benefit1: "Stand out with a verified badge",
-                        benefit2: "Landlords respond 3x faster to verified applicants",
+                        benefit2: "Landlords see at a glance that your profile is verified",
                         benefit3: "Takes only 2 minutes with your ID",
                         cta: "Verify Now",
                     },
@@ -1268,7 +1268,7 @@ export const translations = {
                 selectDesc: "Click on a conversation to see messages",
                 searchPlaceholder: "Search...",
                 secure: "Secure Communications",
-                encrypted: "End-to-End Encrypted",
+                encrypted: "Encrypted connection",
                 filters: {
                     all: "All",
                     active: "Active",
@@ -2352,7 +2352,7 @@ export const translations = {
                 },
                 "loading": "Loading dossier...",
                 "title": "My Rental Application File",
-                "subtitle": "Compliant with housing regulations. A complete file increases your chances by 80%.",
+                "subtitle": "Compliant with housing regulations. A complete file puts the odds on your side.",
                 "status": {
                         "received": "Received",
                         "missing": "Missing"
@@ -2437,7 +2437,13 @@ export const translations = {
                         "onlyApprovedCandidates": "Only approved candidates can be transitioned to a lease.",
                         "back": "Back to Applications",
                         "setupTitle": "Lease Setup",
-                        "startDatePast": "Effective date cannot be in the past."
+                        "startDatePast": "Effective date cannot be in the past.",
+                        "rentPositive": "Rent must be greater than 0.",
+                        "chargesNegative": "Charges cannot be negative.",
+                        "depositUnfurnished": "Unfurnished lease: the deposit is capped at one month's rent excluding charges.",
+                        "depositFurnished": "Furnished lease: the deposit is capped at two months' rent excluding charges.",
+                        "depositMobilite": "A bail mobilité cannot include a security deposit.",
+                        "durationMobilite": "A bail mobilité lasts between 1 and 10 months."
                 },
                 "title": "Generate a Lease",
                 "leaseType": "Lease Type",
@@ -2455,6 +2461,7 @@ export const translations = {
                 "generating": "Generating...",
                 "generateButton": "Generate Lease Contract",
                 "success": "Lease generated!",
+                "saved": "Lease saved!",
                 "successDesc": "The contract includes all required clauses: notice periods, end of lease conditions, security deposit, obligations of both parties, inventory, and termination clause.",
                 "downloadPdf": "Download PDF",
                 "preview": "Preview Lease",
@@ -2935,7 +2942,7 @@ export const translations = {
             evidence: "Evidence",
             responseReceived: "Response received",
             platformRoleTitle: "Platform Role",
-            platformRoleDesc: "Roomivo acts as a neutral facilitator to collect and preserve timestamped evidence. We do not adjudicate disputes or render binding verdicts. For legal assistance, we recommend contacting the Conciliateur de Justice or using the EU Online Dispute Resolution platform.",
+            platformRoleDesc: "Roomivo acts as a neutral facilitator to collect and preserve timestamped evidence. We do not adjudicate disputes or render binding verdicts. For free help, you can turn to a conciliateur de justice or to the commission départementale de conciliation (CDC) in your département.",
             status: {
                 open: "Open",
                 awaiting_response: "Awaiting Response",
@@ -2960,9 +2967,9 @@ export const translations = {
                 facilitationDesc: "Our admin team is monitoring this incident to ensure all evidence is collected correctly. We act as a neutral party to preserve the record.",
                 recommendedAction: "Recommended Action",
                 proceedMediation: "Proceed to Mediation",
-                mediationPlatform: "Official EU Online Dispute Resolution Platform",
+                mediationPlatform: "External mediation or conciliation service",
                 legalDisclaimerTitle: "Legal Disclaimer",
-                legalDisclaimerDesc: "Roomivo facilitates evidence collection and inventory comparison. The platform does not adjudicate disputes or render binding verdicts. Per Loi ALUR, landlords have 1-2 months post-lease to return deposits. Deductions for normal wear and tear are prohibited.",
+                legalDisclaimerDesc: "Roomivo facilitates evidence collection and inventory comparison. The platform does not adjudicate disputes or render binding verdicts. Under the law of 6 July 1989 (art. 22), the landlord has one month after the keys are handed back to return the deposit, or two months if the move-out inventory differs from the move-in one. Deductions for normal wear and tear are prohibited.",
                 steps: {
                     open: { label: "Report Filed", desc: "Timestamped and preserved" },
                     awaiting_response: { label: "Other Party Notified", desc: "Awaiting counter-evidence" },
@@ -3007,8 +3014,8 @@ export const translations = {
                     title: "Issue Title",
                     desc: "Detailed Description"
                 },
-                dutyTitle: "Obligation to Report",
-                dutyDesc: "As a tenant, you are legally required to report any property damage or failures promptly to preserve your guarantee and prevent further degradation."
+                dutyTitle: "Report early, stay covered",
+                dutyDesc: "As a tenant, you answer for damage that happens during your tenancy (law of 6 July 1989, art. 7). Reporting a problem quickly, with dated photos, protects your deposit and stops the damage from getting worse."
             },
             messages: {
                 loadError: "Failed to load your disputes",
@@ -3282,7 +3289,7 @@ export const translations = {
     },
     fr: {
         documents: {
-            description: "Vos documents sont chiffrés et stockés en toute sécurité. Gardez votre profil à jour pour des candidatures validées plus vite.",
+            description: "Vos documents sont chiffrés et stockés en toute sécurité. Gardez votre profil à jour : vos candidatures seront prêtes à partir.",
             subtitle: "Vos documents vérifiés au même endroit",
             title: "Mes documents",
             updateButton: "Mettre à jour mon profil",
@@ -3345,8 +3352,8 @@ export const translations = {
                     upcoming: "À venir",
                 },
                 trust: {
-                    badge: "Couche de Confiance",
-                    title: "Profil Vérifié",
+                    badge: "Confiance vérifiée",
+                    title: "Profil vérifié",
                     desc: "Vérifiez votre identité et votre solvabilité une seule fois — obtenez une preuve signée et à durée limitée, vérifiable par tout bailleur, ici ou sur n'importe quel site d'annonces.",
                     cta: "Se faire vérifier"
                 }
@@ -3368,22 +3375,22 @@ export const translations = {
                 statusDraft: "Brouillon",
             },
             step: {
-                document: "Bail téléversé",
-                landlord: "Bailleur a signé",
-                tenant: "Locataire a signé",
+                document: "Bail importé",
+                landlord: "Le bailleur a signé",
+                tenant: "Le locataire a signé",
                 evidence: "Preuve émise",
             },
             upload: {
-                cta: "Téléverser votre bail (PDF)",
+                cta: "Importer votre bail (PDF)",
                 hint: "Votre propre document de bail. Roomivo ne le modifie pas.",
-                waiting: "En attente du téléversement du bail par le bailleur.",
+                waiting: "En attente du bail : le bailleur doit encore l'importer.",
             },
             sign: {
                 ready: "Le bail est prêt à être signé.",
                 draw: "Dessinez votre signature",
                 clear: "Effacer",
                 orTyped: "Ou saisissez votre nom complet",
-                typedPlaceholder: "Nom légal complet",
+                typedPlaceholder: "Nom complet, comme sur votre pièce d'identité",
                 consent: "Je consens à signer ce bail électroniquement (signature simple eIDAS). Je confirme que mon identité a été vérifiée par Roomivo.",
                 submit: "Signer le bail",
                 waitingOther: "Vous avez signé. En attente de la signature de l'autre partie.",
@@ -3394,14 +3401,14 @@ export const translations = {
                 download: "Télécharger la preuve de signature",
             },
             legality: {
-                validated: "Contrôle de légalité passé : le bail référence le droit locatif français, les annexes obligatoires, et aucune clause prohibée n'a été détectée.",
+                validated: "Contrôle de légalité réussi : le bail fait référence au droit locatif français et aux annexes obligatoires, et aucune clause prohibée n'a été détectée.",
                 flaggedTitle: "Bail joint — non vérifié juridiquement",
-                flaggedBody: "Ceci est un contrôle automatique, et non un avis juridique. Les points suivants ont été signalés ; vous pouvez néanmoins poursuivre — la signature enregistre qu'ils ont été présentés et acceptés.",
+                flaggedBody: "Il s'agit d'un contrôle automatique, pas d'un avis juridique. Les points suivants ont été signalés ; vous pouvez néanmoins poursuivre — la signature enregistre qu'ils ont été présentés et acceptés.",
             },
             error: {
                 load: "Impossible de charger le statut de signature",
                 notPdf: "Le bail doit être un fichier PDF",
-                upload: "Échec du téléversement",
+                upload: "L'import a échoué",
                 noSignature: "Dessinez ou saisissez votre signature",
                 noConsent: "Vous devez consentir à signer électroniquement",
                 sign: "Échec de la signature",
@@ -3414,10 +3421,10 @@ export const translations = {
             unread: "non lu(s)",
             viewAll: "Voir tout",
             empty: "Aucun message pour l'instant",
-            emptyDesc: "Votre historique de conversation apparaîtra ici.",
+            emptyDesc: "Vos conversations apparaîtront ici.",
             selectPrompt: "Sélectionnez une conversation",
             selectDesc: "Cliquez sur une conversation pour voir les messages",
-            searchPlaceholder: "Rechercher...",
+            searchPlaceholder: "Rechercher…",
             filters: {
                 all: "Toutes",
                 active: "Actives",
@@ -3446,10 +3453,10 @@ export const translations = {
             saving: "Enregistrement…",
             locale: "fr-FR",
             error: {
-                notFoundTitle: "Page non trouvée",
+                notFoundTitle: "Page introuvable",
                 notFoundDesc: "La page que vous recherchez n'existe pas, a été déplacée ou est temporairement indisponible.",
                 genericTitle: "Une erreur est survenue",
-                genericDesc: "Une erreur système inattendue s'est produite. Notre équipe technique a été notifiée.",
+                genericDesc: "Une erreur inattendue s'est produite. Notre équipe technique est prévenue.",
                 tryAgain: "Réessayer"
             },
             save: "Enregistrer",
@@ -3462,14 +3469,14 @@ export const translations = {
             back: "Retour",
             next: "Suivant",
             submit: "Envoyer",
-            loading: "Chargement...",
+            loading: "Chargement…",
             recommended: "Recommandé pour votre profil",
-            requiredByLaw: "Obligatoire par la loi",
+            requiredByLaw: "Imposé par la loi",
             close: "Fermer",
             actions: {
                 back: "Retour",
                 retry: "Réessayer",
-                profile: "Mon Profil",
+                profile: "Mon profil",
                 verification: "Vérification d'identité",
                 documents: "Documents",
                 help: "Aide",
@@ -3511,11 +3518,11 @@ export const translations = {
                     },
                     incomeVerified: "Revenus vérifiés (capacité fiscale)",
                     successNote: "Votre document a été analysé puis supprimé — seule la tranche vérifiée est conservée.",
-                    submit: "Soumettre pour vérification",
+                    submit: "Envoyer pour vérification",
                     submitting: "Vérification…"
                 },
-                title: "Vérification du Profil",
-                email: "Email",
+                title: "Vérification du profil",
+                email: "E-mail",
                 questionnaire: "Questionnaire",
                 identity: "Identité",
                 employment: "Emploi"
@@ -3524,55 +3531,55 @@ export const translations = {
                 factualObservations: "Observations factuelles uniquement — sans opinion ni accusation",
                 universityName: "Nom de l'établissement",
                 fullName: "Jean Dupont",
-                bio: "Un peu sur vous...",
+                bio: "Quelques mots sur vous…",
                 email: "nom@entreprise.com",
                 phone: "+33 6 12 34 56 78",
                 password: "••••••••",
-                newPassword: "Entrez le nouveau mot de passe",
-                confirmPassword: "Confirmez le nouveau mot de passe",
+                newPassword: "Saisissez votre nouveau mot de passe",
+                confirmPassword: "Confirmez votre nouveau mot de passe",
                 delete: "Tapez SUPPRIMER",
                 address: "Commencez à taper une adresse en France…",
-                addressLine2: "Appartement, suite, etc. (optionnel)",
-                description: "Décrivez votre propriété...",
-                kitchenSink: "ex: Évier de cuisine",
-                school: "Entrez le nom de votre école/université",
-                city: "Ville (ex: Paris, Lyon...)",
-                guarantorName: "Nom complet du garant (Optionnel)",
+                addressLine2: "Bâtiment, étage, appartement… (facultatif)",
+                description: "Décrivez votre logement…",
+                kitchenSink: "ex. : évier de cuisine",
+                school: "Nom de votre école ou université",
+                city: "Ville (ex. : Paris, Lyon…)",
+                guarantorName: "Nom complet du garant (facultatif)",
                 guarantorEmail: "garant@email.com",
                 tenantEmail: "locataire@email.com",
-                workplaceAddress: "Commencez à saisir l'adresse de votre lieu de travail...",
-                year: "ex: 1985",
-                charges: "Ex: Eau froide, entretien parties communes...",
-                disputeObservations: "Saisissez des observations factuelles sur les preuves...",
-                search: "Rechercher...",
-                selectOption: "Sélectionnez une option...",
-                selectUniversity: "Sélectionnez votre université...",
+                workplaceAddress: "Commencez à saisir l'adresse de votre lieu de travail…",
+                year: "ex. : 1985",
+                charges: "Ex. : eau froide, entretien des parties communes…",
+                disputeObservations: "Saisissez des observations factuelles sur les preuves…",
+                search: "Rechercher…",
+                selectOption: "Sélectionnez une option…",
+                selectUniversity: "Sélectionnez votre université…",
                 url: "https://..."
             },
             selected: "sélectionné(s)",
-            noResults: "Aucun résultat trouvé pour \"{{term}}\"",
+            noResults: "Aucun résultat pour « {{term}} »",
             components: {
                 addressAutocomplete: {
-                    useTyped: "Utiliser \"{{query}}\" tel quel",
-                    notFound: "Adresse non trouvée ? Saisissez-la manuellement",
-                    poweredBy: "Propulsé par OpenStreetMap",
+                    useTyped: "Utiliser « {{query}} » tel quel",
+                    notFound: "Adresse introuvable ? Saisissez-la vous-même",
+                    poweredBy: "Données OpenStreetMap",
                     noResults: "Aucune adresse trouvée",
                     restrictedTo: "Limité à :"
                 },
                 qrCode: {
-                    title: "Télécharger les Photos du Bien",
-                    description: "Scannez ce code QR avec votre téléphone pour télécharger des photos du bien vérifiées par GPS",
-                    codeLabel: "Code de Vérification :",
+                    title: "Ajouter les photos du logement",
+                    description: "Scannez ce code QR avec votre téléphone pour ajouter des photos du logement, vérifiées par GPS",
+                    codeLabel: "Code de vérification :",
                     copyLinkLabel: "Ou copiez ce lien :",
                     copyButton: "Copier",
                     expiry: "Ce lien expire le {{date}} à {{time}}",
                     instructions: {
                         title: "Instructions :",
-                        step1: "Ouvrez le lien sur votre téléphone mobile",
-                        step2: "Autorisez les permissions d'appareil photo et de localisation",
-                        step3: "Assurez-vous d'être SUR PLACE (vérification GPS)",
+                        step1: "Ouvrez le lien sur votre téléphone",
+                        step2: "Autorisez l'accès à l'appareil photo et à la localisation",
+                        step3: "Soyez bien SUR PLACE (vérification GPS)",
                         step4: "Prenez des photos de chaque pièce",
-                        step5: "Les photos seront automatiquement marquées avec l'adresse"
+                        step5: "L'adresse est ajoutée automatiquement à chaque photo"
                     },
                     toast: {
                         copied: "Lien copié dans le presse-papiers !"
@@ -3613,7 +3620,7 @@ export const translations = {
             availableFrom: "Disponible à partir du",
             publishedBy: "Publié par",
             identityVerified: "identité vérifiée",
-            gpsVerified: "Photos vérifiées GPS",
+            gpsVerified: "Photos vérifiées par GPS",
             noPhotos: "Photos en cours d'ajout",
             colocationFrom: "À partir de",
             roomsAvailable: "{{available}}/{{total}} chambres disponibles",
@@ -3681,7 +3688,7 @@ export const translations = {
                 stations: {
                     film: {
                         tenant: {
-                            title: "Voyez-le bouger.",
+                            title: "Comme si vous y étiez.",
                             body: "Chaque pièce est photographiée sur place, et une visite filmée montre comment le logement s'organise lorsque le propriétaire en enregistre une."
                         },
                         landlord: {
@@ -3718,7 +3725,7 @@ export const translations = {
                     }
                 },
                 thread: {
-                    tenant: "De très loin jusqu'à la porte d'entrée",
+                    tenant: "De l'autre bout du monde jusqu'à votre porte",
                     landlord: "De la pièce vide au bail signé"
                 },
                 final: {
@@ -3788,7 +3795,7 @@ export const translations = {
                 searchButton: "Rechercher",
                 chips: {
                     identity: "Identités vérifiées",
-                    documents: "Documents à signature d'État vérifiés",
+                    documents: "Documents signés par l'État, vérifiés",
                     media: "Photos géolocalisées vérifiées"
                 }
             },
@@ -3800,18 +3807,18 @@ export const translations = {
             getStarted: "Commencer",
             signIn: "Se connecter",
             valueProp: {
-                desc: "Nous relions bailleurs et locataires grâce à une technologie de vérification qui crée la confiance.",
+                desc: "Nous relions bailleurs et locataires grâce à une vérification qui instaure la confiance.",
                 title: "Pourquoi Roomivo ?",
                 subtitle: "Conçu pour ceux que la location française laisse de côté.",
                 dossier: { title: "Une preuve que vous gardez", desc: "Chaque vérification se conclut par un document horodaté et filigrané — à télécharger, et à produire si une transaction tourne mal." },
                 proof: { title: "Les propriétaires aussi sont vérifiés", desc: "La personne derrière l'annonce prouve son identité avant votre visite. Sachez qui vous payez avant qu'un seul euro ne parte." },
                 legal: { title: "La loi française, intégrée", desc: "Plafonds de dépôt, règles énergétiques, baux conformes — appliqués automatiquement, sans être juriste." },
-                funds: { title: "Votre Argent Reste le Vôtre", desc: "Roomivo ne touche jamais au loyer ni au dépôt de garantie. Vous payez directement l'autre partie — en sachant exactement qui elle est." }
+                funds: { title: "Votre argent reste le vôtre", desc: "Roomivo ne touche jamais au loyer ni au dépôt de garantie. Vous payez directement l'autre partie — en sachant exactement qui elle est." }
             },
             howItWorks: {
                 pipeline: "Contact direct",
                 title: "Comment ça marche",
-                subtitle: "D'inconnus à bail signé — chaque étape vérifiée",
+                subtitle: "Du premier contact au bail signé — chaque étape vérifiée",
                 steps: {
                     profile: { title: "Faites-vous vérifier", desc: "Quelques minutes avec vos documents — puis ils sont supprimés. Vous gardez la preuve, quel que soit votre côté du bail." },
                     matching: { title: "Cherchez et postulez", desc: "Les locataires parcourent des logements vérifiés et postulent avec leur preuve. Les propriétaires reçoivent des candidatures fiables — sans échange de documents par e-mail." },
@@ -3824,24 +3831,24 @@ export const translations = {
                 matches: "Matchs récents",
                 cities: "Villes actives"
             },
-            liveUpdates: "Activité de la Plateforme en Direct",
+            liveUpdates: "Activité de la plateforme en direct",
             cta: {
-                tenant: { title: "Vous cherchez un logement ?", desc: "Rejoignez des milliers de locataires trouvant des biens vérifiés.", button: "Parcourir les annonces" },
+                tenant: { title: "Vous cherchez un logement ?", desc: "Parcourez des logements vérifiés et candidatez en quelques clics.", button: "Parcourir les annonces" },
                 landlord: { title: "Vous êtes propriétaire ?", desc: "Publiez votre annonce et trouvez le locataire idéal.", button: "Publier une annonce" }
             },
             compliance: {
-                title: "Conformité Règlementaire et Données",
+                title: "Conformité réglementaire et données",
                 subtitle: "Vos données et contrats sont gérés en stricte conformité avec la loi française et le RGPD.",
                 conservation: {
-                    title: "Conservation des Données",
+                    title: "Conservation des données",
                     desc: "Les dossiers de candidature sont conservés au maximum 3 ans après le dernier contact, conformément aux recommandations de la CNIL."
                 },
                 deletion: {
-                    title: "Droit à l'Effacement",
+                    title: "Droit à l'effacement",
                     desc: "Demandez la suppression complète et irréversible de votre dossier et de vos pièces à tout moment. Données effacées sous 48 heures."
                 },
                 renewal: {
-                    title: "Bail et Renouvellement",
+                    title: "Bail et renouvellement",
                     desc: "Les baux et calculs d'indexation de loyers sont générés conformément à la Loi Alur et à l'article 10 de la loi du 6 juillet 1989."
                 }
             },
@@ -3857,8 +3864,8 @@ export const translations = {
                 },
                 mo: "mois",
                 tags: {
-                    verified: "Vérifié GPS",
-                    popular: "Populaire"
+                    verified: "Vérifié par GPS",
+                    popular: "Très demandé"
                 }
             },
             footer: {
@@ -3869,13 +3876,13 @@ export const translations = {
                 secureConnection: "Connexion sécurisée",
                 termsLink: "CGU",
                 platform: "Plateforme",
-                legal: "Légal",
+                legal: "Juridique",
                 support: "Support",
                 terms: "CGV",
                 privacy: "Confidentialité",
-                notices: "Mentions Légales",
+                notices: "Mentions légales",
                 help: "Aide",
-                slogan: "Là où ton cœur a envie de vivre"
+                slogan: "Là où votre cœur a envie de vivre"
             }
         },
         navigation: {
@@ -3904,9 +3911,9 @@ export const translations = {
                     title: "Gérer vos préférences",
                 },
             },
-            title: "Préférences des Cookies",
-            description: "Roomivo utilise des cookies pour assurer les fonctionnalités essentielles et, avec votre consentement, pour des analyses afin d'améliorer la plateforme. Consultez notre {{privacyLink}} pour plus de détails.",
-            privacyPolicy: "Politique de Confidentialité",
+            title: "Préférences de cookies",
+            description: "Roomivo utilise des cookies pour assurer les fonctionnalités essentielles et, avec votre consentement, pour mesurer l'audience et améliorer la plateforme. Consultez notre {{privacyLink}} pour plus de détails.",
+            privacyPolicy: "politique de confidentialité",
             essential: {
                 title: "Essentiels",
                 description: "Authentification, sécurité, fonctionnalités de base"
@@ -3920,87 +3927,87 @@ export const translations = {
                 description: "Langue, paramètres d'affichage"
             },
             actions: {
-                acceptAll: "Tout Accepter",
-                essentialOnly: "Essentiels Uniquement",
-                savePreferences: "Enregistrer les Préférences",
+                acceptAll: "Tout accepter",
+                essentialOnly: "Essentiels uniquement",
+                savePreferences: "Enregistrer mes préférences",
                 customize: "Personnaliser"
             }
         },
         verify: {
             identity: {
-                title: "Vérification d'Identité",
-                description: "Vérifiez votre identité en conformité avec la réglementation française.",
+                title: "Vérification d'identité",
+                description: "Vérifiez votre identité, conformément à la réglementation française.",
                 selectDocType: "Sélectionnez le type de document",
                 passport: "Passeport",
-                idCard: "Carte Nationale d'Identité",
-                residencePermit: "Titre de Séjour",
-                driversLicense: "Permis de Conduire",
+                idCard: "Carte nationale d'identité",
+                residencePermit: "Titre de séjour",
+                driversLicense: "Permis de conduire",
                 step1: "Scannez le code QR avec votre mobile ou continuez ici",
                 step2: "Prenez une photo de votre pièce d'identité",
-                step3: "Soumettez pour validation sécurisée",
+                step3: "Envoyez-la pour une vérification sécurisée",
                 consentLabel: "Je consens explicitement au traitement de mes données biométriques et de ma pièce d'identité pour la vérification, conformément à la politique RGPD de Roomivo.",
                 consentRequired: "Le consentement est obligatoire pour procéder à la vérification d'identité."
             },
             biometricConsent: {
-                title: "Votre Consentement Explicite",
+                title: "Votre consentement explicite",
                 subtitle: "Le droit européen (RGPD art. 9) exige votre consentement explicite avant tout traitement biométrique.",
                 point1: "Pour vérifier votre identité, nous comparons votre selfie avec la photo de votre pièce d'identité. Il s'agit d'une comparaison faciale biométrique.",
                 point2: "Vos images sont traitées de manière transitoire et supprimées immédiatement après la vérification, quel qu'en soit le résultat. Aucune donnée biométrique n'est conservée.",
                 point3: "Vous pouvez refuser. Sans l'étape selfie, votre identité reste simplement non vérifiée — vous conservez l'accès complet à votre compte.",
                 checkbox: "Je consens explicitement au traitement de mes données biométriques (comparaison faciale par selfie) pour cette vérification d'identité.",
-                accept: "Je Consens — Continuer",
+                accept: "Je consens — continuer",
                 refuse: "Pas maintenant",
                 submitting: "Enregistrement…",
                 error: "Impossible d'enregistrer votre consentement. Veuillez réessayer."
             },
             income: {
-                title: "Vérification des Revenus & Ressources",
-                description: "Pour se conformer aux standards locatifs français (le loyer ne doit pas dépasser 33% des revenus), veuillez vérifier vos ressources.",
+                title: "Vérification des revenus et ressources",
+                description: "En France, les bailleurs attendent en général un loyer qui ne dépasse pas 33 % des revenus : faites vérifier vos ressources.",
                 docGuide: "Selon votre situation :",
                 studentGuide: "Carte d'étudiant ou certificat de scolarité",
                 cdiGuide: "3 derniers bulletins de paie + dernier avis d'imposition",
                 freelanceGuide: "Extrait Kbis + 2 derniers avis d'imposition",
                 benefitsGuide: "Attestation de droits CAF / APL",
-                uploadTaxReturn: "Télécharger le dernier avis d'imposition",
-                uploadPayslips: "Télécharger les 3 derniers bulletins de paie",
+                uploadTaxReturn: "Ajouter votre dernier avis d'imposition",
+                uploadPayslips: "Ajouter vos 3 derniers bulletins de paie",
                 selectDocType: "Sélectionnez le type de justificatif",
-                success: "Justificatif de ressources soumis avec succès !"
+                success: "Justificatif de ressources bien reçu !"
             },
             guarantor: {
-                title: "Garant & Cautionnement",
+                title: "Garant et caution",
                 description: "Les bailleurs en France exigent généralement une garantie. Sélectionnez l'option qui correspond à votre situation.",
                 visale: "Garantie Visale (Action Logement)",
-                visaleDesc: "Garantie d'État gratuite pour les étudiants et CDI de moins de 1500 €/mois.",
-                garantme: "Garantme (Garant Privé)",
-                garantmeDesc: "Garant privé avec frais de 3,5 %, idéal pour les étudiants étrangers et freelances.",
-                physical: "Garant Physique (Particulier)",
+                visaleDesc: "Garantie gratuite d'Action Logement. Vérifiez sur visale.fr si vous y avez droit.",
+                garantme: "Garantme (garant privé)",
+                garantmeDesc: "Garant privé payant, ouvert aux étudiants internationaux et aux indépendants.",
+                physical: "Garant physique (particulier)",
                 physicalDesc: "Une personne physique résidant en France qui co-signera votre bail.",
-                none: "Sans Garant",
+                none: "Sans garant",
                 noneDesc: "Continuer sans garant (uniquement si le propriétaire l'autorise).",
                 visaleLinkText: "Obtenez votre certificat sur visale.fr",
                 garantmeLinkText: "Obtenez votre certificat sur garantme.fr",
-                uploadCertificate: "Télécharger le certificat de garantie",
-                uploadCertificateInstruction: "Téléchargez le certificat émis par Visale ou Garantme. Le nom sur le document doit correspondre à votre compte.",
-                uploadFiles: "Télécharger pièce d'identité, 3 bulletins de paie et justificatif de domicile du garant",
-                success: "Garant enregistré avec succès !",
+                uploadCertificate: "Ajouter le certificat de garantie",
+                uploadCertificateInstruction: "Ajoutez le certificat délivré par Visale ou Garantme. Le nom sur le document doit correspondre à votre compte.",
+                uploadFiles: "Ajoutez la pièce d'identité, les 3 derniers bulletins de paie et le justificatif de domicile du garant",
+                success: "Garant enregistré !",
                 verificationFailed: "Le certificat n'a pas pu être vérifié. Assurez-vous que le document est valide et que le nom correspond à votre compte.",
-                deleteConfirm: "Êtes-vous sûr de vouloir supprimer ce garant ? Votre score de confiance sera diminué.",
-                removed: "Garant supprimé avec succès.",
-                physicalInstructions: "Veuillez télécharger les dossiers requis pour votre garant physique. Conformément à la loi Alur, le propriétaire peut les vérifier.",
+                deleteConfirm: "Voulez-vous vraiment supprimer ce garant ? Votre score de confiance baissera.",
+                removed: "Garant supprimé.",
+                physicalInstructions: "Ajoutez les documents demandés pour votre garant physique. Conformément à la loi Alur, le propriétaire peut les vérifier.",
                 physicalAlurNotice: "Conformément à la loi Alur française (Loi n° 2014-366), le bailleur peut vérifier les documents du garant.",
-                physicalGdprConsent: "Je confirme avoir obtenu le consentement explicite de mon garant pour télécharger ses données personnelles et documents sur Roomivo, en conformité avec le RGPD et les recommandations de la CNIL.",
+                physicalGdprConsent: "Je confirme avoir obtenu le consentement explicite de mon garant pour transmettre ses données personnelles et documents à Roomivo, en conformité avec le RGPD et les recommandations de la CNIL.",
                 physicalSubmitCta: "Finaliser l'inscription",
-                physicalConsentRequired: "Vous devez confirmer le consentement de votre garant avant de soumettre.",
-                physicalSubmitted: "Dossier garant soumis. Votre bailleur examinera les documents.",
-                submitFailed: "Impossible de soumettre le dossier garant.",
+                physicalConsentRequired: "Vous devez confirmer le consentement de votre garant avant d'envoyer le dossier.",
+                physicalSubmitted: "Dossier du garant envoyé. Votre bailleur va examiner les documents.",
+                submitFailed: "Impossible d'envoyer le dossier du garant.",
                 assuranceMedium: "Vérifié OCR",
-                assuranceDocSubmitted: "Docs déposés",
-                statusSubmitted: "Soumis",
+                assuranceDocSubmitted: "Documents déposés",
+                statusSubmitted: "Envoyé",
                 visaleFranceOnly: "France uniquement",
                 visaleNotEligibleInternational: "Visale est réservé aux résidents travaillant ou étudiant en France. Garantme est une alternative qui accepte les profils internationaux.",
             },
             capture: {
-                title: "Capture Sécurisée",
+                title: "Capture sécurisée",
             },
         },
         errors: {
@@ -4015,23 +4022,23 @@ export const translations = {
                 tenant: {
                     identity: {
                         title: "Vérifiez votre identité pour postuler",
-                        description: "Les propriétaires font confiance aux locataires vérifiés. Complétez la vérification d'identité pour soumettre votre candidature.",
+                        description: "Les propriétaires font confiance aux locataires vérifiés. Terminez la vérification d'identité pour envoyer votre candidature.",
                         benefit1: "Démarquez-vous avec un badge vérifié",
-                        benefit2: "Les propriétaires répondent 3x plus vite aux candidats vérifiés",
-                        benefit3: "Seulement 2 minutes avec votre pièce d'identité",
+                        benefit2: "Les propriétaires voient d'un coup d'œil que votre profil est vérifié",
+                        benefit3: "2 minutes suffisent, avec votre pièce d'identité",
                         cta: "Vérifier maintenant",
                     },
                     income: {
                         title: "Vérifiez vos revenus",
-                        description: "Montrez aux propriétaires que vous pouvez vous permettre ce logement.",
-                        benefit1: "Connexion bancaire sécurisée ou téléchargement de bulletins de paie",
+                        description: "Montrez aux propriétaires que ce loyer est dans vos moyens.",
+                        benefit1: "Connexion bancaire sécurisée ou envoi de vos bulletins de paie",
                         benefit2: "Vos données sont chiffrées et privées",
-                        benefit3: "Augmente considérablement vos chances d'approbation",
-                        cta: "Vérifier les revenus",
+                        benefit3: "Plus de chances que votre candidature soit acceptée",
+                        cta: "Vérifier mes revenus",
                     },
                     default: {
                         title: "Vérification requise",
-                        description: "Complétez la vérification pour continuer.",
+                        description: "Terminez la vérification pour continuer.",
                         cta: "Vérifier maintenant",
                     },
                 },
@@ -4040,21 +4047,21 @@ export const translations = {
                         title: "Vérifiez votre identité",
                         description: "Les locataires ne partagent leur profil vérifié qu'avec des propriétaires vérifiés.",
                         benefit1: "Accédez aux profils complets et documents des locataires",
-                        benefit2: "Obtenez un badge \"Propriétaire Vérifié\" sur vos annonces",
-                        benefit3: "Établissez la confiance avec les futurs locataires",
+                        benefit2: "Obtenez un badge « Propriétaire vérifié » sur vos annonces",
+                        benefit3: "Mettez vos futurs locataires en confiance",
                         cta: "Vérifier maintenant",
                     },
                     property_docs: {
                         title: "Vérifiez la propriété",
-                        description: "Téléchargez une preuve de propriété pour accepter des candidatures.",
+                        description: "Ajoutez un justificatif de propriété pour accepter des candidatures.",
                         benefit1: "Titre de propriété ou certificat de propriété",
                         benefit2: "Obligatoire avant la signature du bail",
-                        benefit3: "Protège à la fois vous et vos locataires",
-                        cta: "Télécharger les documents",
+                        benefit3: "Vous protège, vous et vos locataires",
+                        cta: "Ajouter les documents",
                     },
                     default: {
                         title: "Vérification requise",
-                        description: "Complétez la vérification pour continuer.",
+                        description: "Terminez la vérification pour continuer.",
                         cta: "Vérifier maintenant",
                     },
                 },
@@ -4070,9 +4077,9 @@ export const translations = {
             },
             welcome: "Bienvenue sur Roomivo.",
             letsStart: "Commençons par votre nom",
-            ready: "Prêt à trouver votre logement idéal ? Nous allons vous poser quelques questions rapides pour personnaliser votre expérience.",
-            timeEstimate: "~2 min pour finaliser",
-            saving: "Enregistrement...",
+            ready: "Prêt à trouver votre logement idéal ? Quelques questions rapides pour adapter Roomivo à vos besoins, et c'est parti.",
+            timeEstimate: "Environ 2 minutes",
+            saving: "Enregistrement…",
             getStarted: "Commencer",
             skip: "Passer pour l'instant",
             pendingInvites: "Invitations en attente",
@@ -4080,30 +4087,30 @@ export const translations = {
             view: "Voir",
             error: {
                 resumeFailed: "Impossible de récupérer vos réponses précédentes. Vous devrez peut-être recommencer.",
-                enterName: "Veuillez entrer votre nom complet pour continuer.",
-                savingName: "Échec de l'enregistrement du nom. Veuillez réessayer.",
+                enterName: "Saisissez votre nom complet pour continuer.",
+                savingName: "Impossible d'enregistrer votre nom. Réessayez.",
                 acceptTerms: "Veuillez accepter la politique de confidentialité et les conditions d'utilisation pour continuer."
             },
-            roleSelection: "Je suis...",
+            roleSelection: "Je suis…",
             roleDesc: "Sélectionnez votre rôle principal pour personnaliser votre expérience.",
             termsLabel: "J'accepte la",
             and: "et les",
-            privacyPolicy: "Politique de Confidentialité",
-            termsOfService: "Conditions d'Utilisation",
+            privacyPolicy: "politique de confidentialité",
+            termsOfService: "conditions d'utilisation",
             title: "Bienvenue sur Roomivo",
             back: "Retour",
             continue: "Continuer",
-            processing: "Traitement de vos réponses...",
+            processing: "Traitement de vos réponses…",
             step: "Question {{current}} sur {{total}}",
             university: {
                 manualTitle: "Saisie manuelle de l'université",
                 help: "Cela nous aide à trouver des logements près de votre campus",
-                other: "Autre / Mon école n'est pas listée",
+                other: "Autre / mon école n'est pas dans la liste",
             },
             radius: {
                 centeredOn: "Centré sur {{city}} — ",
                 centeredWorkplace: "Centré sur votre lieu de travail — ",
-                help: "faites glisser l'épingle pour sélectionner votre zone de recherche, et utilisez le curseur pour ajuster le rayon.",
+                help: "déplacez le repère pour choisir votre zone de recherche, et réglez le rayon avec le curseur.",
                 areaSize: "Taille de la zone de recherche",
                 commuteDesc: "Distance maximale de trajet"
             },
@@ -4116,15 +4123,15 @@ export const translations = {
                             young_professional: "💼 Jeune actif",
                             self_employed: "💻 Indépendant",
                             retired: "👴 Retraité",
-                            other: "❓ Autres"
+                            other: "❓ Autre"
                         }
                     },
                     languages: { question: "Quelles langues parlez-vous ?" },
                     contract_type: {
-                        question: "Statut professionnel ?",
+                        question: "Votre situation professionnelle ?",
                         options: { cdi: "CDI", cdd: "CDD", internship: "Stage / Alternance", self_employed: "Indépendant", student: "Étudiant", other: "Autre" }
                     },
-                    income: { question: "Revenu net mensuel ?" },
+                    income: { question: "Vos revenus nets mensuels ?" },
                     university: { question: "Quelle université ou école fréquentez-vous ?" },
                     workplace: { question: "Où travaillez-vous ?" },
                     location_preference: { question: "Où aimeriez-vous habiter ?" },
@@ -4135,20 +4142,20 @@ export const translations = {
                     },
                     min_surface_area: { question: "Surface minimale souhaitée ?" },
                     guarantor_type: {
-                        question: "Statut du garant ?",
+                        question: "Avez-vous un garant ?",
                         options: { visale: "Visale", garantme: "GarantMe", parents: "Parents", bank: "Caution bancaire", none: "Pas de garant" }
                     },
                     transport_needs: {
-                        question: "Transports nécessaires ?",
+                        question: "Quels transports à proximité ?",
                         options: { metro: "Métro", bus: "Bus", rer: "RER / Train", bike: "Station vélo" }
                     },
                     service_needs: {
-                        question: "Services de proximité ?",
+                        question: "Quels commerces et services à proximité ?",
                         options: { grocery: "Épicerie / Supermarché", hospital: "Hôpital", pharmacy: "Pharmacie", atm: "DAB" }
                     },
                     must_have_amenities: {
-                        question: "Équipements indispensables ? (Max 3)",
-                        options: { fiber: "Fibre Internet", parking: "Parking", balcony: "Balcon", elevator: "Ascenseur", laundry: "Laverie / Lave-linge", dishwasher: "Lave-vaisselle" }
+                        question: "Vos équipements indispensables ? (3 max.)",
+                        options: { fiber: "Fibre", parking: "Parking", balcony: "Balcon", elevator: "Ascenseur", laundry: "Laverie / Lave-linge", dishwasher: "Lave-vaisselle" }
                     },
                     living_arrangement: {
                         question: "Avec qui allez-vous habiter ?",
@@ -4157,10 +4164,10 @@ export const translations = {
                     move_in_timeline: {
                         question: "Quand souhaitez-vous emménager ?",
                         options: {
-                            asap: "Dès que possible (sous 1 semaine)",
-                            soon: "Bientôt (sous 2-4 semaines)",
-                            flexible: "Flexible (1-3 mois)",
-                            browsing: "Je regarde juste pour le moment"
+                            asap: "Dès que possible (d'ici une semaine)",
+                            soon: "Bientôt (d'ici 2 à 4 semaines)",
+                            flexible: "Flexible (1 à 3 mois)",
+                            browsing: "Je regarde, sans urgence"
                         }
                     },
                     has_pets: {
@@ -4172,7 +4179,7 @@ export const translations = {
                         options: { yes: "Oui", no: "Non" }
                     },
                     caf_preference: {
-                        question: "Recherchez-vous des logements éligibles à la CAF ?",
+                        question: "Cherchez-vous un logement ouvrant droit aux aides de la CAF ?",
                         options: { yes: "Oui, j'ai besoin des APL", no: "Pas de préférence" }
                     }
                 },
@@ -4180,40 +4187,40 @@ export const translations = {
                     property_count: {
                         question: "Combien de biens possédez-vous ou gérez-vous ?",
                         options: {
-                            "1_4": "1-4 biens",
-                            "5_100": "5-100 biens",
-                            "100_plus": "100+ biens"
+                            "1_4": "1 à 4 biens",
+                            "5_100": "5 à 100 biens",
+                            "100_plus": "Plus de 100 biens"
                         }
                     },
                     challenge: {
-                        question: "Quel est votre plus grand défi actuel ?",
+                        question: "Quelle est votre principale difficulté ?",
                         options: {
                             finding_tenants: "Trouver des locataires fiables rapidement",
                             avoiding_fraud: "Éviter les mauvais payeurs / la fraude",
                             regulations: "Comprendre les réglementations locatives",
-                            all: "Tout ce qui précède"
+                            all: "Tout à la fois"
                         }
                     },
                     location: {
                         question: "Où sont situés vos biens ?",
-                        placeholder: "ex: Paris, Lyon, Partout en France..."
+                        placeholder: "ex. : Paris, Lyon, partout en France…"
                     },
                     urgency: {
-                        question: "Quand devez-vous remplir votre prochaine vacance ?",
+                        question: "Quand votre logement se libère-t-il ?",
                         options: {
                             urgent: "Urgent (sous 2 semaines)",
                             soon: "Bientôt (sous 1 mois)",
-                            planning: "Anticipation (1-3 mois)",
-                            exploring: "J'explore juste pour le moment"
+                            planning: "En avance (1 à 3 mois)",
+                            exploring: "Je me renseigne, sans plus"
                         }
                     },
                     property_location: { 
                         question: "Où est situé votre bien ?",
-                        description: "Saisissez l'adresse complète pour vérifier la propriété et synchroniser avec les registres cadastraux."
+                        description: "Saisissez l'adresse complète pour vérifier le bien et le rapprocher du cadastre."
                     },
                     rooms: {
                         question: "Combien de pièces ?",
-                        options: { studio: "Studio", "1_bed": "T2 (1 chambre)", "2_bed": "T3 (2 chambres)", "3_plus": "T4+ (3+ chambres)" }
+                        options: { studio: "Studio", "1_bed": "T2 (1 chambre)", "2_bed": "T3 (2 chambres)", "3_plus": "T4 et plus (3 chambres ou plus)" }
                     },
                     property_size: { question: "Surface du bien ?" },
                     furnished_prop: {
@@ -4221,62 +4228,62 @@ export const translations = {
                         options: { furnished: "Meublé", unfurnished: "Non meublé" }
                     },
                     tenant_types: {
-                        question: "Profils de locataires préférés ?",
+                        question: "Quels profils de locataires visez-vous ?",
                         options: { student: "Étudiants", employee: "Salariés", freelancer: "Indépendants", family: "Familles" }
                     },
                     guarantees: {
-                        question: "Garanties acceptées ?",
+                        question: "Quelles garanties acceptez-vous ?",
                         options: { visale: "Visale", garantme: "GarantMe", parents: "Parents", bank: "Caution bancaire" }
                     },
                     rules: {
-                        question: "Règles de vie ?",
+                        question: "Vos règles de vie ?",
                         options: { no_smoking: "Non fumeur", no_pets: "Pas d'animaux", no_parties: "Pas de fêtes", no_preference: "Pas de préférence" }
                     },
                     caf_eligibility: {
                         question: "Votre logement est-il éligible aux aides de la CAF ?",
-                        options: { yes: "Oui, il est éligible", no: "Non / Je ne sais pas" }
+                        options: { yes: "Oui, il est éligible", no: "Non / je ne sais pas" }
                     }
                 }
             }
         },
         actionCenter: {
             allInOrder: "Tout est en ordre",
-            noUrgentAction: "Aucune action urgente requise"
+            noUrgentAction: "Rien d'urgent à faire"
         },
         emailVerification: {
-            loading: "Chargement...",
+            loading: "Chargement…",
             title: "Vérifiez votre e-mail",
             sentMessage1: "Nous avons envoyé un lien de vérification à",
-            sentMessage2: " Veuillez vérifier votre boîte de réception et cliquer sur le lien pour continuer.",
+            sentMessage2: " Ouvrez votre boîte de réception et cliquez sur le lien pour continuer.",
             success: "E-mail de vérification envoyé !",
-            sending: "Envoi...",
+            sending: "Envoi…",
             resendButton: "Renvoyer l'e-mail de vérification",
             alreadyVerified: "J'ai vérifié mon e-mail →",
             differentAccount: "Se connecter avec un autre compte",
             spamFolder: "Vous ne trouvez pas l'e-mail ? Vérifiez vos spams ou demandez-en un nouveau.",
             bannerText: "Vérifiez votre e-mail pour sécuriser votre compte et débloquer toutes les fonctionnalités. Lien envoyé à",
             bannerResend: "Renvoyer",
-            bannerSending: "Envoi...",
+            bannerSending: "Envoi…",
             bannerSuccess: "Envoyé !",
             bannerVerified: "Actualiser"
         },
         visitBooking: {
             title: "Planifier une visite",
-            success: { booked: "Visite réservée avec succès !" },
-            error: { bookingFailed: "Échec de la réservation. Le créneau est peut-être déjà pris." },
+            success: { booked: "Visite réservée !" },
+            error: { bookingFailed: "La réservation n'a pas abouti : le créneau est peut-être déjà pris." },
             confirmed: {
                 title: "Visite confirmée !",
-                desc: "Votre visite virtuelle est planifiée. Vous recevrez un e-mail de confirmation.",
+                desc: "Votre visite virtuelle est programmée. Vous recevrez un e-mail de confirmation.",
                 joinButton: "Rejoindre l'appel vidéo",
                 secureLink: "Lien sécurisé via Jitsi Meet"
             },
             selectRoomDesc: "Quelle chambre souhaitez-vous visiter ?",
             slotsAvailable: "créneau{{count}} disponible",
             backToRooms: "Retour aux chambres",
-            noSlots: "Aucune disponibilité répertoriée pour le moment.",
-            bookingInProgress: "Réservation...",
+            noSlots: "Aucun créneau disponible pour le moment.",
+            bookingInProgress: "Réservation…",
             confirmButton: "Confirmer la visite",
-            reserveInstantly: "Réservez ce créneau instantanément.",
+            reserveInstantly: "Réservez ce créneau en un clic.",
             selectTimeSlot: "Sélectionnez un créneau horaire."
         },
         // Dashboard
@@ -4304,13 +4311,13 @@ export const translations = {
                 overview: "Vue d'ensemble",
                 team: "Équipe",
                 title: "Tableau de bord agence",
-                uploadCarteG: "Téléverser",
-                uploadKbis: "Téléverser",
+                uploadCarteG: "Importer",
+                uploadKbis: "Importer",
                 verifiedLicense: "Carte professionnelle vérifiée",
                 verifiedStatus: "Statut vérifié",
                 viewAllProperties: "Voir tous les biens",
                 webhooksApi: "API Webhooks",
-                welcome: "Bon retour",
+                welcome: "Bon retour sur Roomivo",
             },
             sections: {
                 analytics: "Statistiques du portefeuille",
@@ -4318,7 +4325,7 @@ export const translations = {
             },
             title: "Tableau de bord",
             welcome: "Bienvenue",
-            welcome_desc: "Voici ce qui se passe dans votre parcours locatif aujourd'hui.",
+            welcome_desc: "Voici où vous en êtes aujourd'hui.",
             logout: "Déconnexion",
             points: "Points",
             progress: "Progression",
@@ -4326,12 +4333,12 @@ export const translations = {
             pending: "En attente",
             role: {
                 title: "Rôle actif",
-                landlord: "Mode Propriétaire",
-                tenant: "Mode Locataire"
+                landlord: "Mode propriétaire",
+                tenant: "Mode locataire"
             },
             roleSwitcher: {
                 title: "Rôles",
-                currentSession: "Session Actuelle",
+                currentSession: "Session actuelle",
                 switchTo: "Changer pour",
                 unlockNew: "Débloquer un rôle",
                 unlockWorkspace: "Débloquer l'espace",
@@ -4343,40 +4350,40 @@ export const translations = {
             },
             stats: {
                 unread: "Messages non lus",
-                properties: "Propriétés",
+                properties: "Biens",
                 propertiesDesc: "Toutes vos annonces",
                 activeListings: "Actif",
                 activeDesc: "En ligne sur la plateforme",
                 pendingApplications: "Candidatures en attente",
                 drafts: "Brouillons",
                 draftsDesc: "En attente de publication",
-                views: "Vues Totales",
+                views: "Vues totales",
                 viewsDesc: "Depuis le début",
-                trustScore: "Score de Confiance",
-                complete: "Complétez vos vérifications pour booster votre score",
+                trustScore: "Score de confiance",
+                complete: "Terminez vos vérifications pour augmenter votre score",
                 verified: "Votre score de confiance est parfait !",
                 improve: "Améliorer le score"
             },
             compliance: {
-                title: "Conformité Légale",
+                title: "Conformité légale",
                 alur: "Loi ALUR",
                 depositCountdown: "Dépôt de garantie : {{days}} jours restants",
                 depositReturned: "Dépôt de garantie restitué",
                 depositOverdue: "Restitution en retard de {{days}} jours",
-                rentControl: "Encadrement des Loyers",
+                rentControl: "Encadrement des loyers",
                 rentWithinLimit: "Conforme au loyer de référence",
-                rentExceeded: "Dépasse la limite de la zone de {{amount}}€/mois",
-                dpe: "Diagnostic Performance (DPE)",
+                rentExceeded: "Dépasse la limite de la zone de {{amount}} €/mois",
+                dpe: "Diagnostic de performance énergétique (DPE)",
                 dpeBanWarning: "Les biens de classe {{rating}} seront interdits à la location en {{year}}",
                 dpeCompliant: "Tous les biens sont énergétiquement conformes",
-                noticePeriod: "Délai de Préavis",
-                noticeExpiring: "Le bail se termine dans {{days}} jours (Préavis en cours)",
-                noticeFurnished: "Préavis de 1 mois (Meublé)",
-                noticeUnfurnished: "Préavis de 3 mois (Non meublé)"
+                noticePeriod: "Délai de préavis",
+                noticeExpiring: "Le bail se termine dans {{days}} jours (préavis en cours)",
+                noticeFurnished: "Préavis de 1 mois (meublé)",
+                noticeUnfurnished: "Préavis de 3 mois (non meublé)"
             },
             alerts: {
-                title: "Centre d'Action Propriétaire",
-                empty: "Aucune action urgente. Statut café du matin parfait ! ☕",
+                title: "Vos priorités",
+                empty: "Rien d'urgent pour le moment ☕",
                 resolve: "Résoudre",
                 critical: "Critique",
                 warning: "Avertissement",
@@ -4385,40 +4392,40 @@ export const translations = {
             quickActions: {
                 help: "Guides",
                 title: "Actions rapides",
-                my_disputes: "Mes Litiges",
-                property_disputes: "Litiges Immobiliers",
+                my_disputes: "Mes litiges",
+                property_disputes: "Litiges immobiliers",
                 disputes: "Litiges",
                 applications: "Candidatures",
                 search: "Rechercher",
-                browse: { title: "Parcourir les Biens", desc: "Trouvez votre prochain foyer" },
-                newProperty: { title: "Nouveau Bien", desc: "Listez un nouveau bien" },
-                verify: { title: "Compléter la Vérification", desc: "Vérifiez votre identité" },
+                browse: { title: "Parcourir les logements", desc: "Trouvez votre prochain chez-vous" },
+                newProperty: { title: "Nouveau bien", desc: "Publiez un nouveau bien" },
+                verify: { title: "Terminer la vérification", desc: "Vérifiez votre identité" },
                 messages: { title: "Messages", desc: "Voir la boîte de réception" },
-                onboarding: { title: "Onboarding", desc: "Complétez votre profil" },
-                team: { title: "Gestion d'Équipe", desc: "Gérer les collaborateurs" },
+                onboarding: { title: "Premiers pas", desc: "Complétez votre profil" },
+                team: { title: "Gestion d'équipe", desc: "Gérer les collaborateurs" },
                 analytics: { title: "Analyses", desc: "Performance du portefeuille" }
             },
             verification: {
                 title: "Vérification",
-                email: "Vérification E-mail",
-                identity: "Vérification d'Identité",
-                employment: "Vérification d'Emploi",
+                email: "Vérification de l'e-mail",
+                identity: "Vérification d'identité",
+                employment: "Vérification de l'emploi",
                 verified: "Vérifié",
                 pending: "En attente",
                 start: "Démarrer la vérification",
                 progressLabel: "Progression de la vérification",
                 resend: "Renvoyer l'e-mail",
-                sending: "Envoi...",
+                sending: "Envoi…",
                 toast: {
                     success: "E-mail de vérification envoyé ! Consultez votre boîte de réception."
                 },
                 secureSubtitle: "Vérification sécurisée de l'identité et des documents",
                 verification: {
-                    title: "Statut de Vérification",
+                    title: "Statut de vérification",
                     pageTitle: "Vérification",
                     backToDashboard: "Retour au tableau de bord",
                     progressLabel: "Progression des vérifications",
-                    email: "Email",
+                    email: "E-mail",
                     identity: "Identité",
                     employment: "Emploi",
                     ownership: "Propriété",
@@ -4426,52 +4433,52 @@ export const translations = {
                     pending: "En attente",
                     start: "Démarrer",
                     resend: "Renvoyer",
-                    sending: "Envoi...",
+                    sending: "Envoi…",
                     tabs: {
-                        identity: "Vérification d'Identité",
-                        employment: "Vérification d'Emploi",
-                        income: "Vérification de Revenus",
-                        guarantor: "Vérification de Garant",
-                        property: "Vérification de Propriété"
+                        identity: "Vérification d'identité",
+                        employment: "Vérification de l'emploi",
+                        income: "Vérification des revenus",
+                        guarantor: "Vérification du garant",
+                        property: "Vérification de propriété"
                     },
-                    identityTitle: "Vérification d'Identité",
-                    propertyTitle: "Vérification de Propriété",
-                    resourceTitle: "Vérification des Ressources",
-                    identityDesc: "Capturez des photos en direct de votre pièce d'identité officielle.",
-                    propertyDesc: "Téléchargez une preuve de propriété pour cette annonce.",
-                    resourceDesc: "Téléchargez vos documents professionnels ou financiers.",
+                    identityTitle: "Vérification d'identité",
+                    propertyTitle: "Vérification de propriété",
+                    resourceTitle: "Vérification des ressources",
+                    identityDesc: "Prenez en photo votre pièce d'identité, en direct.",
+                    propertyDesc: "Ajoutez un justificatif de propriété pour cette annonce.",
+                    resourceDesc: "Ajoutez vos documents professionnels ou financiers.",
                     success: {
-                        identity: "Identité Vérifiée !",
-                        identityMsg: "Votre identité a été vérifiée avec succès. Vous avez maintenant un accès complet aux annonces de haute confiance.",
-                        employment: "Emploi Vérifié !",
-                        employmentMsg: "Votre situation professionnelle a été vérifiée avec succès. Cela améliore considérablement votre profil."
+                        identity: "Identité vérifiée !",
+                        identityMsg: "Votre identité est vérifiée. Vous avez désormais accès à toutes les annonces vérifiées.",
+                        employment: "Emploi vérifié !",
+                        employmentMsg: "Votre situation professionnelle est vérifiée : votre profil gagne nettement en crédibilité."
                     },
                     status: {
                         title: "Statut de la session",
                         awaiting: "En attente de capture",
-                        synced: "Synchronisé avec le Cloud",
+                        synced: "Synchronisé avec le cloud",
                         live: "Connexion en direct active",
                         expiresAt: "Expire à"
                     },
                     instructions: {
                         title: "Instructions",
-                        step1: "Ouvrez l'appareil photo de votre téléphone et scannez le QR",
+                        step1: "Ouvrez l'appareil photo de votre téléphone et scannez le code QR",
                         step2: "Choisissez votre type de document",
                         step3: "Capturez des photos claires du recto et du verso",
-                        step4: "Attendez que cet écran se synchronise automatiquement"
+                        step4: "Patientez : cet écran se met à jour tout seul"
                     },
                     steps: {
-                        detectedProfile: "Profil Actuel Détecté",
+                        detectedProfile: "Profil détecté",
                         selectType: "1. Sélectionnez le type de document",
                         secureCapture: "2. Capture sécurisée"
                     },
                     actions: {
                         back: "Retour au tableau de bord",
                         retake: "Reprendre les photos",
-                        uploadSecurely: "Télécharger et vérifier en toute sécurité",
-                        uploading: "Téléchargement et vérification...",
-                        mobileWaiting: "En attente de la capture mobile...",
-                        generatingSession: "Génération d'une session sécurisée...",
+                        uploadSecurely: "Envoyer et vérifier en toute sécurité",
+                        uploading: "Envoi et vérification…",
+                        mobileWaiting: "En attente de la capture mobile…",
+                        generatingSession: "Création d'une session sécurisée…",
                         copy: "Copier",
                         copyLink: "Copier le lien",
                         howItWorks: "Comment ça marche :",
@@ -4479,48 +4486,48 @@ export const translations = {
                         selectDoc: "Sélectionnez votre type de document",
                         takePhoto: "Prenez une photo claire du document",
                         autoUpdate: "Cette page se mettra à jour automatiquement",
-                        chooseDoc: "Choisissez un document...",
-                        activateCamera: "Activer la caméra ID",
+                        chooseDoc: "Choisissez un document…",
+                        activateCamera: "Activer la caméra",
                         selectDrop: "Sélectionnez ou déposez le document",
-                        fileTypes: "PDF, JPG ou PNG max 10 Mo",
-                        securing: "Sécurisation du document...",
-                        submit: "Soumettre pour vérification"
+                        fileTypes: "PDF, JPG ou PNG, 10 Mo max",
+                        securing: "Sécurisation du document…",
+                        submit: "Envoyer pour vérification"
                     },
                     errors: {
-                        sessionCreationFailed: "Échec de la création de la session de vérification",
-                        missingSelection: "Veuillez sélectionner un type de document et capturer/télécharger toutes les photos requises",
+                        sessionCreationFailed: "Impossible de créer la session de vérification",
+                        missingSelection: "Choisissez un type de document, puis prenez ou ajoutez toutes les photos demandées",
                         validationError: "Erreur de validation",
-                        uploadFailed: "Échec du téléchargement. Veuillez réessayer."
+                        uploadFailed: "L'envoi a échoué. Réessayez."
                     },
                     property: {
-                        loading: "Chargement des propriétés...",
-                        select: "Sélectionner la propriété",
-                        choose: "Choisir une propriété...",
-                        notFound: "Aucune propriété trouvée. Veuillez d'abord ajouter une propriété.",
+                        loading: "Chargement de vos biens…",
+                        select: "Choisir le bien",
+                        choose: "Choisir un bien…",
+                        notFound: "Aucun bien trouvé. Ajoutez d'abord un bien.",
                         count: {
-                            few: "1 - 4 Propriétés",
-                            medium: "5 - 100 Propriétés",
-                            many: "100+ Propriétés"
+                            few: "1 à 4 biens",
+                            medium: "5 à 100 biens",
+                            many: "Plus de 100 biens"
                         }
                     },
                     progress: {
                         title: "Progression des vérifications",
-                        email: "Email",
+                        email: "E-mail",
                         identity: "Identité",
                         employment: "Emploi",
                         ownership: "Propriété",
-                        trustScore: "Score de Confiance",
-                        boost: "Complétez les vérifications pour booster votre score",
+                        trustScore: "Score de confiance",
+                        boost: "Terminez les vérifications pour augmenter votre score",
                         max: "Score de confiance maximum atteint"
                     }
                 }
             },
             properties: {
-                portfolioManagement: "Gestion du Portefeuille",
-                yourProperties: "Vos Biens",
+                portfolioManagement: "Gestion du portefeuille",
+                yourProperties: "Vos biens",
                 description: "Gérez vos annonces et suivez les performances de vos biens.",
-                addProperty: "Ajouter un Bien",
-                listingsCount: "{{count}} Annonces",
+                addProperty: "Ajouter un bien",
+                listingsCount: "{{count}} annonces",
                 filters: {
                     all: "Tous",
                     draft: "Brouillons",
@@ -4539,12 +4546,12 @@ export const translations = {
                 unread: "non lu(s)",
                 viewAll: "Voir tout",
                 empty: "Aucun message pour l'instant",
-                emptyDesc: "Votre historique de conversation apparaîtra ici.",
+                emptyDesc: "Vos conversations apparaîtront ici.",
                 selectPrompt: "Sélectionnez une conversation",
                 selectDesc: "Cliquez sur une conversation pour voir les messages",
-                searchPlaceholder: "Rechercher...",
-                secure: "Communications Sécurisées",
-                encrypted: "Chiffré de bout en bout",
+                searchPlaceholder: "Rechercher…",
+                secure: "Échanges sécurisés",
+                encrypted: "Connexion chiffrée",
                 filters: {
                     all: "Toutes",
                     active: "Actives",
@@ -4558,7 +4565,7 @@ export const translations = {
                     yesterday: "Hier"
                 },
                 tenant: {
-                    activity: "Mon Activité",
+                    activity: "Mon activité",
                     applications: "Candidatures",
                     visits: "Visites prévues",
                     favorites: "Favoris",
@@ -4566,15 +4573,15 @@ export const translations = {
                     discover: "Découvrir",
                     recentSearches: "Recherches récentes",
                     noSearches: "Vous n'avez pas encore effectué de recherche.",
-                    searchButton: "Rechercher un bien"
+                    searchButton: "Chercher un logement"
                 },
                 landlord: {
                     welcome: "Bienvenue, {{name}}",
-                    title: "Tableau de bord Propriétaire",
+                    title: "Tableau de bord propriétaire",
                     gettingStarted: "Commencer",
                     gettingStartedDesc: "Ajoutez votre premier bien pour commencer à recevoir des candidatures",
                     addProperty: "Ajouter un bien",
-                    portfolio: "Mon Patrimoine",
+                    portfolio: "Mon patrimoine",
                     activeProperties: "Biens actifs",
                     applications: "Candidatures",
                     visits: "Visites prévues",
@@ -4585,15 +4592,15 @@ export const translations = {
                     occupancyRate: "Taux d'occupation",
                     revenue: "Revenu mensuel",
                     viewDetailed: "Voir les analyses détaillées",
-                    myTeam: "Mon Équipe",
-                    collaborate: "Collaborer efficacement",
+                    myTeam: "Mon équipe",
+                    collaborate: "Travaillez en équipe",
                     collaborateDesc: "Invitez des collaborateurs pour gérer vos biens ensemble.",
                     inviteMember: "Inviter un membre",
                     recentMessages: "Messages récents",
-                    noMessages: "Pas encore de nouveaux messages."
+                    noMessages: "Aucun nouveau message pour l'instant."
                 },
                 agency: {
-                    enterpriseActions: "Actions Entreprise",
+                    enterpriseActions: "Outils entreprise",
                     bulkImport: "Import en masse",
                     csvXml: "CSV / XML",
                     erpIntegration: "Intégration ERP",
@@ -4615,23 +4622,23 @@ export const translations = {
                     managedRevenue: "Revenu géré",
                     recentActivity: "Activité récente",
                     noActivity: "Aucune activité récente",
-                    compliance: "Conformité & Vérifications",
-                    kbisRegistration: "Enregistrement Kbis",
+                    compliance: "Conformité et vérifications",
+                    kbisRegistration: "Extrait Kbis",
                     verifiedStatus: "Statut entreprise vérifié",
                     kbisRequired: "Extrait de moins de 3 mois requis",
-                    uploadKbis: "Charger le Kbis",
-                    carteG: "Carte G (Carte Professionnelle)",
-                    verifiedLicense: "Licence de gestion immobilière vérifiée",
+                    uploadKbis: "Importer le Kbis",
+                    carteG: "Carte G (carte professionnelle)",
+                    verifiedLicense: "Carte professionnelle de gestion vérifiée",
                     carteGRequired: "Requis pour la gestion immobilière en France",
-                    uploadCarteG: "Charger la Carte G"
+                    uploadCarteG: "Importer la carte G"
                 }
             },
             globalFooter: {
-                terms: "Conditions Générales",
-                privacy: "Confidentialité & CNIL",
-                cookies: "Politique des Cookies",
+                terms: "Conditions générales",
+                privacy: "Confidentialité et CNIL",
+                cookies: "Politique relative aux cookies",
                 gdpr: "Droits RGPD",
-                help: "Centre d'Aide",
+                help: "Centre d'aide",
                 rights: "Tous droits réservés."
             },
             landlord: {
@@ -4645,28 +4652,28 @@ export const translations = {
                 title: "Tableau de bord bailleur",
                 visits: "Visites programmées",
                 welcome: "Bienvenue, {{name}}",
-                subtitle: "Espace Propriétaire",
+                subtitle: "Espace propriétaire",
                 onboarding: {
                     title: "Pour commencer",
                     desc: "Ajoutez votre premier bien pour recevoir des candidatures",
                     button: "Ajouter un bien"
                 },
                 sections: {
-                    quickActions: "Actions Rapides",
-                    portfolio: "Mon Patrimoine",
-                    visits: "Gestion des Visites",
+                    quickActions: "Actions rapides",
+                    portfolio: "Mon patrimoine",
+                    visits: "Gestion des visites",
                     analytics: "Analyses",
-                    team: "Mon Équipe",
-                    inbox: "Messages Récents"
+                    team: "Mon équipe",
+                    inbox: "Messages récents"
                 },
                 widgets: {
                     visits: {
-                        title: "Disponibilités des Visites",
+                        title: "Créneaux de visite",
                         desc: "Définissez vos créneaux pour permettre aux locataires de réserver.",
                         date: "Date",
                         startTime: "Heure de début",
                         add: "Ajouter un créneau",
-                        available: "Créneaux Disponibles",
+                        available: "Créneaux disponibles",
                         noSlots: "Aucun créneau défini.",
                         booked: "Réservé"
                     }
@@ -4682,83 +4689,83 @@ export const translations = {
                 vsPrevPeriod: "vs période précédente",
             },
             subtitle: "Suivez la performance de votre portefeuille et votre croissance financière.",
-            totalViews: "Vues Totales",
-            occupancy: "Taux d'Occupation",
-            potentialRevenue: "Revenu Potentiel",
-            activeListings: "Annonces Actives",
-            viewsOverTime: "Vues au Fil du Temps",
-            demographics: "Démographie des Locataires",
+            totalViews: "Vues totales",
+            occupancy: "Taux d'occupation",
+            potentialRevenue: "Revenu potentiel",
+            activeListings: "Annonces actives",
+            viewsOverTime: "Évolution des vues",
+            demographics: "Démographie des locataires",
             chartNotice: "Des graphiques interactifs sont en cours de génération. Revenez dans quelques heures.",
             demoNotice: "Comprenez qui consulte vos annonces pour optimiser votre marketing.",
             periods: {
-                d7: "7J",
-                d30: "30J",
-                d90: "90J",
-                y1: "1A"
+                d7: "7 j",
+                d30: "30 j",
+                d90: "90 j",
+                y1: "1 an"
             }
         },
         facilitation: {
-            title: "Panneau de Facilitation",
+            title: "Panneau de facilitation",
             subtitle: "Préservez les preuves et redirigez les parties vers la médiation officielle.",
-            neutralNotice: "Roomivo est un facilitateur neutre. Pas de verdicts.",
+            neutralNotice: "Roomivo est un facilitateur neutre : nous ne décidons pas qui a raison.",
             allClear: "Tout est en ordre",
-            noDisputes: "Aucun litige actif à faciliter.",
+            noDisputes: "Aucun litige en cours.",
             reviewDetails: "Examiner les détails",
             backToList: "Retour à la liste",
             evidence: "Preuves",
-            inventoryDiff: "Diff d'Inventaire",
+            inventoryDiff: "Écarts d'inventaire",
             lateFiling: "Dépôt tardif",
             reporter: "Déclarant",
             accused: "Mis en cause",
             reporterEvidence: "Preuves du déclarant",
-            counterResponse: "Contre-réponse",
+            counterResponse: "Réponse de l'autre partie",
             noResponse: "Aucune réponse soumise pour le moment.",
             conditionComparison: "Comparaison de l'état",
             item: "Élément",
             before: "Avant",
             after: "Après",
             status: "Statut",
-            observations: "Observations (Internes/Neutres)",
+            observations: "Observations (internes, neutres)",
             updateStatus: "Mettre à jour le statut",
-            mediationLink: "Lien de médiation (Redirection)",
+            mediationLink: "Lien vers la médiation",
             updateObservations: "Mettre à jour les observations",
-            finalizeClose: "Finaliser & Fermer",
-            geoVerification: "Géo-Vérification",
-            distanceFromProperty: "{{distance}}m du bien",
-            alurCheck: "Vérification Loi ALUR",
-            alurNotice: "Les retenues pour usure normale sont interdites. Les propriétaires ont 2 mois maximum pour restituer le dépôt en cas de divergences.",
+            finalizeClose: "Finaliser et clôturer",
+            geoVerification: "Vérification GPS",
+            distanceFromProperty: "À {{distance}} m du bien",
+            alurCheck: "Vérification loi ALUR",
+            alurNotice: "Les retenues pour usure normale sont interdites. Les propriétaires ont 2 mois maximum pour restituer le dépôt en cas d'écarts entre les états des lieux.",
             filters: {
                 all: "Tous",
                 open: "Ouverts",
                 awaiting: "En attente",
-                review: "En révision",
+                review: "En cours d'examen",
                 closed: "Clôturés"
             },
             categories: {
                 damage: "Dégradation",
-                unpaid_rent: "Loyer Impayé",
+                unpaid_rent: "Loyer impayé",
                 appliance: "Équipement",
                 cleaning: "Ménage",
-                shared: "Parties Communes",
+                shared: "Parties communes",
                 other: "Autre"
             },
             moveIn: "ENTRÉE",
             moveOut: "SORTIE",
             distance: "Distance",
             verified: "Vérifié",
-            unverified: "Non Vérifié"
+            unverified: "Non vérifié"
         },
         guide: {
             back: "Retour",
-            resourceCenter: "Centre de Ressources",
-            title: "Guides & Conseils",
+            resourceCenter: "Centre de ressources",
+            title: "Guides et conseils",
             subtitle: "Découvrez nos articles pour vous aider dans votre projet immobilier.",
             tenant: {
-                title: "Guide du Locataire",
+                title: "Guide du locataire",
                 description: "Comprendre le dossier, les garants et le bail."
             },
             landlord: {
-                title: "Guide des Prix (Propriétaire)",
+                title: "Guide des loyers (propriétaires)",
                 description: "Tendances du marché et estimation du loyer."
             }
         },
@@ -4802,11 +4809,11 @@ export const translations = {
                     pricing: "Loyer",
                     features: "Équipements",
                     narrative: "Description",
-                    review: "Révision"
+                    review: "Récapitulatif"
                 },
                 error: {
                     mandatoryDpe: "Le diagnostic DPE est obligatoire en France.",
-                    invalidPrice: "Veuillez entrer un loyer mensuel valide."
+                    invalidPrice: "Saisissez un loyer mensuel valide."
                 },
                 types: {
                     apartment: "Appartement",
@@ -4825,22 +4832,22 @@ export const translations = {
                     identity: {
                         missingTitle: "Donnez un titre à votre annonce avant de continuer.",
                         label: "01 // Identité",
-                        titlePlaceholder: "Titre de l'Annonce (ex : Suite de Luxe Haussmann)",
+                        titlePlaceholder: "Titre de l'annonce (ex. : T2 lumineux près du Marais)",
                     },
                     geolocation: {
                         label: "02 // Localisation",
                         city: "Ville",
-                        zip: "Code Postal",
-                        enrichButton: "Vérifier transports & lieux à proximité",
-                        enriching: "Chargement des données à proximité...",
+                        zip: "Code postal",
+                        enrichButton: "Voir les transports et lieux à proximité",
+                        enriching: "Chargement des données à proximité…",
                         enrichSuccess: "Géolocalisation réussie !",
                         enrichNoCoords: "Impossible de déterminer les coordonnées GPS.",
                         enrichNoPois: "Adresse enregistrée, mais les transports et points d'intérêt à proximité n'ont pas pu être récupérés pour le moment. Vous pouvez réessayer.",
-                        enrichRetry: "Actualiser transports & POI à proximité",
+                        enrichRetry: "Actualiser les transports et lieux à proximité",
                         enrichError: "Échec de la géolocalisation.",
                     },
                     details: {
-                        missingDetails: "Complétez les caractéristiques du bien (surface, chambres).",
+                        missingDetails: "Renseignez les caractéristiques du bien (surface, chambres).",
                         missingDpeRating: "Sélectionnez une classe DPE.",
                         missingDpeValues: "Saisissez les valeurs exactes DPE et GES.",
                         label: "03 // Détails",
@@ -4857,58 +4864,58 @@ export const translations = {
                         leaseDuration: "Durée du bail (mois)",
                         missingJustification: "Un complément de loyer doit être justifié par écrit.",
                         missingRent: "Indiquez le loyer mensuel.",
-                        monthlyRent: "Loyer Mensuel",
+                        monthlyRent: "Loyer mensuel",
                         chargesLabel: "Charges",
                         allInclusive: "Tout compris",
                         complianceLabel: "Conformité",
                         cafEligible: "Éligible CAF",
-                        rentControlTitle: "Encadrement des loyers (Loi ELAN)",
+                        rentControlTitle: "Encadrement des loyers (loi ELAN)",
                         rentControlToggle: "Activer l'encadrement des loyers",
-                        rentControlToggleDesc: "Cochez si la propriété est dans une zone d'encadrement des loyers (ex. Paris, Lyon, Lille, Bordeaux...)",
+                        rentControlToggleDesc: "Cochez si le logement se trouve en zone d'encadrement des loyers (ex. : Paris, Lyon, Lille, Bordeaux…)",
                         loyerReferenceLabel: "Loyer de référence (€/m²)",
                         loyerReferenceMajoreLabel: "Loyer de référence majoré (€/m²)",
                         complementLoyerLabel: "Complément de loyer (€)",
                         complementLoyerJustificationLabel: "Justification du complément de loyer",
-                        complementLoyerJustificationPlaceholder: "Expliquez pourquoi ce complément est justifié (ex: vue sur la Tour Eiffel, terrasse privée...)",
-                        naturalRisksTitle: "Conformité Loi ALUR",
+                        complementLoyerJustificationPlaceholder: "Expliquez pourquoi ce complément est justifié (ex. : vue sur la tour Eiffel, terrasse privative…)",
+                        naturalRisksTitle: "Conformité loi ALUR",
                         naturalRisksLabel: "État des risques et pollutions (ERP)",
                         naturalRisksDesc: "Je certifie sur l'honneur que l'état des risques et pollutions (ERP) sera fourni au locataire.",
-                        rentControlWarning: "Attention : Le loyer de base par m² (€{{rentPerSqm}}/m²) dépasse le loyer de référence majoré (€{{maxRentPerSqm}}/m²). Un complément de loyer est obligatoire.",
-                        depositWarningUnfurnished: "Attention : Le dépôt de garantie ne peut pas dépasser 1 mois de loyer pour les logements non meublés.",
-                        depositWarningFurnished: "Attention : Le dépôt de garantie ne peut pas dépasser 2 mois de loyer pour les logements meublés.",
-                        decencyWarning: "Attention : La surface habitable est inférieure au critère de décence légal de 9m² par occupant."
+                        rentControlWarning: "Attention : le loyer de base ({{rentPerSqm}} €/m²) dépasse le loyer de référence majoré ({{maxRentPerSqm}} €/m²). Un complément de loyer est obligatoire.",
+                        depositWarningUnfurnished: "Attention : le dépôt de garantie ne peut pas dépasser 1 mois de loyer pour les logements non meublés.",
+                        depositWarningFurnished: "Attention : le dépôt de garantie ne peut pas dépasser 2 mois de loyer pour les logements meublés.",
+                        decencyWarning: "Attention : la surface habitable est inférieure au seuil légal de décence de 9 m² par occupant."
                     },
                     narrative: {
                         missingDescription: "Rédigez ou générez une description.",
                         label: "07 // Description",
-                        descriptionEnPlaceholder: "Rédiger ou générer la description en anglais...",
-                        descriptionFrPlaceholder: "Rédiger ou générer la description en français...",
+                        descriptionEnPlaceholder: "Rédiger ou générer la description en anglais…",
+                        descriptionFrPlaceholder: "Rédiger ou générer la description en français…",
                         aiSuggest: "Suggestion IA",
-                        aiSuggestLanguage: "Langue de Génération",
+                        aiSuggestLanguage: "Langue de la description",
                         englishTab: "Anglais",
                         frenchTab: "Français",
-                        aiSuggestSuccess: "Description IA générée avec succès !",
+                        aiSuggestSuccess: "Description générée par l'IA !",
                         aiSuggestAddressWarning: "Pour une description localisée, veuillez d'abord renseigner l'adresse à l'étape 2."
                     },
                     review: {
                         title: "Vérifier et publier",
                         asset: "Bien",
                         location: "Emplacement",
-                        pricing: "Tarification",
+                        pricing: "Loyer",
                         perMonth: "mois",
                         commitButton: "Créer l'annonce",
-                        initializing: "Création...",
-                        declaration: "Je déclare que toutes les informations fournies dans cette annonce sont exactes et conformes à ce que je sais. Je comprends que la fourniture de fausses informations peut entraîner des conséquences juridiques.",
-                        declarationRequired: "Vous devez accepter la déclaration avant de soumettre."
+                        initializing: "Création…",
+                        declaration: "Je déclare que les informations fournies dans cette annonce sont, à ma connaissance, exactes. Je comprends que fournir de fausses informations peut avoir des conséquences juridiques.",
+                        declarationRequired: "Vous devez accepter la déclaration avant de créer l'annonce."
                     },
                     success: {
                         title: "Brouillon créé",
                         description: "Votre annonce est enregistrée comme brouillon. Terminez en ajoutant des photos depuis votre téléphone.",
                         forcePublish: "Publier l'annonce",
-                        synchronizing: "Publication...",
+                        synchronizing: "Publication…",
                         mediaRequired: "Des photos ou vidéos sont requises avant publication — au moins une par pièce.",
-                        scanPrompt: "Scannez le QR code avec votre téléphone pour capturer photos et vidéos",
-                        gpsTrust: "Les photos prises avec votre téléphone via ce QR code sont vérifiées par GPS sur place. Les annonces vérifiées GPS affichent un badge de confiance et reçoivent plus de candidatures.",
+                        scanPrompt: "Scannez le code QR avec votre téléphone pour prendre photos et vidéos",
+                        gpsTrust: "Les photos prises avec votre téléphone via ce QR code sont vérifiées par GPS sur place. Les annonces vérifiées par GPS affichent un badge de confiance et reçoivent plus de candidatures.",
                         published: "Votre annonce est en ligne.",
                         publishFailed: "La publication a échoué. Veuillez réessayer.",
                         return: "Retour au tableau de bord"
@@ -4936,20 +4943,20 @@ export const translations = {
                 hidePassword: "Masquer le mot de passe"
             },
             modal: {
-                secure: "Roomivo Sécurisé",
-                close: "Fermer la modal d'authentification"
+                secure: "Roomivo sécurisé",
+                close: "Fermer la fenêtre de connexion"
             },
             layout: {
                 trustBadge: {
                     security: "Connexion chiffrée",
-                    verified: "Profils Vérifiés",
-                    privacy: "Confidentialité Protégée"
+                    verified: "Profils vérifiés",
+                    privacy: "Vie privée protégée"
                 }
             },
             forgotEmail: {
                 title: "Trouver votre e-mail",
                 subtitle: "Trouvez votre adresse e-mail",
-                desc: "Entrez votre nom complet et votre numéro de téléphone enregistrés ; nous enverrons un rappel à l'adresse e-mail correspondante.",
+                desc: "Saisissez le nom complet et le numéro de téléphone de votre compte : nous enverrons un rappel à l'adresse e-mail associée.",
                 fullName: "Nom complet",
                 phone: "Numéro de téléphone",
                 submit: "Envoyer un rappel",
@@ -4961,47 +4968,47 @@ export const translations = {
             },
             logout: {
                 title: "Déconnexion en cours",
-                subtitle: "Sécurisation et fermeture de votre session...",
+                subtitle: "Nous fermons votre session en toute sécurité…",
                 success: "Déconnexion réussie"
             },
             verifyEmail: {
                 errorSub: "Impossible d'activer votre compte",
                 successSub: "Votre compte est maintenant actif",
                 verifyingSub: "Vérification de votre lien…",
-                title: "Vérification de l'email",
-                verifying: "Vérification de votre email...",
-                success: "Succès !",
-                redirecting: "Redirection en cours...",
+                title: "Vérification de l'e-mail",
+                verifying: "Vérification de votre e-mail…",
+                success: "C'est fait !",
+                redirecting: "Redirection…",
                 failed: "Échec de la vérification",
-                goToLogin: "Aller à la connexion",
+                goToLogin: "Se connecter",
                 createNewAccount: "Créer un nouveau compte",
                 errors: {
-                    noToken: "Aucun jeton de vérification trouvé dans l'URL",
-                    default: "Échec de la vérification de l'email. Le lien a peut-être expiré."
+                    noToken: "Lien incomplet : le code de vérification est introuvable.",
+                    default: "Impossible de vérifier votre e-mail. Le lien a peut-être expiré."
                 }
             },
             forgotPassword: {
                 title: "Réinitialiser votre mot de passe",
-                subtitle: "Entrez votre adresse email et nous vous enverrons un lien pour réinitialiser votre mot de passe.",
-                emailLabel: "Adresse email",
+                subtitle: "Saisissez votre adresse e-mail : nous vous enverrons un lien pour réinitialiser votre mot de passe.",
+                emailLabel: "Adresse e-mail",
                 submit: "Envoyer le lien",
-                sending: "Envoi en cours...",
+                sending: "Envoi en cours…",
                 backToSignIn: "Retour à la connexion",
-                successTitle: "Vérifiez vos emails",
+                successTitle: "Consultez votre boîte mail",
                 successDesc: "Si un compte existe pour {{email}}, nous avons envoyé des instructions de réinitialisation.",
                 errors: {
-                    default: "Échec de l'envoi de l'email. Veuillez réessayer."
+                    default: "L'e-mail n'a pas pu être envoyé. Réessayez."
                 }
             },
             verifyEmailChange: {
-                verifying: "Vérification...",
-                verifyingDesc: "Vérification de votre nouvelle adresse e-mail...",
-                missingToken: "Le jeton de vérification est manquant. Veuillez vérifier le lien dans votre e-mail.",
+                verifying: "Vérification…",
+                verifyingDesc: "Vérification de votre nouvelle adresse e-mail…",
+                missingToken: "Le lien est incomplet. Rouvrez-le depuis votre e-mail.",
                 successTitle: "E-mail mis à jour",
-                successDesc: "Votre adresse e-mail a été mise à jour avec succès !",
-                redirecting: "Redirection vers votre profil...",
+                successDesc: "Votre adresse e-mail est à jour !",
+                redirecting: "Redirection vers votre profil…",
                 failedTitle: "Échec de la vérification",
-                failedDesc: "Échec de la vérification du changement d'e-mail. Le lien a peut-être expiré.",
+                failedDesc: "Impossible de confirmer le changement d'e-mail. Le lien a peut-être expiré.",
                 returnToSettings: "Retour aux paramètres"
             },
             error: {
@@ -5013,25 +5020,25 @@ export const translations = {
             },
             resetPassword: {
                 title: "Nouveau mot de passe",
-                subtitle: "Entrez votre nouveau mot de passe ci-dessous",
+                subtitle: "Choisissez votre nouveau mot de passe",
                 newPasswordLabel: "Nouveau mot de passe",
                 confirmPasswordLabel: "Confirmer le mot de passe",
                 submit: "Réinitialiser le mot de passe",
-                resetting: "Réinitialisation...",
+                resetting: "Réinitialisation…",
                 successTitle: "Mot de passe réinitialisé !",
-                successDesc: "Votre mot de passe a été réinitialisé avec succès. Vous allez être redirigé vers la page de connexion.",
+                successDesc: "Votre mot de passe est réinitialisé. Redirection vers la page de connexion…",
                 signInNow: "Se connecter maintenant",
-                requirements: "8+ caractères avec majuscule, minuscule et chiffre",
+                requirements: "8 caractères minimum, dont une majuscule, une minuscule et un chiffre",
                 requestNew: "Demander un nouveau lien",
                 errors: {
-                    invalidLink: "Lien invalide. Veuillez demander une nouvelle réinitialisation.",
+                    invalidLink: "Lien invalide. Demandez un nouveau lien de réinitialisation.",
                     match: "Les mots de passe ne correspondent pas",
                     length: "Le mot de passe doit faire au moins 8 caractères",
                     uppercase: "Le mot de passe doit contenir au moins une majuscule",
                     lowercase: "Le mot de passe doit contenir au moins une minuscule",
                     number: "Le mot de passe doit contenir au moins un chiffre",
                     special: "Le mot de passe doit contenir au moins un caractère spécial",
-                    default: "Échec de la réinitialisation. Le lien a peut-être expiré."
+                    default: "La réinitialisation a échoué. Le lien a peut-être expiré."
                 }
             },
             login: {
@@ -5047,19 +5054,19 @@ export const translations = {
                 forgotPassword: "Mot de passe oublié ?",
                 forgotEmail: "E-mail oublié ?",
                 submit: "Se connecter en toute sécurité",
-                loading: "Connexion...",
-                signingIn: "Connexion en cours...",
+                loading: "Connexion…",
+                signingIn: "Connexion en cours…",
                 noAccount: "Vous n'avez pas de compte ?",
                 signUp: "Créez-en un maintenant",
                 createAccount: "Créer un compte",
-                connectingGoogle: "Connexion à Google...",
+                connectingGoogle: "Connexion à Google…",
                 divider: "ou continuer avec",
                 signIn: "Se connecter en toute sécurité",
                 error: {
                     required: "Tous les champs sont obligatoires",
-                    google: "La connexion Google n'a pas retourné de justificatif. Veuillez réessayer.",
+                    google: "Google n'a pas renvoyé d'identifiants. Réessayez.",
                     googleFail: "La connexion Google a échoué. Veuillez réessayer.",
-                    googleScript: "Impossible de charger la connexion Google. Veuillez utiliser la connexion par e-mail.",
+                    googleScript: "Impossible de charger la connexion Google. Connectez-vous plutôt avec votre e-mail.",
                     loginFail: "Échec de la connexion. Veuillez réessayer.",
                     passwordRequired: "Veuillez saisir votre mot de passe"
                 }
@@ -5086,7 +5093,7 @@ export const translations = {
                 signIn: "Connectez-vous",
                 fullName: "Nom complet",
                 phone: "Numéro de téléphone",
-                optional: "(optionnel)",
+                optional: "(facultatif)",
                 phoneDesc: "Utilisé pour récupérer votre compte si vous oubliez votre e-mail",
                 email: "Adresse e-mail",
                 password: "Mot de passe",
@@ -5098,22 +5105,22 @@ export const translations = {
                 },
                 match: {
                     error: "Les mots de passe ne correspondent pas",
-                    success: " Correspondance"
+                    success: " Identiques"
                 },
                 accept: "J'accepte la",
-                privacy: "Politique de confidentialité",
+                privacy: "politique de confidentialité",
                 and: "et les",
-                terms: "Conditions d'utilisation",
+                terms: "conditions d'utilisation",
                 consent: {
-                    gdpr: "J'accepte la Politique de Confidentialité et les CGU",
-                    error: "Vous devez accepter la Politique de Confidentialité",
-                    marketing: "Recevoir les offres et actualités (optionnel)"
+                    gdpr: "J'accepte la politique de confidentialité et les CGU",
+                    error: "Vous devez accepter la politique de confidentialité",
+                    marketing: "Recevoir les offres et actualités (facultatif)"
                 },
-                signingUp: "Création du compte...",
+                signingUp: "Création du compte…",
                 signUp: "Créer un compte",
                 submit: "Créer mon compte",
-                loading: "Création...",
-                connectingGoogle: "Création du compte avec Google...",
+                loading: "Création…",
+                connectingGoogle: "Création du compte avec Google…",
                 divider: "ou continuer avec",
                 role: {
                     label: "Je suis un",
@@ -5127,9 +5134,9 @@ export const translations = {
                 },
                 strength: {
                     info: "Au moins 8 caractères, avec une majuscule, un chiffre et un symbole",
-                    label: "Force de sécurité",
+                    label: "Robustesse du mot de passe",
                     weak: "Faible",
-                    medium: "Sécurisé",
+                    medium: "Correct",
                     strong: "Très fort"
                 },
                 error: {
@@ -5146,9 +5153,9 @@ export const translations = {
             preferences: {
                 title: "Préférences de location",
             },
-            title: "Mon Profil",
+            title: "Mon profil",
             back: "Retour",
-            accountSettings: "Paramètres du Compte",
+            accountSettings: "Paramètres du compte",
             notifications: "Notifications",
             privacy: "Confidentialité (RGPD)",
             logout: "Déconnexion"
@@ -5169,7 +5176,7 @@ export const translations = {
             },
             media: {
                 noMedia: "Pas encore de photos",
-                gpsVerified: "Vérifié GPS",
+                gpsVerified: "Vérifié par GPS",
             },
             size: "Surface",
             success: {
@@ -5182,7 +5189,7 @@ export const translations = {
                 removed: "Retiré des favoris",
             },
             create: {
-                title: "Ajouter un Nouveau Bien",
+                title: "Ajouter un nouveau bien",
                 subtitle: "Configurez votre annonce en quelques étapes simples.",
                 back: "Retour aux biens",
                 dpe: {
@@ -5190,81 +5197,81 @@ export const translations = {
                     decenceG: "Un logement classé G ne peut être loué en résidence principale (bail nouveau ou renouvelé) selon la loi Climat. Vous pouvez tout de même publier cette annonce en affichant sa classe.",
                     decenceAck: "Je comprends que ce logement ne peut être loué en résidence principale dans sa classe énergétique actuelle.",
                     selfDeclared: 'Déclaré — non vérifié auprès de l’ADEME',
-                    publishAckRequired: "La classe énergétique vérifiée de ce logement doit être reconnue avant publication. Veuillez vérifier l'étiquette énergétique.",
+                    publishAckRequired: "Confirmez avoir pris connaissance de la classe énergétique vérifiée de ce logement avant de publier. Vérifiez l'étiquette énergie.",
                 },
                 steps: {
-                    basic: "Informations de Base",
+                    basic: "Informations de base",
                     location: "Localisation",
-                    details: "Détails du Bien",
-                    layout: "Configuration des Pièces",
-                    pricing: "Loyer & Conditions",
-                    features: "Équipements & Atouts",
+                    details: "Détails du bien",
+                    layout: "Agencement des pièces",
+                    pricing: "Loyer et conditions",
+                    features: "Équipements et atouts",
                     review: "Récapitulatif"
                 },
                 basic: {
-                    title: "Informations de Base",
-                    propertyTitle: "Titre de l'Annonce",
-                    propertyTitlePlaceholder: "ex: Charmant T2 au centre de Paris",
-                    propertyType: "Type de Bien",
-                    description: "Description du Bien",
-                    descriptionPlaceholder: "Décrivez les points forts de votre bien...",
+                    title: "Informations de base",
+                    propertyTitle: "Titre de l'annonce",
+                    propertyTitlePlaceholder: "ex. : charmant T2 au centre de Paris",
+                    propertyType: "Type de bien",
+                    description: "Description du bien",
+                    descriptionPlaceholder: "Décrivez les points forts de votre bien…",
                     type: "Type"
                 },
                 location: {
-                    title: "Localisation du Bien",
+                    title: "Localisation du bien",
                     address: "Adresse",
-                    addressPlaceholder: "Commencez à taper votre adresse...",
-                    addressLine2: "Bâtiment, Étage, Appartement",
-                    addressLine2Placeholder: "Optionnel",
+                    addressPlaceholder: "Commencez à taper votre adresse…",
+                    addressLine2: "Bâtiment, étage, appartement",
+                    addressLine2Placeholder: "Facultatif",
                     city: "Ville",
-                    postalCode: "Code Postal",
-                    autoDetect: "Détection Automatique",
+                    postalCode: "Code postal",
+                    autoDetect: "Détection automatique",
                     autoDetectDesc: "Utilisez l'IA pour détecter les transports et points d'intérêt à proximité de votre adresse.",
-                    autoDetectBtn: "Détecter les Environs",
-                    detecting: "Détection...",
+                    autoDetectBtn: "Détecter les alentours",
+                    detecting: "Détection…",
                     found: "{{count}} transports trouvés",
                     foundLandmarks: "{{count}} points d'intérêt trouvés"
                 },
                 details: {
                     dpeValue: "Valeur DPE (kWh/m²/an)",
                     gesValue: "Valeur GES (kg CO₂/m²/an)",
-                    title: "Détails du Bien",
+                    title: "Détails du bien",
                     bedrooms: "Chambres",
                     bathrooms: "Salles de bain",
                     size: "Surface habitable (m²)",
                     floor: "Étage",
-                    furnished: "Logement Meublé",
-                    energyRatingTitle: "Performance Énergétique (DPE)",
+                    furnished: "Logement meublé",
+                    energyRatingTitle: "Performance énergétique (DPE)",
                     energyRatingDesc: "La loi française impose d'afficher l'étiquette énergie sur toutes les annonces.",
-                    dpeLabel: "Classe Énergie (DPE)",
-                    gesLabel: "Émission GES",
-                    dpePlaceholder: "Sélectionnez une note",
+                    dpeLabel: "Classe énergie (DPE)",
+                    gesLabel: "Émissions de GES",
+                    dpePlaceholder: "Choisissez une classe",
                     surfaceType: "Type de mesure de surface",
                     loiCarrezDesc: "Mesure officielle obligatoire pour les copropriétés.",
                     constructionYear: "Année de construction"
                 },
                 layout: {
-                    title: "Configuration & Capacité",
-                    globalTitle: "Informations Générales",
+                    title: "Agencement et capacité",
+                    globalTitle: "Informations générales",
                     capacity: "Capacité totale",
                     pieces: "Nombre de pièces",
                     livingRoom: "Surface séjour (m²)",
                     kitchen: "Type de cuisine",
                     commonAreas: "Parties communes",
                     bedroomTitle: "Chambre {{number}}",
-                    bedroomDetails: "Literie & Surface",
+                    bedroomDetails: "Literie et surface",
                     bedroomDesc: "Description de la chambre",
                     surface: "Surface (m²)",
                     roomCapacity: "Capacité",
                     bedding: "Type de lit",
-                    roomDescLabel: "Notes (Optionnel)",
-                    roomDescPlaceholder: "ex: Vue sur jardin, placard intégré...",
-                    decencyNotice: "Roomivo applique les critères de décence français (min 9m² par occupant).",
+                    roomDescLabel: "Notes (facultatif)",
+                    roomDescPlaceholder: "ex. : vue sur jardin, placard intégré…",
+                    decencyNotice: "Roomivo applique les critères de décence français (9 m² minimum par occupant).",
                     colocationToggle: "Louez-vous à la chambre (colocation) ?",
                     roomRent: "Loyer (€/mois)",
-                    roomDecencyWarning: "Une chambre louée seule doit faire au moins 9m² (décence).",
+                    roomDecencyWarning: "Une chambre louée seule doit faire au moins 9 m² (décence).",
                     amenities: "Équipements de la pièce",
-                    amenityPlaceholder: "Ajouter un équipement..."
+                    amenityPlaceholder: "Ajouter un équipement…"
                 },
                 pricing: {
                     ccFull: "Loyer CC",
@@ -5280,7 +5287,7 @@ export const translations = {
                         title: "Garant",
                         typesLabel: "Garants acceptés",
                         elanNotice: "Conforme à la loi ELAN",
-                        incomeMultipleLabel: "Multiple de revenu requis (x loyer)",
+                        incomeMultipleLabel: "Revenus exigés (en multiple du loyer)",
                     },
                     leaseDuration: "Durée du bail",
                     rentControl: {
@@ -5288,7 +5295,7 @@ export const translations = {
                         desc: "Ce bien est situé en zone d'encadrement des loyers.",
                         link: "Consulter la réglementation locale",
                     },
-                    title: "Loyer & Charges",
+                    title: "Loyer et charges",
                     monthlyRent: "Loyer de base mensuel",
                     charges: "Charges mensuelles",
                     chargesDesc: "Entretien, eau, etc.",
@@ -5298,69 +5305,69 @@ export const translations = {
                     cafEligibleDesc: "Ce logement est éligible aux aides au logement (APL/CAF).",
                 },
                 features: {
-                    title: "Équipements & Environs",
+                    title: "Équipements et alentours",
                     amenities: "Équipements généraux",
                     customAmenities: "Équipements personnalisés",
                     addAmenity: "Ajouter un équipement",
                     transport: "Transports à proximité",
-                    landmarks: "Environnement & Points d'intérêt"
+                    landmarks: "Environnement et points d'intérêt"
                 },
                 review: {
                     title: "Récapitulatif"
                 },
                 media: {
-                    draftSaved: "Brouillon Sauvegardé !",
-                    uploadDesc: "Scannez le code QR ci-dessous avec votre téléphone pour capturer et télécharger des médias pour cette propriété.",
-                    roomProgress: "Progression des Médias par Chambre",
+                    draftSaved: "Brouillon enregistré !",
+                    uploadDesc: "Scannez le code QR ci-dessous avec votre téléphone pour prendre et ajouter les photos et vidéos de ce bien.",
+                    roomProgress: "Photos et vidéos par chambre",
                     fileCount: "{{count}} fichiers",
-                    publishedTitle: "Propriété Publiée !",
-                    publishedDesc: "Votre propriété est maintenant en ligne et visible par les locataires.",
-                    filesUploaded: "{{count}} fichiers téléchargés",
+                    publishedTitle: "Annonce publiée !",
+                    publishedDesc: "Votre annonce est en ligne et visible par les locataires.",
+                    filesUploaded: "{{count}} fichiers ajoutés",
                     readyToPublish: "Prêt à publier !",
-                    roomsMissing: "{{count}} chambres sans médias",
-                    noMedia: "Aucun média téléchargé pour le moment",
-                    qrInstructions: "Veuillez utiliser le code QR pour télécharger des photos pour toutes les chambres.",
-                    checkStatus: "Vérifier le Statut",
-                    publishing: "Publication...",
-                    publishBtn: "Publier la Propriété",
-                    viewBtn: "Voir la Propriété",
-                    backToProperties: "Retour aux Propriétés",
-                    uploadAllToPublish: "Veuillez télécharger des médias pour toutes les chambres pour publier"
+                    roomsMissing: "{{count}} chambres sans photo",
+                    noMedia: "Aucune photo ni vidéo pour le moment",
+                    qrInstructions: "Utilisez le code QR pour ajouter des photos de chaque chambre.",
+                    checkStatus: "Actualiser le statut",
+                    publishing: "Publication…",
+                    publishBtn: "Publier l'annonce",
+                    viewBtn: "Voir l'annonce",
+                    backToProperties: "Retour à mes biens",
+                    uploadAllToPublish: "Ajoutez des photos pour chaque chambre avant de publier"
                 },
                 errors: {
                     dpeGBan: "Les logements classés G ne peuvent plus être mis en location depuis janvier 2025 (loi Climat).",
-                    createFailed: "Échec de la création de la propriété. Veuillez vérifier le formulaire et réessayer.",
-                    publishFailed: "Échec de la publication. Assurez-vous que toutes les chambres ont au moins 1 photo ou vidéo."
+                    createFailed: "Impossible de créer le bien. Vérifiez le formulaire et réessayez.",
+                    publishFailed: "La publication a échoué. Vérifiez que chaque chambre a au moins une photo ou une vidéo."
                 },
                 validation: {
-                    required: "Veuillez remplir tous les champs obligatoires",
-                    enrichSuccess: "Données de localisation enrichies !",
-                    enrichFail: "Échec de l'enrichissement automatique"
+                    required: "Remplissez tous les champs obligatoires",
+                    enrichSuccess: "Informations de localisation ajoutées !",
+                    enrichFail: "Impossible de compléter automatiquement la localisation"
                 },
                 status: {
-                    creating: "Création de votre annonce..."
+                    creating: "Création de votre annonce…"
                 },
-                btn: "Créer le Bien"
+                btn: "Créer le bien"
             },
             error: {
-                notFound: "Bien non trouvé",
-                deleteSuccess: "Bien supprimé avec succès",
-                deleteFail: "Échec de la suppression du bien",
-                publishSuccess: "Bien publié avec succès !",
-                publishFail: "Échec de la publication du bien"
+                notFound: "Bien introuvable",
+                deleteSuccess: "Bien supprimé",
+                deleteFail: "Impossible de supprimer le bien",
+                publishSuccess: "Bien publié !",
+                publishFail: "Impossible de publier le bien"
             },
             actions: {
                 archive: "Archiver",
                 preview: "Aperçu",
                 unarchive: "Désarchiver",
                 back: "Retour aux annonces",
-                edit: "Modifier le Bien",
-                publishing: "Publication...",
-                publish: "Publier l'Annonce",
-                delete: "Supprimer le Bien",
-                deleteConfirm: "Êtes-vous sûr de vouloir supprimer ce bien ? Cette action est irréversible.",
+                edit: "Modifier le bien",
+                publishing: "Publication…",
+                publish: "Publier l'annonce",
+                delete: "Supprimer le bien",
+                deleteConfirm: "Voulez-vous vraiment supprimer ce bien ? Cette action est irréversible.",
                 apply: "Candidater",
-                message: "Contacter le Propriétaire"
+                message: "Contacter le propriétaire"
             },
             status: {
                 verified: "Vérifié",
@@ -5368,53 +5375,53 @@ export const translations = {
                 draft: "Brouillon",
                 available: "Disponible à partir du",
                 notPublishedNotice: "Ce bien est actuellement en brouillon et n'est pas visible pour les locataires.",
-                stats: "Statistiques de l'Annonce",
-                views: "Vues Totales",
+                stats: "Statistiques de l'annonce",
+                views: "Vues totales",
                 listed: "Mis en ligne le",
                 publishedAt: "Publié le"
             },
             apply: {
-                title: "Candidater pour ce Bien",
+                title: "Candidater pour ce logement",
                 desc: "Envoyez une candidature au propriétaire. Assurez-vous que votre profil et votre dossier sont complets pour augmenter vos chances.",
-                placeholder: "Présentez-vous au propriétaire et expliquez pourquoi vous êtes intéressé...",
+                placeholder: "Présentez-vous au propriétaire et dites-lui ce qui vous plaît dans ce logement…",
                 cancel: "Annuler",
-                send: "Envoyer la Candidature",
-                sending: "Envoi en cours...",
-                success: "Candidature envoyée avec succès !",
-                error: "Échec de l'envoi de la candidature"
+                send: "Envoyer ma candidature",
+                sending: "Envoi en cours…",
+                success: "Candidature envoyée !",
+                error: "La candidature n'a pas pu être envoyée"
             },
-            detailsTitle: "Détails du Bien",
+            detailsTitle: "Détails du bien",
             bedrooms: "Chambres",
-            bathrooms: "Salles de Bain",
+            bathrooms: "Salles de bain",
             floor: "Étage",
             furnished: "Meublé",
             yes: "Oui",
             no: "Non",
-            energyTitle: "Performance Énergétique",
-            utilitiesTitle: "Charges & Services",
-            includedInRent: "Inclus dans le Loyer",
+            energyTitle: "Performance énergétique",
+            utilitiesTitle: "Charges et services",
+            includedInRent: "Inclus dans le loyer",
             utilities: {
-                wifi: "WiFi Haut Débit",
-                elec: "Élec",
+                wifi: "Wi-Fi haut débit",
+                elec: "Électricité",
                 gas: "Gaz",
                 water: "Eau",
                 includedDesc: "Les charges listées ci-dessus sont incluses dans le loyer mensuel.",
                 notIncludedDesc: "Aucune charge n'est incluse dans le loyer mensuel."
             },
             amenities: "Équipements",
-            layout: "Configuration du Bien",
+            layout: "Agencement du logement",
             bedroom: "Chambre",
-            persons: "{{count}} Personnes",
-            person: "{{count}} Personne",
+            persons: "{{count}} personnes",
+            person: "{{count}} personne",
             bed: "Lit",
             location: "Localisation",
-            transport: "Transports en Commun",
-            landmarks: "Points d'Intérêt à Proximité",
+            transport: "Transports en commun",
+            landmarks: "Points d'intérêt à proximité",
             price: {
-                investment: "Investissement",
+                investment: "Budget",
                 perMonth: "par mois",
                 total: "Total",
-                deposit: "Dépôt de Garantie",
+                deposit: "Dépôt de garantie",
                 charges: "Charges",
                 included: "Comprises",
                 excluded: "En sus"
@@ -5422,10 +5429,10 @@ export const translations = {
             guarantor: {
                 title: "Garant",
                 required: "Requis",
-                notRequired: "Non Requis",
+                notRequired: "Non requis",
                 visale: "Visale",
                 garantme: "Garantme",
-                physical: "Personne Physique",
+                physical: "Personne physique",
                 organisation: "Organisme"
             },
             amenity_labels: {
@@ -5443,7 +5450,7 @@ export const translations = {
                 desk: "Bureau",
                 private_bathroom: "Salle de bain privée",
                 air_conditioning: "Climatisation",
-                wardrobe: "Garde-robe",
+                wardrobe: "Penderie",
                 bookshelf: "Bibliothèque",
                 tv: "Télévision",
                 mini_fridge: "Mini-frigo",
@@ -5458,11 +5465,11 @@ export const translations = {
                 skylight: "Velux / Lucarne"
             },
             bedding: {
-                single: "Lit Simple",
-                double: "Lit Double",
-                queen: "Queen Size",
-                king: "King Size",
-                bunk_bed: "Lit Superposé",
+                single: "Lit simple",
+                double: "Lit double",
+                queen: "Queen size (160 cm)",
+                king: "King size (180 cm)",
+                bunk_bed: "Lits superposés",
                 sofa_bed: "Canapé-lit",
                 none: "Aucun"
             },
@@ -5489,49 +5496,49 @@ export const translations = {
             },
             pricing: {
                 cafEligible: "Éligible CAF",
-                ccDesc: "Charges Comprises",
+                ccDesc: "Charges comprises",
                 ccFull: "Loyer CC",
-                chargesPlaceholder: "ex: 100",
-                depositLimit: "Max 1 mois de loyer (Non-meublé) ou 2 mois (Meublé)",
-                depositWarning: "La loi française limite le dépôt de garantie selon l'ameublement.",
+                chargesPlaceholder: "ex. : 100",
+                depositLimit: "1 mois de loyer max. (vide) ou 2 mois (meublé)",
+                depositWarning: "La loi française plafonne le dépôt de garantie selon que le logement est vide ou meublé.",
                 guarantor: {
-                    elanNotice: "Conforme à la Loi ELAN",
-                    title: "Informations Garant",
-                    typesLabel: "Garants Acceptés"
+                    elanNotice: "Conforme à la loi ELAN",
+                    title: "Informations sur le garant",
+                    typesLabel: "Garants acceptés"
                 },
-                hcDesc: "Hors Charges",
+                hcDesc: "Hors charges",
                 hcFull: "Loyer HC",
                 maxLabel: "Maximum",
                 rentControl: {
                     desc: "Ce bien est situé en zone d'encadrement des loyers.",
                     link: "Vérifier la réglementation locale",
-                    title: "Encadrement des Loyers"
+                    title: "Encadrement des loyers"
                 },
-                typeLabel: "Type de Loyer"
+                typeLabel: "Type de loyer"
             },
             available: "Disponible",
             chargesIncluded: "CC",
             chargesExcluded: "HC",
-            plusCharges: "+{{amount}}€ charges",
+            plusCharges: "+ {{amount}} € de charges",
             beds: "{{count}} lits",
-            colocOk: "Coloc OK",
+            colocOk: "Coloc acceptée",
             guarantorReq: "Garant requis",
             noGuarantor: "Sans garant",
             loginToView: "Connectez-vous pour voir les détails",
-            locationTitle: "Localisation Vérifiée",
+            locationTitle: "Localisation vérifiée",
             criteria: {
                 title: "Critères du bailleur",
                 whatLandlordRequires: "Ce que demande le bailleur",
-                minLeaseDuration: "Durée de location minimum",
+                minLeaseDuration: "Durée de location minimale",
                 flexible: "Flexible",
                 months: "{{count}} mois",
                 guarantorRequired: "Garant requis",
-                guarantorIncomeMultiple: "Revenus ≥ {{multiple}}x le loyer",
+                guarantorIncomeMultiple: "Revenus ≥ {{multiple}} fois le loyer",
                 acceptedTenantTypes: "Profils de locataires acceptés",
                 howToProve: "Comment le prouver",
-                identityMedium: "Identité vérifiée via Roomivo — assurance MEDIUM (OCR + selfie liveness), rails FR et INTL pris en charge.",
-                solvencyMedium: "Solvabilité vérifiée via l'avis d'imposition 2D-Doc (FR) ou le rail de couverture de fonds (INTL) — MEDIUM.",
-                guarantorMedium: "Certificats de garantie (Visale/Garantme) vérifiés — MEDIUM.",
+                identityMedium: "Identité vérifiée par Roomivo — niveau MEDIUM (lecture du document + selfie de vivacité), documents français et internationaux acceptés.",
+                solvencyMedium: "Solvabilité vérifiée par l'avis d'imposition 2D-Doc (France) ou par la couverture des fonds (international) — niveau MEDIUM.",
+                guarantorMedium: "Certificats de garantie (Visale/Garantme) vérifiés — niveau MEDIUM.",
             },
             neighborhoodMap: {
                 loading: "Chargement de la carte…",
@@ -5582,27 +5589,27 @@ export const translations = {
         },
         "dossier": {
                 "hub": {
-                    "title": "Mon Dossier de Confiance",
+                    "title": "Mon dossier de confiance",
                     "subtitle": "Votre passeport locatif vérifié",
-                    "desc": "Compilez vos attestations vérifiées en un document sécurisé et partageable.",
+                    "desc": "Rassemblez vos attestations vérifiées dans un document sécurisé et partageable.",
                     "compileBtn": "Générer mon dossier",
-                    "compiling": "Génération en cours...",
+                    "compiling": "Génération en cours…",
                     "shareTitle": "Partager avec un propriétaire",
                     "shareDesc": "Créez un lien sécurisé et temporaire vers votre dossier. Vous gardez le contrôle.",
                     "generateLinkBtn": "Créer un lien de partage",
-                    "generating": "Création...",
+                    "generating": "Création…",
                     "copyLinkBtn": "Copier le lien",
                     "copied": "Copié !",
                     "empty": "Vous n'avez pas encore généré de dossier.",
                     "viewBtn": "Voir le PDF",
                     "shareSuccess": "Lien copié dans le presse-papiers",
-                    "shareError": "Échec de la création du lien"
+                    "shareError": "Impossible de créer le lien"
                 },
                 "viewer": {
-                    "title": "Dossier de Confiance Vérifié",
+                    "title": "Dossier de confiance vérifié",
                     "desc": "Ce document est vérifié et sécurisé par Roomivo. Il ne contient que des faits validés.",
                     "expired": "Ce lien a expiré.",
-                    "notFound": "Dossier introuvable ou vous n'avez pas la permission.",
+                    "notFound": "Dossier introuvable, ou vous n'y avez pas accès.",
                     "downloadBtn": "Télécharger le PDF"
                 },
                 "category": {
@@ -5610,7 +5617,7 @@ export const translations = {
                         "address": "Adresse",
                         "status": "Statut",
                         "income": "Revenus",
-                        "guarantor": "Garant (Si applicable)"
+                        "guarantor": "Garant (le cas échéant)"
                 },
                 "item": {
                         "identity": "Pièce d'identité (CNI, Passeport)",
@@ -5623,52 +5630,52 @@ export const translations = {
                         "guarantor_identity": "Pièce d'identité du garant",
                         "guarantor_proof_address": "Justificatif de domicile du garant",
                         "guarantor_activity": "Justificatif d'activité du garant",
-                        "guarantor_income": "Justificatif de revenus du garant (> 3x loyer)"
+                        "guarantor_income": "Justificatif de revenus du garant (> 3 fois le loyer)"
                 },
                 "doc_types": {
                     "identity": "Carte d'identité / Passeport",
-                    "proof_of_address": "Justificatif de domicile (Quittance, Facture)",
+                    "proof_of_address": "Justificatif de domicile (quittance, facture)",
                     "student_card": "Carte étudiante / Certificat de scolarité",
                     "employer_certificate": "Attestation employeur",
                     "pays_slip": "3 derniers bulletins de salaire",
                     "scholarship_proof": "Attestation de bourse",
                     "tax_notice": "Dernier avis d'imposition",
-                    "kbis": "Extrait K-bis",
+                    "kbis": "Extrait Kbis",
                     "accounting_balance": "Bilan comptable / Attestation de l'expert-comptable",
                     "pension_proof": "Attestation de pension",
                     "activity_proof": "Justificatif d'activité professionnelle",
                     "income_proof": "Justificatif de revenus",
-                    "visale_certificate": "Visa / Attestation Visale",
+                    "visale_certificate": "Visa / attestation Visale",
                     "garantme_certificate": "Certificat GarantMe",
-                    "guarantor_identity": "Garant : Pièce d'identité",
-                    "guarantor_proof_address": "Garant : Justificatif de domicile",
-                    "guarantor_activity": "Garant : Justificatif d'activité",
-                    "guarantor_income": "Garant : Justificatif de revenus",
-                    "taxe_fonciere": "Taxe Foncière",
-                    "rib": "Relevé d'Identité Bancaire (RIB)",
-                    "carte_pro": "Carte Professionnelle",
-                    "financial_guarantee": "Garantie Financière"
+                    "guarantor_identity": "Garant : pièce d'identité",
+                    "guarantor_proof_address": "Garant : justificatif de domicile",
+                    "guarantor_activity": "Garant : justificatif d'activité",
+                    "guarantor_income": "Garant : justificatif de revenus",
+                    "taxe_fonciere": "Taxe foncière",
+                    "rib": "Relevé d'identité bancaire (RIB)",
+                    "carte_pro": "Carte professionnelle",
+                    "financial_guarantee": "Garantie financière"
                 },
                 "error": {
                         "loading": "Erreur lors du chargement des documents",
-                        "upload": "Échec du téléchargement"
+                        "upload": "L'envoi a échoué"
                 },
                 "success": {
                         "upload": "Document ajouté !"
                 },
-                "loading": "Chargement du dossier...",
+                "loading": "Chargement du dossier…",
                 "title": "Mon dossier de location",
-                "subtitle": "Conforme à la réglementation. Un dossier complet augmente vos chances de 80%.",
+                "subtitle": "Conforme à la réglementation. Un dossier complet aide votre candidature.",
                 "status": {
                         "received": "Reçu",
                         "missing": "Manquant"
                 },
                 "action": {
-                        "uploading": "Envoi en cours...",
+                        "uploading": "Envoi en cours…",
                         "add": "Ajouter"
                 },
                 "prohibited": {
-                        "title": "Documents interdits (Ne jamais soumettre) :",
+                        "title": "Documents interdits (à ne jamais fournir) :",
                         "item1": "Carte Vitale",
                         "item2": "Relevés de compte bancaire",
                         "item3": "Autorisation de prélèvement (avant signature du bail)",
@@ -5677,15 +5684,15 @@ export const translations = {
                 }
         },
         "cameraCapture": {
-                "accessDenied": "Accès à la caméra refusé. Veuillez autoriser l'accès pour vérifier votre identité.",
+                "accessDenied": "Accès à la caméra refusé. Autorisez-le pour vérifier votre identité.",
                 "title": "Capturer une pièce d'identité",
                 "liveCaptureTitle": "Capture de document en direct",
                 "liveCaptureDesc": "Par sécurité, nous exigeons une photo en direct de votre pièce d'identité.",
-                "liveCaptureTip": "Positionnez votre document clairement et assurez-vous que tout le texte est lisible.",
+                "liveCaptureTip": "Cadrez bien votre document et vérifiez que tout le texte est lisible.",
                 "openCamera": "Ouvrir la caméra",
                 "cancel": "Annuler",
-                "captureButton": "Capturer la photo",
-                "frameTip": "Astuce : Assurez-vous que votre document est bien éclairé et que tous les coins sont visibles dans le cadre bleu."
+                "captureButton": "Prendre la photo",
+                "frameTip": "Astuce : vérifiez que votre document est bien éclairé et que ses quatre coins sont dans le cadre bleu."
         },
         "conversation": {
             noSubject: "Conversation",
@@ -5695,50 +5702,56 @@ export const translations = {
                 "tenant": "Locataire",
                 "viewProperty": "Voir le bien →",
                 "downloadLease": "Télécharger le bail",
-                "writeMessage": "Écrire un message...",
+                "writeMessage": "Écrire un message…",
                 "archivedNotice": "Cette conversation est archivée"
         },
         "lease": {
                 "meuble": {
-                        "name": "Bail Meublé",
-                        "desc": "Bail standard pour bien meublé",
+                        "name": "Bail meublé",
+                        "desc": "Bail classique pour un logement meublé",
                         "duration": "1 an (renouvelable)",
                         "tenantNotice": "1 mois",
                         "landlordNotice": "3 mois",
                         "depositInfo": "2 mois max"
                 },
                 "vide": {
-                        "name": "Bail Vide",
-                        "desc": "Bail pour bien non meublé",
+                        "name": "Bail vide",
+                        "desc": "Bail pour un logement non meublé",
                         "duration": "3 ans (renouvelable)",
                         "tenantNotice": "3 mois",
                         "landlordNotice": "6 mois",
                         "depositInfo": "1 mois max"
                 },
                 "mobilite": {
-                        "name": "Bail Mobilité",
+                        "name": "Bail mobilité",
                         "desc": "Courte durée (étudiants, stagiaires, mutation)",
-                        "duration": "1-10 mois (non renouvelable)",
+                        "duration": "1 à 10 mois (non renouvelable)",
                         "tenantNotice": "1 mois",
                         "landlordNotice": "Non applicable",
                         "depositInfo": "Interdit"
                 },
                 "etudiant": {
-                        "name": "Bail Étudiant",
-                        "desc": "Spécifique aux étudiants",
+                        "name": "Bail étudiant",
+                        "desc": "Réservé aux étudiants",
                         "duration": "9 mois (non renouvelable)",
                         "tenantNotice": "1 mois",
                         "landlordNotice": "Non applicable",
                         "depositInfo": "2 mois max"
                 },
                 "error": {
-                        "missingFields": "Veuillez remplir tous les champs obligatoires",
+                        "missingFields": "Remplissez tous les champs obligatoires",
                         "generationFailed": "Erreur lors de la génération du bail",
-                        "applicationInvalid": "La candidature n'est pas valide ou approuvée.",
-                        "onlyApprovedCandidates": "Seules les candidatures approuvées peuvent faire l'objet d'un bail.",
-                        "back": "Retour aux Candidatures",
-                        "setupTitle": "Configuration du Bail",
-                        "startDatePast": "La date d'effet ne peut pas être dans le passé."
+                        "applicationInvalid": "Cette candidature n'est pas valide ou n'a pas été acceptée.",
+                        "onlyApprovedCandidates": "Seule une candidature acceptée peut donner lieu à un bail.",
+                        "back": "Retour aux candidatures",
+                        "setupTitle": "Paramètres du bail",
+                        "startDatePast": "La date d'effet ne peut pas être dans le passé.",
+                        "rentPositive": "Le loyer doit être supérieur à 0 €.",
+                        "chargesNegative": "Les charges ne peuvent pas être négatives.",
+                        "depositUnfurnished": "Bail vide : le dépôt de garantie est plafonné à un mois de loyer hors charges.",
+                        "depositFurnished": "Bail meublé : le dépôt de garantie est plafonné à deux mois de loyer hors charges.",
+                        "depositMobilite": "Un bail mobilité ne peut pas prévoir de dépôt de garantie.",
+                        "durationMobilite": "Un bail mobilité dure de 1 à 10 mois."
                 },
                 "title": "Générer un bail",
                 "leaseType": "Type de bail",
@@ -5746,8 +5759,8 @@ export const translations = {
                 "deposit": "Dépôt de garantie",
                 "tenantNotice": "Préavis locataire",
                 "landlordNotice": "Préavis propriétaire",
-                "mobiliteDuration": "Durée (1-10 mois)",
-                "tenantEmail": "Email du locataire",
+                "mobiliteDuration": "Durée (1 à 10 mois)",
+                "tenantEmail": "E-mail du locataire",
                 "startDate": "Date de début du bail",
                 "financialConditions": "Conditions financières",
                 "benefits": "Allocations sociales / familiales",
@@ -5758,54 +5771,55 @@ export const translations = {
                 "monthlyRent": "Loyer mensuel",
                 "charges": "Charges",
                 "securityDeposit": "Dépôt de garantie",
-                "generating": "Génération...",
+                "generating": "Génération…",
                 "generateButton": "Générer le contrat de bail",
                 "success": "Bail généré !",
+                "saved": "Bail enregistré !",
                 "successDesc": "Le contrat inclut toutes les clauses obligatoires : préavis, conditions de fin de bail, dépôt de garantie, obligations, état des lieux et clause résolutoire.",
                 "downloadPdf": "Télécharger le PDF",
-                "preview": "Prévisualiser le Bail",
-                "propertySummary": "Résumé du Bien",
+                "preview": "Aperçu du bail",
+                "propertySummary": "Résumé du bien",
                 "address": "Adresse",
-                "alurCompliance": "Indice IRL : Conformité Loi ALUR active",
-                "contractPreview": "Aperçu du Contrat de Bail",
+                "alurCompliance": "Indice IRL : conformité loi ALUR activée",
+                "contractPreview": "Aperçu du contrat de bail",
                 "clickPreview": "Cliquez sur Aperçu pour générer le contrat",
-                "alurNote": "Le document se conformera strictement à la législation ALUR française.",
+                "alurNote": "Le document respecte strictement la loi ALUR.",
                 "steps": {
                         "configuration": "Configuration",
                         "financials": "Finances",
-                        "review": "Révision"
+                        "review": "Récapitulatif"
                 },
                 "wizard": {
-                        "title": "Création d'un Nouveau Bail",
-                        "subtitle": "Des contrats conformes générés instantanément",
-                        "generalInfo": "Infos Générales",
-                        "assetSelection": "Sélection du Bien",
-                        "chooseProperty": "-- Choisir le Bien --",
-                        "approvedCandidate": "Candidat Approuvé",
+                        "title": "Nouveau bail",
+                        "subtitle": "Des contrats conformes, générés en un instant",
+                        "generalInfo": "Infos générales",
+                        "assetSelection": "Choix du bien",
+                        "chooseProperty": "-- Choisir le bien --",
+                        "approvedCandidate": "Candidat accepté",
                         "selectPropertyFirst": "-- Sélectionnez d'abord le bien --",
                         "noApprovedCandidates": "Aucun candidat approuvé",
                         "selectTenant": "-- Choisir le locataire --",
-                        "protocolType": "Type de Contrat",
-                        "effectiveDate": "Date d'Effet",
-                        "duration": "Durée (Mois)",
-                        "nextStage": "Étape Suivante",
-                        "financialTerms": "Conditions Financières",
-                        "netRent": "Loyer Hors Charges (€)",
+                        "protocolType": "Type de contrat",
+                        "effectiveDate": "Date d'effet",
+                        "duration": "Durée (mois)",
+                        "nextStage": "Étape suivante",
+                        "financialTerms": "Conditions financières",
+                        "netRent": "Loyer hors charges (€)",
                         "charges": "Charges (€)",
-                        "deposit": "Dépôt de Garantie (€)",
-                        "guarantorProtocol": "Protocole du Garant",
+                        "deposit": "Dépôt de garantie (€)",
+                        "guarantorProtocol": "Garant",
                         "guarantorFullName": "Nom complet du garant",
-                        "guarantorNote": "Optionnel : Laissez vide si aucun garant n'est requis.",
-                        "lessorSignature": "Signature du Bailleur",
+                        "guarantorNote": "Facultatif : laissez vide si aucun garant n'est demandé.",
+                        "lessorSignature": "Signature du bailleur",
                         "signatureSubtitle": "Validation numérique de l'authenticité du bail",
                         "clearSignature": "Effacer la signature",
                         "goBack": "Retour",
                         "generateProtocol": "Générer le contrat",
-                        "processing": "Génération...",
-                        "previewTitle": "Aperçu du Contrat",
+                        "processing": "Génération…",
+                        "previewTitle": "Aperçu du contrat",
                         "modify": "Modifier",
                         "print": "Imprimer",
-                        "finalize": "Finaliser le Contrat"
+                        "finalize": "Finaliser le contrat"
                 }
         },
         "docs": {
@@ -5833,8 +5847,8 @@ export const translations = {
                 "foreign_tax": "Avis d'imposition étranger",
                 "property_deed": "Titre de propriété",
                 "property_tax_notice": "Avis de taxe foncière",
-                "company_kbis": "Extrait Kbis (Bailleur Professionnel)",
-                "management_mandate": "Mandat de gestion (pour Agences)"
+                "company_kbis": "Extrait Kbis (bailleur professionnel)",
+                "management_mandate": "Mandat de gestion (agences)"
         },
         report: {
             link: "Signaler cette annonce",
@@ -6025,7 +6039,7 @@ export const translations = {
             },
         },
         search: {
-            discovery: "Découverte du Marché",
+            discovery: "À découvrir",
             subtitle: "Trouvez votre futur chez-vous",
             welcome_user: "Votre futur chez-vous, {{name}}",
             resultsCount: "Explorez {{count}} annonces sélectionnées selon vos préférences.",
@@ -6038,12 +6052,12 @@ export const translations = {
                 remove: "Retirer le filtre",
                 retry: "Réessayer"
             },
-            loadMore: "Découvrir plus d'annonces",
+            loadMore: "Voir plus d'annonces",
             sort: {
                 label: "Trier par",
-                newest: "Plus récent",
-                priceAsc: "Prix : Croissant",
-                priceDesc: "Prix : Décroissant",
+                newest: "Plus récentes",
+                priceAsc: "Prix croissant",
+                priceDesc: "Prix décroissant",
                 sizeDesc: "Plus grande surface"
             },
             filters: {
@@ -6055,23 +6069,23 @@ export const translations = {
                 colocation: "Colocation",
                 caf: "Éligible CAF",
                 searchButton: "Rechercher",
-                resetExploration: "Réinitialiser l'exploration",
+                resetExploration: "Effacer les filtres",
                 setupMatchProfile: "Configurer le profil",
-                highMatch: "Compatibilité Élevée",
+                highMatch: "Très compatible",
                 verified: "Vérifié",
                 allTypes: "Tous les types",
                 wishlist: "Favoris"
             },
             property: {
                 mo: "/ mois",
-                furnished: "Meublé Premium",
-                viewDetails: "Explorer"
+                furnished: "Meublé haut de gamme",
+                viewDetails: "Voir"
             },
             status: {
-                loading: "Initialisation de la découverte...",
+                loading: "Chargement des annonces…",
                 error: "Impossible de charger les annonces.",
-                noResults: "Marché Vacant",
-                noResultsDesc: "Essayez d'élargir vos paramètres de recherche pour découvrir des pépites."
+                noResults: "Aucune annonce trouvée",
+                noResultsDesc: "Élargissez votre recherche pour voir plus d'annonces."
             },
             detail: {
                 matrix: {
@@ -6224,28 +6238,28 @@ export const translations = {
         },
         globalFooter: {
             gdpr: "Droits RGPD",
-            help: "Aide & Support",
+            help: "Aide et assistance",
             rights: "Tous droits réservés.",
-            status: "Système Opérationnel"
+            status: "Tous les services fonctionnent"
         },
 
         disputes: {
             back: "Retour aux incidents",
             title: "Signalements d'incidents",
-            subtitle: "Suivez et gérez vos litiges immobiliers",
+            subtitle: "Suivez et gérez vos litiges locatifs",
             desc: "Signalez les problèmes du logement",
             report: "Signaler un incident",
             reportToast: "Sélectionnez un bail depuis votre tableau de bord pour signaler un incident",
-            noReports: "Aucun signalement trouvé",
-            noReportsDesc: "Vous n'avez pas encore soumis de signalement d'incident. Ces rapports aident à protéger votre dépôt de garantie en créant un historique horodaté.",
+            noReports: "Aucun signalement",
+            noReportsDesc: "Vous n'avez encore signalé aucun incident. Chaque signalement est horodaté : cet historique protège votre dépôt de garantie.",
             evidence: "Preuve",
             responseReceived: "Réponse reçue",
             platformRoleTitle: "Rôle de la plateforme",
-            platformRoleDesc: "Roomivo agit comme un facilitateur neutre pour collecter et préserver des preuves horodatées. Nous ne rendons pas de décisions ou de verdicts contraignants. Pour une assistance juridique, nous vous recommandons de contacter le Conciliateur de Justice ou d'utiliser la plateforme de Règlement en ligne des litiges de l'UE.",
+            platformRoleDesc: "Roomivo agit comme un facilitateur neutre pour collecter et préserver des preuves horodatées. Nous ne décidons pas qui a raison. Pour vous faire aider gratuitement, adressez-vous à un conciliateur de justice ou à la commission départementale de conciliation (CDC) de votre département.",
             status: {
                 open: "Ouvert",
                 awaiting_response: "En attente de réponse",
-                under_review: "En cours de révision",
+                under_review: "En cours d'examen",
                 closed: "Clôturé"
             },
             detail: {
@@ -6258,21 +6272,21 @@ export const translations = {
                 saveEvidence: "Enregistrer les preuves",
                 accusedResponseTitle: "Réponse de la partie mise en cause",
                 accusedResponsePrompt: "Vous avez été désigné comme partie mise en cause. Utilisez cette section pour donner votre version des faits et fournir des contre-preuves.",
-                accusedResponsePlaceholder: "Expliquez ce qui s'est passé de votre point de vue...",
+                accusedResponsePlaceholder: "Expliquez ce qui s'est passé, de votre point de vue…",
                 submitResponse: "Envoyer ma réponse",
-                submittedOn: "Soumis le {{date}}",
+                submittedOn: "Envoyé le {{date}}",
                 currentStatus: "Statut actuel",
                 facilitationTitle: "Facilitation Roomivo",
-                facilitationDesc: "Notre équipe administrative surveille cet incident pour s'assurer que toutes les preuves sont collectées correctement. Nous agissons en tant que partie neutre.",
+                facilitationDesc: "Notre équipe suit cet incident pour s'assurer que toutes les preuves sont bien réunies. Nous restons neutres.",
                 recommendedAction: "Action recommandée",
                 proceedMediation: "Passer à la médiation",
-                mediationPlatform: "Plateforme officielle de l'UE pour le règlement des litiges",
+                mediationPlatform: "Service externe de médiation ou de conciliation",
                 legalDisclaimerTitle: "Mentions légales",
-                legalDisclaimerDesc: "Roomivo facilite la collecte de preuves et la comparaison des états des lieux. La plateforme ne rend pas de verdicts. Selon la Loi ALUR, les propriétaires ont 1 à 2 mois après le bail pour restituer les dépôts. Les retenues pour usure normale sont interdites.",
+                legalDisclaimerDesc: "Roomivo facilite la collecte de preuves et la comparaison des états des lieux. La plateforme ne décide pas qui a raison. Selon la loi du 6 juillet 1989 (art. 22), le propriétaire dispose d'un mois après la remise des clés pour restituer le dépôt de garantie, ou de deux mois si l'état des lieux de sortie diffère de celui d'entrée. Les retenues pour usure normale sont interdites.",
                 steps: {
                     open: { label: "Signalement déposé", desc: "Horodaté et préservé" },
-                    awaiting_response: { label: "Partie adverse notifiée", desc: "En attente de contre-preuves" },
-                    under_review: { label: "Facilitation", desc: "Révision des deux parties" },
+                    awaiting_response: { label: "Autre partie prévenue", desc: "En attente de contre-preuves" },
+                    under_review: { label: "Facilitation", desc: "Examen des deux versions" },
                     closed: { label: "Clôturé", desc: "Processus terminé" }
                 }
             },
@@ -6281,31 +6295,31 @@ export const translations = {
                     success: "Incident signalé",
                 },
                 title: "Signaler un incident",
-                desc: "Fournissez des détails sur le problème pour informer votre propriétaire et notre équipe de facilitation.",
-                lease: "Sélectionner le Bail",
-                noLease: "Vous n'avez pas de bail actif sur lequel signaler un incident.",
+                desc: "Décrivez le problème pour prévenir votre propriétaire et notre équipe de facilitation.",
+                lease: "Choisir le bail",
+                noLease: "Vous n'avez aucun bail en cours pour signaler un incident.",
                 selectLease: "Sélectionnez votre bail",
                 category: "Catégorie",
                 selectCategory: "Sélectionnez une catégorie",
                 categories: {
-                    damage: "Dommage Immobilier",
-                    appliance: "Panne d'Équipement",
-                    appliance_failure: "Panne d'Équipement",
+                    damage: "Dégât dans le logement",
+                    appliance: "Panne d'équipement",
+                    appliance_failure: "Panne d'équipement",
                     cleaning: "Nettoyage / Hygiène",
-                    shared: "Problème de Parties Communes",
-                    shared_liability: "Problème de Parties Communes",
+                    shared: "Problème dans les parties communes",
+                    shared_liability: "Problème dans les parties communes",
                     other: "Autre"
                 },
                 titleLabel: "Titre du problème",
-                titlePlaceholder: "Brève description (ex: Chauffage en panne)",
+                titlePlaceholder: "En quelques mots (ex. : chauffage en panne)",
                 description: "Description détaillée",
-                descPlaceholder: "Expliquez ce qui s'est passé en détail...",
-                evidence: "Preuve Visuelle (Photos/Vidéos)",
-                uploading: "Chargement des preuves...",
-                submitting: "Envoi...",
-                submitBtn: "Soumettre le rapport d'incident",
-                success: "Incident signalé avec succès",
-                error: "Échec du signalement de l'incident",
+                descPlaceholder: "Expliquez ce qui s'est passé en détail…",
+                evidence: "Photos et vidéos",
+                uploading: "Envoi des preuves…",
+                submitting: "Envoi…",
+                submitBtn: "Envoyer le signalement",
+                success: "Incident signalé",
+                error: "L'incident n'a pas pu être signalé",
                 step1: "1. Sélectionner la catégorie",
                 step2: "2. Détails de l'incident",
                 step3: "3. Preuves photo",
@@ -6313,30 +6327,30 @@ export const translations = {
                     title: "Titre du problème",
                     desc: "Description détaillée"
                 },
-                dutyTitle: "Obligation de Signalement",
-                dutyDesc: "En tant que locataire, vous êtes légalement tenu de signaler rapidement tout dommage ou panne afin de préserver votre garantie et d'éviter toute dégradation supplémentaire."
+                dutyTitle: "Signalez vite pour vous protéger",
+                dutyDesc: "En tant que locataire, vous répondez des dégradations survenues pendant la location (loi du 6 juillet 1989, art. 7). Signaler vite un problème, photos datées à l'appui, protège votre dépôt de garantie et évite que les dégâts ne s'aggravent."
             },
             messages: {
-                loadError: "Échec du chargement de vos litiges",
-                loadDetailError: "Échec du chargement des détails du litige",
-                addEvidenceSuccess: "Preuve ajoutée avec succès",
-                addEvidenceError: "Échec de l'ajout de preuve",
+                loadError: "Impossible de charger vos litiges",
+                loadDetailError: "Impossible de charger le détail du litige",
+                addEvidenceSuccess: "Preuve ajoutée",
+                addEvidenceError: "Impossible d'ajouter la preuve",
                 responseSuccess: "Réponse envoyée",
-                responseError: "Échec de l'envoi de la réponse",
-                uploading: "Téléchargement...",
-                submitting: "Envoi..."
+                responseError: "La réponse n'a pas pu être envoyée",
+                uploading: "Envoi…",
+                submitting: "Envoi…"
             }
         },
         applications: {
             perMonth: "mois",
-            processing: "Traitement...",
-            myApplications: "Mes Candidatures",
-            receivedApplications: "Candidatures Reçues",
+            processing: "Traitement…",
+            myApplications: "Mes candidatures",
+            receivedApplications: "Candidatures reçues",
             noApplications: "Aucune candidature",
-            noApplicationsDesc: "Votre aventure n'a pas encore commencé.",
-            browseProperties: "Parcourir les biens",
+            noApplicationsDesc: "Votre recherche ne fait que commencer.",
+            browseProperties: "Parcourir les logements",
             newSearch: "Nouvelle recherche",
-            submittedOn: "Soumis le {{date}}",
+            submittedOn: "Envoyée le {{date}}",
             viewProperty: "Voir le bien",
             status: {
                 all: "Tout",
@@ -6348,8 +6362,8 @@ export const translations = {
                 lease_created: "Bail créé"
             },
             withdraw: "Retirer ma candidature",
-            withdrawConfirm: "Êtes-vous sûr de vouloir retirer votre candidature ? Cette action est irréversible.",
-            withdrawSuccess: "Candidature retirée avec succès",
+            withdrawConfirm: "Voulez-vous vraiment retirer votre candidature ? Cette action est irréversible.",
+            withdrawSuccess: "Candidature retirée",
             trustScore: "Score de confiance",
             verified: "Vérifié",
             unverified: "Non vérifié",
@@ -6358,10 +6372,10 @@ export const translations = {
             resources: "Ressources",
             approve: "Accepter",
             reject: "Refuser",
-            approveConfirm: "Êtes-vous sûr de vouloir accepter cette candidature ? Toutes les autres candidatures pour ce bien seront automatiquement refusées.",
-            rejectConfirm: "Êtes-vous sûr de vouloir refuser cette candidature ?",
-            approveSuccess: "Candidature acceptée avec succès",
-            rejectSuccess: "Candidature refusée avec succès",
+            approveConfirm: "Voulez-vous vraiment accepter cette candidature ? Toutes les autres candidatures pour ce bien seront automatiquement refusées.",
+            rejectConfirm: "Voulez-vous vraiment refuser cette candidature ?",
+            approveSuccess: "Candidature acceptée",
+            rejectSuccess: "Candidature refusée",
             createLease: "Créer le bail",
             filters: "Filtres",
             all: "Tout",
@@ -6372,7 +6386,7 @@ export const translations = {
 
         settings: {
             title: "Paramètres",
-            subtitle: "Gérez votre identité numérique et vos préférences de sécurité.",
+            subtitle: "Gérez votre profil, votre sécurité et vos préférences.",
             tabs: {
                 profile: "Profil",
                 notifications: "Notifications",
@@ -6385,47 +6399,47 @@ export const translations = {
                 },
                 profileDetails: "Détails du profil",
                 avatarFormat: "Format d'avatar",
-                avatarDesc: "Autorisés : JPG, PNG, WEBP. Taille max : 2Mo.",
+                avatarDesc: "Autorisés : JPG, PNG, WEBP. Taille max. : 2 Mo.",
                 fullName: "Nom complet",
                 bio: "Bio",
                 saveChanges: "Enregistrer les modifications",
-                saving: "Enregistrement...",
+                saving: "Enregistrement…",
                 security: "Sécurité",
                 currentPassword: "Mot de passe actuel",
                 newPassword: "Nouveau mot de passe",
                 confirmPassword: "Confirmer le mot de passe",
-                updatePassword: "Mettre à jour le mot de passe",
-                emailAddress: "Adresse email",
-                newEmail: "Nouvel email",
-                requestEmailChange: "Demander le changement d'email",
-                verifyEmail: "Vérifier l'email",
-                verifyEmailDesc: "Débloquez l'accès complet à la plateforme en vérifiant votre email.",
+                updatePassword: "Changer de mot de passe",
+                emailAddress: "Adresse e-mail",
+                newEmail: "Nouvel e-mail",
+                requestEmailChange: "Changer d'adresse e-mail",
+                verifyEmail: "Vérifier l'e-mail",
+                verifyEmailDesc: "Vérifiez votre e-mail pour accéder à toute la plateforme.",
                 resendLink: "Renvoyer le lien",
-                sending: "Envoi en cours...",
+                sending: "Envoi en cours…",
                 general: "Général",
                 messages: {
                     avatarError: "La photo n'a pas pu être envoyée. Réessayez.",
-                    profileSuccess: "Profil mis à jour avec succès !",
-                    profileError: "Échec de la mise à jour du profil",
-                    passwordSuccess: "Mot de passe mis à jour avec succès",
+                    profileSuccess: "Profil mis à jour !",
+                    profileError: "Impossible de mettre à jour le profil",
+                    passwordSuccess: "Mot de passe modifié",
                     passwordMatchError: "Les nouveaux mots de passe ne correspondent pas",
                     emailLinkSent: "Lien de vérification envoyé à {{email}}",
-                    emailSent: "Email de vérification envoyé !",
-                    emailError: "Échec de la demande de changement d'email"
+                    emailSent: "E-mail de vérification envoyé !",
+                    emailError: "Impossible de changer d'adresse e-mail"
                 }
             },
             privacy: {
                 deleteMismatch: "Saisissez exactement le mot de confirmation pour supprimer votre compte.",
                 deleteSuccess: "Votre compte et vos données ont été supprimés.",
-                dataTitle: "Données & Confidentialité",
-                dataDesc: "Nous prenons votre vie privée au sérieux. Vos données sont traitées conformément au Règlement Général sur la Protection des Données (RGPD). Vous avez le droit d'accéder, de rectifier ou de supprimer vos données personnelles à tout moment.",
-                dangerTitle: "Zone de Danger",
+                dataTitle: "Données et confidentialité",
+                dataDesc: "Nous prenons votre vie privée au sérieux. Vos données sont traitées conformément au règlement général sur la protection des données (RGPD). Vous avez le droit d'accéder, de rectifier ou de supprimer vos données personnelles à tout moment.",
+                dangerTitle: "Zone sensible",
                 dangerDesc: "Supprimer définitivement votre compte. Cette action est irréversible. Votre profil, vos biens, vos préférences et vos informations personnelles seront complètement anonymisés ou supprimés.",
                 deleteConfirmTitle: "Supprimer le compte ?",
                 deleteConfirmDesc: "Cette action ne peut pas être annulée. Toutes vos données personnelles seront anonymisées conformément à l'article 17 du RGPD.",
-                deleting: "Suppression...",
+                deleting: "Suppression…",
                 typeConfirm: "Tapez {{target}} pour confirmer",
-                gdprData: "RGPD & Données"
+                gdprData: "RGPD et données"
             },
             preferences: {
                 challenge: "Principal défi",
@@ -6433,8 +6447,8 @@ export const translations = {
                 tenantCriteria: "Locataire idéal",
                 urgency: "Urgence",
                 urgencyLevel: "Échéance",
-                title: "Préférences de Matching",
-                matchingCriteria: "Critères de Matching",
+                title: "Mes préférences",
+                matchingCriteria: "Mes critères",
                 identity: "Identité",
                 housing: "Logement",
                 location: "Emplacement",
@@ -6442,8 +6456,8 @@ export const translations = {
                 tenant: "Locataire",
                 requirements: "Exigences",
                 languages: "Langues",
-                maxBudget: "Budget Max",
-                minSurface: "Surface Min",
+                maxBudget: "Budget max.",
+                minSurface: "Surface min.",
                 furnished: "Meublé",
                 near: "À proximité de",
                 transport: "Transport",
@@ -6451,12 +6465,12 @@ export const translations = {
                 tenantType: "Type de locataire",
                 guarantees: "Garanties",
                 rules: "Règles",
-                caf: "Aides au Logement",
+                caf: "Aides au logement",
                 cafPreference: "Aide CAF/APL",
                 cafEligibility: "Éligibilité CAF",
                 updated: "Mis à jour !",
-                failed: "Échec de l'enregistrement",
-                updating: "Mise à jour...",
+                failed: "Enregistrement impossible",
+                updating: "Mise à jour…",
                 notSet: "Non défini",
                 options: {
                     all: "Tout ça à la fois",
@@ -6497,26 +6511,26 @@ export const translations = {
                     noParties: "Pas de fêtes",
                     yes: "Oui",
                     no: "Non",
-                    notSure: "Pas sûr"
+                    notSure: "Je ne sais pas"
                 }
             },
             notifications: {
-                title: "Préférences de Contact",
-                subtitle: "Contrôlez comment Roomivo communique avec vous.",
+                title: "Préférences de contact",
+                subtitle: "Choisissez comment Roomivo vous contacte.",
                 saveChanges: "Enregistrer les modifications",
-                saving: "Enregistrement...",
+                saving: "Enregistrement…",
                 saved: "Préférences enregistrées !",
-                error: "Échec de l'enregistrement des préférences",
+                error: "Impossible d'enregistrer vos préférences",
                 channels: "Canaux",
-                inApp: "In-App",
+                inApp: "Dans l'application",
                 inAppDesc: "Alertes en temps réel sur la plateforme",
                 alwaysOn: "Toujours activé",
-                email: "Email",
-                emailDesc: "Mises à jour critiques et activité",
+                email: "E-mail",
+                emailDesc: "Infos importantes et activité",
                 whatsapp: "WhatsApp",
                 whatsappDesc: "Notifications mobiles instantanées",
                 frequency: "Fréquence",
-                primaryMethod: "Méthode principale",
+                primaryMethod: "Canal principal",
                 privacyNotice: "Confidentialité protégée",
                 privacyDesc: "Vos coordonnées personnelles ne sont partagées avec des tiers vérifiés qu'après identification mutuelle. Toute communication initiale est sécurisée via la messagerie Roomivo.",
                 options: {

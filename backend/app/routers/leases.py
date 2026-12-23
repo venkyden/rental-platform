@@ -239,11 +239,14 @@ async def create_lease(
     await db.commit()
     await db.refresh(lease)
 
-    return {
+    response = {
         "message": "Lease created successfully",
         "lease_id": str(lease.id),
         "status": lease.status,
     }
+    from app.routers.messages import post_lease_ready_message
+    await post_lease_ready_message(db, lease)
+    return response
 
 
 @router.get("/{lease_id}/download")

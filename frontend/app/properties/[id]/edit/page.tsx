@@ -357,8 +357,8 @@ export default function EditPropertyPage() {
         } catch (error: any) {
             console.error('AI suggest error:', error);
             const fallback = descLanguage === 'en'
-                ? `Magnificent ${formData.property_type} located in the heart of ${formData.city || 'the city'}. This ${formData.size_sqm}m² property features ${formData.bedrooms} bedroom(s) and modern amenities. Ideal for those seeking comfort and convenience.`
-                : `Magnifique ${formData.property_type} situé au coeur de ${formData.city || 'la ville'}. Cette propriété de ${formData.size_sqm}m² comprend ${formData.bedrooms} chambre(s) et des équipements modernes. Idéal pour ceux qui recherchent le confort et la commodité.`;
+                ? `${formData.size_sqm} m² home${formData.city ? ` in ${formData.city}` : ''}, ${formData.bedrooms} bedroom(s). Describe what makes it pleasant to live in: light, layout, neighbourhood.`
+                : `Logement de ${formData.size_sqm} m²${formData.city ? ` à ${formData.city}` : ''}, ${formData.bedrooms} chambre(s). Décrivez ce qui le rend agréable à vivre : luminosité, agencement, quartier.`;
             
             if (descLanguage === 'en') {
                 setDescriptionEn(fallback);

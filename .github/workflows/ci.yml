@@ -55,9 +55,16 @@ jobs:
         working-directory: backend
         run: |
           python -m pip install pip-audit
-          # CVE-2026-137940 (Pillow ImageMath INT32_MIN / -1 crash): no fixed
-          # release yet, and nothing in backend/ uses ImageMath. Remove this
-          # ignore once Pillow ships a fix.
+          # CVE-2026-137940 (Pillow ImageMath INT32_MIN / -1 crash) affects every
+          # Pillow release, 13.0.0 included, and no fixed version exists yet
+          # (2026-12-23). Nothing in backend/ uses ImageMath. requirements.txt holds
+          # Pillow at >=13.0.0, the release with the fewest advisories, and
+          # app/utils/images.py limits uploads to the JPEG/PNG/WEBP decoders. Remove
+          # this ignore once a fixed Pillow ships; Dependabot will propose it.
+          # The ignore expires: past this date the gate fails until it is re-checked.
+          if [ "$(date -u +%F)" \> "2027-02-01" ]; then
+            echo "Re-check the CVE-2026-137940 ignore (Pillow fix released?)"; exit 1
+          fi
           pip-audit -r requirements.txt --progress-spinner off --ignore-vuln CVE-2026-137940
 
       - name: Audit frontend production packages
@@ -179,7 +186,9 @@ jobs:
           tests/test_erp_webhook_ssrf.py tests/test_client_ip.py
           tests/test_cookie_csrf.py tests/test_refresh_reuse.py
           tests/test_cache_reconnect.py tests/test_esign_step_up.py
+          tests/test_notification_links.py tests/test_stats.py
           tests/test_endpoint_limits.py tests/test_lease_download_auth.py
+          tests/test_image_decoders.py
           tests/test_ocr_cache.py tests/test_documents_no_storage.py
           -v --tb=short
 

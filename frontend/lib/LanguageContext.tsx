@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { translations, Language } from './i18n';
+import { frenchTypography } from './frenchTypography';
 
 interface LanguageContextType {
     language: Language;
@@ -53,6 +54,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
         }
 
         if (typeof value !== 'string') return fallback !== undefined ? fallback : key;
+
+        // Before {{params}} are filled in, so names and other user data are never touched.
+        if (language === 'fr') value = frenchTypography(value);
 
         // Simple interpolation: replaces {{name}} with params.name
         if (params) {
