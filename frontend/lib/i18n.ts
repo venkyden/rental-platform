@@ -33,10 +33,6 @@ export const translations = {
             verification: "Verification status",
         },
         verification: {
-            credential: {
-                ready: "Your profile is verified enough to generate a signed, shareable certificate.",
-                generate: "Generate my verified certificate",
-            },
             buttons: {
                 ownership: "Verify ownership",
             },
@@ -272,8 +268,7 @@ export const translations = {
                         },
                         landlord: {
                             body: "Applicants can have their identity and their income checked. You get a clear result, with no folder of strangers' papers to keep."
-                        },
-                        link: "How we check, and what we keep"
+                        }
                     },
                     sign: {
                         title: "Signed from your phone.",
@@ -373,23 +368,6 @@ export const translations = {
             endorsement: {
                 label: "Backed by",
                 note: "Founded by Audencia student-entrepreneurs under the Statut National Étudiant-Entrepreneur (SNEE), PÉPITE Pays de la Loire."
-            },
-            credential: {
-                badge: "The Trust Layer",
-                title: "One verification. Portable, signed proof.",
-                subtitle: "Verification that protects both sides — without your paperwork ending up in a stranger's inbox.",
-                steps: {
-                    verify: { title: "Both sides verified", desc: "Tenants prove they can pay. Landlords prove the home is theirs to rent. Before anyone commits." },
-                    issue: { title: "Proof that travels", desc: "You get signed, tamper-evident proof you can share anywhere — even outside Roomivo." },
-                    forget: { title: "Nothing left to leak", desc: "Once checked, your documents are deleted. You share results — never paperwork." }
-                },
-                portable: "Your credential works anywhere — share the link or code on any listing site.",
-                verifyBox: {
-                    title: "Verify a credential",
-                    desc: "Someone sent you a Roomivo credential? Don't trust the link — type its code here yourself.",
-                    placeholder: "Credential code",
-                    button: "Check"
-                }
             },
             getStarted: "Get Started",
             signIn: "Sign In",
@@ -3311,10 +3289,6 @@ export const translations = {
             verification: "Statut de vérification",
         },
         verification: {
-            credential: {
-                ready: "Votre profil est suffisamment vérifié pour générer une attestation signée et partageable.",
-                generate: "Générer mon attestation vérifiée",
-            },
             buttons: {
                 ownership: "Vérifier la propriété",
             },
@@ -3722,8 +3696,7 @@ export const translations = {
                         },
                         landlord: {
                             body: "Les candidats peuvent faire vérifier leur identité et leurs revenus. Vous recevez un résultat clair, sans dossier de papiers d'inconnus à conserver."
-                        },
-                        link: "Comment nous vérifions, et ce que nous gardons"
+                        }
                     },
                     sign: {
                         title: "Signé depuis votre téléphone.",
@@ -3823,23 +3796,6 @@ export const translations = {
             endorsement: {
                 label: "Soutenu par",
                 note: "Fondé par des étudiants-entrepreneurs d'Audencia sous le Statut National Étudiant-Entrepreneur (SNEE), PÉPITE Pays de la Loire."
-            },
-            credential: {
-                badge: "La Couche de Confiance",
-                title: "Une vérification. Une preuve signée et portable.",
-                subtitle: "Une vérification qui protège les deux parties — sans que vos documents finissent dans la boîte mail d'un inconnu.",
-                steps: {
-                    verify: { title: "Les deux parties vérifiées", desc: "Les locataires prouvent qu'ils peuvent payer. Les propriétaires prouvent que le logement est bien à louer. Avant tout engagement." },
-                    issue: { title: "Une preuve qui circule", desc: "Vous recevez une preuve signée et infalsifiable, partageable partout — même en dehors de Roomivo." },
-                    forget: { title: "Rien à divulguer", desc: "Une fois vérifiés, vos documents sont supprimés. Vous partagez des résultats — jamais des papiers." }
-                },
-                portable: "Votre justificatif fonctionne partout — partagez le lien ou le code sur n'importe quel site d'annonces.",
-                verifyBox: {
-                    title: "Vérifier un justificatif",
-                    desc: "On vous a envoyé un justificatif Roomivo ? Ne cliquez pas le lien — saisissez son code ici vous-même.",
-                    placeholder: "Code du justificatif",
-                    button: "Vérifier"
-                }
             },
             getStarted: "Commencer",
             signIn: "Se connecter",
