@@ -69,7 +69,7 @@ export default function CredentialExplainer({ role, compact = false }: Props) {
               {
                   icon: ShieldCheck,
                   text: fr
-                      ? "Vérifiez un candidat en quelques secondes : valide, expirée ou révoquée. Signée par Roomivo : la moindre retouche se voit."
+                      ? "Vérifiez un candidat en quelques secondes : valide, expirée ou révoquée. Signée par Roomivo : toute modification est détectée."
                       : 'Check an applicant in seconds: valid, expired or revoked — signed by Roomivo, tamper-evident.',
               },
               {

@@ -3380,7 +3380,7 @@ export const translations = {
                     upcoming: "À venir",
                 },
                 trust: {
-                    badge: "Gage de confiance",
+                    badge: "Confiance vérifiée",
                     title: "Profil vérifié",
                     desc: "Vérifiez votre identité et votre solvabilité une seule fois — obtenez une preuve signée et à durée limitée, vérifiable par tout bailleur, ici ou sur n'importe quel site d'annonces.",
                     cta: "Se faire vérifier"
@@ -3834,7 +3834,7 @@ export const translations = {
                 note: "Fondé par des étudiants-entrepreneurs d'Audencia sous le Statut National Étudiant-Entrepreneur (SNEE), PÉPITE Pays de la Loire."
             },
             credential: {
-                badge: "Gage de confiance",
+                badge: "Confiance vérifiée",
                 title: "Une seule vérification. Une preuve signée qui vous suit.",
                 subtitle: "Une vérification qui protège les deux parties — sans que vos documents finissent dans la boîte mail d'un inconnu.",
                 steps: {
@@ -3864,7 +3864,7 @@ export const translations = {
             howItWorks: {
                 pipeline: "Contact direct",
                 title: "Comment ça marche",
-                subtitle: "De parfaits inconnus au bail signé — chaque étape vérifiée",
+                subtitle: "Du premier contact au bail signé — chaque étape vérifiée",
                 steps: {
                     profile: { title: "Faites-vous vérifier", desc: "Quelques minutes avec vos documents — puis ils sont supprimés. Vous gardez la preuve, quel que soit votre côté du bail." },
                     matching: { title: "Cherchez et postulez", desc: "Les locataires parcourent des logements vérifiés et postulent avec leur preuve. Les propriétaires reçoivent des candidatures fiables — sans échange de documents par e-mail." },
@@ -4079,7 +4079,7 @@ export const translations = {
                         description: "Montrez aux propriétaires que ce loyer est dans vos moyens.",
                         benefit1: "Connexion bancaire sécurisée ou envoi de vos bulletins de paie",
                         benefit2: "Vos données sont chiffrées et privées",
-                        benefit3: "Mettez toutes les chances de votre côté",
+                        benefit3: "Plus de chances que votre candidature soit acceptée",
                         cta: "Vérifier mes revenus",
                     },
                     default: {
@@ -4213,7 +4213,7 @@ export const translations = {
                             asap: "Dès que possible (d'ici une semaine)",
                             soon: "Bientôt (d'ici 2 à 4 semaines)",
                             flexible: "Flexible (1 à 3 mois)",
-                            browsing: "Je jette juste un coup d'œil"
+                            browsing: "Je regarde, sans urgence"
                         }
                     },
                     has_pets: {
@@ -4239,7 +4239,7 @@ export const translations = {
                         }
                     },
                     challenge: {
-                        question: "Qu'est-ce qui vous complique le plus la vie aujourd'hui ?",
+                        question: "Quelle est votre principale difficulté ?",
                         options: {
                             finding_tenants: "Trouver des locataires fiables rapidement",
                             avoiding_fraud: "Éviter les mauvais payeurs / la fraude",
@@ -4256,7 +4256,7 @@ export const translations = {
                         options: {
                             urgent: "Urgent (sous 2 semaines)",
                             soon: "Bientôt (sous 1 mois)",
-                            planning: "Je m'y prends à l'avance (1 à 3 mois)",
+                            planning: "En avance (1 à 3 mois)",
                             exploring: "Je me renseigne, sans plus"
                         }
                     },
@@ -4363,7 +4363,7 @@ export const translations = {
                 verifiedStatus: "Statut vérifié",
                 viewAllProperties: "Voir tous les biens",
                 webhooksApi: "API Webhooks",
-                welcome: "Ravi de vous revoir",
+                welcome: "Bon retour sur Roomivo",
             },
             sections: {
                 analytics: "Statistiques du portefeuille",
@@ -4406,7 +4406,7 @@ export const translations = {
                 views: "Vues totales",
                 viewsDesc: "Depuis le début",
                 trustScore: "Score de confiance",
-                complete: "Terminez vos vérifications pour faire grimper votre score",
+                complete: "Terminez vos vérifications pour augmenter votre score",
                 verified: "Votre score de confiance est parfait !",
                 improve: "Améliorer le score"
             },
@@ -4429,7 +4429,7 @@ export const translations = {
             },
             alerts: {
                 title: "Vos priorités",
-                empty: "Rien d'urgent : vous pouvez prendre votre café tranquille ☕",
+                empty: "Rien d'urgent pour le moment ☕",
                 resolve: "Résoudre",
                 critical: "Critique",
                 warning: "Avertissement",
@@ -4563,7 +4563,7 @@ export const translations = {
                         employment: "Emploi",
                         ownership: "Propriété",
                         trustScore: "Score de confiance",
-                        boost: "Terminez les vérifications pour faire grimper votre score",
+                        boost: "Terminez les vérifications pour augmenter votre score",
                         max: "Score de confiance maximum atteint"
                     }
                 }
@@ -4753,7 +4753,7 @@ export const translations = {
         facilitation: {
             title: "Panneau de facilitation",
             subtitle: "Préservez les preuves et redirigez les parties vers la médiation officielle.",
-            neutralNotice: "Roomivo est un facilitateur neutre : nous ne tranchons pas les litiges.",
+            neutralNotice: "Roomivo est un facilitateur neutre : nous ne décidons pas qui a raison.",
             allClear: "Tout est en ordre",
             noDisputes: "Aucun litige en cours.",
             reviewDetails: "Examiner les détails",
@@ -5711,7 +5711,7 @@ export const translations = {
                 },
                 "loading": "Chargement du dossier…",
                 "title": "Mon dossier de location",
-                "subtitle": "Conforme à la réglementation. Un dossier complet met toutes les chances de votre côté.",
+                "subtitle": "Conforme à la réglementation. Un dossier complet aide votre candidature.",
                 "status": {
                         "received": "Reçu",
                         "missing": "Manquant"
@@ -6131,7 +6131,7 @@ export const translations = {
                 loading: "Chargement des annonces…",
                 error: "Impossible de charger les annonces.",
                 noResults: "Aucune annonce trouvée",
-                noResultsDesc: "Élargissez votre recherche pour dénicher la perle rare."
+                noResultsDesc: "Élargissez votre recherche pour voir plus d'annonces."
             },
             detail: {
                 matrix: {
@@ -6301,7 +6301,7 @@ export const translations = {
             evidence: "Preuve",
             responseReceived: "Réponse reçue",
             platformRoleTitle: "Rôle de la plateforme",
-            platformRoleDesc: "Roomivo agit comme un facilitateur neutre pour collecter et préserver des preuves horodatées. Nous ne tranchons pas les litiges. Pour vous faire aider gratuitement, adressez-vous à un conciliateur de justice ou à la commission départementale de conciliation (CDC) de votre département.",
+            platformRoleDesc: "Roomivo agit comme un facilitateur neutre pour collecter et préserver des preuves horodatées. Nous ne décidons pas qui a raison. Pour vous faire aider gratuitement, adressez-vous à un conciliateur de justice ou à la commission départementale de conciliation (CDC) de votre département.",
             status: {
                 open: "Ouvert",
                 awaiting_response: "En attente de réponse",
@@ -6328,7 +6328,7 @@ export const translations = {
                 proceedMediation: "Passer à la médiation",
                 mediationPlatform: "Service externe de médiation ou de conciliation",
                 legalDisclaimerTitle: "Mentions légales",
-                legalDisclaimerDesc: "Roomivo facilite la collecte de preuves et la comparaison des états des lieux. La plateforme ne tranche pas les litiges. Selon la loi du 6 juillet 1989 (art. 22), le propriétaire dispose d'un mois après la remise des clés pour restituer le dépôt de garantie, ou de deux mois si l'état des lieux de sortie diffère de celui d'entrée. Les retenues pour usure normale sont interdites.",
+                legalDisclaimerDesc: "Roomivo facilite la collecte de preuves et la comparaison des états des lieux. La plateforme ne décide pas qui a raison. Selon la loi du 6 juillet 1989 (art. 22), le propriétaire dispose d'un mois après la remise des clés pour restituer le dépôt de garantie, ou de deux mois si l'état des lieux de sortie diffère de celui d'entrée. Les retenues pour usure normale sont interdites.",
                 steps: {
                     open: { label: "Signalement déposé", desc: "Horodaté et préservé" },
                     awaiting_response: { label: "Autre partie prévenue", desc: "En attente de contre-preuves" },
@@ -6373,7 +6373,7 @@ export const translations = {
                     title: "Titre du problème",
                     desc: "Description détaillée"
                 },
-                dutyTitle: "Signaler vite, c'est se protéger",
+                dutyTitle: "Signalez vite pour vous protéger",
                 dutyDesc: "En tant que locataire, vous répondez des dégradations survenues pendant la location (loi du 6 juillet 1989, art. 7). Signaler vite un problème, photos datées à l'appui, protège votre dépôt de garantie et évite que les dégâts ne s'aggravent."
             },
             messages: {
