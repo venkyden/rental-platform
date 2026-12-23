@@ -22,8 +22,8 @@ they disagree with the roadmap, ask the founder (roadmap open decision 6).
   native.
 - **Landing page (rebuilt 2026-10-06, PR #86):** `frontend/components/landing/home/`. One
   page with an audience switch, a sentence search (`frontend/lib/smartSearch.ts`) and a
-  four-stop thread with phone wireframes. The credential-layer explainer and the
-  verify-by-code box (`CredentialLayerSection`) are at `/trust`. Dossier:
+  four-stop thread with phone wireframes. The `/trust` page (credential-layer explainer and
+  verify-by-code box) is parked with the credential layer. Dossier:
   `docs/features/landing/DOSSIER.md`.
 - **Credential layer parked (2026-12-23):** issue / public verify (`/c`) / evidence PDF / revoke,
   the trust dossier (`/dossier`, `/d/share`) and the `/trust` page are out of the live app. The
