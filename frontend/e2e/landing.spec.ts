@@ -452,7 +452,7 @@ test.describe('Landing page: stress', () => {
         await page.goto('/');
         // No script runs, so the stored language is not read: the server renders French.
         await expect(page.locator('h1')).toContainText('Trouvez votre vrai chez-vous.');
-        const headings = ['h1', ...['Voyez-le bouger.', 'Vérifié une fois. Puis supprimé.', 'Signé depuis votre téléphone.', "Un seul petit tarif. C'est tout."].map((h) => `h3:has-text("${h}")`)];
+        const headings = ['h1', ...['Comme si vous y étiez.', 'Vérifié une fois. Puis supprimé.', 'Signé depuis votre téléphone.', "Un seul petit tarif. C'est tout."].map((h) => `h3:has-text("${h}")`)];
         for (const selector of headings) {
             const heading = page.locator(selector).first();
             await expect(heading).toBeVisible();

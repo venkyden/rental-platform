@@ -12,9 +12,9 @@ type CaptureSide = 'front' | 'back' | 'selfie';
 
 const DOCUMENT_TYPES = [
     { value: 'passport', labelEn: 'Passport', labelFr: 'Passeport', descEn: 'Bio page with photo', descFr: 'Page biométrique avec photo', icon: '🌍', hasBack: false },
-    { value: 'id_card', labelEn: 'National ID Card', labelFr: "Carte Nationale d'Identité", descEn: 'Front & back', descFr: 'Recto & verso', icon: '🆔', hasBack: true },
-    { value: 'drivers_license', labelEn: "Driver's License", labelFr: 'Permis de conduire', descEn: 'Front & back', descFr: 'Recto & verso', icon: '🚗', hasBack: true },
-    { value: 'residence_permit', labelEn: 'Residence Permit', labelFr: 'Titre de séjour', descEn: 'Front & back', descFr: 'Recto & verso', icon: '🏠', hasBack: true },
+    { value: 'id_card', labelEn: 'National ID Card', labelFr: "Carte nationale d'identité", descEn: 'Front & back', descFr: 'Recto et verso', icon: '🆔', hasBack: true },
+    { value: 'drivers_license', labelEn: "Driver's License", labelFr: 'Permis de conduire', descEn: 'Front & back', descFr: 'Recto et verso', icon: '🚗', hasBack: true },
+    { value: 'residence_permit', labelEn: 'Residence Permit', labelFr: 'Titre de séjour', descEn: 'Front & back', descFr: 'Recto et verso', icon: '🏠', hasBack: true },
 ];
 
 // Human-readable reasons for each failed backend check (VERIFICATION_FAILED.failed_checks)
@@ -212,18 +212,18 @@ export default function VerifyCapturePage() {
             return {
                 title: fr ? 'Face Avant' : 'Front of ID',
                 desc: fr ? 'Prenez en photo le recto de votre document' : 'Take a clear photo of the front of your document',
-                tips: fr ? ['Évitez les reflets', 'Le texte doit être lisible', 'Placez sur une surface plane', 'Les 4 coins doivent être visibles'] : ['Avoid glare', 'Text must be clearly readable', 'Place on a flat surface', 'Ensure all 4 corners are visible']
+                tips: fr ? ['Évitez les reflets', 'Le texte doit être lisible', 'Posez-le à plat', 'Les quatre coins doivent être visibles'] : ['Avoid glare', 'Text must be clearly readable', 'Place on a flat surface', 'Ensure all 4 corners are visible']
             };
         } else if (currentSide === 'back') {
             return {
-                title: fr ? 'Face Arrière' : 'Back of ID',
+                title: fr ? 'Verso' : 'Back of ID',
                 desc: fr ? 'Prenez en photo le verso de votre document' : 'Take a clear photo of the back of your document',
-                tips: fr ? ['Évitez les reflets', 'Le texte doit être lisible', 'Placez sur une surface plane', 'Les 4 coins doivent être visibles'] : ['Avoid glare', 'Text must be clearly readable', 'Place on a flat surface', 'Ensure all 4 corners are visible']
+                tips: fr ? ['Évitez les reflets', 'Le texte doit être lisible', 'Posez-le à plat', 'Les quatre coins doivent être visibles'] : ['Avoid glare', 'Text must be clearly readable', 'Place on a flat surface', 'Ensure all 4 corners are visible']
             };
         } else {
             return {
                 title: fr ? 'Prenez un Selfie' : 'Take a Selfie',
-                desc: fr ? 'Regardez l\'objectif avec un éclairage clair' : 'Look at the camera with clear lighting',
+                desc: fr ? 'Regardez l\'objectif, dans un endroit bien éclairé' : 'Look at the camera with clear lighting',
                 tips: fr ? ['Retirez vos lunettes', 'Restez dans la lumière', 'Regardez droit devant'] : ['Remove glasses', 'Stay well lit', 'Look straight ahead']
             };
         }
@@ -243,7 +243,7 @@ export default function VerifyCapturePage() {
                         <Shield className="w-5 h-5 text-white" />
                     </div>
                     <span className="text-xs font-black uppercase tracking-[0.3em] text-zinc-900">
-                        {fr ? 'Capture Sécurisée' : 'Secure Capture'}
+                        {fr ? 'Capture sécurisée' : 'Secure Capture'}
                     </span>
                 </div>
                 <button
@@ -294,7 +294,7 @@ export default function VerifyCapturePage() {
                                 <CheckCircle2 className="w-12 h-12" />
                             </div>
                             <h1 className="text-4xl font-black uppercase tracking-tighter mb-4 text-zinc-900 leading-none">
-                                {fr ? 'Identité Vérifiée !' : 'Identity Verified!'}
+                                {fr ? 'Identité vérifiée !' : 'Identity Verified!'}
                             </h1>
                             <p className="text-zinc-500 font-bold text-lg leading-relaxed mb-12">
                                 {fr
@@ -453,7 +453,7 @@ export default function VerifyCapturePage() {
                                 </div>
                             </div>
                             <h3 className="text-3xl font-black uppercase tracking-tighter mb-2 text-zinc-900">
-                                {fr ? 'Vérification...' : 'Verifying...'}
+                                {fr ? 'Vérification…' : 'Verifying...'}
                             </h3>
                             <p className="text-zinc-500 font-medium">
                                 {fr ? 'Analyse en cours...' : 'Analysing your identity...'}
