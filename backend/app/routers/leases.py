@@ -192,6 +192,11 @@ async def create_lease(
             detail="Identity verification required to create leases",
         )
 
+    # Same rule as /leases/generate: a lease comes from an approved application,
+    # never a withdrawn, rejected or still-pending one.
+    if application.status != "approved":
+        raise HTTPException(status_code=400, detail="Can only create a lease for an approved application")
+
     _refuse_furnished_lease_with_missing_items(request.lease_type, property_obj)
 
     # Create lease record

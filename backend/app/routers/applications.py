@@ -187,6 +187,10 @@ class ApplicationUpdate(PydanticBaseModel):
     status: ApplicationStatus
 
 
+_LANDLORD_SETTABLE = {ApplicationStatus.REVIEWING, ApplicationStatus.APPROVED, ApplicationStatus.REJECTED}
+_CLOSED_TO_LANDLORD = {"withdrawn", "lease_created"}
+
+
 @router.patch("/{application_id}", response_model=ApplicationResponse)
 async def update_application_status(
     application_id: UUID,
@@ -215,7 +219,22 @@ async def update_application_status(
             status_code=403, detail="Not authorized to manage this application"
         )
 
-    # 3. Update
+    # 3. Landlords decide; they don't act for the tenant. Withdrawing is the
+    # tenant's own act (DELETE), and an application the tenant withdrew, or
+    # that a lease was created from, is closed to landlord changes.
+    if update_data.status not in _LANDLORD_SETTABLE:
+        raise HTTPException(
+            status_code=422,
+            detail="A landlord can set an application to reviewing, approved or rejected only.",
+        )
+    current = getattr(application.status, "value", application.status)
+    if current in _CLOSED_TO_LANDLORD:
+        raise HTTPException(
+            status_code=409,
+            detail=f"This application is {current}: its status can no longer be changed.",
+        )
+
+    # 4. Update
     application.status = update_data.status
     application.updated_at = naive_utcnow()
 
