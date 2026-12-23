@@ -20,6 +20,7 @@ Legal basis (sourced, factual — not legal advice):
 - Model wording only — Décret n°2015-587 ; aucune clause libre (loi du 31 déc. 1971).
 """
 
+import math
 from dataclasses import dataclass, field
 
 # Lease type → deposit cap (months of rent HORS CHARGES) and whether it must be furnished.
@@ -104,6 +105,10 @@ def validate_deposit(lease_type: str, deposit: float, monthly_rent_hc: float) ->
     if cfg is None:
         return [f"Type de bail inconnu : « {lease_type} »."]
     deposit = deposit or 0.0
+    # Fail closed: NaN compares false against the cap, and a negative amount
+    # would slip under it.
+    if not (math.isfinite(deposit) and math.isfinite(monthly_rent_hc)) or deposit < 0 or monthly_rent_hc <= 0:
+        return ["Montants invalides : le loyer doit être positif et le dépôt de garantie positif ou nul."]
     if cfg["deposit_max_months"] == 0:
         if deposit > 0:
             return ["Le bail mobilité interdit tout dépôt de garantie — il doit être de 0 € "

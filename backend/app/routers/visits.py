@@ -5,7 +5,7 @@ from typing import List, Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -60,11 +60,11 @@ from app.core.emails import LowercaseEmailText
 
 class DirectLeaseGenerateRequest(BaseModel):
     tenant_email: LowercaseEmailText
-    rent_amount: float
+    rent_amount: float = Field(gt=0, allow_inf_nan=False)
     start_date: str
     lease_type: str = "meuble"
-    deposit_amount: Optional[float] = None
-    charges_amount: Optional[float] = None
+    deposit_amount: Optional[float] = Field(default=None, ge=0, allow_inf_nan=False)
+    charges_amount: Optional[float] = Field(default=None, ge=0, allow_inf_nan=False)
     duration_months: Optional[int] = None
 
 
@@ -100,6 +100,23 @@ async def generate_lease_directly(
             status_code=404, detail=f"No user found with email {request.tenant_email}"
         )
 
+    # Deposit: loi 89 art. 22 / loi ELAN art. 25-12, same rule as /leases/create.
+    # The old `deposit_amount or rent * 2` turned a bail mobilité's 0 into two
+    # months, and never checked a typed amount against the cap.
+    from app.services.lease_rules import LEASE_TYPES, max_deposit, validate_deposit
+    if request.deposit_amount is not None:
+        deposit = float(request.deposit_amount)
+        cap_errors = validate_deposit(request.lease_type, deposit, request.rent_amount)
+        if cap_errors:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=" ".join(cap_errors))
+    elif request.lease_type in LEASE_TYPES:
+        deposit = max_deposit(request.lease_type, request.rent_amount)
+    else:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Un dépôt de garantie explicite est requis pour le type de bail « {request.lease_type} ».",
+        )
+
     # Create dummy lease entry just to satisfy the download endpoint
     lease = Lease(
         property_id=property_id,
@@ -107,7 +124,7 @@ async def generate_lease_directly(
         tenant_id=tenant.id,
         start_date=datetime.strptime(request.start_date, "%Y-%m-%d").date(),
         rent_amount=request.rent_amount,
-        deposit_amount=request.deposit_amount or (request.rent_amount * 2),
+        deposit_amount=deposit,
         charges_amount=request.charges_amount or 0,
         lease_type=request.lease_type,
         status="generated",
