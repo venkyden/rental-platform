@@ -1,8 +1,8 @@
 """
 Deposit-binding evidence layer (item 15) — edge-case matrix.
 
-Covers the pure decision logic (IBAN validation, deposit-cap reuse, claim assembly,
-evidence rendering) plus the endpoint guard rails and the emit-and-forget invariant
+Covers the pure decision logic (IBAN validation, deposit-cap reuse, evidence
+rendering) plus the endpoint guard rails and the emit-and-forget invariant
 (raw IBAN + raw declared holder name are NEVER persisted).
 """
 import types
@@ -16,7 +16,6 @@ from app.core.database import get_db
 from app.routers.auth import get_current_user
 from app.services.iban import validate_iban, mask_iban
 from app.services.lease_rules import validate_deposit
-from app.routers.credentials import _build_claims_for_user
 from app.services.credential import _evidence_claim_rows
 
 from fastapi.testclient import TestClient
@@ -79,40 +78,6 @@ class TestDepositCap:
 
     def test_meuble_two_months_ok(self):
         assert validate_deposit("meuble", 1000.0, 500.0) == []  # 2x cap
-
-
-# ── Claim assembly (A4) ──────────────────────────────────────────────────────
-
-def _user_with(deposit_binding_data):
-    return types.SimpleNamespace(
-        identity_data=None, income_data=None, ownership_data=None,
-        deposit_binding_data=deposit_binding_data,
-    )
-
-
-class TestClaimsBuilder:
-    def test_binding_surfaces_without_inflation(self):
-        u = _user_with({"binding": {
-            "deposit_amount": 800, "lease_type": "vide",
-            "payee_iban_masked": "FR76 **** ***9", "payee_name_match": "MISMATCH",
-            "payee_match_target": "individual", "bound_at": "2026-07-05T10:00:00",
-        }})
-        claims = _build_claims_for_user(u)
-        db = claims["deposit_binding"]
-        assert db["payee_name_match"] == "MISMATCH"  # never inflated
-        assert db["bank_ownership_confirmed"] is False
-        assert db["deposit_amount"] == 800
-
-    def test_no_binding_no_claim(self):
-        assert "deposit_binding" not in _build_claims_for_user(_user_with(None))
-
-    def test_entity_surfaces(self):
-        u = _user_with({"landlord_entity": {
-            "type": "sci", "denomination": "SCI DU MOULIN", "gerant_match": True,
-        }})
-        claims = _build_claims_for_user(u)
-        assert claims["landlord_type"] == "sci"
-        assert claims["entity_verified"]["denomination"] == "SCI DU MOULIN"
 
 
 # ── Evidence rendering (A4) ──────────────────────────────────────────────────

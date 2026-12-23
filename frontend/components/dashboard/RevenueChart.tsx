@@ -5,14 +5,13 @@ import { motion } from 'framer-motion';
 
 interface ChartPoint {
     date: string;
-    views: number;
     applications: number;
     revenue: number;
 }
 
 interface RevenueChartProps {
     points: ChartPoint[];
-    metric: 'views' | 'revenue' | 'applications';
+    metric: 'revenue' | 'applications';
 }
 
 export default function RevenueChart({ points, metric }: RevenueChartProps) {

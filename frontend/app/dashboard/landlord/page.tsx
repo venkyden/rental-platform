@@ -33,7 +33,7 @@ interface VisitsStats {
 }
 
 interface RevenueChartResponse {
-    points: { date: string; views: number; applications: number; revenue: number }[];
+    points: { date: string; applications: number; revenue: number }[];
 }
 
 export default function LandlordDashboard() {
@@ -219,7 +219,7 @@ export default function LandlordDashboard() {
 
                             <div className="h-64 flex items-end">
                                 {chartData?.points ? (
-                                    <RevenueChart points={chartData.points} metric="views" />
+                                    <RevenueChart points={chartData.points} metric="applications" />
                                 ) : (
                                     <div className="w-full h-full bg-zinc-50 animate-pulse rounded-2xl" />
                                 )}
