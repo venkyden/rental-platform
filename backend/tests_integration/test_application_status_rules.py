@@ -93,10 +93,9 @@ async def test_lease_from_an_approved_application(client):
 
 @pytest.mark.asyncio
 async def test_withdraw_and_lease_creation_never_both_win(client):
-    """Fired together, a tenant's withdraw and a landlord's lease creation end
-    in a consistent state and don't deadlock (both take the row lock). This
-    can't single out the race itself: a tenant may still withdraw after a
-    lease exists, so 'lease + withdrawn' is also a legitimate sequence."""
+    """Fired together, a tenant's withdraw and a landlord's lease creation are
+    serialised by the row lock: exactly one wins, never a lease on a
+    withdrawn application, and no deadlock."""
     import asyncio
     from sqlalchemy import func, select
     from app.models.visits_and_leases import Lease
@@ -114,11 +113,19 @@ async def test_withdraw_and_lease_creation_never_both_win(client):
             leases = await s.scalar(select(func.count()).select_from(Lease).where(
                 Lease.tenant_id == tenant.id, Lease.landlord_id == landlord.id))
         if r_lease.status_code == 200:
-            # The lease won: the application ends as lease_created, or the
-            # tenant withdrew afterwards (allowed: withdrawing stays theirs).
-            assert leases == 1
-            assert status in ("lease_created", "withdrawn")
+            # The lease won: the withdraw that followed is refused.
+            assert r_withdraw.status_code == 409
+            assert leases == 1 and status == "lease_created"
         else:
             # The withdraw won first: no lease was made.
             assert r_lease.status_code == 400
             assert leases == 0 and status == "withdrawn"
+
+
+@pytest.mark.asyncio
+async def test_tenant_cannot_withdraw_after_a_lease_was_created(client):
+    sm = client._sessionmaker
+    _, tenant, app_ = await _setup(sm, "lease_created")
+    r = await client.delete(f"/applications/{app_.id}", headers=auth(tenant))
+    assert r.status_code == 409
+    assert await _status(sm, app_.id) == "lease_created"

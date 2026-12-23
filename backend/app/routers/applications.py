@@ -282,6 +282,14 @@ async def withdraw_application(
             status_code=403, detail="Only the applying tenant can withdraw this application"
         )
 
+    # Once a lease was created from it, the application is done: withdrawing
+    # would leave it 'withdrawn' next to a live lease.
+    if getattr(application.status, "value", application.status) == "lease_created":
+        raise HTTPException(
+            status_code=409,
+            detail="A lease was already created from this application; it can no longer be withdrawn.",
+        )
+
     application.status = ApplicationStatus.WITHDRAWN
     application.updated_at = naive_utcnow()
 
