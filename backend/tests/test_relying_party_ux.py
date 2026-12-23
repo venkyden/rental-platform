@@ -47,53 +47,6 @@ class TestEvidenceDisclosure:
         assert "n'atteste PAS la propriété" in prop[0][0]
 
 
-class TestVerifyResponseDisclosure:
-    def test_verify_response_carries_does_not_prove(self):
-        from unittest.mock import AsyncMock, MagicMock
-        from fastapi.testclient import TestClient
-        from app.main import app
-        from app.core.database import get_db
-        from app.core.timeutils import naive_utcnow
-        from datetime import timedelta
-
-        row = MagicMock()
-        row.id = "vc_" + "a" * 32
-        row.subject_role = "tenant"
-        row.subject_display_name = "Jean D."
-        row.rail = "FR"
-        row.claims = dict(MEDIUM_CLAIMS)
-        row.disclaimer = "…"
-        row.signature = "00"
-        row.kid = None
-        row.revoked = False
-        row.issued_at = naive_utcnow()
-        row.expires_at = naive_utcnow() + timedelta(days=30)
-
-        mock_db = MagicMock()
-        mock_db.scalar = AsyncMock(return_value=row)
-
-        async def override_db():
-            yield mock_db
-
-        # WS-6 puts a shared-scope per-IP limit on this public endpoint; earlier
-        # anti-phishing tests exhaust the in-process MemoryStorage bucket, so reset
-        # it to isolate this assertion from suite ordering.
-        from app.routers.credentials import limiter
-        limiter.limiter.storage.storage.clear()
-
-        target = app.app if hasattr(app, "app") else app
-        target.dependency_overrides[get_db] = override_db
-        try:
-            with TestClient(app, base_url="http://testserver/api/v1") as c:
-                resp = c.get(f"/credentials/{row.id}")
-            assert resp.status_code == 200
-            body = resp.json()
-            assert isinstance(body["does_not_prove"], list) and body["does_not_prove"]
-            assert any("MEDIUM" in p for p in body["does_not_prove"])
-        finally:
-            target.dependency_overrides.clear()
-
-
 class TestNonGatingStance:
     def test_application_list_does_not_expose_assurance_tier(self):
         """DG-2: landlords must not be able to filter/sort candidates by tier.

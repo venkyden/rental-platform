@@ -298,9 +298,6 @@ if settings.ENABLE_AGENCY_TOOLING:  # FREEZE 2026-07-04: agency tooling
 from app.routers import documents
 api_v1_router.include_router(documents.router)
 
-from app.api.v1.endpoints import dossiers
-api_v1_router.include_router(dossiers.router, prefix="/dossiers", tags=["dossiers"])
-
 from app.routers import applications
 api_v1_router.include_router(applications.router)
 
