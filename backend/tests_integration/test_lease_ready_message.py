@@ -1,8 +1,8 @@
 """
 Generating a lease posts a "lease ready" message to the tenant's conversation,
 carrying only lease_id (the chat button builds the download path from it).
-Only a verified landlord can generate one, and only a tenant already linked to
-the home (application or conversation) gets the message.
+Only a verified landlord can generate one, and only a tenant who reached out
+about the home (live application, or a message they sent) gets the message.
 """
 from unittest.mock import patch
 
@@ -121,3 +121,66 @@ async def test_lease_still_created_when_message_fails(client):
 
     async with sm() as s:
         assert await s.get(Lease, lease_id) is not None
+
+
+@pytest.mark.asyncio
+async def test_landlord_opened_thread_alone_is_not_a_link(client):
+    """A landlord can open a thread with any address: that must not let a
+    lease drop a download button into a stranger's inbox."""
+    sm = client._sessionmaker
+    landlord = await _verified_landlord(sm)
+    stranger = await make_user(sm, "tenant")
+    prop = await make_property(sm, landlord)
+    r = await client.post(
+        "/conversations",
+        headers=auth(landlord),
+        json={"property_id": str(prop.id), "tenant_email": stranger.email,
+              "initial_message": "Hello, your lease is coming."},
+    )
+    assert r.status_code == 200, r.text
+
+    r = await _generate(client, landlord, stranger, prop)
+    assert r.status_code == 200, r.text
+    _, ready = await _ready_messages(sm, prop, landlord, stranger)
+    assert ready == []
+
+
+@pytest.mark.asyncio
+async def test_tenant_who_wrote_in_the_thread_gets_the_message(client):
+    sm = client._sessionmaker
+    landlord = await _verified_landlord(sm)
+    tenant = await make_user(sm, "tenant")
+    prop = await make_property(sm, landlord)
+    r = await client.post(
+        "/conversations",
+        headers=auth(landlord),
+        json={"property_id": str(prop.id), "tenant_email": tenant.email,
+              "initial_message": "Hello, the flat is available."},
+    )
+    conv_id = r.json()["id"]
+    r = await client.post(f"/conversations/{conv_id}/messages", headers=auth(tenant),
+                          json={"content": "Yes, I would like to rent it."})
+    assert r.status_code == 200, r.text
+
+    r = await _generate(client, landlord, tenant, prop)
+    assert r.status_code == 200, r.text
+    _, ready = await _ready_messages(sm, prop, landlord, tenant)
+    assert len(ready) == 1
+
+
+@pytest.mark.asyncio
+async def test_withdrawn_application_is_not_a_link(client):
+    sm = client._sessionmaker
+    landlord = await _verified_landlord(sm)
+    tenant = await make_user(sm, "tenant")
+    prop = await make_property(sm, landlord)
+    app_row = await make_application(sm, tenant, prop)
+    from app.models.application import Application
+    async with sm() as s:
+        await s.execute(update(Application).where(Application.id == app_row.id).values(status="withdrawn"))
+        await s.commit()
+
+    r = await _generate(client, landlord, tenant, prop)
+    assert r.status_code == 200, r.text
+    _, ready = await _ready_messages(sm, prop, landlord, tenant)
+    assert ready == []
