@@ -26,13 +26,13 @@ export default function CredentialExplainer({ role, compact = false }: Props) {
                 <div className="flex items-center gap-3">
                     <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0" />
                     <p className="text-xs font-black uppercase tracking-widest">
-                        {fr ? 'Pas de garant ? Vous avez mieux.' : 'No guarantor? You have something better.'}
+                        {fr ? 'Pas de garant ? Montrez que vous êtes fiable.' : 'No guarantor? Show them they can trust you.'}
                     </p>
                 </div>
                 <p className="text-sm text-zinc-300 font-medium leading-relaxed">
                     {fr
-                        ? "Votre profil vérifié remplace le dossier papier : une attestation signée par Roomivo prouve votre identité et vos revenus, sans transmettre un seul document. C'est le signal le plus fort que vous puissiez offrir à un bailleur."
-                        : 'Your verified profile stands in for the paper dossier: a certificate signed by Roomivo proves your identity and income without handing over a single document. It is the strongest signal you can offer a landlord.'}
+                        ? "Votre profil vérifié remplace le dossier papier : une attestation signée par Roomivo prouve votre identité et vos revenus, sans transmettre un seul document."
+                        : 'Your verified profile stands in for the paper dossier: a certificate signed by Roomivo proves your identity and income without handing over a single document.'}
                 </p>
                 <Link
                     href="/verification"
@@ -55,34 +55,34 @@ export default function CredentialExplainer({ role, compact = false }: Props) {
               {
                   icon: Share2,
                   text: fr
-                      ? 'Elle fonctionne partout — Roomivo, Leboncoin, PAP. Le bailleur la vérifie en quelques secondes, sans créer de compte.'
-                      : 'It works everywhere — Roomivo, Leboncoin, PAP. The landlord checks it in seconds, no account needed.',
+                      ? 'Partagez-la où vous voulez, sur n\'importe quel site d\'annonces. Le bailleur la vérifie en quelques secondes, sans créer de compte.'
+                      : 'Share it anywhere, on any listings site. The landlord checks it in seconds, no account needed.',
               },
               {
                   icon: ShieldCheck,
                   text: fr
-                      ? "Sans garant ? Un profil vérifié est l'alternative la plus crédible que vous puissiez présenter."
-                      : "No guarantor? A verified profile is the most credible alternative you can present.",
+                      ? "Sans garant ? Pensez à Visale, la garantie gratuite d'Action Logement : vérifiez sur visale.fr si vous y avez droit."
+                      : "No guarantor? Look at Visale, the free guarantee from Action Logement: check on visale.fr whether you qualify.",
               },
           ]
         : [
               {
                   icon: ShieldCheck,
                   text: fr
-                      ? "Vérifiez un candidat en quelques secondes : valide, expirée ou révoquée — signée par Roomivo, infalsifiable."
+                      ? "Vérifiez un candidat en quelques secondes : valide, expirée ou révoquée. Signée par Roomivo : toute modification est détectée."
                       : 'Check an applicant in seconds: valid, expired or revoked — signed by Roomivo, tamper-evident.',
               },
               {
                   icon: EyeOff,
                   text: fr
-                      ? "Vous ne stockez plus les documents de personne : moins de paperasse, aucune exposition RGPD liée aux dossiers papier."
-                      : "You never store anyone's documents: less paperwork, no GDPR exposure from paper dossiers.",
+                      ? "Vous ne stockez plus les documents de personne : moins de paperasse, et pas de dossiers d'inconnus à conserver."
+                      : "You never store anyone's documents: less paperwork, and no strangers' files to keep.",
               },
               {
                   icon: Share2,
                   text: fr
-                      ? 'Votre propre attestation prouve aux candidats que le dépôt de garantie va bien au vrai propriétaire — la protection anti-arnaque qui rassure.'
-                      : 'Your own certificate proves to applicants that the deposit goes to the real landlord — the anti-scam reassurance they look for.',
+                      ? 'Votre propre attestation montre aux candidats à qui verser le dépôt de garantie : au vrai propriétaire, vérifié.'
+                      : 'Your own certificate shows applicants who to pay the deposit to: the real, verified landlord.',
               },
           ];
 
@@ -100,10 +100,10 @@ export default function CredentialExplainer({ role, compact = false }: Props) {
                 <p className="text-sm text-zinc-500 font-medium leading-relaxed">
                     {tenant
                         ? (fr
-                            ? "Une fois votre identité — et si vous le souhaitez vos revenus — vérifiés, Roomivo émet une attestation signée : un lien, un QR code et un code court. Elle énonce des faits vérifiés (« identité vérifiée », « revenus vérifiés ») sans jamais montrer vos documents."
+                            ? "Une fois votre identité vérifiée (et vos revenus, si vous le souhaitez), Roomivo émet une attestation signée : un lien, un code QR et un code court. Elle énonce des faits vérifiés (« identité vérifiée », « revenus vérifiés ») sans jamais montrer vos documents."
                             : 'Once your identity — and, if you wish, your income — are verified, Roomivo issues a signed certificate: a link, a QR code and a short code. It states verified facts ("identity verified", "income verified") without ever showing your documents.')
                         : (fr
-                            ? "Les candidats vous envoient un lien ou un code court au lieu d'un dossier papier. Ouvrez-le pour voir ce que Roomivo a vérifié — identité, revenus — sans manipuler les documents de qui que ce soit."
+                            ? "Les candidats vous envoient un lien ou un code court au lieu d'un dossier papier. Ouvrez-le pour voir ce que Roomivo a vérifié (identité, revenus), sans avoir à toucher aux documents de personne."
                             : 'Applicants send you a link or a short code instead of a paper dossier. Open it to see what Roomivo verified — identity, income — without handling anyone\'s documents.')}
                 </p>
             </div>
@@ -123,7 +123,7 @@ export default function CredentialExplainer({ role, compact = false }: Props) {
                 <Clock className="w-4 h-4 text-zinc-400 shrink-0 mt-0.5" />
                 <p className="text-xs text-zinc-400 font-medium leading-relaxed">
                     {fr
-                        ? "L'attestation expire après 30 jours et peut être révoquée à tout moment. Elle ne contient que des faits vérifiés — jamais de documents ni de chiffres bruts."
+                        ? "L'attestation expire après 30 jours et peut être révoquée à tout moment. Elle ne contient que des faits vérifiés : jamais de documents, ni de montants exacts."
                         : 'The certificate expires after 30 days and can be revoked at any time. It contains only verified facts — never raw documents or figures.'}
                 </p>
             </div>

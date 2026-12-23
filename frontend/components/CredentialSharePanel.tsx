@@ -71,7 +71,7 @@ export default function CredentialSharePanel({ credentialId, subjectRole, expire
 
                 {/* Anti-phishing reminder */}
                 <p className="text-xs text-zinc-400 leading-relaxed">
-                    {fr ? 'Conseil anti-phishing : indiquez à votre interlocuteur de saisir le code ' : 'Anti-phishing tip: ask the other person to type the code '}
+                    {fr ? 'Conseil anti-arnaque : indiquez à votre interlocuteur de saisir le code ' : 'Anti-phishing tip: ask the other person to type the code '}
                     <span className="font-mono font-semibold text-zinc-600">{credentialId.slice(0, 12)}…</span>
                     {fr ? ' directement sur ' : ' directly on '}
                     <strong>roomivo.app</strong>
