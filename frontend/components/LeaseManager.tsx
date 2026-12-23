@@ -38,14 +38,6 @@ const getLeaseTypes = (t: any): Record<string, LeaseTypeInfo> => ({
         landlordNotice: t('lease.vide.landlordNotice', undefined, '6 months'),
         depositInfo: t('lease.vide.depositInfo', undefined, '1 month max')
     },
-    mobilite: {
-        name: t('lease.mobilite.name', undefined, 'Mobility Lease'),
-        description: t('lease.mobilite.desc', undefined, 'Short term (students, interns, relocation)'),
-        duration: t('lease.mobilite.duration', undefined, '1-10 months (non-renewable)'),
-        tenantNotice: t('lease.mobilite.tenantNotice', undefined, '1 month'),
-        landlordNotice: t('lease.mobilite.landlordNotice', undefined, 'Not applicable'),
-        depositInfo: t('lease.mobilite.depositInfo', undefined, 'Forbidden')
-    },
     etudiant: {
         name: t('lease.etudiant.name', undefined, 'Student Lease'),
         description: t('lease.etudiant.desc', undefined, 'Specific for students'),
@@ -77,11 +69,7 @@ export default function LeaseManager({ propertyId, monthlyRent, deposit, charges
         if (!result?.downloadUrl) return;
         setDownloadingPdf(true);
         try {
-            const url = result.downloadUrl.startsWith('http')
-                ? result.downloadUrl
-                : `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}${result.downloadUrl}`;
-            
-            const response = await apiClient.client.get(url, { responseType: 'blob' });
+            const response = await apiClient.client.get(result.downloadUrl, { responseType: 'blob' });
             const blobUrl = window.URL.createObjectURL(new Blob([response.data], { type: 'application/pdf' }));
             const link = document.createElement('a');
             link.href = blobUrl;

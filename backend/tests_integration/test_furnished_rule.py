@@ -157,7 +157,20 @@ async def test_no_furnished_lease_for_a_home_with_an_item_marked_missing(client,
         assert r.status_code == 422, (lease_type, r.text)
         assert "Literie" in r.json()["detail"]
     r = await client.post(route, headers=auth(landlord), json={**payload, "lease_type": "vide"})
-    assert r.status_code == 200, r.text
+    if route == "/leases/generate":
+        # Not the furnished rule: the preview has no bail vide template and says so.
+        assert r.status_code == 422 and "Aucun modèle" in r.json()["detail"], r.text
+    else:
+        assert r.status_code == 200, r.text
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("lease_type,expected", [("vide", 422), ("etudiant", 422), ("mobilite", 422), ("meuble", 200)])
+async def test_preview_never_swaps_in_another_lease_type(client, lease_type, expected):
+    landlord, _prop, app_ = await _lease_setup(client._sessionmaker)
+    r = await client.post("/leases/generate", headers=auth(landlord), json={
+        "application_id": str(app_.id), "start_date": "2026-11-01", "lease_type": lease_type})
+    assert r.status_code == expected, r.text
 
 
 @pytest.mark.asyncio

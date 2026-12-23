@@ -284,11 +284,6 @@ export default function LeaseGeneratorPage() {
                                         className="w-full px-4 py-3 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl focus:ring-2 focus:ring-zinc-950 text-sm font-semibold"
                                     >
                                         <option value="meuble">{t('lease.meuble.name')} (Loi 89)</option>
-                                        <option value="vide">{t('lease.vide.name')} (Loi 89)</option>
-                                        <option value="mobilite">{t('lease.mobilite.name')}</option>
-                                        <option value="etudiant">{t('lease.etudiant.name')}</option>
-                                        <option value="colocation">Colocation meublée</option>
-                                        <option value="code_civil">Bail Code Civil</option>
                                     </select>
                                 </div>
 
