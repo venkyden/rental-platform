@@ -48,11 +48,6 @@ export default function AgencyKpiRow({ stats, loading = false }: AgencyKpiRowPro
                 label={t('dashboard.agency.activeMandates', undefined, 'Active Mandates')}
                 value={stats.active_mandates}
                 icon={<Building className="w-5 h-5" />}
-                delta={{
-                    value: `+2 new`,
-                    isPositive: true,
-                    timeframe: 'this week'
-                }}
             />
             <KpiCard
                 label={t('dashboard.agency.leased', undefined, 'Leased')}
@@ -78,21 +73,11 @@ export default function AgencyKpiRow({ stats, loading = false }: AgencyKpiRowPro
                 label={t('dashboard.agency.managedRevenue', undefined, 'Managed Revenue')}
                 value={formattedRevenue}
                 icon={<DollarSign className="w-5 h-5" />}
-                delta={{
-                    value: `+8.2%`,
-                    isPositive: true,
-                    timeframe: 'vs last month'
-                }}
             />
             <KpiCard
                 label={t('dashboard.agency.avgRentalTime', undefined, 'Avg. Rental Time')}
                 value={`${stats.avg_rental_days}${t('dashboard.agency.daysSuffix', undefined, 'd')}`}
                 icon={<Clock className="w-5 h-5" />}
-                delta={{
-                    value: `-1.2 days`,
-                    isPositive: true,
-                    timeframe: 'vs benchmark'
-                }}
             />
         </div>
     );
