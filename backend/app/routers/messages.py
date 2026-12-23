@@ -3,6 +3,7 @@ Messaging API router for Unified Inbox.
 Handles conversations, messages, and read status.
 """
 
+import logging
 from datetime import datetime
 from app.core.timeutils import naive_utcnow
 from typing import List, Optional
@@ -21,6 +22,8 @@ from app.routers.auth import get_current_user
 from app.services.message_safety import scan_message
 
 from app.core.emails import LowercaseEmailText
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(tags=["Messaging"])
 
@@ -562,3 +565,53 @@ async def create_system_message(
     await db.refresh(msg)
 
     return msg
+
+
+async def post_lease_ready_message(db: AsyncSession, lease) -> None:
+    """Tell the tenant in chat that their lease is ready, with a download button.
+
+    The chat button builds /leases/{lease_id}/download from lease_id. Only a
+    tenant who reached out about the property gets it. Posting is best effort: the lease is already saved, so a failure here is logged and
+    never undoes or fails the lease creation.
+    """
+    # Read everything before the try: a rollback expires the lease object.
+    property_id, landlord_id, tenant_id, lease_id = (
+        lease.property_id, lease.landlord_id, lease.tenant_id, lease.id
+    )
+    # Only a tenant who reached out about this home gets the message: a live
+    # application for it, or a message they sent in this landlord's thread
+    # about it. A landlord can open a thread with any address, so a thread
+    # alone is not enough; a lease naming a stranger must not reach their inbox.
+    from app.models.application import Application
+    linked = await db.scalar(
+        select(Application.id).where(
+            Application.tenant_id == tenant_id,
+            Application.property_id == property_id,
+            Application.status.in_(("pending", "reviewing", "approved", "lease_created")),
+        ).limit(1)
+    ) or await db.scalar(
+        select(Message.id)
+        .join(Conversation, Message.conversation_id == Conversation.id)
+        .where(
+            Conversation.property_id == property_id,
+            Conversation.landlord_id == landlord_id,
+            Conversation.tenant_id == tenant_id,
+            Message.sender_id == tenant_id,
+        )
+        .limit(1)
+    )
+    if not linked:
+        return
+    try:
+        await create_system_message(
+            db,
+            property_id=property_id,
+            landlord_id=landlord_id,
+            tenant_id=tenant_id,
+            content="Votre bail est prêt. Téléchargez-le et relisez-le avant de signer.",
+            message_type="lease_generated",
+            metadata={"lease_id": str(lease_id)},
+        )
+    except Exception:
+        await db.rollback()
+        logger.exception("Could not post the lease-ready message for lease %s", lease_id)
