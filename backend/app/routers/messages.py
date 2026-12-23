@@ -570,14 +570,31 @@ async def create_system_message(
 async def post_lease_ready_message(db: AsyncSession, lease) -> None:
     """Tell the tenant in chat that their lease is ready, with a download button.
 
-    The chat button builds /leases/{lease_id}/download from lease_id. Posting
-    is best effort: the lease is already saved, so a failure here is logged and
+    The chat button builds /leases/{lease_id}/download from lease_id. Only a
+    tenant already linked to the property gets it. Posting is best effort: the lease is already saved, so a failure here is logged and
     never undoes or fails the lease creation.
     """
     # Read everything before the try: a rollback expires the lease object.
     property_id, landlord_id, tenant_id, lease_id = (
         lease.property_id, lease.landlord_id, lease.tenant_id, lease.id
     )
+    # Only someone already linked to this home (an application, or a
+    # conversation with this landlord about it) gets the message: a lease that
+    # names any other address must not put a download button in a stranger's inbox.
+    from app.models.application import Application
+    linked = await db.scalar(
+        select(Application.id).where(
+            Application.tenant_id == tenant_id, Application.property_id == property_id
+        ).limit(1)
+    ) or await db.scalar(
+        select(Conversation.id).where(
+            Conversation.property_id == property_id,
+            Conversation.landlord_id == landlord_id,
+            Conversation.tenant_id == tenant_id,
+        ).limit(1)
+    )
+    if not linked:
+        return
     try:
         await create_system_message(
             db,

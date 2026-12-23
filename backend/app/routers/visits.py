@@ -86,6 +86,11 @@ async def generate_lease_directly(
     if not property_obj or property_obj.landlord_id != current_user.id:
         raise HTTPException(status_code=403, detail="Not authorized")
 
+    # Same gate as /leases/create: a lease is a legal document, signed by a
+    # verified landlord.
+    if not current_user.identity_verified:
+        raise HTTPException(status_code=403, detail="Identity verification required to create leases")
+
     # Get or create tenant (simplified for UI)
     result = await db.execute(select(User).where(User.email == request.tenant_email))
     tenant = result.scalar_one_or_none()
