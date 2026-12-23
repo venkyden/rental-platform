@@ -193,13 +193,13 @@ async def make_slot(sm, prop, landlord) -> VisitSlot:
         return slot
 
 
-async def make_application(sm, tenant, prop) -> Application:
+async def make_application(sm, tenant, prop, status="pending") -> Application:
     async with sm() as s:
         a = Application(
             id=uuid.uuid4(),
             tenant_id=tenant.id,
             property_id=prop.id,
-            status="pending",
+            status=status,
         )
         s.add(a)
         await s.commit()

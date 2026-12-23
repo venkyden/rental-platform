@@ -25,6 +25,17 @@ from app.services.notification_service import NotificationService
 router = APIRouter(prefix="/applications", tags=["Applications"])
 
 
+def _for_landlord(application: Application, landlord: User) -> ApplicationResponse:
+    """What a landlord may see of an application. Applicants are told their
+    checks are shared only with landlords whose own identity has been checked,
+    so until then the landlord sees that an application exists, not who sent it
+    (the cover letter is free text and may name them)."""
+    response = ApplicationResponse.model_validate(application)
+    if not landlord.identity_verified:
+        response = response.model_copy(update={"tenant": None, "cover_letter": None})
+    return response
+
+
 @router.post(
     "", response_model=ApplicationResponse, status_code=status.HTTP_201_CREATED
 )
@@ -106,11 +117,13 @@ async def create_application(
     )
     new_app = result.scalar_one()
 
-    # Notify Landlord
+    # Notify Landlord. Same rule as _for_landlord: the applicant's name only
+    # once the landlord's identity is checked; never the email.
+    landlord = await db.get(User, new_app.property.landlord_id)
     notification_service = NotificationService(db)
     await notification_service.notify_application_received(
         landlord_id=new_app.property.landlord_id,
-        tenant_name=current_user.full_name or current_user.email,
+        tenant_name=current_user.full_name if landlord and landlord.identity_verified else None,
         property_title=new_app.property.title,
         application_id=new_app.id,
     )
@@ -151,7 +164,7 @@ async def list_received_applications(
         .where(Property.landlord_id == current_user.id)
         .order_by(Application.created_at.desc())
     )
-    return result.scalars().all()
+    return [_for_landlord(a, current_user) for a in result.scalars().all()]
 
 
 @router.get("/{application_id}", response_model=ApplicationResponse)
@@ -180,7 +193,9 @@ async def get_application(
             status_code=403, detail="Not authorized to view this application"
         )
 
-    return application
+    if application.tenant_id == current_user.id:
+        return application
+    return _for_landlord(application, current_user)
 
 
 class ApplicationUpdate(PydanticBaseModel):
@@ -220,6 +235,12 @@ async def update_application_status(
     if application.property.landlord_id != current_user.id:
         raise HTTPException(
             status_code=403, detail="Not authorized to manage this application"
+        )
+    # A landlord can't see an applicant until their own identity is checked,
+    # so they can't answer one either.
+    if not current_user.identity_verified:
+        raise HTTPException(
+            status_code=403, detail="Identity verification required to answer applicants"
         )
 
     # 3. Landlords decide; they don't act for the tenant. Withdrawing is the

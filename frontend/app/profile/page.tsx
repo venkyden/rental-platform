@@ -10,6 +10,7 @@ import ProtectedRoute from '@/components/ProtectedRoute';
 import Link from 'next/link';
 import { useEffect, useState, Suspense } from 'react';
 import { apiClient } from '@/lib/api';
+import { safeRedirectPath } from '@/lib/safeRedirect';
 import { useToast } from '@/lib/ToastContext';
 
 function BioSection() {
@@ -38,9 +39,8 @@ function BioSection() {
             await checkAuth?.();
             toast.success(t('bio.saved', undefined, 'Profile updated'));
             const returnTo = searchParams?.get('returnTo');
-            if (returnTo && returnTo.startsWith('/') && !returnTo.startsWith('//') && !returnTo.startsWith('/\\')) {
-                router.push(returnTo);
-            }
+            const safe = safeRedirectPath(returnTo, '');
+            if (safe) router.push(safe);
         } catch (e: any) {
             const detail = e.response?.data?.detail;
             const msg = Array.isArray(detail) ? detail[0]?.msg : detail;

@@ -3,7 +3,7 @@ Messaging endpoint tests (domain audit #5): content validation + scam advisories
 """
 import pytest
 
-from tests_integration.conftest import make_user, make_property, auth
+from tests_integration.conftest import make_application, make_user, make_property, auth
 
 
 async def _conversation(client, sm):
@@ -11,6 +11,7 @@ async def _conversation(client, sm):
     landlord = await make_user(sm, "landlord")
     tenant = await make_user(sm, "tenant")
     prop = await make_property(sm, landlord)
+    await make_application(sm, tenant, prop)
     r = await client.post(
         "/conversations",
         headers=auth(landlord),
