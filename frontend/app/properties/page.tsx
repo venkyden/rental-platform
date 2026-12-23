@@ -76,7 +76,7 @@ export default function PropertiesPage() {
             const response = await apiClient.client.get('/properties', {
                 params: {
                     landlord_id: user.id,
-                    status: filter === 'all' ? undefined : filter,
+                    status: filter, // 'all' must be sent: without a status the API returns published listings only
                     skip: isLoadMore ? properties.length : 0,
                     limit: ITEMS_PER_PAGE
                 }

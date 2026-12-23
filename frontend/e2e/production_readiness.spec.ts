@@ -670,6 +670,14 @@ test.describe('5. Properties — List', () => {
         await expect(page.locator('text=/error|failed|wrong/i').or(page.locator('.bg-red-50')).first()).toBeVisible({ timeout: 10_000 });
     });
 
+    // The API returns published listings only unless status is sent, which hid every draft.
+    test('the "All" tab asks for every listing, drafts included', async ({ page }) => {
+        const request = page.waitForRequest(/:8000\/api\/v1\/properties\?.*landlord_id=/);
+        await page.route(/:8000\/api\/v1\/properties\?/, route => route.fulfill({ status: 200, body: JSON.stringify([]) }));
+        await page.goto('/properties');
+        expect(new URL((await request).url()).searchParams.get('status')).toBe('all');
+    });
+
     // B — Loading spinner resolves
     test('B — loading spinner disappears after list loads', async ({ page }) => {
         await page.route('**/properties**', route => route.fulfill({ status: 200, body: JSON.stringify([]) }));
