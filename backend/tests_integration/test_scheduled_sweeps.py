@@ -17,6 +17,7 @@ from sqlalchemy import update
 
 from app.core.timeutils import naive_utcnow
 from app.models.application import Application
+from app.models.user import User
 from tests_integration.conftest import make_application, make_property, make_user
 
 BACKEND = Path(__file__).resolve().parents[1]
@@ -46,6 +47,46 @@ def test_identity_sweep_runs_again_and_again_in_a_fresh_process():
     runs = _run_in_worker_process("purge_stale_identity_docs_task")
     assert len(runs) == 2
     assert all(set(r) == {"objects_deleted", "pointers_cleared"} for r in runs)
+
+
+@pytest.mark.asyncio
+async def test_identity_sweep_strips_stored_guarantor_file_references(sessionmaker_):
+    """Entries from when guarantor files were stored keep only their type and date."""
+    tenant = await make_user(sessionmaker_, role="tenant")
+    old_entry = {
+        "document_type": "payslip",
+        "filename": "fiche_paie_jean_dupont.pdf",
+        "file_url": "https://cdn.example/verification/guarantor/u/pay.pdf",
+        "storage_key": "verification/guarantor/u/pay.pdf",
+        "uploaded_at": "2026-07-01T10:00:00",
+    }
+    async with sessionmaker_() as s:
+        user = await s.get(User, tenant.id)
+        user.guarantor_type = "physical"
+        user.guarantor_data = {"files": [old_entry], "assurance": "DOCUMENT_SUBMITTED"}
+        await s.commit()
+
+    visale = await make_user(sessionmaker_, role="tenant")
+    async with sessionmaker_() as s:
+        user = await s.get(User, visale.id)
+        user.guarantor_type = "visale"
+        user.guarantor_data = {
+            "storage_key": "verification/guarantor/v/cert.pdf",
+            "file_url": "https://cdn.example/verification/guarantor/v/cert.pdf",
+            "assurance": "MEDIUM",
+        }
+        await s.commit()
+
+    runs = _run_in_worker_process("purge_stale_identity_docs_task")
+
+    assert runs[0]["pointers_cleared"] >= 2
+    async with sessionmaker_() as s:
+        user = await s.get(User, tenant.id)
+        assert user.guarantor_data == {
+            "files": [{"document_type": "payslip", "uploaded_at": "2026-07-01T10:00:00"}],
+            "assurance": "DOCUMENT_SUBMITTED",
+        }
+        assert (await s.get(User, visale.id)).guarantor_data == {"assurance": "MEDIUM"}
 
 
 @pytest.mark.asyncio

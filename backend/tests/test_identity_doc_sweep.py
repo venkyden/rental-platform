@@ -64,8 +64,8 @@ async def test_keeps_objects_inside_retention(local_storage, tmp_path):
 async def test_never_touches_durable_prefixes(local_storage, tmp_path):
     """
     The sweep is indiscriminate within its prefix, so scoping is the only thing
-    protecting listing photos, leases, uploaded documents and guarantor files —
-    all of which are old by design. Regression guard for that scoping.
+    protecting listing photos, leases and other durable files, which are old by
+    design. Regression guard for that scoping.
     """
     survivors = [
         _write(str(tmp_path), "properties/p1/2020/01/01/photo.jpg", RETENTION * 100),
@@ -73,8 +73,6 @@ async def test_never_touches_durable_prefixes(local_storage, tmp_path):
         _write(str(tmp_path), "documents/u1/2020/01/01/payslip.pdf", RETENTION * 100),
         _write(str(tmp_path), "dossiers/u1/2020/01/01/dossier.pdf", RETENTION * 100),
         _write(str(tmp_path), "avatars/2020/01/01/face.jpg", RETENTION * 100),
-        # guarantor keys are referenced by guarantor_data["files"] — must persist
-        _write(str(tmp_path), "verification/guarantor/u1/2020/01/01/id.jpg", RETENTION * 100),
     ]
 
     deleted = await local_storage.purge_stale_objects("verification/identity/", RETENTION)
@@ -121,3 +119,15 @@ async def test_prunes_emptied_directories(local_storage, tmp_path):
 @pytest.mark.asyncio
 async def test_missing_prefix_is_a_noop(local_storage):
     assert await local_storage.purge_stale_objects("verification/identity/", RETENTION) == 0
+
+
+@pytest.mark.asyncio
+async def test_sweeps_stored_guarantor_documents(local_storage, tmp_path):
+    """Guarantor uploads are no longer kept, so the files stored before are swept."""
+    from app.workers.tasks import _TRANSIENT_IDENTITY_PREFIXES
+
+    assert "verification/guarantor/" in _TRANSIENT_IDENTITY_PREFIXES
+    stale = _write(str(tmp_path), "verification/guarantor/u1/2026/07/23/id.pdf", RETENTION + 600)
+
+    assert await local_storage.purge_stale_objects("verification/guarantor/", RETENTION) == 1
+    assert not os.path.exists(stale)

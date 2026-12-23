@@ -71,7 +71,6 @@ def test_identity_document_uploaded_state_string():
     client = make_client(user)
 
     with patch.object(identity_service, "verify_document", new=AsyncMock(return_value=mock_result)), \
-         patch("app.routers.verification.apply_watermark", return_value=b"watermarked"), \
          patch("app.routers.verification.storage") as mock_storage:
         mock_storage.upload_file = AsyncMock(
             return_value={"url": "https://storage/doc.jpg", "key": "doc"}
@@ -94,7 +93,7 @@ def test_identity_document_uploaded_state_string():
 # ── Fix 4: Guarantor data must not expose file URLs ───────────────────────────
 
 def test_guarantor_data_strips_file_urls():
-    """GET /verification/status must strip 'files' (which contains file_url) from guarantor_data."""
+    """GET /verification/status shows each guarantor file's type and date, never its name, URL or key."""
     user = make_mock_user("tenant")
     user.guarantor_type = "physical"
     user.guarantor_status = "pending"
@@ -104,6 +103,7 @@ def test_guarantor_data_strips_file_urls():
                 "document_type": "id_card",
                 "filename": "id.jpg",
                 "file_url": "https://storage/secret-signed-url",
+                "storage_key": "verification/guarantor/u/id.jpg",
                 "uploaded_at": "2026-01-01",
             }
         ]
@@ -119,10 +119,8 @@ def test_guarantor_data_strips_file_urls():
     assert response.status_code == 200
     data = response.json()
     gdata = data.get("guarantor_data", {})
-    assert "files" not in gdata, (
-        "file_url-containing 'files' key must be stripped from API response"
-    )
-    assert "file_count" in gdata, "file_count must be present"
+    assert gdata["files"] == [{"document_type": "id_card", "uploaded_at": "2026-01-01"}]
+    assert gdata["file_count"] == 1
     assert gdata["file_count"] == 1
 
 
@@ -222,8 +220,7 @@ def test_guarantor_dedup_same_doc_type():
 
     client = make_client(user)
 
-    with patch("app.routers.verification.apply_watermark", return_value=b"watermarked"), \
-         patch("app.routers.verification.storage") as mock_storage:
+    with patch("app.routers.verification.storage") as mock_storage:
         mock_storage.upload_file = AsyncMock(
             return_value={"url": "https://storage/new.jpg", "key": "new"}
         )
@@ -238,7 +235,9 @@ def test_guarantor_dedup_same_doc_type():
     assert len(files) == 1, (
         f"Expected 1 file after re-upload, got {len(files)} — dedup not working"
     )
-    assert files[0]["filename"] == "new_id.jpg"
+    assert files[0]["uploaded_at"] != "2026-01-01"
+    assert "filename" not in files[0] and "file_url" not in files[0]
+    mock_storage.upload_file.assert_not_awaited()
 
 
 # ── Ownership status ──────────────────────────────────────────────────────────
@@ -285,8 +284,7 @@ def test_ownership_status_set_on_verification():
 
     client = TestClient(app, base_url="http://testserver/api/v1")
 
-    with patch("app.routers.verification.apply_watermark", return_value=b"watermarked"), \
-         patch("app.routers.verification.storage") as mock_storage, \
+    with patch("app.routers.verification.storage") as mock_storage, \
          patch.object(
              property_verification_service,
              "verify_document",

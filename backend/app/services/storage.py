@@ -334,8 +334,7 @@ class CloudStorageService:
 
         DESTRUCTIVE AND INDISCRIMINATE within the prefix — it does not consult the
         database. Only ever point it at a prefix holding transient data. Durable
-        prefixes (properties/, leases/, documents/, dossiers/, avatars/, and
-        verification/guarantor/ whose keys are referenced by guarantor_data) must
+        prefixes (properties/, leases/, documents/, dossiers/, avatars/) must
         never be passed here.
         """
         if not prefix or prefix.strip("/") in ("", "."):

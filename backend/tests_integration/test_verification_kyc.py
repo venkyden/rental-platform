@@ -225,8 +225,7 @@ async def test_visale_cert_upload_verified(client, sessionmaker_):
     from datetime import date
 
     with patch("app.services.employment.employment_service") as mock_svc, \
-         patch("app.services.storage.storage", _fake_storage()), \
-         patch("app.routers.verification.apply_watermark", return_value=b"wm"):
+         patch("app.services.storage.storage", _fake_storage()):
         mock_svc.extract_guarantor_cert = AsyncMock(return_value=GuarantorCertData(
             cert_id="VS-2026-123",
             guaranteed_amount=1200.0,
@@ -297,8 +296,7 @@ async def test_garantme_cert_upload_verified(client, sessionmaker_):
     from datetime import date
 
     with patch("app.services.employment.employment_service") as mock_svc, \
-         patch("app.services.storage.storage", _fake_storage()), \
-         patch("app.routers.verification.apply_watermark", return_value=b"wm"):
+         patch("app.services.storage.storage", _fake_storage()):
         mock_svc.extract_guarantor_cert = AsyncMock(return_value=GuarantorCertData(
             cert_id="GM-2026-456",
             guaranteed_amount=1000.0,
@@ -369,8 +367,7 @@ async def test_selfie_with_id_auth_success(client, sessionmaker_):
     user = await make_user(sessionmaker_, role="tenant")
 
     with patch("app.services.identity.identity_service") as mock_svc, \
-         patch("app.services.storage.storage", _fake_storage()), \
-         patch("app.routers.verification.apply_watermark", return_value=b"wm"):
+         patch("app.services.storage.storage", _fake_storage()):
         mock_svc.verify_selfie_with_id = AsyncMock(return_value={
             "verified": True, "status": "verified",
             "data": {"full_name": "Tenant User", "document_number": "AB123456",
@@ -425,8 +422,7 @@ async def test_selfie_with_id_auth_ai_unavailable_fails_closed(client, sessionma
     user = await make_user(sessionmaker_, role="tenant")
 
     with patch("app.services.identity.identity_service") as mock_svc, \
-         patch("app.services.storage.storage", _fake_storage()), \
-         patch("app.routers.verification.apply_watermark", return_value=b"wm"):
+         patch("app.services.storage.storage", _fake_storage()):
         mock_svc.verify_selfie_with_id = AsyncMock(return_value={
             "verified": False, "status": "error",
             "data": None, "validation_checks": [], "rejection_reason": "verification_service_unavailable",
@@ -492,8 +488,7 @@ async def test_selfie_with_id_trust_score_capped_at_100(client, sessionmaker_):
         await session.refresh(user)
 
     with patch("app.services.identity.identity_service") as mock_svc, \
-         patch("app.services.storage.storage", _fake_storage()), \
-         patch("app.routers.verification.apply_watermark", return_value=b"wm"):
+         patch("app.services.storage.storage", _fake_storage()):
         mock_svc.verify_selfie_with_id = AsyncMock(return_value={
             "verified": True, "status": "verified",
             "data": {}, "validation_checks": [], "rejection_reason": None,
@@ -521,8 +516,7 @@ async def test_selfie_with_id_mobile_session_success(client, sessionmaker_):
     code = r.json()["verification_code"]
 
     with patch("app.services.identity.identity_service") as mock_svc, \
-         patch("app.services.storage.storage", _fake_storage()), \
-         patch("app.routers.verification.apply_watermark", return_value=b"wm"):
+         patch("app.services.storage.storage", _fake_storage()):
         mock_svc.verify_selfie_with_id = AsyncMock(return_value={
             "verified": True, "status": "verified",
             "data": {"full_name": "Tenant User", "document_type": "passport",
@@ -587,8 +581,7 @@ async def test_selfie_with_id_mobile_already_completed(client, sessionmaker_):
     code = r.json()["verification_code"]
 
     with patch("app.services.identity.identity_service") as mock_svc, \
-         patch("app.services.storage.storage", _fake_storage()), \
-         patch("app.routers.verification.apply_watermark", return_value=b"wm"):
+         patch("app.services.storage.storage", _fake_storage()):
         mock_svc.verify_selfie_with_id = AsyncMock(return_value={
             "verified": True, "status": "verified",
             "data": {}, "validation_checks": [], "rejection_reason": None,
@@ -622,8 +615,7 @@ async def test_back_side_stores_without_marking_verified(client, sessionmaker_):
         session.add(user)
         await session.commit()
 
-    with patch("app.services.storage.storage", _fake_storage()), \
-         patch("app.routers.verification.apply_watermark", return_value=b"wm"):
+    with patch("app.services.storage.storage", _fake_storage()):
         r = await client.post(
             "/verification/identity/upload?document_type=id_card",
             files={"file": ("back.jpg", b"\xff\xd8\xff", "image/jpeg")},
@@ -653,8 +645,7 @@ async def test_front_upload_ai_unavailable_returns_pending_review(client, sessio
     user = await make_user(sessionmaker_, role="tenant")
 
     with patch("app.services.identity.identity_service") as mock_svc, \
-         patch("app.services.storage.storage", _fake_storage()), \
-         patch("app.routers.verification.apply_watermark", return_value=b"wm"):
+         patch("app.services.storage.storage", _fake_storage()):
         mock_svc.verify_document = AsyncMock(return_value={
             "verified": True, "status": "pending_review",
             "data": None, "validation_checks": [], "rejection_reason": None,

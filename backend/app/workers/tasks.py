@@ -327,12 +327,15 @@ def retry_pending_dpe_task(self, property_id: str, dpe_number: str) -> dict:
 # the storage fallback path, after which any surviving object is garbage.
 IDENTITY_DOC_RETENTION_SECONDS = 3600
 
-# Transient-only prefixes. verification/guarantor/ is deliberately excluded: its
-# keys are referenced by guarantor_data["files"] and are meant to persist.
+# Transient-only prefixes. Nothing writes verification/guarantor/ any more: the
+# physical-guarantor upload records the document type only, so every object left
+# there is a guarantor's ID, payslip, tax notice or proof of address from before.
 _TRANSIENT_IDENTITY_PREFIXES = (
     "verification/identity/",
     "verification/intl/identity/",
+    "verification/guarantor/",
 )
+_GUARANTOR_FILE_FIELDS = ("document_type", "uploaded_at")
 
 
 @celery_app.task(
@@ -356,6 +359,10 @@ def purge_stale_identity_docs_task(self) -> dict:
     Case 2 is invisible to any database-driven purge, which is why this sweeps
     storage by object age. Dangling identity_data pointers are cleared in the
     same pass so the record stops claiming to hold a document.
+
+    It also clears the physical-guarantor files stored before that upload stopped
+    keeping them (verification/guarantor/), and their names and keys in
+    guarantor_data.
     """
     from datetime import datetime, timedelta
     from sqlalchemy import select
@@ -395,6 +402,23 @@ def purge_stale_identity_docs_task(self) -> dict:
                 user.identity_data = {
                     k: v for k, v in data.items() if k not in ("storage_key", "file_url")
                 }
+                cleared += 1
+
+            # Guarantor records keep no pointer into verification/guarantor/: file
+            # entries keep only the type and date, and the top-level key/URL older
+            # Visale and Garantme records carried goes.
+            result = await db.execute(select(User).where(User.guarantor_data.isnot(None)))
+            for user in result.scalars().all():
+                data = user.guarantor_data or {}
+                files = data.get("files") or []
+                if all(set(f) <= set(_GUARANTOR_FILE_FIELDS) for f in files) and not (
+                    data.keys() & {"storage_key", "file_url"}
+                ):
+                    continue
+                cleaned = {k: v for k, v in data.items() if k not in ("storage_key", "file_url")}
+                if "files" in data:
+                    cleaned["files"] = [{k: f.get(k) for k in _GUARANTOR_FILE_FIELDS} for f in files]
+                user.guarantor_data = cleaned
                 cleared += 1
             if cleared:
                 await db.commit()
