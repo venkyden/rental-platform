@@ -169,7 +169,11 @@ async def create_lease(
     """
     # Get application
     result = await db.execute(
-        select(Application).where(Application.id == request.application_id)
+        select(Application)
+        .where(Application.id == request.application_id)
+        # Row lock: a concurrent withdraw waits until this lease is created
+        # (or refused), so the approved check below can't go stale.
+        .with_for_update()
     )
     application = result.scalar_one_or_none()
 

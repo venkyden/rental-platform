@@ -89,3 +89,36 @@ async def test_lease_from_an_approved_application(client):
                           json={"application_id": str(app_.id), "lease_type": "vide", "start_date": "2027-01-01"})
     assert r.status_code == 200, r.text
     assert await _status(sm, app_.id) == "lease_created"
+
+
+@pytest.mark.asyncio
+async def test_withdraw_and_lease_creation_never_both_win(client):
+    """Fired together, a tenant's withdraw and a landlord's lease creation end
+    in a consistent state and don't deadlock (both take the row lock). This
+    can't single out the race itself: a tenant may still withdraw after a
+    lease exists, so 'lease + withdrawn' is also a legitimate sequence."""
+    import asyncio
+    from sqlalchemy import func, select
+    from app.models.visits_and_leases import Lease
+
+    sm = client._sessionmaker
+    for _ in range(10):
+        landlord, tenant, app_ = await _setup(sm, "approved")
+        r_withdraw, r_lease = await asyncio.gather(
+            client.delete(f"/applications/{app_.id}", headers=auth(tenant)),
+            client.post("/leases/create", headers=auth(landlord),
+                        json={"application_id": str(app_.id), "lease_type": "vide", "start_date": "2027-01-01"}),
+        )
+        status = await _status(sm, app_.id)
+        async with sm() as s:
+            leases = await s.scalar(select(func.count()).select_from(Lease).where(
+                Lease.tenant_id == tenant.id, Lease.landlord_id == landlord.id))
+        if r_lease.status_code == 200:
+            # The lease won: the application ends as lease_created, or the
+            # tenant withdrew afterwards (allowed: withdrawing stays theirs).
+            assert leases == 1
+            assert status in ("lease_created", "withdrawn")
+        else:
+            # The withdraw won first: no lease was made.
+            assert r_lease.status_code == 400
+            assert leases == 0 and status == "withdrawn"

@@ -207,6 +207,9 @@ async def update_application_status(
             selectinload(Application.tenant)
         )
         .where(Application.id == application_id)
+        # Row lock: a concurrent withdraw or lease creation waits, so the
+        # status check below sees the current status.
+        .with_for_update(of=Application)
     )
     application = result.scalar_one_or_none()
 
@@ -267,6 +270,7 @@ async def withdraw_application(
             selectinload(Application.property)
         )
         .where(Application.id == application_id)
+        .with_for_update(of=Application)  # serialised with landlord updates and lease creation
     )
     application = result.scalar_one_or_none()
     if not application:
