@@ -96,33 +96,11 @@ function AskQuestion({ app, name, t }: { app: ReceivedApplication; name: string;
     );
 }
 
-function ApplicantCard({ app, t, language }: { app: ReceivedApplication; t: Translate; language: string }) {
-    const toast = useToast();
-    const [decision, setDecision] = useState<Decision>('open');
-    const [busy, setBusy] = useState(false);
-    const name = app.tenant?.full_name || t('applicants.anApplicant');
+/** What the applicant wrote and what was checked. */
+function ApplicantDetails({ app, headingId, t }: { app: ReceivedApplication; headingId: string; t: Translate }) {
     const checks = applicantChecks(app.tenant, t);
-    const headingId = `application-${app.id}-name`;
-
-    const answer = async (status: 'approved' | 'rejected') => {
-        setBusy(true);
-        try {
-            await apiClient.client.patch(`/applications/${app.id}`, { status });
-            setDecision(status === 'approved' ? 'accepted' : 'declined');
-        } catch {
-            toast.error(t('applicants.actionError'));
-        } finally {
-            setBusy(false);
-        }
-    };
-
     return (
-        <Card id={`application-${app.id}`} aria-labelledby={headingId} className="scroll-mt-28 !p-5 sm:!p-7">
-            <h2 id={headingId} className="break-words text-[1.9rem] text-zinc-950">{name}</h2>
-            <p className="mt-1 text-[15px]">
-                {t('applicants.appliedFor', { place: app.property?.title || t('applicants.aPlace'), date: formatDate(app.created_at, language) })}
-            </p>
-
+        <>
             {app.cover_letter && (
                 <figure className="mt-5">
                     <figcaption className="text-[11px] font-bold uppercase tracking-[0.22em] text-gold-text">{t('applicants.message')}</figcaption>
@@ -151,6 +129,37 @@ function ApplicantCard({ app, t, language }: { app: ReceivedApplication; t: Tran
                 )}
                 <p className="mt-2 text-sm">{t('applicants.subtitle')}</p>
             </section>
+        </>
+    );
+}
+
+function ApplicantCard({ app, t, language }: { app: ReceivedApplication; t: Translate; language: string }) {
+    const toast = useToast();
+    const [decision, setDecision] = useState<Decision>('open');
+    const [busy, setBusy] = useState(false);
+    const name = app.tenant?.full_name || t('applicants.anApplicant');
+    const headingId = `application-${app.id}-name`;
+
+    const answer = async (status: 'approved' | 'rejected') => {
+        setBusy(true);
+        try {
+            await apiClient.client.patch(`/applications/${app.id}`, { status });
+            setDecision(status === 'approved' ? 'accepted' : 'declined');
+        } catch {
+            toast.error(t('applicants.actionError'));
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    return (
+        <Card id={`application-${app.id}`} aria-labelledby={headingId} className="scroll-mt-28 !p-5 sm:!p-7">
+            <h2 id={headingId} className="break-words text-[1.9rem] text-zinc-950">{name}</h2>
+            <p className="mt-1 text-[15px]">
+                {t('applicants.appliedFor', { place: app.property?.title || t('applicants.aPlace'), date: formatDate(app.created_at, language) })}
+            </p>
+
+            <ApplicantDetails app={app} headingId={headingId} t={t} />
 
             <div className="mt-6" aria-live="polite">
                 {decision === 'open' && (
@@ -205,6 +214,15 @@ function AnsweredRow({ app, t }: { app: ReceivedApplication; t: Translate }) {
                 {app.status === 'approved' && <ButtonLink href={`/applications/${app.id}/lease`} arrow>{t('applicants.buildLease')}</ButtonLink>}
                 {app.status === 'lease_created' && <Link href="/leases" className={textLink}>{t('applicants.seeLeases')}</Link>}
             </div>
+            {(app.status === 'approved' || app.status === 'lease_created') && (
+                <details className="basis-full">
+                    <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-zinc-700 hover:text-zinc-950">
+                        {t('applicants.readAgain')}
+                    </summary>
+                    <ApplicantDetails app={app} headingId={`answered-${app.id}`} t={t} />
+                    <div className="mt-4 pb-2"><AskQuestion app={app} name={app.tenant?.full_name || t('applicants.anApplicant')} t={t} /></div>
+                </details>
+            )}
         </li>
     );
 }

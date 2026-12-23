@@ -40,6 +40,13 @@ async def test_both_parties_can_list_a_lease(client):
         rows = r.json()
         assert [row["id"] for row in rows] == [str(lease.id)]
         assert rows[0]["start_date"] == "2026-09-01"
+        assert rows[0]["document_present"] is False
+
+    async with sm() as s:
+        (await s.get(Lease, lease.id)).document_hash = "0" * 64
+        await s.commit()
+    rows = (await client.get("/leases/", headers=auth(tenant))).json()
+    assert rows[0]["document_present"] is True
 
 
 async def test_a_stranger_sees_no_lease(client):

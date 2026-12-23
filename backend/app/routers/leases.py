@@ -54,6 +54,7 @@ class LeaseResponse(BaseModel):
     deposit_amount: Optional[float] = None
     charges_amount: Optional[float] = None
     lease_type: Optional[str] = None
+    document_present: bool = False  # nothing to sign until the landlord uploads it
     created_at: Optional[datetime] = None
     property_location: Optional[dict] = None  # {lat, lng}
 

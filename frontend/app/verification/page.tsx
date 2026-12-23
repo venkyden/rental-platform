@@ -43,6 +43,7 @@ function ChecksHub() {
     const [active, setActive] = useState<CheckId | null>(null);
     const [refreshKey, setRefreshKey] = useState(0);
     const [intlIncome, setIntlIncome] = useState(false);
+    const [redoIncome, setRedoIncome] = useState(false);
 
     const fetchStatus = useCallback(async (quiet = false) => {
         if (!quiet) setLoad('loading');
@@ -62,6 +63,7 @@ function ChecksHub() {
     const handleSuccess = async () => {
         toast.success(t('verification.hub.toast.done'));
         setRefreshKey((k) => k + 1);
+        setRedoIncome(false);
         await checkAuth();
         await fetchStatus(true);
     };
@@ -203,12 +205,21 @@ function ChecksHub() {
                             {current === 'income' &&
                                 (!identityDone ? (
                                     <Locked text={t('verification.hub.income.locked')} cta={t('verification.hub.lockedCta')} onClick={() => setActive('identity')} />
-                                ) : incomeDone ? (
-                                    <DoneBlock label={t('verification.hub.income.done')} detail={incomeDetail} note={t('verification.hub.income.kept')} />
+                                ) : incomeDone && !redoIncome ? (
+                                    <>
+                                        <DoneBlock label={t('verification.hub.income.done')} detail={incomeDetail} note={t('verification.hub.income.kept')} />
+                                        {/* Only the international check compares with a rent. The French one would replace that result with none. */}
+                                        {(status?.income_data?.solvency_ratio || status?.income_data?.funds_coverage) && (
+                                            <>
+                                                <p className="mt-4 max-w-[36rem] text-[15px] text-zinc-600">{t('verification.hub.income.againBody')}</p>
+                                                <Button variant="secondary" className="mt-3" onClick={() => { setIntlIncome(true); setRedoIncome(true); }}>{t('verification.hub.income.again')}</Button>
+                                            </>
+                                        )}
+                                    </>
                                 ) : (
                                     <>
                                         <p className="mt-2 max-w-[36rem] text-[15px] text-zinc-600">{t('verification.hub.income.intro')}</p>
-                                        <fieldset className="mt-5 grid gap-2.5 sm:grid-cols-2">
+                                        {!redoIncome && <fieldset className="mt-5 grid gap-2.5 sm:grid-cols-2">
                                             <legend className="sr-only">{t('verification.hub.income.optionsLabel')}</legend>
                                             {([false, true] as const).map((abroad) => {
                                                 const picked = intlIncome === abroad;
@@ -234,7 +245,7 @@ function ChecksHub() {
                                                     </button>
                                                 );
                                             })}
-                                        </fieldset>
+                                        </fieldset>}
                                         <div className="mt-6">
                                             {intlIncome ? (
                                                 <IntlSolvencyUpload key={`intl-${refreshKey}`} onSuccessAction={handleSuccess} />

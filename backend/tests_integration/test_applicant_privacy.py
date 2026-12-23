@@ -169,7 +169,13 @@ async def test_band_withheld_when_measured_on_a_lower_rent(client):
 
 async def test_band_without_a_recorded_rent_is_withheld(client):
     t = await _band_for(client, reference_rent=None, listing_rent=850)
-    assert t["income_band"] is None and t["band_below_listing_rent"] is True
+    # Withheld, and not described as "checked for a lower rent": nobody knows.
+    assert t["income_band"] is None and t["band_below_listing_rent"] is False
+
+
+async def test_cents_in_the_listing_rent_do_not_hide_the_band(client):
+    t = await _band_for(client, reference_rent=850, listing_rent=850.50)
+    assert t["income_band"] == ">=3.0" and t["band_below_listing_rent"] is False
 
 
 async def _generate(client, landlord, prop, email, **extra):

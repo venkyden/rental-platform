@@ -31,6 +31,8 @@ export interface TenantLease {
     property_id: string;
     tenant_id?: string | null;
     status: string;
+    /** False until the landlord has uploaded the document to sign. */
+    document_present?: boolean;
 }
 
 export interface VerificationStatus {
@@ -55,10 +57,14 @@ export const isOpen = (status: string) => status === 'pending' || status === 're
 /** Lease statuses that mean both parties have signed (esign sets `signed`). */
 export const isLeaseSigned = (status: string) => status === 'signed' || status === 'active';
 
-/** The lease that belongs to an accepted application: same listing, this tenant. */
+/** The lease that belongs to an accepted application: same listing, this tenant; one that can be signed comes first. */
 export function leaseFor(app: TenantApplication, leases: TenantLease[], userId: string): TenantLease | undefined {
-    return leases.find((l) => l.property_id === app.property_id && l.tenant_id === userId);
+    const own = leases.filter((l) => l.property_id === app.property_id && l.tenant_id === userId);
+    return own.find((l) => l.document_present) ?? own[0];
 }
+
+/** Ready for signatures: the document is there and not everyone has signed. */
+export const isSignable = (lease: TenantLease) => Boolean(lease.document_present) && !isLeaseSigned(lease.status);
 
 /**
  * The banded income result, as an i18n key under `tenantHome.bands`, or null

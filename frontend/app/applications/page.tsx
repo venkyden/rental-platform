@@ -170,7 +170,8 @@ function Applications() {
                     {accepted.map((app, i) => {
                         const lease = userId ? leaseFor(app, leases, userId) : undefined;
                         const signed = lease ? isLeaseSigned(lease.status) : false;
-                        const body = !lease
+                        const hasDocument = signed || Boolean(lease?.document_present);
+                        const body = !lease || !hasDocument
                             ? t('tenantHome.applied.accepted.preparing')
                             : signed
                               ? t('tenantHome.applied.accepted.signed')
@@ -179,7 +180,7 @@ function Applications() {
                                 : t('tenantHome.applied.accepted.ready');
                         const actions = (
                             <>
-                                {lease && (
+                                {lease && hasDocument && (
                                     <ButtonLink href={`/leases/${lease.id}/sign`} arrow={i === 0} variant={i === 0 ? 'primary' : 'secondary'}>
                                         {t('tenantHome.applied.accepted.cta')}
                                     </ButtonLink>
@@ -249,12 +250,12 @@ function Applications() {
 function WaitingCard({ app, title, onWithdraw }: { app: TenantApplication; title: string; onWithdraw: () => void }) {
     const { t, language } = useLanguage();
     const reviewing = app.status === 'reviewing';
-    // `reviewing` is set only when the owner marks the application as under
-    // review, so a pending one shows that step as the current one, not done.
+    // No screen marks an application as under review any more; the step shows
+    // only for the ones marked before.
     const steps: Step[] = [
         { label: t('tenantHome.applied.steps.sent'), state: 'done' },
-        { label: t('tenantHome.applied.steps.review'), state: reviewing ? 'done' : 'now' },
-        { label: t('tenantHome.applied.steps.answer'), state: reviewing ? 'now' : 'later' },
+        ...(reviewing ? [{ label: t('tenantHome.applied.steps.review'), state: 'done' as const }] : []),
+        { label: t('tenantHome.applied.steps.answer'), state: 'now' },
     ];
     const me = app.tenant;
     const incomeDone = Boolean(me?.solvency_verified ?? me?.income_verified);

@@ -40,15 +40,17 @@ def _for_landlord(application: Application, landlord: User) -> ApplicationRespon
 def _bands_for_listing(summary, application: Application):
     """A band only means something against the rent it was measured on. The
     tenant types that rent when checking; show the band for this listing only if
-    it was measured against at least this listing's rent. Bands recorded before
-    the rent was kept are withheld rather than guessed."""
-    listing_rent = (application.property.monthly_rent if application.property else None) or 0
+    it was measured against at least this listing's rent (whole euros, as the
+    checked rent is stored). Bands recorded before the rent was kept are withheld
+    without saying the rent was lower: nobody knows."""
+    listing_rent = int((application.property.monthly_rent if application.property else None) or 0)
     tenant = application.tenant
     update = {}
     for band_field, rent in (("income_band", tenant.income_band_rent), ("funds_band", tenant.funds_band_rent)):
         if getattr(summary, band_field) and (rent is None or rent < listing_rent):
             update[band_field] = None
-            update["band_below_listing_rent"] = True
+            if rent is not None:
+                update["band_below_listing_rent"] = True
     if update.get("funds_band", "keep") is None:
         update["funds_from_sponsor"] = False
     return summary.model_copy(update=update) if update else summary

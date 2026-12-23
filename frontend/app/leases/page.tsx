@@ -9,6 +9,7 @@ import PremiumEmptyState from '@/components/PremiumEmptyState';
 import { leaseApi, Lease } from '@/app/lib/api/lease';
 import { useToast } from '@/lib/ToastContext';
 import { useLanguage } from '@/lib/LanguageContext';
+import { TallLink } from '@/components/tenant/TallLink';
 
 const SIGN_STATES = new Set(['awaiting_signatures', 'partially_signed']);
 
@@ -90,6 +91,7 @@ export default function LeasesListPage() {
                                     </button>
                                 );
                             })}
+                            <TallLink href="/disputes">{t('esign.list.problem', undefined, 'Report a problem in a home, or follow one')}</TallLink>
                         </div>
                     )}
                 </div>

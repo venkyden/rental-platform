@@ -141,6 +141,18 @@ function NextStepPanel({ places, received, verified, t }: { places: Place[]; rec
         );
     }
 
+    const drafted = places.find((p) => p.lease_stage === 'drafted');
+    if (drafted) {
+        return (
+            <NextStep
+                label={t('landlordHome.next.leaseLabel')}
+                title={t('landlordHome.next.signTitle', { place: drafted.title })}
+                body={t('landlordHome.next.signBody')}
+                action={<ButtonLink href="/leases" arrow>{t('landlordHome.next.signAction')}</ButtonLink>}
+            />
+        );
+    }
+
     if (places.length === 0) {
         return (
             <NextStep
@@ -172,7 +184,7 @@ function NextStepPanel({ places, received, verified, t }: { places: Place[]; rec
                 label={t('landlordHome.next.label')}
                 title={t('landlordHome.next.publishTitle', { place: draft.title })}
                 body={t('landlordHome.next.publishBody')}
-                action={<ButtonLink href={`/properties/${draft.id}/edit`} arrow>{t('landlordHome.next.publishAction')}</ButtonLink>}
+                action={<ButtonLink href="/properties" arrow>{t('landlordHome.next.publishAction')}</ButtonLink>}
             />
         );
     }
@@ -217,11 +229,18 @@ function PlaceThread({ place, t }: { place: Place | null; t: Translate }) {
             title: t('landlordHome.thread.applicants'),
             body: applicantsBody,
             state: state(1),
-            extra: place && place.pending_applications > 0
+            extra: place && place.pending_applications + place.approved_applications > 0
                 ? <Link href="/applications/received" className={rowLink}>{t('landlordHome.thread.seeApplicants')}</Link>
                 : undefined,
         },
-        { title: t('landlordHome.thread.lease'), body: leaseBody, state: state(2) },
+        {
+            title: t('landlordHome.thread.lease'),
+            body: leaseBody,
+            state: state(2),
+            extra: place && place.lease_stage !== 'none'
+                ? <Link href="/leases" className={rowLink}>{t('landlordHome.thread.seeLease')}</Link>
+                : undefined,
+        },
         {
             title: t('landlordHome.thread.moveIn'),
             body: place?.move_in_done ? t('landlordHome.thread.moveInDone') : t('landlordHome.thread.moveInLater'),
@@ -274,7 +293,7 @@ function PlaceCard({ place, t }: { place: Place; t: Translate }) {
                     </TickRow>
                     <TickRow
                         done={place.status === 'active' || place.status === 'rented'}
-                        action={place.status === 'draft' ? <Link href={edit} className={rowLink}>{t('landlordHome.places.publish')}</Link> : undefined}
+                        action={place.status === 'draft' ? <Link href="/properties" className={rowLink}>{t('landlordHome.places.publish')}</Link> : undefined}
                     >
                         {place.status === 'active'
                             ? t('landlordHome.places.published')

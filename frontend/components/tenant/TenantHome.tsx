@@ -19,6 +19,7 @@ import {
     guarantorState,
     isAccepted,
     isLeaseSigned,
+    isSignable,
     isOpen,
     leaseFor,
     type TenantApplication,
@@ -69,7 +70,7 @@ function leaseToSign(applications: TenantApplication[], leases: TenantLease[], u
         .filter((a) => isAccepted(a.status))
         .sort(byNewest)
         .map((app) => ({ app, lease: leaseFor(app, leases, userId) }))
-        .find((x) => x.lease && !isLeaseSigned(x.lease.status));
+        .find((x) => x.lease && isSignable(x.lease));
 }
 
 async function loadHome(userId: string): Promise<HomeData> {
