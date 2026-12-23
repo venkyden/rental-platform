@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { User as UserIcon, Home, Building, Check, Sparkles, ChevronRight, Bell, ShieldCheck } from 'lucide-react';
+import { User as UserIcon, Home, Building, Check, Sparkles, ChevronRight, ShieldCheck } from 'lucide-react';
 import OnboardingQuestionnaire from '@/components/OnboardingQuestionnaire';
 import { apiClient } from '@/lib/api';
 import { useAuth } from '@/lib/useAuth';
@@ -277,9 +277,6 @@ export default function OnboardingPage() {
                                 <span className="text-xs font-black uppercase tracking-[0.4em]">{t('onboarding.timeEstimate', undefined, 'Est. 2 minutes')}</span>
                             </div>
                         </motion.div>
-
-                        {/* Pending Invites as Notifications */}
-                        <PendingInvitesSection />
                     </motion.div>
                 </div>
             </PremiumLayout>
@@ -298,54 +295,4 @@ export default function OnboardingPage() {
     }
 
     return null;
-}
-
-function PendingInvitesSection() {
-    const [invites, setInvites] = useState<any[]>([]);
-    const [loading, setLoading] = useState(true);
-    const router = useRouter();
-    const { t } = useLanguage();
-
-    useEffect(() => {
-        apiClient.client.get('/team/my-invites')
-            .then(res => setInvites(res.data))
-            .catch(err => console.error('Failed to fetch invites:', err))
-            .finally(() => setLoading(false));
-    }, []);
-
-    if (loading || invites.length === 0) return null;
-
-    return (
-        <motion.div 
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="w-full max-w-lg"
-        >
-            <div className="flex items-center gap-5 mb-8">
-                <div className="w-12 h-12 rounded-[1.25rem] bg-zinc-900 flex items-center justify-center text-white shadow-lg">
-                    <Bell className="w-5 h-5 animate-pulse" />
-                </div>
-                <h3 className="text-xs font-black text-zinc-900 uppercase tracking-[0.4em]">
-                    {t('onboarding.pendingInvites', undefined, 'Pending Invitations')}
-                </h3>
-            </div>
-            
-            <div className="space-y-6">
-                {invites.map(invite => (
-                    <div key={invite.id} className="p-8 bg-zinc-50 rounded-[2.5rem] border border-zinc-100 flex items-center justify-between group hover:bg-white hover:shadow-[0_30px_60px_-15px_rgba(0,0,0,0.1)] transition-all duration-500">
-                        <div className="text-left">
-                            <p className="text-xs font-black text-zinc-900 uppercase tracking-tight">{invite.landlord_name}</p>
-                            <p className="text-xs font-bold text-zinc-400 uppercase tracking-widest mt-2">Management Request</p>
-                        </div>
-                        <button
-                            onClick={() => router.push(`/invite/${invite.token}`)}
-                            className="w-14 h-14 rounded-full bg-zinc-900 text-white flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-500 shadow-xl"
-                        >
-                            <ChevronRight className="w-5 h-5" strokeWidth={3} />
-                        </button>
-                    </div>
-                ))}
-            </div>
-        </motion.div>
-    );
 }

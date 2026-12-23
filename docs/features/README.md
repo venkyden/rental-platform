@@ -17,7 +17,7 @@ detailed journals. Audit status from the 2026-05-30 full audit.
 | Messaging | `messages.py` | `/inbox`, `UnifiedInbox` | [messaging-disputes](messaging-disputes/journal.md) | 🟡 reviewed |
 | Disputes & inventory | `dispute.py`, `inventory.py` | `/disputes/*`, `/admin/disputes` | [messaging-disputes](messaging-disputes/journal.md) | 🟡 reviewed |
 | Documents vault | `documents.py` | `/documents` | [verification-kyc](verification-kyc/journal.md) | 🟡 reviewed |
-| Team & property managers | `team.py`, `property_manager.py` | `/team` | [auth](auth/journal.md) | 🟡 reviewed (authz) |
+| Property managers | `property_manager.py`; team access removed 2026-12-23 (code on `archive/team-access`) | — | [auth](auth/journal.md) | 🟡 reviewed (authz) |
 | Notifications | `notifications.py`, `notification_service` | `NotificationBell` | [auth](auth/journal.md) | 🟡 reviewed |
 | Stats & dashboards | `stats.py` | `/dashboard/*`, `/analytics` | [listings-compliance](listings-compliance/journal.md) | 🟡 reviewed |
 | GDPR & privacy | `gdpr.py` | `/legal/*`, `CookieConsentBanner` | [gdpr-privacy](gdpr-privacy/journal.md) | ✅ fixed (export, CNIL) |

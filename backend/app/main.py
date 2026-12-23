@@ -279,11 +279,6 @@ api_v1_router.include_router(visits.router)
 from app.routers import messages
 api_v1_router.include_router(messages.router)
 
-from app.routers import team
-
-if settings.ENABLE_AGENCY_TOOLING:  # FREEZE 2026-07-04: agency tooling
-    api_v1_router.include_router(team.router)
-
 from app.routers import bulk, stats
 
 if settings.ENABLE_AGENCY_TOOLING:  # FREEZE 2026-07-04: agency tooling

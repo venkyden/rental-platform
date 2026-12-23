@@ -212,13 +212,12 @@ SEGMENT_CONFIGS: Dict[str, SegmentConfig] = {
         segment_name="Professional Investor",
         segment_type="supply",
         dashboard_path="/dashboard/landlord",
-        # Additive: S1 + Team + Analytics
+        # Additive: S1 + Analytics
         features=[
             "properties",
             "applications",
             "visits",
             "messages",
-            "team",
             "analytics",
             "inbox",
         ],
@@ -229,7 +228,6 @@ SEGMENT_CONFIGS: Dict[str, SegmentConfig] = {
                 "icon": "🏢",
                 "path": "/properties",
             },
-            {"id": "team", "label": "My Team", "icon": "👥", "path": "/team"},
             {
                 "id": "analytics",
                 "label": "Analytics",
@@ -259,7 +257,6 @@ SEGMENT_CONFIGS: Dict[str, SegmentConfig] = {
             "applications",
             "visits",
             "messages",
-            "team",
             "analytics",
             "inbox",
             "bulk_import",
@@ -275,7 +272,6 @@ SEGMENT_CONFIGS: Dict[str, SegmentConfig] = {
                 "icon": "🔗",
                 "path": "/webhooks",
             },
-            {"id": "team", "label": "Team", "icon": "👥", "path": "/team"},
         ],
         settings={
             "show_onboarding_tips": False,
@@ -289,8 +285,8 @@ SEGMENT_CONFIGS: Dict[str, SegmentConfig] = {
 # Agency tooling FREEZE (feature-audit verdict 2026-07-04): features and nav
 # entries stripped from served segment configs while ENABLE_AGENCY_TOOLING is
 # False. Backing routers are unmounted in main.py behind the same flag.
-FROZEN_AGENCY_FEATURES = {"team", "bulk_import", "webhooks", "api_access", "white_label"}
-FROZEN_AGENCY_ACTION_IDS = {"team", "bulk", "webhooks"}
+FROZEN_AGENCY_FEATURES = {"bulk_import", "webhooks", "api_access", "white_label"}
+FROZEN_AGENCY_ACTION_IDS = {"bulk", "webhooks"}
 
 
 def _apply_agency_freeze(config: SegmentConfig) -> SegmentConfig:

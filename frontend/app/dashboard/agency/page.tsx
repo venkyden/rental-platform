@@ -10,7 +10,7 @@ import { useLanguage } from '@/lib/LanguageContext';
 import { apiClient } from '@/lib/api';
 import AgencyKpiRow from '@/components/dashboard/AgencyKpiRow';
 import RoleSwitcher from '@/components/dashboard/RoleSwitcher';
-import { Building, FileText, ShieldCheck, CheckCircle2, Clock, Plus, BarChart3, Download, Users, Network, Settings } from 'lucide-react';
+import { Building, FileText, ShieldCheck, CheckCircle2, Clock, Plus, BarChart3, Download, Network, Settings } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 interface AgencyStats {
@@ -18,7 +18,6 @@ interface AgencyStats {
     leased: number;
     applications: number;
     webhook_count: number;
-    member_count: number;
     avg_rental_days: number;
     conversion_rate: number;
     managed_revenue: number;
@@ -143,21 +142,6 @@ export default function AgencyDashboard() {
                         </span>
                         <span className="text-xs font-black uppercase tracking-widest text-zinc-400 mt-2">
                             {t('dashboard.agency.webhooksApi', undefined, 'Webhooks API')}
-                        </span>
-                    </Link>
-
-                    <Link
-                        href="/team"
-                        className="glass-card !p-8 flex flex-col items-start text-left hover:translate-y-[-8px] transition-all duration-300 group border-zinc-100 shadow-xl relative overflow-hidden"
-                    >
-                        <div className="mb-6 p-4 rounded-2xl bg-zinc-50 group-hover:bg-zinc-950 text-zinc-900 group-hover:text-white transition-all duration-300">
-                            <Users className="w-6 h-6" />
-                        </div>
-                        <span className="text-xl font-black text-zinc-950 tracking-tight uppercase group-hover:text-zinc-950 transition-colors">
-                            {t('dashboard.agency.team', undefined, 'Team')}
-                        </span>
-                        <span className="text-xs font-black uppercase tracking-widest text-zinc-400 mt-2">
-                            {t('dashboard.agency.accessManagement', undefined, 'Access Management')}
                         </span>
                     </Link>
                 </div>

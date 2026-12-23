@@ -13,7 +13,7 @@ import AlertCenter from '@/components/dashboard/AlertCenter';
 import ComplianceWidget from '@/components/dashboard/ComplianceWidget';
 import RevenueChart from '@/components/dashboard/RevenueChart';
 import RoleSwitcher from '@/components/dashboard/RoleSwitcher';
-import { Building, FileText, Calendar, Mail, ArrowUpRight, BarChart3, Users, Settings } from 'lucide-react';
+import { Building, FileText, Calendar, Mail, ArrowUpRight, BarChart3, Settings } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 interface OverviewStats {
@@ -228,29 +228,9 @@ export default function LandlordDashboard() {
                     </FeatureGate>
                 </div>
 
-                {/* Right Side French Compliance & Team Panel */}
+                {/* Right Side French Compliance Panel */}
                 <div className="space-y-12">
                     <ComplianceWidget />
-
-                    {/* Team Workspace Gate */}
-                    <FeatureGate feature="team">
-                        <div className="glass-card !p-10 shadow-2xl border-white/40 rounded-[2.5rem] relative overflow-hidden text-left">
-                            <div className="absolute top-0 left-0 w-full h-1 bg-zinc-950" />
-                            <h3 className="text-xs font-black uppercase tracking-[0.4em] text-zinc-400 mb-6 flex items-center gap-3">
-                                <Users className="w-4 h-4 text-zinc-950" />
-                                {t('dashboard.landlord.myTeam', undefined, 'Collaborators')}
-                            </h3>
-                            <p className="text-sm font-semibold text-zinc-800 leading-relaxed mb-6">
-                                {t('dashboard.landlord.collaborateDesc', undefined, 'Invite collaborators to manage your properties together.')}
-                            </p>
-                            <button
-                                onClick={() => router.push('/team')}
-                                className="w-full py-4 bg-zinc-950 hover:bg-zinc-800 text-white font-black text-xs uppercase tracking-widest rounded-2xl shadow-md active:scale-95 transition-all"
-                            >
-                                {t('dashboard.landlord.inviteMember', undefined, 'Manage Team')}
-                            </button>
-                        </div>
-                    </FeatureGate>
                 </div>
             </div>
         </div>

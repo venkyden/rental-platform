@@ -294,7 +294,6 @@ async def delete_user_data(
     from app.models.messages import Message
     from app.models.notification import Notification
     from app.models.property import SavedProperty
-    from app.models.team import TeamMember
     from app.models.user import OnboardingResponse, VerificationRecord
     from app.models.webhook_subscriptions import WebhookSubscription
 
@@ -317,14 +316,6 @@ async def delete_user_data(
         .values(content="[Message supprimé : compte effacé]", extra_data={})
     )
     await db.execute(delete(Application).where(Application.tenant_id == current_user.id))
-    # Invites to this person, and the team this landlord invited (third parties).
-    await db.execute(
-        delete(TeamMember).where(
-            (func.lower(TeamMember.email) == current_user.email.lower())
-            | (TeamMember.member_user_id == current_user.id)
-            | (TeamMember.landlord_id == current_user.id)
-        )
-    )
     for model, column in (
         (OnboardingResponse, OnboardingResponse.user_id),
         (Notification, Notification.user_id),
