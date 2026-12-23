@@ -141,19 +141,22 @@ async def generate_lease(
     charges = request.charges_override or float(property_obj.charges or 0)
     deposit = request.deposit_override
 
-    html = lease_generator.generate_html(
-        property=property_obj,
-        landlord=current_user,
-        tenant=tenant,
-        start_date=request.start_date,
-        rent=rent,
-        lease_type=request.lease_type,
-        deposit=deposit,
-        charges=charges,
-        duration_months=request.duration_months,
-        guarantor_name=request.guarantor_name,
-        landlord_signature=request.landlord_signature,
-    )
+    try:
+        html = lease_generator.generate_html(
+            property=property_obj,
+            landlord=current_user,
+            tenant=tenant,
+            start_date=request.start_date,
+            rent=rent,
+            lease_type=request.lease_type,
+            deposit=deposit,
+            charges=charges,
+            duration_months=request.duration_months,
+            guarantor_name=request.guarantor_name,
+            landlord_signature=request.landlord_signature,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
 
     return HTMLResponse(content=html)
 

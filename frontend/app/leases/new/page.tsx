@@ -409,11 +409,6 @@ export default function LeaseWizard() {
                                                 className="w-full px-5 py-4 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl text-sm font-semibold outline-none focus:ring-2 focus:ring-zinc-950"
                                             >
                                                 <option value="meuble">{t('lease.meuble.name')} (Loi 1989)</option>
-                                                <option value="vide">{t('lease.vide.name')} (Loi 1989)</option>
-                                                <option value="mobilite">{t('lease.mobilite.name')}</option>
-                                                <option value="etudiant">{t('lease.etudiant.name')}</option>
-                                                <option value="colocation">Colocation meublée</option>
-                                                <option value="code_civil">Bail Code Civil</option>
                                             </select>
                                         </div>
 
