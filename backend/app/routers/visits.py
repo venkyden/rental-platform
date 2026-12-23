@@ -111,10 +111,13 @@ async def generate_lease_directly(
     await db.commit()
     await db.refresh(lease)
 
-    return {
+    response = {
         "download_url": f"/leases/{lease.id}/download",
         "lease_type": request.lease_type,
     }
+    from app.routers.messages import post_lease_ready_message
+    await post_lease_ready_message(db, lease)
+    return response
 
 
 
