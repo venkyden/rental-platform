@@ -587,7 +587,7 @@ async def post_lease_ready_message(db: AsyncSession, lease) -> None:
         select(Application.id).where(
             Application.tenant_id == tenant_id,
             Application.property_id == property_id,
-            Application.status.notin_(("rejected", "withdrawn")),
+            Application.status.in_(("pending", "reviewing", "approved", "lease_created")),
         ).limit(1)
     ) or await db.scalar(
         select(Message.id)
