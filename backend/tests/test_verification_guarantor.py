@@ -99,7 +99,6 @@ class TestVisaleVerify:
                     new=AsyncMock(return_value={"url": "http://r2/cert.pdf", "key": "k1"}),
                 ),
                 patch("app.routers.verification._check_upload_rate_limit", new=AsyncMock()),
-                patch("app.routers.verification.apply_watermark", return_value=FAKE_PDF),
             ):
                 from fastapi.testclient import TestClient
                 with TestClient(app, base_url="http://testserver/api/v1") as c:
@@ -132,7 +131,6 @@ class TestVisaleVerify:
                     new=AsyncMock(return_value=expired_cert),
                 ),
                 patch("app.routers.verification._check_upload_rate_limit", new=AsyncMock()),
-                patch("app.routers.verification.apply_watermark", return_value=FAKE_PDF),
             ):
                 from fastapi.testclient import TestClient
                 with TestClient(app, base_url="http://testserver/api/v1") as c:
@@ -162,7 +160,6 @@ class TestVisaleVerify:
                     new=AsyncMock(return_value=mismatched_cert),
                 ),
                 patch("app.routers.verification._check_upload_rate_limit", new=AsyncMock()),
-                patch("app.routers.verification.apply_watermark", return_value=FAKE_PDF),
             ):
                 from fastapi.testclient import TestClient
                 with TestClient(app, base_url="http://testserver/api/v1") as c:
@@ -234,7 +231,6 @@ class TestGarantmeVerify:
                     new=AsyncMock(return_value={"url": "http://r2/gm.pdf", "key": "k2"}),
                 ),
                 patch("app.routers.verification._check_upload_rate_limit", new=AsyncMock()),
-                patch("app.routers.verification.apply_watermark", return_value=FAKE_PDF),
             ):
                 from fastapi.testclient import TestClient
                 with TestClient(app, base_url="http://testserver/api/v1") as c:

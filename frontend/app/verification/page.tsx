@@ -440,7 +440,7 @@ export default function VerificationPage() {
                                                                         <span className="text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-bold uppercase tracking-wider">OCR verified</span>
                                                                     )}
                                                                     {statusData.guarantor_assurance === 'DOCUMENT_SUBMITTED' && (
-                                                                        <span className="text-xs px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-600 font-bold uppercase tracking-wider">Docs on file</span>
+                                                                        <span className="text-xs px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-600 font-bold uppercase tracking-wider">{t('verify.guarantor.assuranceDocSubmitted', undefined, 'Documents provided')}</span>
                                                                     )}
                                                                 </div>
                                                             </div>
@@ -526,7 +526,7 @@ export default function VerificationPage() {
                             <div className="space-y-2">
                                 <h4 className="text-xs font-black text-white uppercase tracking-wider">CNIL GDPR Data Retention Policy</h4>
                                 <p className="text-xs leading-relaxed font-medium">
-                                    All uploaded documents (identity cards, tax assessments, payslips, guarantor proofs) are kept strictly confidential, encrypted at rest, and watermarked to prevent fraud. In compliance with French CNIL regulations, these verification files are permanently and automatically deleted 3 years after the last active contact on Roomivo, or immediately upon user deletion requests.
+                                    Documents you upload (identity cards, tax notices, payslips, guarantor documents) are used for the check and then deleted. Roomivo keeps only the result of each check, never the document. Deleting your account erases those results too.
                                 </p>
                             </div>
                         </div>

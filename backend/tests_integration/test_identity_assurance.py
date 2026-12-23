@@ -57,7 +57,6 @@ def _stub_identity_and_storage(monkeypatch):
     import app.routers.verification as verification_mod
     monkeypatch.setattr(identity_mod.identity_service, "verify_selfie_with_id", fake_selfie_with_id)
     monkeypatch.setattr(verification_mod.storage, "upload_file", fake_upload_file)
-    monkeypatch.setattr(verification_mod, "apply_watermark", lambda b: b)
 
 
 @pytest.mark.asyncio
