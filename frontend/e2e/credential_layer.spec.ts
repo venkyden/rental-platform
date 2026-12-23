@@ -84,7 +84,7 @@ test.describe('Credential layer — verification page', () => {
     test('explainer gives the feature context before the generate button', async ({ page }) => {
         await page.goto('/verification');
         await expect(page.locator('text=/without handing over your documents/i').first()).toBeVisible({ timeout: 10_000 });
-        await expect(page.locator('text=/Leboncoin/i').first()).toBeVisible();
+        await expect(page.locator('text=/on any listings site/i').first()).toBeVisible();
         await expect(page.locator('text=/expires after 30 days/i').first()).toBeVisible();
         await expect(page.locator('button:has-text("Generate my verified certificate")').first()).toBeVisible();
     });
@@ -119,7 +119,7 @@ test.describe('Credential layer — verification page', () => {
     test('guarantor tab explains the credential as the no-guarantor alternative', async ({ page }) => {
         await page.goto('/verification');
         await page.locator('button:has-text("Guarantor")').first().click({ force: true });
-        await expect(page.locator('text=/No guarantor\\? You have something better/i').first()).toBeVisible({ timeout: 10_000 });
+        await expect(page.locator('text=/No guarantor\\? Show them they can trust you/i').first()).toBeVisible({ timeout: 10_000 });
     });
 
     test('explainer is French for French users', async ({ page }) => {
@@ -141,7 +141,7 @@ test.describe('Credential layer — guarantor selection page', () => {
 
     test('selection screen pitches the verified profile as guarantor alternative', async ({ page }) => {
         await page.goto('/verify/guarantor');
-        await expect(page.locator('text=/No guarantor\\? You have something better/i').first()).toBeVisible({ timeout: 10_000 });
+        await expect(page.locator('text=/No guarantor\\? Show them they can trust you/i').first()).toBeVisible({ timeout: 10_000 });
         await expect(page.locator('a:has-text("Generate my certificate")').first()).toBeVisible();
     });
 });
