@@ -38,8 +38,8 @@ TEST_URL = os.environ["DATABASE_URL"]
 
 _TABLES = (
     "credentials, applications, properties, visit_slots, leases, conversations, messages, "
-    "disputes, inventories, inventory_items, notifications, team_members, "
-    "team_member_properties, documents, saved_properties, property_media, "
+    "disputes, inventories, inventory_items, notifications, "
+    "documents, saved_properties, property_media, "
     "property_media_sessions, users"
 )
 

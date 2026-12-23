@@ -287,35 +287,6 @@ class EmailService:
             to_email, subject, _render(body, "Verification needs your attention")
         )
 
-    # ── Team invite ───────────────────────────────────────────────────────────
-    async def send_team_invite_email(
-        self,
-        to_email: str,
-        name: str,
-        landlord_name: str,
-        invite_token: str,
-        permission_level: str,
-    ) -> bool:
-        invite_url = f"{self.frontend_url}/invite/{invite_token}"
-        role_label = permission_level.replace("_", " ").title()
-        subject = f"{landlord_name} invited you to their team on Roomivo"
-        body = f"""
-          <h1>You've been invited!</h1>
-          <p>Hi {name.split()[0]}, <strong>{landlord_name}</strong> has invited you to join their property management team on Roomivo.</p>
-          <div class="code-box">
-            <strong>Your role:</strong> {role_label}
-          </div>
-          <a href="{invite_url}" class="cta">Accept Invitation</a>
-          <p style="font-size:13px;color:#888">This invite expires in <strong>7 days</strong>.</p>
-        """
-        text = (
-            f"Hi {name},\n\n{landlord_name} invited you to join their team on Roomivo.\n\n"
-            f"Role: {role_label}\nAccept: {invite_url}\n\nExpires in 7 days.\n\n© Roomivo"
-        )
-        return await self.send_email(
-            to_email, subject, _render(body, f"You're invited to {landlord_name}'s team"), text
-        )
-
 
 # Singleton
 email_service = EmailService()

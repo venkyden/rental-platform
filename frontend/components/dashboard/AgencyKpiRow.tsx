@@ -10,7 +10,6 @@ interface AgencyStats {
     leased: number;
     applications: number;
     webhook_count: number;
-    member_count: number;
     avg_rental_days: number;
     conversion_rate: number;
     managed_revenue: number;

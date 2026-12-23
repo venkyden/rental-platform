@@ -4,7 +4,7 @@ Before, /gdpr/delete anonymised the users row and some files but left behind:
 credentials still publicly verifiable under the person's name, dossier share
 links, the messages they wrote, their applications (cover letter and profile
 snapshot), onboarding answers, notifications, feedback, verification records,
-team invites to their address, saved listings and webhook subscriptions.
+saved listings and webhook subscriptions.
 
 Kept on purpose (Art. 17(3)(b) and (e)): leases and disputes, and biometric
 consent records, which prove consent was given.
@@ -25,7 +25,6 @@ from app.models.feedback import Feedback
 from app.models.messages import Conversation, Message
 from app.models.notification import Notification, NotificationType
 from app.models.property import SavedProperty
-from app.models.team import TeamMember
 from app.models.user import OnboardingResponse, VerificationRecord
 from app.models.webhook_subscriptions import WebhookSubscription
 from tests_integration.conftest import auth, make_application, make_property, make_user
@@ -56,7 +55,6 @@ async def _seed(sm, tenant, landlord, prop):
             OnboardingResponse(user_id=tenant.id, responses={"budget": 700}),
             Notification(user_id=tenant.id, type=NotificationType.SYSTEM, title="t", message="m"),
             Feedback(user_id=tenant.id, category="ux", message="J'habite rue X"),
-            TeamMember(landlord_id=landlord.id, email=tenant.email, name="Jean"),
             Document(user_id=tenant.id, file_url="https://cdn.example/documents/x.pdf",
                      file_name="avis.pdf", document_type="tax_notice"),
             SavedProperty(user_id=tenant.id, property_id=prop.id),
@@ -108,5 +106,3 @@ async def test_erasure_reaches_every_table(client, sessionmaker_):
         ):
             rows = (await s.execute(select(model).where(column == tenant.id))).all()
             assert rows == [], model.__tablename__
-        invites = (await s.execute(select(TeamMember).where(TeamMember.email == tenant.email))).all()
-        assert invites == []

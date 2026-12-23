@@ -1,8 +1,8 @@
 """
 Agency-tooling FREEZE tests (feature-audit verdict 2026-07-04).
 
-ENABLE_AGENCY_TOOLING=False (default): property_manager/team/bulk/erp_webhooks
-routers unmounted; team/bulk/webhooks features + nav stripped from served
+ENABLE_AGENCY_TOOLING=False (default): property_manager/bulk/erp_webhooks
+routers unmounted; bulk/webhooks features + nav stripped from served
 segment configs. Code retained — flag flips it back at B2B demand.
 """
 
@@ -51,4 +51,4 @@ def test_source_configs_not_mutated():
     from app.core.segment_routing import SEGMENT_CONFIGS, get_segment_config
 
     get_segment_config("S3")
-    assert "team" in SEGMENT_CONFIGS["S3"].features
+    assert "bulk_import" in SEGMENT_CONFIGS["S3"].features

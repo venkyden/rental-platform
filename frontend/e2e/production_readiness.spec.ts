@@ -22,7 +22,6 @@
  *   7. Disputes (new dispute)
  *   8. Onboarding
  *   9. Settings — Account & Privacy (account delete)
- *  10. Team Invite
  *  11. Property Media Capture (capture/[code])
  */
 
@@ -946,7 +945,6 @@ test.describe('8. Onboarding', () => {
     // B — Loading resolves
     test('B — loading spinner resolves after resume data loads', async ({ page }) => {
         await page.route('**/onboarding/resume', route => route.fulfill({ status: 200, body: JSON.stringify({ completed: false, responses: {} }) }));
-        await page.route('**/team/my-invites', route => route.fulfill({ status: 200, body: JSON.stringify([]) }));
         await page.goto('/onboarding');
         await expect(page.locator('.animate-spin')).toHaveCount(0, { timeout: 10_000 });
     });
@@ -980,7 +978,6 @@ test.describe('8. Onboarding', () => {
                 })
             })
         );
-        await page.route('**/team/my-invites', route => route.fulfill({ status: 200, body: JSON.stringify([]) }));
         await page.route('**/onboarding/complete', route =>
             route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ detail: 'Complete failed' }) })
         );
@@ -1023,7 +1020,6 @@ test.describe('8. Onboarding', () => {
                 })
             })
         );
-        await page.route('**/team/my-invites', route => route.fulfill({ status: 200, body: JSON.stringify([]) }));
         await page.route('**/onboarding/complete', route =>
             route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ detail: 'Complete failed' }) })
         );
@@ -1061,7 +1057,6 @@ test.describe('8. Onboarding', () => {
                 })
             })
         );
-        await page.route('**/team/my-invites', route => route.fulfill({ status: 200, body: JSON.stringify([]) }));
         await page.route('**/onboarding/complete', route =>
             route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ detail: 'Complete failed' }) })
         );
@@ -1171,59 +1166,6 @@ test.describe('9. Settings — Privacy (Account Deletion)', () => {
             }
             await expect(page.locator('text=/error|failed|wrong/i').first()).toBeVisible({ timeout: 8_000 });
         }
-    });
-});
-
-// ============================================================================
-// 10. Team Invite
-// ============================================================================
-
-test.describe('10. Team Invite', () => {
-    test.beforeEach(async ({ page }) => {
-        await page.addInitScript(() => localStorage.setItem('app-language', 'en'));
-        await mockAuthSession(page);
-    });
-
-    // B — Invalid token shows error, not infinite spinner
-    test('B — invalid invite token shows error state, not spinner', async ({ page }) => {
-        await page.route('**/team/invite/**', route =>
-            route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ detail: 'Invalid invitation link' }) }),
-        );
-        await page.goto('/invite/INVALID_TOKEN_123');
-        await expect(page.locator('text=/invalid|not found|expired/i').first()).toBeVisible({ timeout: 10_000 });
-        await expect(page.locator('.animate-spin')).toHaveCount(0, { timeout: 10_000 });
-    });
-
-    // D — Accept failure shows error
-    test('D — invite accept failure shows user-facing error', async ({ page }) => {
-        await page.route('**/team/invite/GOODTOKEN', route =>
-            route.fulfill({
-                status: 200,
-                body: JSON.stringify({ team_name: 'Test Agency', inviter_name: 'Boss', role: 'agent', expires_at: new Date(Date.now() + 86_400_000).toISOString() }),
-            }),
-        );
-        await page.route('**/team/invite/accept/**', route =>
-            route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ detail: 'Server error' }) }),
-        );
-        await page.goto('/invite/GOODTOKEN');
-        const acceptBtn = page.locator('button:has-text("Accept"), button:has-text("Join")').first();
-        if (await acceptBtn.isVisible({ timeout: 10_000 })) {
-            await acceptBtn.click();
-            await expect(page.locator('text=/error|failed|wrong/i').first()).toBeVisible({ timeout: 8_000 });
-        }
-    });
-
-    // B — Loading resolves on valid token
-    test('B — loading spinner resolves after valid invite loads', async ({ page }) => {
-        await page.route('**/team/invite/**', route =>
-            route.fulfill({
-                status: 200,
-                body: JSON.stringify({ team_name: 'Test Agency', inviter_name: 'Boss', role: 'agent', expires_at: new Date(Date.now() + 86_400_000).toISOString() }),
-            }),
-        );
-        await page.goto('/invite/VALIDTOKEN');
-        await expect(page.locator('.animate-spin')).toHaveCount(0, { timeout: 10_000 });
-        await expect(page.locator('h1, h2').first()).toBeVisible();
     });
 });
 
@@ -1350,7 +1292,6 @@ test.describe('E. Global — Error Copy & Console Cleanliness', () => {
         const errors = watchConsoleErrors(page);
         await mockAuthSession(page, { onboarding_completed: false });
         await page.route('**/onboarding/resume', route => route.fulfill({ status: 200, body: JSON.stringify({ completed: false, responses: {} }) }));
-        await page.route('**/team/my-invites', route => route.fulfill({ status: 200, body: JSON.stringify([]) }));
         await page.goto('/onboarding');
         await page.waitForTimeout(2_000);
         expect(filterKnownErrors(errors)).toHaveLength(0);

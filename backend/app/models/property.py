@@ -170,9 +170,6 @@ class Property(Base):
     applications = relationship(
         "Application", back_populates="property", cascade="all, delete-orphan"
     )
-    team_members = relationship(
-        "TeamMemberProperty", back_populates="property", cascade="all, delete-orphan"
-    )
 
 
 class PropertyMediaSession(Base):

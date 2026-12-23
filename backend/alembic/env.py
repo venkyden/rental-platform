@@ -24,7 +24,6 @@ from app.models.messages import Conversation, Message
 from app.models.notification import Notification
 from app.models.property import Property, PropertyMediaSession, PropertyMedia
 from app.models.property_manager import PropertyManagerAccess
-from app.models.team import TeamMember, TeamMemberProperty
 from app.models.visits_and_leases import VisitSlot, Lease
 from app.models.webhook_subscriptions import WebhookSubscription, WebhookDelivery
 from app.models.credential import Credential
