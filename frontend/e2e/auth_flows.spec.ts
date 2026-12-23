@@ -450,6 +450,10 @@ test.describe('Post-login redirect', () => {
     test('login from a protected page redirects back to original destination', async ({ page }) => {
         await clearSession(page);
         await stubRefreshFail(page);
+        // Answer the cookie banner: it slides over the submit button after 1.5 s.
+        await page.addInitScript(() =>
+            localStorage.setItem('roomivo_cookie_consent', JSON.stringify({ essential: true, analytics: false, preferences: false })),
+        );
 
         await page.route('**/auth/login', route => {
             if (route.request().method() === 'POST') {

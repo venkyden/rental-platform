@@ -234,6 +234,18 @@ test.describe('Phase 6: Slide-Up Auth Modal & Hybrid Verification Gates', () => 
                 });
             });
 
+            // The tenant home reads these on load. Unmocked, a real backend answers the
+            // made-up token with 401 and the session is (rightly) ended.
+            for (const [url, body] of [
+                [/:8000\/api\/v1\/verification\/status/, { identity_verified: true }],
+                [/:8000\/api\/v1\/applications\/me/, []],
+                [/:8000\/api\/v1\/leases\//, []],
+                [/:8000\/api\/v1\/properties\/wishlist/, []],
+                [/:8000\/api\/v1\/notifications\/unread-count/, { unread_count: 0 }],
+            ] as const) {
+                await page.route(url, route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) }));
+            }
+
             await page.route(/:8000\/api\/v1\/inbox\/unread-count/, async (route) => {
                 await route.fulfill({
                     status: 200,
