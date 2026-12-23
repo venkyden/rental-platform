@@ -26,7 +26,6 @@ import logging
 from app.services.storage import storage
 
 logger = logging.getLogger(__name__)
-from app.utils.watermark import apply_watermark
 from app.models.biometric_consent import BIOMETRIC_CONSENT_VERSION, BiometricConsent
 from app.services.identity_assurance import OCR_LIVENESS_LABEL, derive_identity_assurance
 
@@ -1274,7 +1273,8 @@ async def get_verification_status(current_user: User = Depends(get_current_user)
     """Get current verification status for user"""
     guarantor_data_raw = current_user.guarantor_data or {}
     safe_guarantor = {k: v for k, v in guarantor_data_raw.items() if k != "files"}
-    safe_guarantor["file_count"] = len(guarantor_data_raw.get("files", []))
+    safe_guarantor["files"] = _guarantor_receipts(guarantor_data_raw.get("files", []))
+    safe_guarantor["file_count"] = len(safe_guarantor["files"])
 
     return {
         "identity_verified": current_user.identity_verified,
@@ -1497,15 +1497,37 @@ async def verify_garantme(
     }
 
 
+PHYSICAL_GUARANTOR_DOC_TYPES = {"id_card", "payslip", "tax_assessment", "proof_address"}
+
+
+def _guarantor_receipts(files: list) -> list:
+    """What a physical-guarantor entry may show: the document type and when it came in."""
+    return [
+        {"document_type": f.get("document_type"), "uploaded_at": f.get("uploaded_at")}
+        for f in files
+    ]
+
+
 @router.post("/guarantor/upload")
 async def upload_guarantor_document(
     file: UploadFile = File(...),
-    document_type: str = Form("id_card"),  # 'id_card' | 'payslip' | 'tax_assessment' | 'proof_address'
+    document_type: str = Form("id_card"),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Upload documents for physical guarantor flow"""
-    # Rate limit check
+    """
+    Record that a physical guarantor's document was presented.
+
+    The file is checked (type, size) and never kept: the guarantor's ID, payslip,
+    tax notice and proof of address are a third party's identity and financial
+    source documents (CLAUDE.md: no source documents at rest). Only the document
+    type and upload time are recorded.
+    """
+    if document_type not in PHYSICAL_GUARANTOR_DOC_TYPES:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Unknown document type: {document_type}",
+        )
     await _check_upload_rate_limit(str(current_user.id), document_type)
 
     allowed_types = ["image/jpeg", "image/png", "image/jpg", "application/pdf", "image/heic", "image/heif"]
@@ -1516,18 +1538,7 @@ async def upload_guarantor_document(
         )
 
     await _validate_file_size(file)
-    content = await file.read()
-    watermarked_content = apply_watermark(content)
-    
-    from io import BytesIO
-    storage_result = await storage.upload_file(
-        file_data=BytesIO(watermarked_content),
-        filename=file.filename,
-        content_type=file.content_type,
-        folder=f"verification/guarantor/{current_user.id}"
-    )
-    file_url = storage_result["url"]
-    
+
     # Initialize guarantor_data if empty or if type changed
     if not current_user.guarantor_data or current_user.guarantor_type != "physical":
         current_user.guarantor_data = {"files": []}
@@ -1536,15 +1547,9 @@ async def upload_guarantor_document(
     current_user.guarantor_status = "pending"
     
     files_list = current_user.guarantor_data.get("files", [])
-    new_entry = {
-        "document_type": document_type,
-        "filename": file.filename,
-        "file_url": file_url,
-        "storage_key": storage_result.get("key"),
-        "uploaded_at": naive_utcnow().isoformat()
-    }
-    # Replace existing entry for same doc_type (last-write-wins) — purge the
-    # replaced storage object so no orphaned guarantor PII stays at rest (GDPR)
+    new_entry = {"document_type": document_type, "uploaded_at": naive_utcnow().isoformat()}
+    # Replace existing entry for same doc_type (last-write-wins). Entries from
+    # before this flow stopped storing files may still name an object: purge it.
     _kept = []
     for _f in files_list:
         if _f.get("document_type") == document_type:
@@ -1563,7 +1568,7 @@ async def upload_guarantor_document(
         "message": "Guarantor document uploaded successfully",
         "guarantor_type": current_user.guarantor_type,
         "guarantor_status": current_user.guarantor_status,
-        "files": files_list,
+        "files": _guarantor_receipts(files_list),
     }
 
 
@@ -1590,7 +1595,7 @@ async def submit_physical_guarantor(
             detail="Guarantor's explicit GDPR consent is required before submitting their documents.",
         )
 
-    required_doc_types = {"id_card", "payslip", "tax_assessment", "proof_address"}
+    required_doc_types = PHYSICAL_GUARANTOR_DOC_TYPES
     existing_files = (current_user.guarantor_data or {}).get("files", [])
     uploaded_types = {f.get("document_type") for f in existing_files}
     missing = required_doc_types - uploaded_types

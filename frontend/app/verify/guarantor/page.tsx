@@ -26,11 +26,9 @@ import { useAuth } from '@/lib/useAuth';
 
 type GuarantorType = 'selection' | 'visale' | 'garantme' | 'physical' | 'none';
 
+// The upload is checked and not kept: an entry records only the type and date.
 interface GuarantorFile {
     document_type: string;
-    filename: string;
-    file_url: string;
-    storage_key?: string;
     uploaded_at: string;
 }
 
@@ -319,7 +317,7 @@ export default function GuarantorVerifyPage() {
                                                 )}
                                                 {existingAssurance === 'DOCUMENT_SUBMITTED' && (
                                                     <span className="text-xs px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-600 font-bold uppercase tracking-wider">
-                                                        {t('verify.guarantor.assuranceDocSubmitted', undefined, 'Docs on file')}
+                                                        {t('verify.guarantor.assuranceDocSubmitted', undefined, 'Documents provided')}
                                                     </span>
                                                 )}
                                             </div>
@@ -338,9 +336,9 @@ export default function GuarantorVerifyPage() {
                                                 {existingData.files.map((file: GuarantorFile, idx: number) => (
                                                     <div key={idx} className="flex justify-between items-center text-sm py-1">
                                                         <span className="text-zinc-600 font-medium capitalize">{file.document_type.replace('_', ' ')}</span>
-                                                        <a href={file.file_url} target="_blank" rel="noopener noreferrer" className="text-zinc-400 hover:text-zinc-950 flex items-center gap-1 text-xs font-bold transition-all">
-                                                            <Eye className="w-3.5 h-3.5" /> View
-                                                        </a>
+                                                        <span className="text-zinc-400 text-xs font-bold">
+                                                            {t('verify.guarantor.documentReceived', undefined, 'Received')}
+                                                        </span>
                                                     </div>
                                                 ))}
                                             </div>
@@ -739,7 +737,7 @@ export default function GuarantorVerifyPage() {
                                                     try {
                                                         setSubmitting(true);
                                                         await apiClient.client.post('/verification/guarantor/physical/submit', { consent: true });
-                                                        toast.success(t('verify.guarantor.physicalSubmitted', undefined, 'Guarantor papers saved. They are kept until you remove them.'));
+                                                        toast.success(t('verify.guarantor.physicalSubmitted', undefined, "Guarantor dossier recorded. Roomivo doesn't keep the documents: give them to your landlord if asked."));
                                                         await checkAuth();
                                                         router.push('/dashboard');
                                                     } catch (error: any) {

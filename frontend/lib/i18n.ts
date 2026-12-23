@@ -37,7 +37,7 @@ export const translations = {
             },
             guarantor: {
                 title: "Guarantor papers",
-                body: "Guarantor papers you send are kept until you remove them. We do not check them.",
+                body: "We do not keep guarantor papers, only their type and the date you sent them. We do not check what they say.",
                 cta: "Manage my guarantor",
             },
             dossier: {
@@ -145,7 +145,7 @@ export const translations = {
                 keep: {
                     title: "What we keep",
                     identityIncome: "Identity and income papers are read, checked and deleted. We keep only the result.",
-                    guarantor: "Guarantor papers you upload stay on file until you remove the guarantor or delete your account.",
+                    guarantor: "Guarantor papers are not kept either: we note only their type and the date you sent them.",
                     property: "Property papers are read, checked and deleted. We keep only the result.",
                 },
                 toast: {
@@ -879,10 +879,11 @@ export const translations = {
                 physicalGdprConsent: "I confirm that I have my guarantor's explicit consent to upload their personal details and documents to Roomivo, in compliance with GDPR guidelines and CNIL regulations.",
                 physicalSubmitCta: "Complete Registration",
                 physicalConsentRequired: "You must confirm your guarantor's consent before submitting.",
-                physicalSubmitted: "Guarantor papers saved. They are kept until you remove them.",
+                physicalSubmitted: "Guarantor dossier recorded. Roomivo doesn't keep the documents: give them to your landlord if asked.",
                 submitFailed: "Failed to submit the guarantor dossier.",
                 assuranceMedium: "OCR checked",
-                assuranceDocSubmitted: "Docs on file",
+                assuranceDocSubmitted: "Documents provided",
+                documentReceived: "Received",
                 statusSubmitted: "Submitted",
                 visaleFranceOnly: "France only",
                 visaleNotEligibleInternational: "Visale is only available to residents working or studying in France. Consider Garantme as an alternative — it accepts international profiles.",
@@ -3982,7 +3983,7 @@ export const translations = {
             },
             guarantor: {
                 title: "Les papiers du garant",
-                body: "Les papiers du garant que vous envoyez sont conservés jusqu'à ce que vous les supprimiez. Nous ne les contrôlons pas.",
+                body: "Nous ne gardons pas les papiers du garant, seulement leur type et la date d'envoi. Nous n'en contrôlons pas le contenu.",
                 cta: "Gérer mon garant",
             },
             dossier: {
@@ -4090,7 +4091,7 @@ export const translations = {
                 keep: {
                     title: "Ce que nous gardons",
                     identityIncome: "Les papiers d'identité et de revenus sont lus, contrôlés puis supprimés. Nous ne gardons que le résultat.",
-                    guarantor: "Les papiers du garant que vous envoyez restent conservés jusqu'à ce que vous retiriez le garant ou supprimiez votre compte.",
+                    guarantor: "Les papiers du garant ne sont pas conservés non plus : nous notons seulement leur type et la date d'envoi.",
                     property: "Les papiers du bien sont lus, contrôlés puis supprimés. Nous ne gardons que le résultat.",
                 },
                 toast: {
@@ -4847,10 +4848,11 @@ export const translations = {
                 physicalGdprConsent: "Je confirme avoir obtenu le consentement explicite de mon garant pour transmettre ses données personnelles et documents à Roomivo, en conformité avec le RGPD et les recommandations de la CNIL.",
                 physicalSubmitCta: "Finaliser l'inscription",
                 physicalConsentRequired: "Vous devez confirmer le consentement de votre garant avant d'envoyer le dossier.",
-                physicalSubmitted: "Papiers du garant enregistrés. Ils sont conservés jusqu'à ce que vous les supprimiez.",
+                physicalSubmitted: "Dossier du garant enregistré. Roomivo ne garde pas les documents : remettez-les à votre bailleur s'il les demande.",
                 submitFailed: "Impossible d'envoyer le dossier du garant.",
                 assuranceMedium: "Contrôlé (lecture automatique)",
-                assuranceDocSubmitted: "Documents déposés",
+                assuranceDocSubmitted: "Documents fournis",
+                documentReceived: "Reçu",
                 statusSubmitted: "Envoyé",
                 visaleFranceOnly: "France uniquement",
                 visaleNotEligibleInternational: "Visale est réservé aux résidents travaillant ou étudiant en France. Garantme est une alternative qui accepte les profils internationaux.",
