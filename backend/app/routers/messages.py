@@ -298,6 +298,18 @@ async def get_conversation(
     )
 
 
+async def _tied_to_property(db: AsyncSession, user_id: UUID, property_id: UUID) -> bool:
+    from app.models.application import Application
+    from app.models.visits_and_leases import Lease, VisitSlot
+
+    for model in (Application, VisitSlot, Lease):
+        if await db.scalar(
+            select(model.id).where(model.property_id == property_id, model.tenant_id == user_id).limit(1)
+        ):
+            return True
+    return False
+
+
 @router.post("/conversations", response_model=ConversationSummary)
 async def create_conversation(
     data: ConversationCreate,
@@ -316,13 +328,23 @@ async def create_conversation(
         raise HTTPException(
             status_code=403, detail="Only property owner can initiate conversations"
         )
+    # The reply names the tenant, and applicants are shown only to landlords
+    # whose own identity is checked (see applications._for_landlord).
+    if not current_user.identity_verified:
+        raise HTTPException(
+            status_code=403, detail="Identity verification required to contact applicants"
+        )
 
-    # Find tenant by email
+    # A landlord may only write to someone tied to this property: an applicant,
+    # a visitor or a tenant on a lease. An unknown email and a stranger get the
+    # same answer, so this can't be used to learn who has an account.
     tenant = (
         await db.execute(select(User).where(User.email == data.tenant_email))
     ).scalar_one_or_none()
-    if not tenant:
-        raise HTTPException(status_code=404, detail="Tenant not found with that email")
+    if not tenant or not await _tied_to_property(db, tenant.id, prop.id):
+        raise HTTPException(
+            status_code=404, detail="No applicant, visitor or tenant with that email for this property"
+        )
 
     # Check if conversation already exists
     existing = await db.execute(

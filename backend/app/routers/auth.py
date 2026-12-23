@@ -485,17 +485,29 @@ async def refresh_token(
 
 @router.post("/logout", dependencies=[Depends(_require_trusted_origin)])
 async def logout(
+    request: Request,
     response: Response,
     current_user: User = Depends(get_current_user_optional),
     db: AsyncSession = Depends(get_db)
 ):
     """Logout user and revoke sessions"""
-    if current_user:
+    user = current_user
+    if user is None:
+        # The access token is short-lived; a tab left open longer logs out
+        # without a valid one. The refresh cookie still names the session, so
+        # revoke through it (other sites are refused by _require_trusted_origin).
+        cookie = request.cookies.get("refresh_token")
+        payload = verify_token(cookie) if cookie else None
+        if payload and payload.get("type") == "refresh":
+            candidate = await _user_for_token(db, payload)
+            if candidate and candidate.refresh_token_version == payload.get("version"):
+                user = candidate
+    if user:
         # Increment version to invalidate all current refresh tokens
-        current_user.refresh_token_version += 1
+        user.refresh_token_version += 1
         await db.commit()
-        audit_logger.info(f"LOGOUT_SUCCESS email={current_user.email}")
-    
+        audit_logger.info(f"LOGOUT_SUCCESS email={user.email}")
+
     response.delete_cookie(
         key="refresh_token",
         httponly=True,

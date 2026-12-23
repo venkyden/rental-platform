@@ -243,11 +243,13 @@ class ApiClient {
     }
 
     async logout(): Promise<void> {
-        this.clearToken();
+        // Send the access token: the server only revokes a session it can identify.
         try {
             await this.client.post('/auth/logout');
         } catch (e) {
             console.error('Logout error', e);
+        } finally {
+            this.clearToken();
         }
         // Redirect is the caller's responsibility — the logout page needs
         // to finish its animation before navigating.

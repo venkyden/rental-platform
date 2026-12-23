@@ -8,7 +8,7 @@ from sqlalchemy import update
 
 from app.models.user import User
 from app.models.visits_and_leases import Lease
-from tests_integration.conftest import auth, make_property, make_user
+from tests_integration.conftest import auth, make_application, make_property, make_user
 
 RENT = 600
 
@@ -22,6 +22,7 @@ async def _generate(client, lease_type, deposit=None):
         await s.commit()
     tenant = await make_user(sm, "tenant")
     prop = await make_property(sm, landlord)
+    await make_application(sm, tenant, prop, status="approved")
     body = {"tenant_email": tenant.email, "rent_amount": RENT, "start_date": "2027-01-01", "lease_type": lease_type}
     if deposit is not None:
         body["deposit_amount"] = deposit

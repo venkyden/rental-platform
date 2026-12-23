@@ -65,16 +65,7 @@ function LoginContent() {
     const shakeVariants = makeShakeVariants(reduceMotion);
 
     const getSafeRedirectUrl = useCallback((url: string | null) => {
-        if (!url) return null;
-        try {
-            const decoded = decodeURIComponent(url);
-            if (decoded.startsWith('/') && !decoded.startsWith('//')) {
-                return decoded;
-            }
-        } catch (e) {
-            // Ignore
-        }
-        return null;
+        return safeRedirectPath(url, '') || null;
     }, []);
 
     /* ---------- Auto-redirect if already logged in ---------- */
