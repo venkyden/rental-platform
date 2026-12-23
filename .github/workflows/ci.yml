@@ -55,7 +55,11 @@ jobs:
         working-directory: backend
         run: |
           python -m pip install pip-audit
-          pip-audit -r requirements.txt --progress-spinner off
+          # CVE-2026-137940 affects every Pillow release, 13.0.0 included, and
+          # no fixed version exists yet (2026-12-23). requirements.txt holds
+          # Pillow at >=13.0.0, the release with the fewest advisories. Remove
+          # this ignore once a fixed Pillow ships; Dependabot will propose it.
+          pip-audit -r requirements.txt --progress-spinner off --ignore-vuln CVE-2026-137940
 
       - name: Audit frontend production packages
         working-directory: frontend
