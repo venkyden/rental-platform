@@ -328,6 +328,12 @@ async def create_conversation(
         raise HTTPException(
             status_code=403, detail="Only property owner can initiate conversations"
         )
+    # The reply names the tenant, and applicants are shown only to landlords
+    # whose own identity is checked (see applications._for_landlord).
+    if not current_user.identity_verified:
+        raise HTTPException(
+            status_code=403, detail="Identity verification required to contact applicants"
+        )
 
     # A landlord may only write to someone tied to this property: an applicant,
     # a visitor or a tenant on a lease. An unknown email and a stranger get the

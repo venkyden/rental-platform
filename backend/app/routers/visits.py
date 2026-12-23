@@ -99,13 +99,15 @@ async def generate_lease_directly(
     result = await db.execute(select(User).where(User.email == request.tenant_email))
     tenant = result.scalar_one_or_none()
 
-    if not tenant or not await db.scalar(
-        select(Application.id).where(
+    # Row lock: a concurrent withdraw waits, then sees the lease was created.
+    application = tenant and await db.scalar(
+        select(Application).where(
             Application.property_id == property_id,
             Application.tenant_id == tenant.id,
             Application.status == ApplicationStatus.APPROVED.value,
-        ).limit(1)
-    ):
+        ).with_for_update()
+    )
+    if not application:
         raise HTTPException(
             status_code=404, detail="No approved applicant with that email for this property"
         )
@@ -145,6 +147,7 @@ async def generate_lease_directly(
         status="generated",
     )
     db.add(lease)
+    application.status = "lease_created"
     await db.commit()
     await db.refresh(lease)
 
