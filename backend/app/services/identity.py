@@ -13,9 +13,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Optional
 from app.core.config import settings
-from app.core.database import AsyncSessionLocal
-from app.models.document import DocumentExtraction
-from sqlalchemy import select
+from app.core.cache import OCR_CACHE_TTL_SECONDS, cache
 
 logger = logging.getLogger(__name__)
 
@@ -82,51 +80,37 @@ class IdentityVerificationService:
         file_hash = self._get_file_hash(file_content)
         cached_extraction = None
 
-        # Try to get from cache
-        async with AsyncSessionLocal() as session:
-            stmt = select(DocumentExtraction).where(DocumentExtraction.file_hash == file_hash)
-            result = await session.execute(stmt)
-            db_extraction = result.scalar_one_or_none()
-            
-            if db_extraction:
-                logger.info(f"Identity OCR Cache Hit for hash {file_hash}")
-                data = db_extraction.extraction_data
-                cached_extraction = IdentityData(
-                    full_name=data.get("full_name", "Unknown"),
-                    document_number=data.get("document_number", "Unknown"),
-                    expiry_date=data.get("expiry_date"),
-                    document_type=data.get("document_type", document_type),
-                    is_identity_document=bool(data.get("is_identity_document", False)),
-                    has_face_photo=bool(data.get("has_face_photo", False)),
-                    confidence_score=float(data.get("confidence_score", 1.0)),
-                )
+        # Short-lived OCR cache (Redis, 10 min): spares a second Gemini call on
+        # a retried upload. Never persisted: the extraction holds PII.
+        cache_key = f"ocr:identity:{file_hash}"
+        data = await cache.get(cache_key)
+        if data:
+            logger.info("Identity OCR cache hit")
+            cached_extraction = IdentityData(
+                full_name=data.get("full_name", "Unknown"),
+                document_number=data.get("document_number", "Unknown"),
+                expiry_date=data.get("expiry_date"),
+                document_type=data.get("document_type", document_type),
+                is_identity_document=bool(data.get("is_identity_document", False)),
+                has_face_photo=bool(data.get("has_face_photo", False)),
+                confidence_score=float(data.get("confidence_score", 1.0)),
+            )
 
         if cached_extraction:
             extracted_data = cached_extraction
         else:
             extracted_data = await self._extract_document_data(file_content, file_type, document_type)
             
-            # Store in cache if successful
             if extracted_data:
-                async with AsyncSessionLocal() as session:
-                    new_extraction = DocumentExtraction(
-                        file_hash=file_hash,
-                        extraction_data={
-                            "full_name": extracted_data.full_name,
-                            "document_number": extracted_data.document_number,
-                            "expiry_date": extracted_data.expiry_date,
-                            "document_type": extracted_data.document_type,
-                            "is_identity_document": extracted_data.is_identity_document,
-                            "has_face_photo": extracted_data.has_face_photo,
-                            "confidence_score": float(extracted_data.confidence_score),
-                        }
-                    )
-                    session.add(new_extraction)
-                    try:
-                        await session.commit()
-                    except Exception as e:
-                        await session.rollback()
-                        logger.warning(f"Failed to cache identity extraction: {e}")
+                await cache.set(cache_key, {
+                    "full_name": extracted_data.full_name,
+                    "document_number": extracted_data.document_number,
+                    "expiry_date": extracted_data.expiry_date,
+                    "document_type": extracted_data.document_type,
+                    "is_identity_document": extracted_data.is_identity_document,
+                    "has_face_photo": extracted_data.has_face_photo,
+                    "confidence_score": float(extracted_data.confidence_score),
+                }, ttl=OCR_CACHE_TTL_SECONDS)
 
         if not extracted_data:
             return {

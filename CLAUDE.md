@@ -250,6 +250,20 @@ DPIA (see master plan WS-2).
 
 ---
 
+## Anti-bloat rules (added 2026-12-08)
+
+CI's Slop Guard enforces the first two; the rest are on review.
+
+- Search for an existing helper, hook, fixture or component before writing a new one. Reuse it.
+- No file newly over 250 code lines (non-blank, non-comment) without a reason in the PR.
+- When you replace code, delete the old code in the same PR.
+- Shared test setup lives in `backend/tests/conftest.py` and shared Playwright helpers in `frontend/e2e/` fixtures; don't copy `override_db`, `make_client`, `clearSession` or `mockAuthSession` into another file.
+- One-off debug or repro scripts go in `scripts/`, never at the repo or `backend/` root. Old ones are in `scripts/archive/`.
+- No code golf to pass the guard: don't compress lines or delete comments that explain *why*.
+- For a cleanup, use the `roomivo-slopfix` skill in `.agents/skills/`. Compliance code it lists as frozen needs founder approval.
+
+---
+
 ## Reference
 
 Full PRD, user journeys, and per-process edge-case matrices: `PRD-TrustLayer-v2.md`

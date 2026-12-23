@@ -11,7 +11,6 @@ interface Document {
     id: string;
     document_type: string;
     file_name: string;
-    file_url: string;
     created_at: string;
 }
 
@@ -137,12 +136,13 @@ const getRequiredDocs = (t: any, user: any) => {
 
 export default function RentalDossier() {
     const toast = useToast();
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
+    const fr = language === 'fr';
     const { user } = useAuthContext();
     const REQUIRED_DOCS = getRequiredDocs(t, user);
     const [documents, setDocuments] = useState<Document[]>([]);
     const [loading, setLoading] = useState(true);
-    const [uploading, setUploading] = useState<string | null>(null);
+    const [deleting, setDeleting] = useState<string | null>(null);
 
     useEffect(() => {
         fetchDocuments();
@@ -160,21 +160,18 @@ export default function RentalDossier() {
         }
     };
 
-    const handleUpload = async (file: File, docType: string) => {
-        setUploading(docType);
-        const formData = new FormData();
-        formData.append('file', file);
-        formData.append('document_type', docType);
-
+    // Roomivo no longer keeps source documents. Files stored before that can
+    // still be listed and removed by their owner.
+    const handleDelete = async (docId: string) => {
+        setDeleting(docId);
         try {
-            await apiClient.client.post('/documents/upload', formData);
-            toast.success(t('dossier.success.upload', undefined, 'Document added!'));
+            await apiClient.client.delete(`/documents/${docId}`);
+            toast.success(t('dossier.success.deleted', undefined, fr ? 'Document supprimé' : 'Document deleted'));
             fetchDocuments();
         } catch (error: any) {
-            console.error(error);
-            toast.error(error.response?.data?.detail || t('dossier.error.upload', undefined, 'Upload failed'));
+            toast.error(error.response?.data?.detail || t('dossier.error.delete', undefined, fr ? 'Suppression impossible' : 'Could not delete'));
         } finally {
-            setUploading(null);
+            setDeleting(null);
         }
     };
 
@@ -201,8 +198,7 @@ export default function RentalDossier() {
                             {cat.items.map((item: any) => {
                                 const existingDocs = getDocsByType(item.type);
                                 const isVerified = item.verified === true;
-                                const hasDocs = existingDocs.length > 0;
-                                const isSatisfied = isVerified || hasDocs;
+                                const isSatisfied = isVerified;
 
                                 return (
                                     <div key={item.type} className="border border-gray-200 rounded-lg p-4 bg-gray-50 hover:bg-white transition-colors">
@@ -212,18 +208,26 @@ export default function RentalDossier() {
                                             </label>
                                             {isSatisfied ? (
                                                 <span className="bg-green-600 text-white text-xs px-3 py-1 rounded-full font-black uppercase tracking-widest">
-                                                     {isVerified ? t('dossier.status.verified', undefined, 'Verified') : t('dossier.status.received', undefined, 'Received')}
+                                                     {t('dossier.status.verified', undefined, 'Verified')}
                                                 </span>
-                                            ) : (
+                                            ) : item.kyc_route ? (
                                                 <span className="bg-zinc-100 text-zinc-400 text-xs px-3 py-1 rounded-full font-black uppercase tracking-widest">
                                                     {t('dossier.status.missing', undefined, 'Missing')}
                                                 </span>
-                                            )}
+                                            ) : null}
                                         </div>
 
                                         {existingDocs.map(doc => (
                                             <div key={doc.id} className="flex items-center gap-2 text-xs font-bold text-zinc-600 mb-2 bg-zinc-50 p-2 rounded-lg border border-zinc-100">
-                                                <span>📄 {doc.file_name}</span>
+                                                <span className="flex-1">📄 {doc.file_name}</span>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleDelete(doc.id)}
+                                                    disabled={deleting === doc.id}
+                                                    className="text-rose-600 hover:underline disabled:opacity-50"
+                                                >
+                                                    {t('dossier.action.delete', undefined, fr ? 'Supprimer' : 'Delete')}
+                                                </button>
                                             </div>
                                         ))}
 
@@ -236,27 +240,13 @@ export default function RentalDossier() {
                                                 `}>
                                                     {t('dossier.action.verify', undefined, 'Verify Now')}
                                                 </Link>
-                                            ) : (
-                                                <label className={`
-                                                    cursor-pointer flex items-center justify-center gap-2 w-full py-3 rounded-xl border-2 border-dashed
-                                                    transition-all text-xs font-black uppercase tracking-widest
-                                                    ${uploading === item.type ? 'bg-zinc-50 border-zinc-200 text-zinc-400' : 'border-zinc-200 text-zinc-900 hover:bg-zinc-900 hover:text-white hover:border-zinc-900'}
-                                                `}>
-                                                    {uploading === item.type ? (
-                                                        <span>{t('dossier.action.uploading', undefined, 'Uploading...')} ⏳</span>
-                                                    ) : (
-                                                        <>
-                                                            <span>➕ {t('dossier.action.add', undefined, 'Add')}</span>
-                                                            <input
-                                                                type="file"
-                                                                className="hidden"
-                                                                onChange={(e) => e.target.files?.[0] && handleUpload(e.target.files[0], item.type)}
-                                                                accept=".pdf,.jpg,.png,.jpeg"
-                                                            />
-                                                        </>
-                                                    )}
-                                                </label>
-                                            )}
+                                            ) : !isVerified ? (
+                                                <p className="text-xs text-zinc-500 leading-relaxed">
+                                                    {t('dossier.keepYourself', undefined, fr
+                                                        ? "Roomivo ne conserve pas ce justificatif : gardez-le et transmettez-le directement au propriétaire s'il vous le demande."
+                                                        : "Roomivo does not keep this document: keep it yourself and give it to the landlord directly if they ask.")}
+                                                </p>
+                                            ) : null}
                                         </div>
                                     </div>
                                 );

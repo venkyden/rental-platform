@@ -177,10 +177,11 @@ class TestGuarantorReuploadPurgesReplacedFile:
 
 class TestDeleteDocumentPurgesStorage:
     def _doc(self, owner_id, storage_key="documents/u/doc-key"):
+        # Rows never stored the key; delete recovers it from the file URL.
         doc = MagicMock()
         doc.id = uuid.uuid4()
         doc.user_id = owner_id
-        doc.extra_data = {"storage_key": storage_key} if storage_key else None
+        doc.file_url = f"https://cdn.example/{storage_key}?sig=1" if storage_key else "https://cdn.example/x.pdf"
         return doc
 
     def test_delete_document_deletes_storage_object_then_row(self):
