@@ -20,7 +20,6 @@ import app.models.inventory
 import app.models.messages
 import app.models.notification
 import app.models.property_manager
-import app.models.team
 import app.models.user
 import app.models.visits_and_leases
 import app.models.webhook_subscriptions

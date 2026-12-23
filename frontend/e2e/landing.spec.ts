@@ -117,15 +117,6 @@ test.describe('Landing page', () => {
         }
     });
 
-    test('"How we check" opens the trust page with the verify-by-code box', async ({ page }) => {
-        await home(page).getByRole('link', { name: /How we check, and what we keep/ }).click();
-        await expect(page).toHaveURL(/\/trust$/);
-        await expect(page.getByPlaceholder('Credential code')).toBeVisible();
-        await page.getByPlaceholder('Credential code').fill('ABC123');
-        await page.getByRole('button', { name: 'Check' }).click();
-        await expect(page).toHaveURL(/\/c\/ABC123/);
-    });
-
     test('final call offers a door to each side', async ({ page }) => {
         await expect(page.getByRole('heading', { name: 'Ready when you are.' })).toBeVisible();
         await expect(home(page).locator('a[href="/search"]')).toContainText('Find a room');
@@ -461,7 +452,7 @@ test.describe('Landing page: stress', () => {
         await page.goto('/');
         // No script runs, so the stored language is not read: the server renders French.
         await expect(page.locator('h1')).toContainText('Trouvez votre vrai chez-vous.');
-        const headings = ['h1', ...['Voyez-le bouger.', 'Vérifié une fois. Puis supprimé.', 'Signé depuis votre téléphone.', "Un seul petit tarif. C'est tout."].map((h) => `h3:has-text("${h}")`)];
+        const headings = ['h1', ...['Comme si vous y étiez.', 'Vérifié une fois. Puis supprimé.', 'Signé depuis votre téléphone.', "Un seul petit tarif. C'est tout."].map((h) => `h3:has-text("${h}")`)];
         for (const selector of headings) {
             const heading = page.locator(selector).first();
             await expect(heading).toBeVisible();

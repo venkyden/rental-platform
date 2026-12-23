@@ -180,6 +180,7 @@ async def _generate(client, landlord, prop, email, **extra):
 async def test_lease_generator_refuses_strangers_without_revealing_accounts(client):
     sm = client._sessionmaker
     landlord = await make_user(sm, "landlord")
+    await _set(sm, landlord, identity_verified=True)
     stranger = await make_user(sm, "tenant")
     prop = await make_property(sm, landlord, status="active")
     a = await _generate(client, landlord, prop, stranger.email)
@@ -192,6 +193,7 @@ async def test_lease_generator_refuses_strangers_without_revealing_accounts(clie
 async def test_lease_generator_for_an_accepted_applicant_caps_the_deposit(client):
     sm = client._sessionmaker
     landlord = await make_user(sm, "landlord")
+    await _set(sm, landlord, identity_verified=True)
     tenant = await make_user(sm, "tenant")
     prop = await make_property(sm, landlord, status="active")
     app_ = await make_application(sm, tenant, prop)
@@ -209,7 +211,7 @@ async def test_lease_generator_for_an_accepted_applicant_caps_the_deposit(client
     assert float(lease.deposit_amount) == 800.0  # one month for an unfurnished home, not two
 
     over = await _generate(client, landlord, prop, tenant.email, deposit_amount=1600)
-    assert over.status_code == 422
+    assert over.status_code == 400
 
 
 # ── Round three: the "someone applied" notification ──

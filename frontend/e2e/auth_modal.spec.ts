@@ -54,7 +54,7 @@ test.describe('Phase 6: Slide-Up Auth Modal & Hybrid Verification Gates', () => 
                 await page.waitForTimeout(200);
                 
                 // Verify French translations
-                await expect(page.locator('text=Roomivo Sécurisé').first()).toBeVisible();
+                await expect(page.locator('text=Roomivo sécurisé').first()).toBeVisible();
             }
         });
     });

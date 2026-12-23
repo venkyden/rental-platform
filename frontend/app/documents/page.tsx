@@ -14,8 +14,7 @@ import { TallLink } from '@/components/tenant/TallLink';
 /**
  * What happens to the papers a user sends. Each line matches the backend:
  * check papers are read then deleted (only the result is kept), guarantor
- * papers are stored until removed, and rental-file uploads (/documents/upload)
- * are stored until deleted.
+ * papers are stored until removed.
  */
 export default function DocumentsPage() {
     const { t } = useLanguage();
@@ -51,16 +50,6 @@ export default function DocumentsPage() {
                                 <p className="mt-2 text-[15px] text-zinc-600">{t('documents.guarantor.body')}</p>
                                 <TallLink href="/verify/guarantor" className="mt-3">
                                     {t('documents.guarantor.cta')}
-                                </TallLink>
-                            </Card>
-                        )}
-
-                        {isTenant && (
-                            <Card>
-                                <h2 className="text-[1.4rem] text-zinc-950">{t('documents.dossier.title')}</h2>
-                                <p className="mt-2 text-[15px] text-zinc-600">{t('documents.dossier.body')}</p>
-                                <TallLink href="/dossier" className="mt-3">
-                                    {t('documents.dossier.cta')}
                                 </TallLink>
                             </Card>
                         )}

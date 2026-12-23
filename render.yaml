@@ -87,8 +87,11 @@ services:
     dockerfilePath: ./Dockerfile
     dockerContext: .
     envVars:
+      # Must be under COOKIE_DOMAIN (.roomivo.eu): browsers drop the refresh
+      # cookie when the API answers from onrender.com, which ends every session
+      # on reload.
       - key: NEXT_PUBLIC_API_URL
-        value: "https://roomivo-backend-0jyi.onrender.com"
+        value: "https://api.roomivo.eu"
       - key: NODE_ENV
         value: "production"
       - key: NEXT_PUBLIC_SENTRY_DSN

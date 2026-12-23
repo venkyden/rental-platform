@@ -121,33 +121,33 @@ export default function LeaseGeneratorPage() {
     const validateForm = () => {
         const today = new Date().toISOString().split('T')[0];
         if (startDate < today) {
-            toast.error('Lease start date cannot be in the past');
+            toast.error(t('lease.error.startDatePast'));
             return false;
         }
         if (rentAmount <= 0) {
-            toast.error('Rent must be greater than 0');
+            toast.error(t('lease.error.rentPositive'));
             return false;
         }
         if (chargesAmount < 0) {
-            toast.error('Charges cannot be negative');
+            toast.error(t('lease.error.chargesNegative'));
             return false;
         }
 
         // Validate deposit limits according to French law
         if (leaseType === 'vide' && depositAmount > rentAmount * 1) {
-            toast.error('Loi ALUR compliance: Deposit for unfurnished lease cannot exceed 1 month rent');
+            toast.error(t('lease.error.depositUnfurnished'));
             return false;
         }
         if (leaseType === 'meuble' && depositAmount > rentAmount * 2) {
-            toast.error('Loi ALUR compliance: Deposit for furnished lease cannot exceed 2 months rent');
+            toast.error(t('lease.error.depositFurnished'));
             return false;
         }
         if (leaseType === 'mobilite' && depositAmount > 0) {
-            toast.error('Loi ALUR compliance: Guarantee deposit is strictly forbidden for mobility leases');
+            toast.error(t('lease.error.depositMobilite'));
             return false;
         }
         if (leaseType === 'mobilite' && (durationMonths < 1 || durationMonths > 10)) {
-            toast.error('Bail Mobilité compliance: Duration must be between 1 and 10 months');
+            toast.error(t('lease.error.durationMobilite'));
             return false;
         }
 
@@ -197,7 +197,7 @@ export default function LeaseGeneratorPage() {
                 guarantor_name: guarantorName || undefined
             });
 
-            toast.success('Bail enregistré avec succès !');
+            toast.success(t('lease.saved'));
             // Redirect into the e-sign flow for the newly created lease, or dashboard
             if (response.data?.lease_id) {
                 router.push(`/leases/${response.data.lease_id}/sign`);
@@ -284,11 +284,6 @@ export default function LeaseGeneratorPage() {
                                         className="w-full px-4 py-3 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl focus:ring-2 focus:ring-zinc-950 text-sm font-semibold"
                                     >
                                         <option value="meuble">{t('lease.meuble.name')} (Loi 89)</option>
-                                        <option value="vide">{t('lease.vide.name')} (Loi 89)</option>
-                                        <option value="mobilite">{t('lease.mobilite.name')}</option>
-                                        <option value="etudiant">{t('lease.etudiant.name')}</option>
-                                        <option value="colocation">Colocation Meublée</option>
-                                        <option value="code_civil">Bail Code Civil</option>
                                     </select>
                                 </div>
 
@@ -324,7 +319,7 @@ export default function LeaseGeneratorPage() {
                                             className="w-full px-4 py-3 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl focus:ring-2 focus:ring-zinc-950 text-sm font-semibold"
                                             disabled={leaseType === 'etudiant' || leaseType === 'meuble' || leaseType === 'vide'}
                                         >
-                                            <option value={9}>9 mois (Étudiant)</option>
+                                            <option value={9}>9 mois (bail étudiant)</option>
                                             <option value={12}>12 mois (1 An)</option>
                                             <option value={36}>36 mois (3 Ans)</option>
                                         </select>

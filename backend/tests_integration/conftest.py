@@ -38,8 +38,8 @@ TEST_URL = os.environ["DATABASE_URL"]
 
 _TABLES = (
     "credentials, applications, properties, visit_slots, leases, conversations, messages, "
-    "disputes, inventories, inventory_items, notifications, team_members, "
-    "team_member_properties, documents, saved_properties, property_media, "
+    "disputes, inventories, inventory_items, notifications, "
+    "documents, saved_properties, property_media, "
     "property_media_sessions, users"
 )
 
@@ -205,6 +205,16 @@ async def make_application(sm, tenant, prop) -> Application:
         await s.commit()
         await s.refresh(a)
         return a
+
+
+async def approved_application(sm, tenant, prop):
+    """An application the landlord has accepted (quick-lease needs one)."""
+    row = await make_application(sm, tenant, prop)
+    async with sm() as s:
+        (await s.get(Application, row.id)).status = "approved"
+        await s.commit()
+    return row
+
 
 
 def auth(user) -> dict:

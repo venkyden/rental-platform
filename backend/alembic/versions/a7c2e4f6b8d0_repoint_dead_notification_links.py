@@ -1,7 +1,7 @@
 """repoint stored notification links at pages that exist
 
 Revision ID: a7c2e4f6b8d0
-Revises: f4b6d8e0a2c3
+Revises: c4e6a8b0d2f4
 Create Date: 2026-10-27
 
 Notifications used to link to /applications/{id}, /visits/{id},
@@ -16,7 +16,7 @@ alone. Not reversible: the old links were broken.
 from alembic import op
 
 revision = "a7c2e4f6b8d0"
-down_revision = "f4b6d8e0a2c3"
+down_revision = "c4e6a8b0d2f4"
 branch_labels = None
 depends_on = None
 
@@ -37,8 +37,11 @@ def upgrade() -> None:
     # Applications deleted since: the reader's own list is the closest page.
     op.execute(f"UPDATE notifications SET action_url = '/applications' WHERE action_url ~ '{APPLICATION_LINK}'")
     op.execute(
-        "UPDATE notifications SET action_url = '/inbox' "
-        "WHERE action_url ~ '^/(visits|messages)/[^/]+$'"
+        "UPDATE notifications SET action_url = '/dashboard' WHERE action_url ~ '^/visits/[^/]+$'"
+    )
+    op.execute(
+        "UPDATE notifications SET action_url = '/inbox?conversation=' || substring(action_url from 11) "
+        "WHERE action_url ~ '^/messages/[^/]+$'"
     )
     op.execute("UPDATE notifications SET action_url = '/verification' WHERE action_url = '/profile/verification'")
 

@@ -17,7 +17,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 from app.services.email import EmailService
-from app.services.notification_service import NotificationService
+from app.services.notification_service import NotificationService, current_link
 
 FRONTEND_APP = Path(__file__).resolve().parents[2] / "frontend" / "app"
 FRONTEND_URL = "https://roomivo.test"
@@ -98,8 +98,8 @@ async def test_application_links_go_to_each_sides_list():
     captured = await _notification_urls()
     assert captured["notify_application_received"] == {"/applications/received"}
     assert captured["notify_application_status_changed"] == {"/applications"}
-    assert captured["notify_new_message"] == {"/inbox"}
-    assert captured["notify_visit_scheduled"] == {"/inbox"}
+    assert all(u.startswith("/inbox?conversation=") for u in captured["notify_new_message"])
+    assert captured["notify_visit_scheduled"] == {"/dashboard"}
     assert captured["notify_verification_complete"] == {"/verification"}
 
 
@@ -126,3 +126,19 @@ async def test_every_email_link_opens_a_page(monkeypatch):
     assert links, "no frontend links found in any email"
     dead = sorted(u for u in links if not _page_exists(u))
     assert not dead, f"email links with no frontend page: {dead}"
+
+
+@pytest.mark.parametrize("stored, landlord, expected", [
+    ("/profile/verification", False, "/verification"),
+    ("/messages/3f1c2a9e-0000-4000-8000-000000000001", False, "/inbox?conversation=3f1c2a9e-0000-4000-8000-000000000001"),
+    ("/visits/3f1c2a9e-0000-4000-8000-000000000001", True, "/dashboard"),
+    ("/applications/3f1c2a9e-0000-4000-8000-000000000001", True, "/applications/received"),
+    ("/applications/3f1c2a9e-0000-4000-8000-000000000001", False, "/applications"),
+    # Already valid: left alone.
+    ("/applications/3f1c2a9e-0000-4000-8000-000000000001/lease", False, "/applications/3f1c2a9e-0000-4000-8000-000000000001/lease"),
+    ("/applications/received", True, "/applications/received"),
+    ("/disputes/abc", False, "/disputes/abc"),
+    (None, False, None),
+])
+def test_stored_links_are_corrected_on_read(stored, landlord, expected):
+    assert current_link(stored, is_landlord=landlord) == expected

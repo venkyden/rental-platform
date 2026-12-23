@@ -736,24 +736,8 @@ async def get_property(
         if not current_user:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to view this property")
         
-        has_permission = property_obj.landlord_id == current_user.id
-        if not has_permission and current_user.role != "admin":
-            # Check team access
-            from app.models.team import TeamMember, TeamMemberProperty
-            team_access = (await db.execute(
-                select(TeamMemberProperty).join(
-                    TeamMember, TeamMember.id == TeamMemberProperty.team_member_id
-                ).where(
-                    and_(
-                        TeamMember.member_user_id == current_user.id,
-                        TeamMemberProperty.property_id == prop_uuid,
-                        TeamMember.status == "active"
-                    )
-                )
-            )).scalar_one_or_none()
-            
-            if not team_access:
-                raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to view this property")
+        if property_obj.landlord_id != current_user.id and current_user.role != "admin":
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to view this property")
 
     # SECURE CHECK: Ensure photos JSONB is in sync with PropertyMedia table
     # This is necessary because the JSONB field might be out of sync if uploads happened concurrently
@@ -851,32 +835,7 @@ async def update_property(
             status_code=status.HTTP_404_NOT_FOUND, detail="Property not found"
         )
 
-    # Check ownership or team permissions
-    has_permission = property_obj.landlord_id == current_user.id
-    
-    if not has_permission:
-        # Check team access with FULL_ACCESS permission
-        from app.models.team import TeamMember, TeamMemberProperty, PermissionLevel
-        
-        team_access = (await db.execute(
-            select(TeamMemberProperty).join(
-                TeamMember, TeamMember.id == TeamMemberProperty.team_member_id
-            ).where(
-                and_(
-                    TeamMember.member_user_id == current_user.id,
-                    TeamMemberProperty.property_id == prop_uuid,
-                    TeamMember.status == "active"
-                )
-            )
-        )).scalar_one_or_none()
-        
-        if team_access:
-            # Use override if exists, otherwise default member level
-            perm = team_access.permission_override or team_access.team_member.permission_level
-            if perm == PermissionLevel.FULL_ACCESS:
-                has_permission = True
-
-    if not has_permission:
+    if property_obj.landlord_id != current_user.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="You do not have permission to edit this property",
@@ -1043,31 +1002,7 @@ async def publish_property(
             status_code=status.HTTP_404_NOT_FOUND, detail="Property not found"
         )
 
-    # Check ownership or team permissions
-    has_permission = property_obj.landlord_id == current_user.id
-    
-    if not has_permission:
-        # Check team access with FULL_ACCESS permission
-        from app.models.team import TeamMember, TeamMemberProperty, PermissionLevel
-        
-        team_access = (await db.execute(
-            select(TeamMemberProperty).join(
-                TeamMember, TeamMember.id == TeamMemberProperty.team_member_id
-            ).where(
-                and_(
-                    TeamMember.member_user_id == current_user.id,
-                    TeamMemberProperty.property_id == property_id,
-                    TeamMember.status == "active"
-                )
-            )
-        )).scalar_one_or_none()
-        
-        if team_access:
-            perm = team_access.permission_override or team_access.team_member.permission_level
-            if perm == PermissionLevel.FULL_ACCESS:
-                has_permission = True
-
-    if not has_permission:
+    if property_obj.landlord_id != current_user.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="You do not have permission to publish this property",
@@ -1081,8 +1016,7 @@ async def publish_property(
             detail="listing_taken_down_after_report",
         )
 
-    # WP3 gate: a listing without a landlord bio ships an anonymous counterparty —
-    # the owner (not the publishing team member) must have completed their bio.
+    # WP3 gate: a listing without a landlord bio ships an anonymous counterparty.
     if not ((property_obj.landlord.bio if property_obj.landlord else "") or "").strip():
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,

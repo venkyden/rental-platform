@@ -3,7 +3,6 @@
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight } from 'lucide-react';
 import OnboardingQuestionnaire from '@/components/OnboardingQuestionnaire';
 import { apiClient } from '@/lib/api';
 import { useAuth } from '@/lib/useAuth';
@@ -173,54 +172,7 @@ export default function OnboardingPage() {
                 <Button arrow onClick={handleStart} disabled={isProcessing} aria-busy={isProcessing} className="mt-6 h-[54px] w-full text-[15px]">
                     {isProcessing ? t('onboarding.intro.starting', undefined, 'One moment...') : t('onboarding.intro.start', undefined, 'Start')}
                 </Button>
-
-                <PendingInvitesSection />
             </div>
         </PremiumLayout>
-    );
-}
-
-interface Invite {
-    id: string;
-    token: string;
-    landlord_name: string;
-}
-
-function PendingInvitesSection() {
-    const [invites, setInvites] = useState<Invite[]>([]);
-    const { t } = useLanguage();
-
-    useEffect(() => {
-        apiClient.client.get('/team/my-invites')
-            .then((res) => setInvites(Array.isArray(res.data) ? res.data : []))
-            .catch((err) => console.error('Failed to fetch invites:', err));
-    }, []);
-
-    if (invites.length === 0) return null;
-
-    return (
-        <section className="mt-10" aria-labelledby="pending-invites">
-            <h2 id="pending-invites" className="text-[1.3rem] text-zinc-950">
-                {t('onboarding.pendingInvites', undefined, 'Pending invitations')}
-            </h2>
-            <ul className="mt-3 space-y-3">
-                {invites.map((invite) => (
-                    <li key={invite.id}>
-                        <Card className="flex items-center justify-between gap-4 !p-5">
-                            <p className="min-w-0 text-[15px] font-semibold text-zinc-950">
-                                {t('onboarding.intro.inviteFrom', { name: invite.landlord_name }, `Invitation from ${invite.landlord_name}`)}
-                            </p>
-                            <Link
-                                href={`/invite/${encodeURIComponent(invite.token)}`}
-                                aria-label={t('onboarding.intro.inviteOpen', undefined, 'Open the invitation')}
-                                className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-gold-ink text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2"
-                            >
-                                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                            </Link>
-                        </Card>
-                    </li>
-                ))}
-            </ul>
-        </section>
     );
 }

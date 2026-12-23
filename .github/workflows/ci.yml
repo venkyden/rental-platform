@@ -24,6 +24,18 @@ jobs:
           path: ./
           extra_args: --only-verified
 
+  # ── Slop guard ────────────────────────────────────────────────────────
+  # Fails if duplicated code rises more than 0.5 point above slop-baseline.json
+  # or a file newly crosses 250 code lines. Refresh the baseline only in cleanup
+  # PRs. Rules: "Anti-bloat rules" in CLAUDE.md.
+  slop-guard:
+    name: Slop Guard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare against baseline
+        run: python3 -I .agents/skills/roomivo-slopfix/scripts/slop_scan.py . --check slop-baseline.json
+
   # ── Dependency audit ──────────────────────────────────────────────────
   # Fails on any known advisory in backend requirements and on high/critical
   # advisories in shipped (non-dev) frontend packages. 2ddoc-parser is pinned
@@ -43,7 +55,17 @@ jobs:
         working-directory: backend
         run: |
           python -m pip install pip-audit
-          pip-audit -r requirements.txt --progress-spinner off
+          # CVE-2026-137940 (Pillow ImageMath INT32_MIN / -1 crash) affects every
+          # Pillow release, 13.0.0 included, and no fixed version exists yet
+          # (2026-12-23). Nothing in backend/ uses ImageMath. requirements.txt holds
+          # Pillow at >=13.0.0, the release with the fewest advisories, and
+          # app/utils/images.py limits uploads to the JPEG/PNG/WEBP decoders. Remove
+          # this ignore once a fixed Pillow ships; Dependabot will propose it.
+          # The ignore expires: past this date the gate fails until it is re-checked.
+          if [ "$(date -u +%F)" \> "2027-02-01" ]; then
+            echo "Re-check the CVE-2026-137940 ignore (Pillow fix released?)"; exit 1
+          fi
+          pip-audit -r requirements.txt --progress-spinner off --ignore-vuln CVE-2026-137940
 
       - name: Audit frontend production packages
         working-directory: frontend
@@ -163,6 +185,11 @@ jobs:
           tests/test_french_compliance.py tests/test_security_headers.py
           tests/test_erp_webhook_ssrf.py tests/test_client_ip.py
           tests/test_cookie_csrf.py tests/test_refresh_reuse.py
+          tests/test_cache_reconnect.py tests/test_esign_step_up.py
+          tests/test_notification_links.py tests/test_stats.py
+          tests/test_endpoint_limits.py tests/test_lease_download_auth.py
+          tests/test_image_decoders.py
+          tests/test_ocr_cache.py tests/test_documents_no_storage.py
           -v --tb=short
 
       - name: Build schema (migrations) for integration tests
@@ -209,7 +236,9 @@ jobs:
   e2e:
     name: Frontend E2E
     needs: [frontend]
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest moved to 26.04, where Playwright cannot install
+    # chromium yet. Return to ubuntu-latest once Playwright supports 26.04.
+    runs-on: ubuntu-24.04
 
     services:
       postgres:

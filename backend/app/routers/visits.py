@@ -5,7 +5,7 @@ from typing import List, Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -14,7 +14,7 @@ from app.models.property import Property
 from app.models.user import User
 from app.models.visits_and_leases import Lease, VisitSlot
 from app.routers.auth import get_current_user
-from app.services.lease_rules import max_deposit, validate_deposit
+from app.services.lease_rules import LEASE_TYPES, max_deposit, validate_deposit
 
 router = APIRouter(tags=["Visits & Leases"])
 
@@ -57,13 +57,15 @@ class PublicVisitSlotResponse(BaseModel):
     room_label: Optional[str] = None
 
 
+from app.core.emails import LowercaseEmailText
+
 class DirectLeaseGenerateRequest(BaseModel):
-    tenant_email: str
-    rent_amount: float
+    tenant_email: LowercaseEmailText
+    rent_amount: float = Field(gt=0, allow_inf_nan=False)
     start_date: str
     lease_type: str = "meuble"
-    deposit_amount: Optional[float] = None
-    charges_amount: Optional[float] = None
+    deposit_amount: Optional[float] = Field(default=None, ge=0, allow_inf_nan=False)
+    charges_amount: Optional[float] = Field(default=None, ge=0, allow_inf_nan=False)
     duration_months: Optional[int] = None
 
 
@@ -84,6 +86,11 @@ async def generate_lease_directly(
 
     if not property_obj or property_obj.landlord_id != current_user.id:
         raise HTTPException(status_code=403, detail="Not authorized")
+
+    # Same gate as /leases/create: a lease is a legal document, signed by a
+    # verified landlord.
+    if not current_user.identity_verified:
+        raise HTTPException(status_code=403, detail="Identity verification required to create leases")
 
     # The tenant must have applied to this place and been accepted. Anything
     # else (a stranger, an unknown email) gets the same answer, so this cannot
@@ -108,12 +115,26 @@ async def generate_lease_directly(
             status_code=404, detail="No accepted applicant with that email for this property"
         )
 
-    deposit = request.deposit_amount
-    if deposit is None:
+    # Décret 2015-981, same rule as /leases/create: no furnished lease for a home
+    # whose owner marked a required item absent or not working.
+    from app.routers.leases import _refuse_furnished_lease_with_missing_items
+    _refuse_furnished_lease_with_missing_items(request.lease_type, property_obj)
+
+    # Deposit: loi 89 art. 22 / loi ELAN art. 25-12, same rule as /leases/create.
+    # The old `deposit_amount or rent * 2` turned a bail mobilité's 0 into two
+    # months, and never checked a typed amount against the cap.
+    if request.deposit_amount is not None:
+        deposit = float(request.deposit_amount)
+        cap_errors = validate_deposit(request.lease_type, deposit, request.rent_amount)
+        if cap_errors:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=" ".join(cap_errors))
+    elif request.lease_type in LEASE_TYPES:
         deposit = max_deposit(request.lease_type, request.rent_amount)
-    deposit_errors = validate_deposit(request.lease_type, deposit, request.rent_amount)
-    if deposit_errors:
-        raise HTTPException(status_code=422, detail=deposit_errors[0])
+    else:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Un dépôt de garantie explicite est requis pour le type de bail « {request.lease_type} ».",
+        )
 
     # Create dummy lease entry just to satisfy the download endpoint
     lease = Lease(
@@ -131,10 +152,13 @@ async def generate_lease_directly(
     await db.commit()
     await db.refresh(lease)
 
-    return {
+    response = {
         "download_url": f"/leases/{lease.id}/download",
         "lease_type": request.lease_type,
     }
+    from app.routers.messages import post_lease_ready_message
+    await post_lease_ready_message(db, lease)
+    return response
 
 
 

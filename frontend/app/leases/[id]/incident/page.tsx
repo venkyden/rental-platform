@@ -180,13 +180,13 @@ export default function IncidentReportingPage() {
                             <div className="relative z-10 space-y-2">
                                 <div className="flex items-center gap-2 text-emerald-400">
                                     <Shield className="w-5 h-5" />
-                                    <span className="text-xs font-extrabold uppercase tracking-widest">{t('disputes.incident.dutyTitle') || 'Obligation de Signalement'}</span>
+                                    <span className="text-xs font-extrabold uppercase tracking-widest">{t('disputes.incident.dutyTitle') || 'Report early, stay covered'}</span>
                                 </div>
                                 <p className="text-sm text-zinc-300 leading-relaxed font-medium">
-                                    {t('disputes.incident.dutyDesc') || 'As a tenant, you are legally required to report any property damage or failures promptly to preserve your guarantee and prevent further degradation.'}
+                                    {t('disputes.incident.dutyDesc') || 'As a tenant, you answer for damage that happens during your tenancy (law of 6 July 1989, art. 7). Reporting a problem quickly, with dated photos, protects your deposit and stops the damage from getting worse.'}
                                 </p>
                                 <p className="text-xs font-bold text-zinc-500 uppercase tracking-wider pt-2 border-t border-zinc-800">
-                                    Loi ALUR (Article L.7-1 du décret n°87-712 du 26 août 1987) compliance protocol
+                                    Loi n° 89-462 du 6 juillet 1989, art. 7
                                 </p>
                             </div>
                         </section>

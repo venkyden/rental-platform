@@ -221,8 +221,11 @@ class LeaseGenerator:
             "code_civil": LEASE_CODE_CIVIL_HTML,
             "simple": LEASE_SIMPLE_HTML,
         }
-        template_str = templates.get(lease_type, LEASE_MEUBLE_HTML)
-        template = Template(template_str)
+        if lease_type not in templates:
+            # Never fall back to another type's contract: "vide" and "etudiant"
+            # used to come out as a bail meublé (titre Ier bis).
+            raise ValueError(f"Aucun modèle de bail disponible pour le type « {lease_type} ».")
+        template = Template(templates[lease_type])
 
         max_deposit = rent * config["max_deposit_months"]
         if deposit is None:

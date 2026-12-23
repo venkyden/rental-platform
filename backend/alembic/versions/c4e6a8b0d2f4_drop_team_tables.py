@@ -1,0 +1,81 @@
+"""drop the team access tables
+
+Revision ID: c4e6a8b0d2f4
+Revises: b3d5f7a9c1e2
+Create Date: 2026-12-23
+
+Team access was removed (code kept on branch archive/team-access): its router
+was never mounted in production, and no permission level gave access to
+messages, visits or leases as the Team screen promised. Dropping the tables
+deletes stored invites (names and email addresses of invited people); the
+downgrade recreates them empty.
+"""
+
+from alembic import op
+import sqlalchemy as sa
+from sqlalchemy.dialects import postgresql
+
+revision = "c4e6a8b0d2f4"
+down_revision = "b3d5f7a9c1e2"
+branch_labels = None
+depends_on = None
+
+
+def upgrade() -> None:
+    op.execute("DROP TABLE IF EXISTS team_member_properties CASCADE")
+    op.execute("DROP TABLE IF EXISTS team_members CASCADE")
+    op.execute("DROP TYPE IF EXISTS permission_level_enum")
+    op.execute("DROP TYPE IF EXISTS invite_status_enum")
+
+
+def downgrade() -> None:
+    permission_level = postgresql.ENUM(
+        "view_only", "manage_visits", "full_access", name="permission_level_enum"
+    )
+    invite_status = postgresql.ENUM(
+        "pending", "active", "revoked", "expired", name="invite_status_enum"
+    )
+    permission_level.create(op.get_bind(), checkfirst=True)
+    invite_status.create(op.get_bind(), checkfirst=True)
+    permission_level = postgresql.ENUM(name="permission_level_enum", create_type=False)
+    invite_status = postgresql.ENUM(name="invite_status_enum", create_type=False)
+
+    op.create_table(
+        "team_members",
+        sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True),
+        sa.Column("landlord_id", postgresql.UUID(as_uuid=True), sa.ForeignKey("users.id"), nullable=False),
+        sa.Column("member_user_id", postgresql.UUID(as_uuid=True), sa.ForeignKey("users.id"), nullable=True),
+        sa.Column("email", sa.String(255), nullable=False),
+        sa.Column("name", sa.String(200)),
+        sa.Column("permission_level", permission_level),
+        sa.Column("status", invite_status),
+        sa.Column("invite_token", sa.String(64), unique=True, nullable=False),
+        sa.Column("invite_expires_at", sa.DateTime, nullable=True),
+        sa.Column("created_at", sa.DateTime, server_default=sa.func.now()),
+        sa.Column("accepted_at", sa.DateTime, nullable=True),
+        sa.Column("revoked_at", sa.DateTime, nullable=True),
+    )
+    op.create_table(
+        "team_member_properties",
+        sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True),
+        sa.Column(
+            "team_member_id",
+            postgresql.UUID(as_uuid=True),
+            sa.ForeignKey("team_members.id", ondelete="CASCADE"),
+            nullable=False,
+        ),
+        sa.Column(
+            "property_id",
+            postgresql.UUID(as_uuid=True),
+            sa.ForeignKey("properties.id", ondelete="CASCADE"),
+            nullable=False,
+        ),
+        sa.Column("permission_override", permission_level, nullable=True),
+        sa.Column("created_at", sa.DateTime, server_default=sa.func.now()),
+    )
+    op.create_index("ix_team_members_landlord_id", "team_members", ["landlord_id"])
+    op.create_index("ix_team_members_member_user_id", "team_members", ["member_user_id"])
+    op.create_index("ix_team_members_email", "team_members", ["email"])
+    op.create_index("ix_team_members_invite_token", "team_members", ["invite_token"])
+    op.create_index("ix_team_member_properties_team_member_id", "team_member_properties", ["team_member_id"])
+    op.create_index("ix_team_member_properties_property_id", "team_member_properties", ["property_id"])

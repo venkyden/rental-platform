@@ -74,13 +74,10 @@ class TestRouteSurfaceManifest:
 # last reference to a stored object must delete the object).
 STORAGE_WRITE_ALLOWLIST = {
     "app/routers/auth.py",          # avatar — replace + erasure purge via users.avatar_storage_key
-    "app/routers/documents.py",     # Document rows; delete purges via storage_key (WS-1)
     "app/routers/esign.py",         # signed lease PDF; lifecycle tied to lease (legal-gate module)
     "app/routers/media.py",         # generic upload — ⚠ no reference tracking (feature-audit program)
     "app/routers/properties.py",    # property media; erased via properties/{id} prefix (gdpr.py)
     "app/routers/verification.py",  # identity/guarantor docs; purge_identity_doc + purge_object (WS-1)
-    "app/services/dossier_service.py",  # trust-dossier PDF (banded claims only, DOSSIER §0.20);
-                                       # erased via the dossiers/{user_id} prefix in gdpr.py
 }
 
 

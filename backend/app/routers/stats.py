@@ -24,7 +24,6 @@ from app.models.property import Property
 from app.models.user import User, UserRole
 from app.models.visits_and_leases import Lease, VisitSlot
 from app.models.webhook_subscriptions import WebhookSubscription
-from app.models.team import TeamMember
 from app.models.property_manager import PropertyManagerAccess
 from app.routers.auth import get_current_user
 
@@ -79,7 +78,6 @@ class AgencyOverview(BaseModel):
     leased: int
     applications: int
     webhook_count: int
-    member_count: int
     # None until at least one published listing has led to a lease.
     avg_rental_days: Optional[float] = None
     conversion_rate: float
@@ -482,14 +480,6 @@ async def get_agency_stats(
     )
     webhook_count = result_webhooks.scalar_one_or_none() or 0
 
-    # 6. Team member count (Active/Pending invites sent by PM)
-    result_members = await db.execute(
-        select(func.count(TeamMember.id)).where(
-            TeamMember.landlord_id == current_user.id
-        )
-    )
-    member_count = result_members.scalar_one_or_none() or 0
-
     # 7. Avg Rental Days (time to lease properties)
     # We query average duration between property published_at and Lease created_at.
     stmt_days = select(func.avg(extract('day', Lease.created_at - Property.published_at))).join(
@@ -529,7 +519,6 @@ async def get_agency_stats(
         leased=leased,
         applications=applications,
         webhook_count=webhook_count,
-        member_count=member_count,
         avg_rental_days=avg_rental_days,
         conversion_rate=conversion_rate,
         managed_revenue=managed_revenue,

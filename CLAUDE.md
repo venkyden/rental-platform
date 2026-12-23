@@ -22,10 +22,16 @@ they disagree with the roadmap, ask the founder (roadmap open decision 6).
   native.
 - **Landing page (rebuilt 2026-10-06, PR #86):** `frontend/components/landing/home/`. One
   page with an audience switch, a sentence search (`frontend/lib/smartSearch.ts`) and a
-  four-stop thread with phone wireframes. The credential-layer explainer and the
-  verify-by-code box (`CredentialLayerSection`) are at `/trust`. Dossier:
+  four-stop thread with phone wireframes. The `/trust` page (credential-layer explainer and
+  verify-by-code box) is parked with the credential layer. Dossier:
   `docs/features/landing/DOSSIER.md`.
-- **Copy rules for marketing pages (home, `/trust`):**
+- **Credential layer parked (2026-12-23):** issue / public verify (`/c`) / evidence PDF / revoke,
+  the trust dossier (`/dossier`, `/d/share`) and the `/trust` page are out of the live app. The
+  full code is on branch `archive/credential-layer`. Still live: the signing key in
+  `services/credential.py` and `/credentials/public-key(s)`, because e-sign signs leases with the
+  same key; the credential and dossier tables and their GDPR erasure. Sections below that
+  describe the credential layer are dormant until it returns.
+- **Copy rules for marketing pages (home):**
   - no claims about the market or competitors, and no brand-level promises;
   - no "what we couldn't check" wording. This applies to marketing copy only: the
     credential, verify and dossier pages keep their "does not prove" disclosure, and the
@@ -67,8 +73,8 @@ not determined yet.
 1. **Rental marketplace** — landlords publish, tenants search and apply. Roomivo is a
    **passive publisher** (Leboncoin's legal basis): it never matches, recommends, or
    brokers counterparties. Counterparty matching was removed 2026-07-04 (PR #29);
-   `matching_service.py` is DISABLED and no router may import it without a lawyer
-   opinion blessing a *support publicitaire* framing.
+   `matching_service.py` was deleted 2026-12-08 (dead code); nothing may rebuild
+   matching without a lawyer opinion blessing a *support publicitaire* framing.
 2. **Trust layer** — a **stateless verification and document layer**, used internally
    (verified profiles/listings on the marketplace) and externally (portable signed
    credentials for users of Leboncoin, Facebook Marketplace, PAP). Verify identity,
@@ -247,6 +253,20 @@ DPIA (see master plan WS-2).
 - Mandatory annexes: DPE, notice d'information, ERP (état des risques), diagnostics.
 - Insurance: tenant MRH (risques locatifs) mandatory under loi 89 art. 7g.
 - Solvency signal: present RFR as "fiscal capacity" not monthly income. Prefer payslips.
+
+---
+
+## Anti-bloat rules (added 2026-12-08)
+
+CI's Slop Guard enforces the first two; the rest are on review.
+
+- Search for an existing helper, hook, fixture or component before writing a new one. Reuse it.
+- No file newly over 250 code lines (non-blank, non-comment) without a reason in the PR.
+- When you replace code, delete the old code in the same PR.
+- Shared test setup lives in `backend/tests/conftest.py` and shared Playwright helpers in `frontend/e2e/` fixtures; don't copy `override_db`, `make_client`, `clearSession` or `mockAuthSession` into another file.
+- One-off debug or repro scripts go in `scripts/`, never at the repo or `backend/` root. Old ones are in `scripts/archive/`.
+- No code golf to pass the guard: don't compress lines or delete comments that explain *why*.
+- For a cleanup, use the `roomivo-slopfix` skill in `.agents/skills/`. Compliance code it lists as frozen needs founder approval.
 
 ---
 

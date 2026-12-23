@@ -3,6 +3,7 @@ Notification service for creating and sending notifications.
 Respects user contact preferences and verification status.
 """
 
+import re
 from datetime import datetime
 from app.core.timeutils import naive_utcnow
 from typing import List, Optional
@@ -13,6 +14,29 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.notification import Notification, NotificationType
 from app.models.user import User
+
+
+_UUID = r"[0-9a-fA-F-]{36}"
+
+
+def current_link(action_url: Optional[str], is_landlord: bool) -> Optional[str]:
+    """Correct a stored link that pointed at a page that never existed.
+
+    Notifications created before 2026-12 linked to /profile/verification,
+    /messages/{id}, /visits/{id} and /applications/{id}, all 404s. New ones
+    use real pages; this keeps the stored ones working when read.
+    """
+    if not action_url:
+        return action_url
+    if action_url == "/profile/verification":
+        return "/verification"
+    if m := re.fullmatch(rf"/messages/({_UUID})", action_url):
+        return f"/inbox?conversation={m.group(1)}"
+    if re.fullmatch(rf"/visits/{_UUID}", action_url):
+        return "/dashboard"
+    if re.fullmatch(rf"/applications/{_UUID}", action_url):
+        return "/applications/received" if is_landlord else "/applications"
+    return action_url
 
 
 class NotificationService:
@@ -161,7 +185,7 @@ class NotificationService:
             notification_type=NotificationType.VISIT.value,
             title="Visit Scheduled",
             message=f"📅 Visit for {property_title} scheduled on {visit_date}",
-            action_url="/inbox",
+            action_url="/dashboard",
         )
 
     async def notify_new_message(
@@ -173,7 +197,7 @@ class NotificationService:
             notification_type=NotificationType.MESSAGE.value,
             title=f"New message from {sender_name}",
             message=preview[:100] + "..." if len(preview) > 100 else preview,
-            action_url="/inbox",
+            action_url=f"/inbox?conversation={conversation_id}",
         )
 
     async def notify_new_match(

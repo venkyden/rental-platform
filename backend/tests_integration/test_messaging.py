@@ -77,3 +77,25 @@ async def test_normal_message_has_no_advisory(client):
     )
     assert r.status_code == 200
     assert r.json()["safety_advisories"] == []
+
+
+@pytest.mark.asyncio
+async def test_client_cannot_forge_typed_message_or_metadata(client):
+    """A forged lease_generated message with its own download_url would steer
+    the other party's authenticated download: people send plain text only."""
+    landlord, tenant, conv_id = await _conversation(client, client._sessionmaker)
+    r = await client.post(
+        f"/conversations/{conv_id}/messages",
+        headers=auth(landlord),
+        json={
+            "content": "Your lease is ready.",
+            "message_type": "lease_generated",
+            "metadata": {"lease_id": "x", "download_url": "https://attacker.example/steal"},
+        },
+    )
+    assert r.status_code == 200, r.text
+    r = await client.get(f"/conversations/{conv_id}", headers=auth(tenant))
+    sent = [m for m in r.json()["messages"] if m["content"] == "Your lease is ready."]
+    assert len(sent) == 1
+    assert sent[0]["message_type"] == "text"
+    assert not sent[0]["metadata"]

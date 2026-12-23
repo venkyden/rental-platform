@@ -8,6 +8,8 @@ import { ArrowLeft, Building2, ArrowRight, Download, CheckCheck, Send, Loader2, 
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 interface Message {
     id: string;
     conversation_id: string;
@@ -45,6 +47,7 @@ export default function ConversationView({ conversationId, onClose, onArchive }:
     const [loading, setLoading] = useState(true);
     const [newMessage, setNewMessage] = useState('');
     const [sending, setSending] = useState(false);
+    const [downloadingLease, setDownloadingLease] = useState<string | null>(null);
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -55,6 +58,29 @@ export default function ConversationView({ conversationId, onClose, onArchive }:
     useEffect(() => {
         scrollToBottom();
     }, [conversation?.messages]);
+
+    // The lease endpoint takes the login header only, so a plain link can't
+    // authenticate: fetch the PDF through apiClient, then save it.
+    // Build the path from the lease id, never from a URL carried by the
+    // message, so a message can't point the authenticated request elsewhere.
+    const downloadLease = async (messageId: string, leaseId: string) => {
+        setDownloadingLease(messageId);
+        try {
+            const response = await apiClient.client.get(`/leases/${encodeURIComponent(leaseId)}/download`, { responseType: 'blob' });
+            const blobUrl = window.URL.createObjectURL(new Blob([response.data], { type: 'application/pdf' }));
+            const link = document.createElement('a');
+            link.href = blobUrl;
+            link.setAttribute('download', 'lease.pdf');
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.URL.revokeObjectURL(blobUrl);
+        } catch (error) {
+            console.error('Error downloading lease:', error);
+        } finally {
+            setDownloadingLease(null);
+        }
+    };
 
     const loadConversation = async () => {
         try {
@@ -280,12 +306,12 @@ export default function ConversationView({ conversationId, onClose, onArchive }:
                                                     </p>
 
                                                     {/* Metadata actions for special message types */}
-                                                    {msg.message_type === 'lease_generated' && msg.metadata?.download_url && (
-                                                        <a
-                                                            href={msg.metadata.download_url}
-                                                            target="_blank"
-                                                            rel="noopener noreferrer"
-                                                            className={`flex items-center gap-3 w-fit px-6 py-3 rounded-2xl text-xs font-black uppercase tracking-widest transition-all ${
+                                                    {msg.message_type === 'lease_generated' && UUID_RE.test(String(msg.metadata?.lease_id ?? '')) && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => downloadLease(msg.id, msg.metadata.lease_id)}
+                                                            disabled={downloadingLease === msg.id}
+                                                            className={`flex items-center gap-3 w-fit px-6 py-3 rounded-2xl text-xs font-black uppercase tracking-widest transition-all disabled:opacity-50 ${
                                                                 isOwn 
                                                                 ? 'bg-white/10 hover:bg-white/20 text-white' 
                                                                 : 'bg-zinc-900 text-white shadow-lg shadow-zinc-900/20 hover:scale-105'
@@ -293,7 +319,7 @@ export default function ConversationView({ conversationId, onClose, onArchive }:
                                                         >
                                                             <Download className="w-4 h-4" />
                                                             {t('conversation.downloadLease', undefined, 'Download Lease')}
-                                                        </a>
+                                                        </button>
                                                     )}
                                                 </div>
                                             </div>

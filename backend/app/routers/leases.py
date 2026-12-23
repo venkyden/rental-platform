@@ -3,6 +3,7 @@ Leases Router - Lease Generation and Management.
 Provides endpoints for generating, downloading, and managing lease documents.
 """
 
+import logging
 import os
 import tempfile
 from datetime import date, datetime
@@ -20,10 +21,12 @@ from app.models.application import Application
 from app.models.property import Property
 from app.models.user import User
 from app.models.visits_and_leases import Lease
-from app.routers.auth import get_current_user, get_current_user_optional
+from app.routers.auth import get_current_user
 from app.services.lease_generator import lease_generator
 from app.services.lease_rules import FURNISHED_REQUIRED_ITEMS, LEASE_TYPES, max_deposit, validate_deposit
 from app.services.walkthrough_catalogue import bedroom_count, furnished_gaps
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/leases", tags=["leases"])
 
@@ -138,19 +141,22 @@ async def generate_lease(
     charges = request.charges_override or float(property_obj.charges or 0)
     deposit = request.deposit_override
 
-    html = lease_generator.generate_html(
-        property=property_obj,
-        landlord=current_user,
-        tenant=tenant,
-        start_date=request.start_date,
-        rent=rent,
-        lease_type=request.lease_type,
-        deposit=deposit,
-        charges=charges,
-        duration_months=request.duration_months,
-        guarantor_name=request.guarantor_name,
-        landlord_signature=request.landlord_signature,
-    )
+    try:
+        html = lease_generator.generate_html(
+            property=property_obj,
+            landlord=current_user,
+            tenant=tenant,
+            start_date=request.start_date,
+            rent=rent,
+            lease_type=request.lease_type,
+            deposit=deposit,
+            charges=charges,
+            duration_months=request.duration_months,
+            guarantor_name=request.guarantor_name,
+            landlord_signature=request.landlord_signature,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
 
     return HTMLResponse(content=html)
 
@@ -166,7 +172,11 @@ async def create_lease(
     """
     # Get application
     result = await db.execute(
-        select(Application).where(Application.id == request.application_id)
+        select(Application)
+        .where(Application.id == request.application_id)
+        # Row lock: a concurrent withdraw waits until this lease is created
+        # (or refused), so the approved check below can't go stale.
+        .with_for_update()
     )
     application = result.scalar_one_or_none()
 
@@ -188,6 +198,11 @@ async def create_lease(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Identity verification required to create leases",
         )
+
+    # Same rule as /leases/generate: a lease comes from an approved application,
+    # never a withdrawn, rejected or still-pending one.
+    if application.status != "approved":
+        raise HTTPException(status_code=400, detail="Can only create a lease for an approved application")
 
     _refuse_furnished_lease_with_missing_items(request.lease_type, property_obj)
 
@@ -236,30 +251,26 @@ async def create_lease(
     await db.commit()
     await db.refresh(lease)
 
-    return {
+    response = {
         "message": "Lease created successfully",
         "lease_id": str(lease.id),
         "status": lease.status,
     }
+    from app.routers.messages import post_lease_ready_message
+    await post_lease_ready_message(db, lease)
+    return response
 
 
 @router.get("/{lease_id}/download")
 async def download_lease_pdf(
     lease_id: UUID,
-    token: Optional[str] = None,
-    current_user_dep: Optional[User] = Depends(get_current_user_optional),
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """
-    Download lease as PDF.
+    Download lease as PDF. Header auth only: a token in the query string would
+    leak into browser history, proxy logs and Referer headers.
     """
-    # Authenticate via header or param
-    if current_user_dep:
-        current_user = current_user_dep
-    elif token:
-        current_user = await get_current_user(token=token, db=db)
-    else:
-        raise HTTPException(status_code=401, detail="Not authenticated")
 
     # Get lease
     result = await db.execute(select(Lease).where(Lease.id == lease_id))
@@ -322,12 +333,11 @@ async def download_lease_pdf(
         if os.path.exists(tmp_path):
             os.remove(tmp_path)
         raise HTTPException(status_code=400, detail=str(e))
-    except Exception as e:
+    except Exception:
         if os.path.exists(tmp_path):
             os.remove(tmp_path)
-        raise HTTPException(
-            status_code=500, detail=f"Failed to generate PDF: {str(e)}"
-        )
+        logger.exception("Lease PDF generation failed for lease %s", lease_id)
+        raise HTTPException(status_code=500, detail="Failed to generate PDF")
 
 
 @router.get("/{lease_id}", response_model=LeaseResponse)

@@ -181,6 +181,26 @@ class EmailService:
             to_email, subject, _render(body, "Reset your Roomivo password"), text
         )
 
+    # ── Lease signing code ────────────────────────────────────────────────────
+    async def send_esign_code(self, to_email: str, code: str, full_name: str) -> bool:
+        words = (full_name or "").split()
+        first = words[0] if words else ""
+        subject = "Your Roomivo signing code / Votre code de signature"
+        body = f"""
+          <h1>Lease signing code</h1>
+          <p>Hi {first}, here is the code to sign your lease on Roomivo. / Voici le code pour signer votre bail sur Roomivo.</p>
+          <div class="code-box" style="font-size:28px;letter-spacing:6px;text-align:center"><strong>{code}</strong></div>
+          <p style="font-size:13px;color:#888">It expires in <strong>10 minutes</strong> and works once. If you are not signing a lease right now, someone may be using your session: sign out everywhere and change your password. / Il expire dans 10 minutes et ne sert qu'une fois. Si vous ne signez pas de bail en ce moment, déconnectez-vous partout et changez votre mot de passe.</p>
+        """
+        text = (
+            f"Your Roomivo signing code / Votre code de signature : {code}\n\n"
+            "Expires in 10 minutes, single use. If you are not signing a lease "
+            "right now, sign out everywhere and change your password.\n\n© Roomivo"
+        )
+        return await self.send_email(
+            to_email, subject, _render(body, "Your lease signing code"), text
+        )
+
     # ── Forgot email reminder ─────────────────────────────────────────────────
     async def send_forgot_email_reminder(
         self, to_email: str, full_name: str
@@ -265,35 +285,6 @@ class EmailService:
         """
         return await self.send_email(
             to_email, subject, _render(body, "Verification needs your attention")
-        )
-
-    # ── Team invite ───────────────────────────────────────────────────────────
-    async def send_team_invite_email(
-        self,
-        to_email: str,
-        name: str,
-        landlord_name: str,
-        invite_token: str,
-        permission_level: str,
-    ) -> bool:
-        invite_url = f"{self.frontend_url}/invite/{invite_token}"
-        role_label = permission_level.replace("_", " ").title()
-        subject = f"{landlord_name} invited you to their team on Roomivo"
-        body = f"""
-          <h1>You've been invited!</h1>
-          <p>Hi {name.split()[0]}, <strong>{landlord_name}</strong> has invited you to join their property management team on Roomivo.</p>
-          <div class="code-box">
-            <strong>Your role:</strong> {role_label}
-          </div>
-          <a href="{invite_url}" class="cta">Accept Invitation</a>
-          <p style="font-size:13px;color:#888">This invite expires in <strong>7 days</strong>.</p>
-        """
-        text = (
-            f"Hi {name},\n\n{landlord_name} invited you to join their team on Roomivo.\n\n"
-            f"Role: {role_label}\nAccept: {invite_url}\n\nExpires in 7 days.\n\n© Roomivo"
-        )
-        return await self.send_email(
-            to_email, subject, _render(body, f"You're invited to {landlord_name}'s team"), text
         )
 
 

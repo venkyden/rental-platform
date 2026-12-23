@@ -21,6 +21,10 @@ async def _setup(client, sm):
         await s.commit()
     prop = await make_property(sm, landlord)  # monthly_rent = 900
     app_ = await make_application(sm, tenant, prop)
+    async with sm() as s:
+        from app.models.application import Application
+        (await s.get(Application, app_.id)).status = "approved"  # /create needs an approved application
+        await s.commit()
     return landlord, app_
 
 

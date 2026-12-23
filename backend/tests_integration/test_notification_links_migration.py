@@ -35,18 +35,19 @@ async def test_migration_repoints_dead_links(sessionmaker_):
     tenant = await make_user(sm, "tenant")
     app_ = await make_application(sm, tenant, await make_property(sm, landlord, status="active"))
 
+    conversation_id = uuid.uuid4()
     ids = {
         "landlord_app": await _note(sm, landlord, f"/applications/{app_.id}"),
         "tenant_app": await _note(sm, tenant, f"/applications/{app_.id}"),
         "gone_app": await _note(sm, tenant, f"/applications/{uuid.uuid4()}"),
         "lease": await _note(sm, tenant, f"/applications/{app_.id}/lease"),
         "visit": await _note(sm, tenant, f"/visits/{uuid.uuid4()}"),
-        "message": await _note(sm, landlord, f"/messages/{uuid.uuid4()}"),
+        "message": await _note(sm, landlord, f"/messages/{conversation_id}"),
         "verify": await _note(sm, tenant, "/profile/verification"),
         "fine": await _note(sm, tenant, "/leases"),
     }
 
-    _alembic("downgrade", "f4b6d8e0a2c3")
+    _alembic("downgrade", "c4e6a8b0d2f4")
     _alembic("upgrade", "head")
 
     async with sm() as s:
@@ -56,8 +57,8 @@ async def test_migration_repoints_dead_links(sessionmaker_):
         "tenant_app": "/applications",
         "gone_app": "/applications",
         "lease": f"/applications/{app_.id}/lease",
-        "visit": "/inbox",
-        "message": "/inbox",
+        "visit": "/dashboard",
+        "message": f"/inbox?conversation={conversation_id}",
         "verify": "/verification",
         "fine": "/leases",
     }

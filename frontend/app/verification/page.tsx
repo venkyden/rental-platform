@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, Loader2 } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 import { useAuth } from '@/lib/useAuth';
 import { useLanguage } from '@/lib/LanguageContext';
 import { useToast } from '@/lib/ToastContext';
@@ -11,7 +11,6 @@ import ProtectedRoute from '@/components/ProtectedRoute';
 import PremiumLayout from '@/components/PremiumLayout';
 import VerificationUpload from '@/components/VerificationUpload';
 import IntlSolvencyUpload from '@/components/IntlSolvencyUpload';
-import CredentialSharePanel from '@/components/CredentialSharePanel';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { StepBar, type Step } from '@/components/ui/StepBar';
 import { Button, ButtonLink } from '@/components/ui/Button';
@@ -44,8 +43,6 @@ function ChecksHub() {
     const [active, setActive] = useState<CheckId | null>(null);
     const [refreshKey, setRefreshKey] = useState(0);
     const [intlIncome, setIntlIncome] = useState(false);
-    const [credential, setCredential] = useState<{ credentialId: string; expiresAt: string; subjectRole: string } | null>(null);
-    const [issuing, setIssuing] = useState(false);
 
     const fetchStatus = useCallback(async (quiet = false) => {
         if (!quiet) setLoad('loading');
@@ -67,18 +64,6 @@ function ChecksHub() {
         setRefreshKey((k) => k + 1);
         await checkAuth();
         await fetchStatus(true);
-    };
-
-    const handleIssue = async () => {
-        setIssuing(true);
-        try {
-            const res = await apiClient.client.post('/credentials/issue-mine');
-            setCredential({ credentialId: res.data.credential_id, expiresAt: res.data.expires_at, subjectRole: res.data.subject_role });
-        } catch {
-            toast.error(t('verification.hub.share.error'));
-        } finally {
-            setIssuing(false);
-        }
     };
 
     if (!user) return null;
@@ -330,25 +315,6 @@ function ChecksHub() {
                             )}
                         </section>
                     </div>
-
-                    {identityDone && (
-                        <section aria-labelledby="share-title" className="max-w-2xl">
-                            <Card>
-                                <h2 id="share-title" className="text-[1.4rem] text-zinc-950">{t('verification.hub.share.title')}</h2>
-                                <p className="mt-2 text-[15px] text-zinc-600">{t('verification.hub.share.body')}</p>
-                                {credential ? (
-                                    <div className="mt-5">
-                                        <CredentialSharePanel credentialId={credential.credentialId} subjectRole={credential.subjectRole} expiresAt={credential.expiresAt} />
-                                    </div>
-                                ) : (
-                                    <Button variant="dark" className="mt-5" onClick={handleIssue} disabled={issuing}>
-                                        {issuing && <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />}
-                                        {issuing ? t('verification.hub.share.working') : t('verification.hub.share.cta')}
-                                    </Button>
-                                )}
-                            </Card>
-                        </section>
-                    )}
 
                     <section aria-labelledby="keep-title" className="max-w-2xl border-t border-zinc-200 pt-6">
                         <h2 id="keep-title" className="text-[1.25rem] text-zinc-950">{t('verification.hub.keep.title')}</h2>
