@@ -10,6 +10,7 @@ Trusted Service List bundled in betagouv/2ddoc-parser.
 See docs/superpowers/specs/2026-06-06-fr-identity-medium-rail-design.md §5.
 """
 import io
+from app.utils.images import UPLOAD_IMAGE_FORMATS
 import logging
 import unicodedata
 from dataclasses import dataclass
@@ -137,9 +138,9 @@ def _to_images(file_content: bytes, content_type: str) -> list:
         with fitz.open(stream=file_content, filetype="pdf") as pdf:
             for page in pdf:
                 pix = page.get_pixmap(dpi=300)
-                images.append(Image.open(io.BytesIO(pix.tobytes("png"))))
+                images.append(Image.open(io.BytesIO(pix.tobytes("png")), formats=("PNG",)))
         return images
-    return [Image.open(io.BytesIO(file_content))]
+    return [Image.open(io.BytesIO(file_content), formats=UPLOAD_IMAGE_FORMATS)]
 
 
 def decode_2ddoc(file_content: bytes, content_type: str) -> str:
