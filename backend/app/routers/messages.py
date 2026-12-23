@@ -404,8 +404,11 @@ async def send_message(
         conversation_id=conversation_id,
         sender_id=current_user.id,
         content=data.content,
-        message_type=data.message_type,
-        extra_data=data.metadata,
+        # People send plain text only. Typed messages (lease_generated, system,
+        # visit_*) and their metadata come from server code: a client-set
+        # download_url would otherwise steer the other party's download.
+        message_type="text",
+        extra_data={},
     )
     db.add(msg)
 
