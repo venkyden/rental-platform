@@ -79,3 +79,18 @@ async def test_meuble_two_months_is_allowed(client):
 async def test_unknown_type_needs_an_explicit_valid_deposit(client):
     r = await _generate(client, "colocation")
     assert r.status_code == 400
+
+
+@pytest.mark.asyncio
+async def test_negative_deposit_is_refused(client):
+    r = await _generate(client, "vide", -500)
+    assert r.status_code == 422
+
+
+def test_validate_deposit_fails_closed_on_nan_and_negative():
+    from app.services.lease_rules import validate_deposit
+    assert validate_deposit("vide", float("nan"), RENT)
+    assert validate_deposit("vide", -1, RENT)
+    assert validate_deposit("vide", 100, float("nan"))
+    assert validate_deposit("vide", 100, 0)
+    assert validate_deposit("vide", RENT, RENT) == []

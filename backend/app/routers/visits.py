@@ -5,7 +5,7 @@ from typing import List, Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -60,11 +60,11 @@ from app.core.emails import LowercaseEmailText
 
 class DirectLeaseGenerateRequest(BaseModel):
     tenant_email: LowercaseEmailText
-    rent_amount: float
+    rent_amount: float = Field(gt=0, allow_inf_nan=False)
     start_date: str
     lease_type: str = "meuble"
-    deposit_amount: Optional[float] = None
-    charges_amount: Optional[float] = None
+    deposit_amount: Optional[float] = Field(default=None, ge=0, allow_inf_nan=False)
+    charges_amount: Optional[float] = Field(default=None, ge=0, allow_inf_nan=False)
     duration_months: Optional[int] = None
 
 
