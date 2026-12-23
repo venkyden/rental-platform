@@ -87,12 +87,3 @@ class Document(Base):
 
     # Relationships
     user = relationship("User", backref="documents")
-
-
-class DocumentExtraction(Base):
-    __tablename__ = "document_extractions"
-
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    file_hash = Column(String, unique=True, index=True, nullable=False)
-    extraction_data = Column(JSONB, nullable=False)
-    created_at = Column(TIMESTAMP, server_default=func.now())
