@@ -65,7 +65,7 @@ function claimSentence(key: string, value: string, claims: Record<string, string
             return value === 'HIGH'
                 ? (fr ? "Identité confirmée auprès des registres de l'État" : 'Identity confirmed against state registries')
                 : value === 'MEDIUM'
-                ? (fr ? "Pièce d'identité vérifiée + selfie concordant" : 'ID document verified + matching selfie')
+                ? (fr ? "Pièce d'identité vérifiée et selfie correspondant" : 'ID document verified + matching selfie')
                 : null;
         case 'solvency_assurance':
             return value === 'UNVERIFIED' ? null : (fr ? 'Revenus vérifiés (capacité fiscale)' : 'Income verified (fiscal capacity)');
@@ -137,7 +137,7 @@ function StatusBanner({ data, fr }: { data: VerifyResponse; fr: boolean }) {
                     <p className="font-semibold text-red-700">{fr ? 'Signature invalide' : 'Invalid signature'}</p>
                     <p className="text-sm text-red-600">
                         {fr
-                            ? "L'intégrité cryptographique de cette attestation ne peut pas être vérifiée."
+                            ? "Impossible de vérifier cette attestation : elle a peut-être été modifiée."
                             : 'The cryptographic integrity of this certificate cannot be verified.'}
                     </p>
                 </div>
@@ -216,7 +216,7 @@ export default function CredentialVerifyPage() {
     }
 
     const roleLabel = data.subject_role === 'landlord'
-        ? (fr ? 'Propriétaire / Bailleur' : 'Landlord')
+        ? (fr ? 'Propriétaire' : 'Landlord')
         : (fr ? 'Locataire' : 'Tenant');
     const claimEntries = Object.entries(data.claims);
     const dateLocale = fr ? 'fr-FR' : 'en-GB';
@@ -229,7 +229,7 @@ export default function CredentialVerifyPage() {
                 <span className="font-semibold text-white">roomivo.app</span>
                 <span className="text-zinc-400">{fr ? ' → entrez le code ' : ' → enter the code '}</span>
                 <span className="font-mono font-semibold text-amber-400">{credentialId.slice(0, 12)}…</span>
-                <span className="text-zinc-400">{fr ? ' — ne faites jamais confiance à un lien entrant.' : ' — never trust an incoming link.'}</span>
+                <span className="text-zinc-400">{fr ? ' — ne vous fiez jamais à un lien reçu.' : ' — never trust an incoming link.'}</span>
             </div>
 
             <div className="max-w-lg mx-auto px-4 py-10 space-y-6">
@@ -338,7 +338,7 @@ export default function CredentialVerifyPage() {
                             </p>
                             <p className="text-xs text-zinc-400 leading-relaxed">
                                 {fr
-                                    ? "Roomivo n'est pas dans le flux financier : ceci prouve à qui vous deviez payer, pas que les fonds ont circulé. La propriété du compte n'a pas été confirmée auprès de la banque."
+                                    ? "Roomivo n'est pas dans le flux financier : elle indique à qui payer, pas que l'argent a bien été versé. La banque n'a pas confirmé à qui appartient le compte."
                                     : 'Roomivo is not in the money flow: this proves who you were meant to pay, not that funds moved. Account ownership was not confirmed with the bank.'}
                             </p>
                         </div>
@@ -406,7 +406,7 @@ export default function CredentialVerifyPage() {
                 {/* QR code */}
                 <div className="bg-white rounded-2xl border border-zinc-200 p-6 flex flex-col items-center gap-3">
                     <p className="text-xs text-zinc-400 uppercase tracking-wide font-medium">
-                        {fr ? 'QR code à partager' : 'QR code to share'}
+                        {fr ? 'Code QR à partager' : 'QR code to share'}
                     </p>
                     <QRCodeSVG value={verifyUrl} size={160} level="M" />
                     <p className="text-xs text-zinc-400 text-center">{fr ? 'Scannez pour vérifier directement' : 'Scan to verify directly'}</p>

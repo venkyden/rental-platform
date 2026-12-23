@@ -36,6 +36,7 @@ export const translations = {
             credential: {
                 ready: "Your profile is verified enough to generate a signed, shareable certificate.",
                 generate: "Generate my verified certificate",
+                issueFailed: "We couldn't issue your certificate. Check that all your verification steps are complete.",
             },
             buttons: {
                 ownership: "Verify ownership",
@@ -379,7 +380,7 @@ export const translations = {
                 title: "One verification. Portable, signed proof.",
                 subtitle: "Verification that protects both sides — without your paperwork ending up in a stranger's inbox.",
                 steps: {
-                    verify: { title: "Both sides verified", desc: "Tenants prove they can pay. Landlords prove the home is theirs to rent. Before anyone commits." },
+                    verify: { title: "Both sides verified", desc: "Tenants show they can pay. Landlords show the home is theirs to rent. Before anyone commits." },
                     issue: { title: "Proof that travels", desc: "You get signed, tamper-evident proof you can share anywhere — even outside Roomivo." },
                     forget: { title: "Nothing left to leak", desc: "Once checked, your documents are deleted. You share results — never paperwork." }
                 },
@@ -2374,7 +2375,7 @@ export const translations = {
                 },
                 "loading": "Loading dossier...",
                 "title": "My Rental Application File",
-                "subtitle": "Compliant with housing regulations. A complete file increases your chances by 80%.",
+                "subtitle": "Compliant with housing regulations. A complete file puts the odds on your side.",
                 "status": {
                         "received": "Received",
                         "missing": "Missing"
@@ -3314,6 +3315,7 @@ export const translations = {
             credential: {
                 ready: "Votre profil est suffisamment vérifié pour générer une attestation signée et partageable.",
                 generate: "Générer mon attestation vérifiée",
+                issueFailed: "Impossible de délivrer votre attestation. Vérifiez que toutes vos étapes de vérification sont terminées.",
             },
             buttons: {
                 ownership: "Vérifier la propriété",
@@ -3825,18 +3827,18 @@ export const translations = {
                 note: "Fondé par des étudiants-entrepreneurs d'Audencia sous le Statut National Étudiant-Entrepreneur (SNEE), PÉPITE Pays de la Loire."
             },
             credential: {
-                badge: "La Couche de Confiance",
-                title: "Une vérification. Une preuve signée et portable.",
-                subtitle: "Une vérification qui protège les deux parties — sans que vos documents finissent dans la boîte mail d'un inconnu.",
+                badge: "Confiance vérifiée",
+                title: "Une seule vérification. Une preuve signée qui vous suit.",
+                subtitle: "Une vérification qui protège les deux parties, sans que vos documents finissent dans la boîte mail d'un inconnu.",
                 steps: {
-                    verify: { title: "Les deux parties vérifiées", desc: "Les locataires prouvent qu'ils peuvent payer. Les propriétaires prouvent que le logement est bien à louer. Avant tout engagement." },
-                    issue: { title: "Une preuve qui circule", desc: "Vous recevez une preuve signée et infalsifiable, partageable partout — même en dehors de Roomivo." },
-                    forget: { title: "Rien à divulguer", desc: "Une fois vérifiés, vos documents sont supprimés. Vous partagez des résultats — jamais des papiers." }
+                    verify: { title: "Les deux parties vérifiées", desc: "Les locataires montrent qu'ils peuvent payer. Les propriétaires montrent que le logement est bien à louer. Avant tout engagement." },
+                    issue: { title: "Une preuve qui voyage avec vous", desc: "Vous recevez une preuve signée : toute modification se voit. Partagez-la partout, même en dehors de Roomivo." },
+                    forget: { title: "Plus rien qui puisse fuiter", desc: "Une fois vérifiés, vos documents sont supprimés. Vous partagez des résultats, jamais des papiers." }
                 },
-                portable: "Votre justificatif fonctionne partout — partagez le lien ou le code sur n'importe quel site d'annonces.",
+                portable: "Votre justificatif est valable partout : partagez le lien ou le code sur n'importe quel site d'annonces.",
                 verifyBox: {
                     title: "Vérifier un justificatif",
-                    desc: "On vous a envoyé un justificatif Roomivo ? Ne cliquez pas le lien — saisissez son code ici vous-même.",
+                    desc: "On vous a envoyé un justificatif Roomivo ? Ne cliquez pas sur le lien : saisissez vous-même son code ici.",
                     placeholder: "Code du justificatif",
                     button: "Vérifier"
                 }
@@ -4941,7 +4943,7 @@ export const translations = {
                         pricing: "Tarification",
                         perMonth: "mois",
                         commitButton: "Créer l'annonce",
-                        initializing: "Création...",
+                        initializing: "Création…",
                         declaration: "Je déclare que toutes les informations fournies dans cette annonce sont exactes et conformes à ce que je sais. Je comprends que la fourniture de fausses informations peut entraîner des conséquences juridiques.",
                         declarationRequired: "Vous devez accepter la déclaration avant de soumettre."
                     },
@@ -5029,7 +5031,7 @@ export const translations = {
                 subtitle: "Entrez votre adresse email et nous vous enverrons un lien pour réinitialiser votre mot de passe.",
                 emailLabel: "Adresse email",
                 submit: "Envoyer le lien",
-                sending: "Envoi en cours...",
+                sending: "Envoi en cours…",
                 backToSignIn: "Retour à la connexion",
                 successTitle: "Vérifiez vos emails",
                 successDesc: "Si un compte existe pour {{email}}, nous avons envoyé des instructions de réinitialisation.",
@@ -5156,7 +5158,7 @@ export const translations = {
                 signingUp: "Création du compte...",
                 signUp: "Créer un compte",
                 submit: "Créer mon compte",
-                loading: "Création...",
+                loading: "Création…",
                 connectingGoogle: "Création du compte avec Google...",
                 divider: "ou continuer avec",
                 role: {
@@ -5423,7 +5425,7 @@ export const translations = {
                 placeholder: "Présentez-vous au propriétaire et expliquez pourquoi vous êtes intéressé...",
                 cancel: "Annuler",
                 send: "Envoyer la Candidature",
-                sending: "Envoi en cours...",
+                sending: "Envoi en cours…",
                 success: "Candidature envoyée avec succès !",
                 error: "Échec de l'envoi de la candidature"
             },
@@ -5619,34 +5621,34 @@ export const translations = {
 //                 placeholder: "Décrivez votre profil, votre style de vie et la durée souhaitée...",
 //                 cancel: "Avorter",
 //                 send: "Envoyer la candidature",
-//                 sending: "Envoi en cours...",
+//                 sending: "Envoi en cours…",
 //                 success: "Candidature envoyée avec succès !",
 //                 error: "Échec de l'envoi de la candidature"
 //             }
         },
         "dossier": {
                 "hub": {
-                    "title": "Mon Dossier de Confiance",
+                    "title": "Mon dossier de confiance",
                     "subtitle": "Votre passeport locatif vérifié",
-                    "desc": "Compilez vos attestations vérifiées en un document sécurisé et partageable.",
+                    "desc": "Rassemblez vos attestations vérifiées dans un document sécurisé et partageable.",
                     "compileBtn": "Générer mon dossier",
-                    "compiling": "Génération en cours...",
+                    "compiling": "Génération en cours…",
                     "shareTitle": "Partager avec un propriétaire",
                     "shareDesc": "Créez un lien sécurisé et temporaire vers votre dossier. Vous gardez le contrôle.",
                     "generateLinkBtn": "Créer un lien de partage",
-                    "generating": "Création...",
+                    "generating": "Création…",
                     "copyLinkBtn": "Copier le lien",
                     "copied": "Copié !",
                     "empty": "Vous n'avez pas encore généré de dossier.",
                     "viewBtn": "Voir le PDF",
                     "shareSuccess": "Lien copié dans le presse-papiers",
-                    "shareError": "Échec de la création du lien"
+                    "shareError": "Impossible de créer le lien"
                 },
                 "viewer": {
-                    "title": "Dossier de Confiance Vérifié",
+                    "title": "Dossier de confiance vérifié",
                     "desc": "Ce document est vérifié et sécurisé par Roomivo. Il ne contient que des faits validés.",
                     "expired": "Ce lien a expiré.",
-                    "notFound": "Dossier introuvable ou vous n'avez pas la permission.",
+                    "notFound": "Dossier introuvable, ou vous n'y avez pas accès.",
                     "downloadBtn": "Télécharger le PDF"
                 },
                 "category": {
@@ -5654,7 +5656,7 @@ export const translations = {
                         "address": "Adresse",
                         "status": "Statut",
                         "income": "Revenus",
-                        "guarantor": "Garant (Si applicable)"
+                        "guarantor": "Garant (le cas échéant)"
                 },
                 "item": {
                         "identity": "Pièce d'identité (CNI, Passeport)",
@@ -5667,52 +5669,52 @@ export const translations = {
                         "guarantor_identity": "Pièce d'identité du garant",
                         "guarantor_proof_address": "Justificatif de domicile du garant",
                         "guarantor_activity": "Justificatif d'activité du garant",
-                        "guarantor_income": "Justificatif de revenus du garant (> 3x loyer)"
+                        "guarantor_income": "Justificatif de revenus du garant (> 3 fois le loyer)"
                 },
                 "doc_types": {
                     "identity": "Carte d'identité / Passeport",
-                    "proof_of_address": "Justificatif de domicile (Quittance, Facture)",
+                    "proof_of_address": "Justificatif de domicile (quittance, facture)",
                     "student_card": "Carte étudiante / Certificat de scolarité",
                     "employer_certificate": "Attestation employeur",
                     "pays_slip": "3 derniers bulletins de salaire",
                     "scholarship_proof": "Attestation de bourse",
                     "tax_notice": "Dernier avis d'imposition",
-                    "kbis": "Extrait K-bis",
+                    "kbis": "Extrait Kbis",
                     "accounting_balance": "Bilan comptable / Attestation de l'expert-comptable",
                     "pension_proof": "Attestation de pension",
                     "activity_proof": "Justificatif d'activité professionnelle",
                     "income_proof": "Justificatif de revenus",
-                    "visale_certificate": "Visa / Attestation Visale",
+                    "visale_certificate": "Visa / attestation Visale",
                     "garantme_certificate": "Certificat GarantMe",
-                    "guarantor_identity": "Garant : Pièce d'identité",
-                    "guarantor_proof_address": "Garant : Justificatif de domicile",
-                    "guarantor_activity": "Garant : Justificatif d'activité",
-                    "guarantor_income": "Garant : Justificatif de revenus",
-                    "taxe_fonciere": "Taxe Foncière",
-                    "rib": "Relevé d'Identité Bancaire (RIB)",
-                    "carte_pro": "Carte Professionnelle",
-                    "financial_guarantee": "Garantie Financière"
+                    "guarantor_identity": "Garant : pièce d'identité",
+                    "guarantor_proof_address": "Garant : justificatif de domicile",
+                    "guarantor_activity": "Garant : justificatif d'activité",
+                    "guarantor_income": "Garant : justificatif de revenus",
+                    "taxe_fonciere": "Taxe foncière",
+                    "rib": "Relevé d'identité bancaire (RIB)",
+                    "carte_pro": "Carte professionnelle",
+                    "financial_guarantee": "Garantie financière"
                 },
                 "error": {
                         "loading": "Erreur lors du chargement des documents",
-                        "upload": "Échec du téléchargement"
+                        "upload": "L'envoi a échoué"
                 },
                 "success": {
                         "upload": "Document ajouté !"
                 },
-                "loading": "Chargement du dossier...",
+                "loading": "Chargement du dossier…",
                 "title": "Mon dossier de location",
-                "subtitle": "Conforme à la réglementation. Un dossier complet augmente vos chances de 80%.",
+                "subtitle": "Conforme à la réglementation. Un dossier complet aide votre candidature.",
                 "status": {
                         "received": "Reçu",
                         "missing": "Manquant"
                 },
                 "action": {
-                        "uploading": "Envoi en cours...",
+                        "uploading": "Envoi en cours…",
                         "add": "Ajouter"
                 },
                 "prohibited": {
-                        "title": "Documents interdits (Ne jamais soumettre) :",
+                        "title": "Documents interdits (à ne jamais fournir) :",
                         "item1": "Carte Vitale",
                         "item2": "Relevés de compte bancaire",
                         "item3": "Autorisation de prélèvement (avant signature du bail)",
@@ -6445,7 +6447,7 @@ export const translations = {
                 verifyEmail: "Vérifier l'email",
                 verifyEmailDesc: "Débloquez l'accès complet à la plateforme en vérifiant votre email.",
                 resendLink: "Renvoyer le lien",
-                sending: "Envoi en cours...",
+                sending: "Envoi en cours…",
                 general: "Général",
                 messages: {
                     avatarError: "La photo n'a pas pu être envoyée. Réessayez.",
