@@ -177,6 +177,7 @@ jobs:
           tests/test_cookie_csrf.py tests/test_refresh_reuse.py
           tests/test_cache_reconnect.py tests/test_esign_step_up.py
           tests/test_notification_links.py tests/test_stats.py
+          tests/test_endpoint_limits.py tests/test_lease_download_auth.py
           tests/test_ocr_cache.py tests/test_documents_no_storage.py
           -v --tb=short
 

@@ -310,6 +310,7 @@ def test_shared_dossier_not_ready_is_404():
 def test_shared_valid_link_returns_pdf_and_counts_the_view():
     user = make_mock_user(role="tenant")
     session = FakeAsyncSession()
+    session.seed(make_credential(user.id))
     dossier = session.seed(make_dossier(user.id))
     link = session.seed(make_link(dossier))
 
@@ -328,6 +329,7 @@ def test_missing_pdf_object_reports_404_not_500():
     """The generic `except Exception` used to swallow this 404 into a 500."""
     user = make_mock_user(role="tenant")
     session = FakeAsyncSession()
+    session.seed(make_credential(user.id))
     dossier = session.seed(make_dossier(user.id))
     session.seed(make_link(dossier))
 
@@ -418,6 +420,7 @@ async def test_generator_queries_only_the_credential():
 def test_shared_meta_returns_non_sensitive_descriptor_only():
     user = make_mock_user(role="tenant")
     session = FakeAsyncSession()
+    session.seed(make_credential(user.id))
     dossier = session.seed(make_dossier(user.id))
     session.seed(make_link(dossier))
 
@@ -468,3 +471,40 @@ def test_shared_meta_does_not_count_as_a_view():
     client = make_client(session, user=user)
     client.get("/dossiers/shared/tok-123/meta")
     assert link.view_count == 0
+
+
+# ── A share link dies with the credential behind it ───────────────────────
+
+def _shared_dossier_session(user, **credential_changes):
+    session = FakeAsyncSession()
+    credential = make_credential(user.id)
+    for key, value in credential_changes.items():
+        setattr(credential, key, value)
+    session.seed(credential)
+    dossier = session.seed(make_dossier(user.id))
+    session.seed(make_link(dossier))
+    return session
+
+
+@pytest.mark.parametrize("path", ["/dossiers/shared/tok-123", "/dossiers/shared/tok-123/meta"])
+def test_shared_link_of_a_revoked_credential_is_410(path):
+    user = make_mock_user(role="tenant")
+    client = make_client(_shared_dossier_session(user, revoked=True), user=user)
+    assert client.get(path).status_code == 410
+
+
+@pytest.mark.parametrize("path", ["/dossiers/shared/tok-123", "/dossiers/shared/tok-123/meta"])
+def test_shared_link_of_an_expired_credential_is_410(path):
+    user = make_mock_user(role="tenant")
+    session = _shared_dossier_session(user, expires_at=naive_utcnow() - timedelta(seconds=1))
+    client = make_client(session, user=user)
+    assert client.get(path).status_code == 410
+
+
+def test_shared_link_whose_credential_is_gone_is_410():
+    user = make_mock_user(role="tenant")
+    session = FakeAsyncSession()
+    dossier = session.seed(make_dossier(user.id))
+    session.seed(make_link(dossier))
+    client = make_client(session, user=user)
+    assert client.get("/dossiers/shared/tok-123").status_code == 410

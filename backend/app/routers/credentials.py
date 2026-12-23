@@ -201,6 +201,10 @@ async def get_evidence_pdf(
     )
     if row is None:
         raise HTTPException(status_code=404, detail="Credential not found")
+    # The PDF presents the claims as current: never issue one for a credential
+    # that was revoked or has expired. The verify page still reports its status.
+    if row.revoked or naive_utcnow() > row.expires_at:
+        raise HTTPException(status_code=410, detail="Credential revoked or expired")
 
     record = {
         "credential_id": row.id,

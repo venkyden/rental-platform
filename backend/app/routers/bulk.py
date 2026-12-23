@@ -259,6 +259,12 @@ async def export_properties(
             headers={"Content-Disposition": f"attachment; filename={filename}"},
         )
 
+def _parse_xml(content: bytes) -> ET.Element:
+    """Parse an uploaded property list. A DOCTYPE is never needed here and is
+    the vehicle for entity-expansion attacks (billion laughs), so refuse it."""
+    if b"<!DOCTYPE" in content.upper() or b"<!ENTITY" in content.upper():
+        raise ET.ParseError("DOCTYPE and ENTITY declarations are not allowed")
+    return ET.fromstring(content)
 
 @router.post("/properties/import")
 async def import_properties(
@@ -284,7 +290,7 @@ async def import_properties(
 
     if is_xml:
         try:
-            root = ET.fromstring(content)
+            root = _parse_xml(content)
             rows = []
             for prop_elem in root.findall(".//property"):
                 row = {}
@@ -454,7 +460,7 @@ async def preview_import(
 
     if is_xml:
         try:
-            root = ET.fromstring(content)
+            root = _parse_xml(content)
             for prop_elem in root.findall(".//property"):
                 row = {"id": prop_elem.get("id")}
                 for child in prop_elem:
