@@ -4,6 +4,7 @@ import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/useAuth';
 import { useLanguage } from '@/lib/LanguageContext';
+import { joinName } from '@/lib/names';
 import { apiClient } from '@/lib/api';
 import { useGoogleSignIn } from '@/lib/useGoogleSignIn';
 import { apiErrorMessage } from '@/lib/apiError';
@@ -107,7 +108,8 @@ export default function ProtectedRoute({
         email: '',
         password: '',
         confirmPassword: '',
-        full_name: '',
+        given_names: '',
+        surname: '',
         phone: '',
         role: 'tenant' as 'tenant' | 'landlord',
         gdprConsent: false,
@@ -227,7 +229,8 @@ export default function ProtectedRoute({
             await apiClient.register({
                 email: signupData.email,
                 password: signupData.password,
-                full_name: signupData.full_name,
+                full_name: joinName(signupData.given_names, signupData.surname),
+                first_name: joinName(signupData.given_names, ''),
                 phone: signupData.phone || undefined,
                 role: signupData.role,
                 marketing_consent: signupData.marketingConsent,
@@ -249,7 +252,7 @@ export default function ProtectedRoute({
             return;
         }
         if (signupStep === 2) {
-            if (!signupData.full_name || !signupData.email) {
+            if (!signupData.given_names.trim() || !signupData.email) {
                 triggerShake(t('auth.register.error.required', undefined, 'Name and Email are required'));
                 return;
             }
@@ -576,21 +579,44 @@ export default function ProtectedRoute({
                                                 /* STEP 2: BASIC INFO */
                                                 <div className="space-y-4">
                                                     <div className="space-y-1.5">
-                                                        <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider pl-1">
-                                                            {t('auth.register.fullNameLabel', undefined, 'Full Name')}
+                                                        <label htmlFor="signup_given_names" className="text-xs font-bold text-zinc-400 uppercase tracking-wider pl-1">
+                                                            {t('auth.register.givenNames', undefined, 'Given names')}
                                                         </label>
                                                         <div className="relative">
                                                             <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
                                                             <input
                                                                 type="text"
-                                                                name="full_name"
-                                                                value={signupData.full_name}
+                                                                name="given_names"
+                                                                id="signup_given_names"
+                                                                value={signupData.given_names}
                                                                 onChange={handleSignupChange}
-                                                                placeholder="Jean Dupont"
+                                                                placeholder="Jean"
+                                                                maxLength={100}
                                                                 className="w-full pl-11 pr-4 py-3 bg-zinc-50 border border-zinc-200 text-sm rounded-2xl focus:bg-white focus:border-zinc-950 focus:ring-1 focus:ring-zinc-950 transition-all outline-none"
                                                                 required
                                                             />
                                                         </div>
+                                                        <p className="pl-1 text-xs text-zinc-600">{t('auth.register.nameHint', undefined, 'Exactly as on your passport or ID card.')}</p>
+                                                    </div>
+
+                                                    <div className="space-y-1.5">
+                                                        <label htmlFor="signup_surname" className="text-xs font-bold text-zinc-400 uppercase tracking-wider pl-1">
+                                                            {t('auth.register.surname', undefined, 'Surname')}
+                                                        </label>
+                                                        <div className="relative">
+                                                            <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
+                                                            <input
+                                                                type="text"
+                                                                name="surname"
+                                                                id="signup_surname"
+                                                                value={signupData.surname}
+                                                                onChange={handleSignupChange}
+                                                                placeholder="Dupont"
+                                                                maxLength={100}
+                                                                className="w-full pl-11 pr-4 py-3 bg-zinc-50 border border-zinc-200 text-sm rounded-2xl focus:bg-white focus:border-zinc-950 focus:ring-1 focus:ring-zinc-950 transition-all outline-none"
+                                                            />
+                                                        </div>
+                                                        <p className="pl-1 text-xs text-zinc-600">{t('auth.register.surnameHint', undefined, 'Leave this empty only if your ID shows a single name.')}</p>
                                                     </div>
 
                                                     <div className="space-y-1.5">

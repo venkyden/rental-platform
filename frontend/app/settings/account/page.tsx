@@ -7,6 +7,7 @@ import { useAuth } from '@/lib/useAuth';
 import { useRouter } from 'next/navigation';
 import { apiClient } from '@/lib/api';
 import { useLanguage } from '@/lib/LanguageContext';
+import { joinName, splitName } from '@/lib/names';
 import { useToast } from '@/lib/ToastContext';
 import PremiumLayout from '@/components/PremiumLayout';
 
@@ -22,16 +23,16 @@ export default function AccountSettingsPage() {
     const [activeTab, setActiveTab] = useState('profile');
 
     // Profile State
-    const [fullName, setFullName] = useState(user?.full_name || '');
+    const [name, setName] = useState(() => splitName(user?.full_name, user?.first_name));
     const [bio, setBio] = useState(user?.bio || '');
     const [isUpdatingProfile, setIsUpdatingProfile] = useState(false);
     const [profileMessage, setProfileMessage] = useState({ text: '', type: '' });
 
     // The user loads after the first render; show and keep its values.
     useEffect(() => {
-        setFullName(user?.full_name || '');
+        setName(splitName(user?.full_name, user?.first_name));
         setBio(user?.bio || '');
-    }, [user?.full_name, user?.bio]);
+    }, [user?.full_name, user?.first_name, user?.bio]);
 
     // Avatar State
     const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
@@ -60,8 +61,9 @@ export default function AccountSettingsPage() {
 
         try {
             // Only a changed name is sent: a checked name cannot be changed here.
-            const nameChanged = fullName.trim() !== (user?.full_name || '').trim();
-            await apiClient.client.patch('/auth/me', nameChanged ? { full_name: fullName, bio } : { bio });
+            const shown = splitName(user?.full_name, user?.first_name);
+            const nameChanged = name.given !== shown.given || name.surname !== shown.surname;
+            await apiClient.client.patch('/auth/me', nameChanged ? { full_name: joinName(name.given, name.surname), first_name: name.given, bio } : { bio });
             setProfileMessage({ text: t('settings.account.messages.profileSuccess', undefined, 'Profile updated successfully!'), type: 'success' });
             setTimeout(() => window.location.reload(), 1000);
         } catch (error: any) {
@@ -275,8 +277,14 @@ export default function AccountSettingsPage() {
 
                                         <form onSubmit={handleProfileUpdate} className="space-y-8">
                                             <div className="space-y-2">
-                                                <label className="text-xs font-black text-zinc-400 uppercase tracking-widest ml-1">{t('settings.account.fullName', undefined, 'Full Name')}</label>
-                                                <input value={fullName} onChange={(e) => setFullName(e.target.value)} className="w-full bg-zinc-50 border-none rounded-2xl px-6 py-4 text-sm font-bold text-zinc-900 focus:ring-2 focus:ring-zinc-900/20 transition-all" />
+                                                <label htmlFor="account_given" className="text-xs font-black text-zinc-400 uppercase tracking-widest ml-1">{t('auth.register.givenNames', undefined, 'Given names')}</label>
+                                                <input id="account_given" autoComplete="given-name" maxLength={100} value={name.given} onChange={(e) => setName({ ...name, given: e.target.value })} className="w-full bg-zinc-50 border-none rounded-2xl px-6 py-4 text-sm font-bold text-zinc-900 focus:ring-2 focus:ring-zinc-900/20 transition-all" />
+                                                <p className="ml-1 text-xs text-zinc-600">{t('auth.register.nameHint', undefined, 'Exactly as on your passport or ID card.')}</p>
+                                            </div>
+                                            <div className="space-y-2">
+                                                <label htmlFor="account_surname" className="text-xs font-black text-zinc-400 uppercase tracking-widest ml-1">{t('auth.register.surname', undefined, 'Surname')}</label>
+                                                <input id="account_surname" autoComplete="family-name" maxLength={100} value={name.surname} onChange={(e) => setName({ ...name, surname: e.target.value })} className="w-full bg-zinc-50 border-none rounded-2xl px-6 py-4 text-sm font-bold text-zinc-900 focus:ring-2 focus:ring-zinc-900/20 transition-all" />
+                                                <p className="ml-1 text-xs text-zinc-600">{t('auth.register.surnameHint', undefined, 'Leave this empty only if your ID shows a single name.')}</p>
                                             </div>
                                             <div className="space-y-2">
                                                 <label className="text-xs font-black text-zinc-400 uppercase tracking-widest ml-1">{t('settings.account.bio', undefined, 'Bio')}</label>
