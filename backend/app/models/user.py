@@ -117,6 +117,13 @@ class User(Base):
         return "expired" if sign_by and sign_by < date.today().isoformat() else self.guarantor_status
 
     @property
+    def guarantor_checked_on(self) -> Optional[str]:
+        """Day a person's guarantor papers were read (ISO date). Certificates carry a deadline instead."""
+        if self.guarantor_type != "physical" or self.guarantor_status != "verified":
+            return None
+        return ((self.guarantor_data or {}).get("verified_at") or "")[:10] or None
+
+    @property
     def situation_checked(self) -> Optional[str]:
         """What a school letter or company registration showed. Never counts as income."""
         return ((self.income_data or {}).get("situation") or {}).get("kind")

@@ -25,6 +25,10 @@ export interface ApplicantSummary {
     guarantee_sign_by?: string | null;
     /** Does the certificate cover this listing's rent? 'yes', 'no' or 'check'. */
     guarantee_covers_rent?: string | null;
+    /** A person as guarantor: the day their papers were read (ISO date). */
+    guarantor_checked_on?: string | null;
+    /** Is their income at least 3 times this rent? 'yes', 'no' or 'unknown'. */
+    guarantor_income_covers?: string | null;
 }
 
 export interface ReceivedApplication {
@@ -104,7 +108,14 @@ export function applicantChecks(tenant: ApplicantSummary | null | undefined, t: 
         rows.push({ key: 'situation', label: t(`applicants.checks.situation.${key}`), detail: t(`applicants.checks.situation.${key}How`) });
     }
 
-    if (tenant.guarantor_status === 'verified') {
+    if (tenant.guarantor_status === 'verified' && tenant.guarantor_type === 'physical') {
+        const detail = [
+            t(`applicants.checks.guarantorIncome.${tenant.guarantor_income_covers ?? 'unknown'}`),
+            tenant.guarantor_checked_on && t('applicants.checks.papersRead', { date: fullDate(tenant.guarantor_checked_on, language) }),
+            t('applicants.checks.papersHow'),
+        ].filter(Boolean).join(' ');
+        rows.push({ key: 'guarantor', label: t('applicants.checks.papers'), detail });
+    } else if (tenant.guarantor_status === 'verified') {
         const visale = tenant.guarantor_type === 'visale';
         const detail = [
             tenant.guarantee_covers_rent && t(`applicants.checks.guaranteeRent.${tenant.guarantee_covers_rent}`),

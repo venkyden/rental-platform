@@ -299,7 +299,7 @@ function Journey({ data, userId, askGuaranteeFirst }: { data: HomeData; userId: 
                             >
                                 {incomeDone ? t('tenantHome.sees.income') : t('tenantHome.sees.incomeTodo')}
                             </TickRow>}
-                            {guarantor === 'checked' && <TickRow>{t('tenantHome.sees.guarantor')}</TickRow>}
+                            {guarantor === 'checked' && <TickRow>{t(status?.guarantor_type === 'physical' ? 'verification.hub.guarantor.papers' : 'tenantHome.sees.guarantor')}</TickRow>}
                             {guarantor === 'sent' && <TickRow done={false}>{t('tenantHome.sees.guarantorSent')}</TickRow>}
                         </TickList>
                     </div>

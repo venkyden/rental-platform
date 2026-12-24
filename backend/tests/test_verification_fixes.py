@@ -199,47 +199,6 @@ def test_status_response_includes_solvency_verified():
     assert resp.json()["solvency_verified"] is True
 
 
-# ── Guarantor dedup ───────────────────────────────────────────────────────────
-
-def test_guarantor_dedup_same_doc_type():
-    """Re-uploading the same doc_type via /guarantor/upload must replace, not append."""
-    import io
-    user = make_mock_user("tenant")
-    user.guarantor_type = "physical"
-    user.guarantor_status = "pending"
-    user.guarantor_data = {
-        "files": [
-            {
-                "document_type": "id_card",
-                "filename": "old_id.jpg",
-                "file_url": "https://storage/old.jpg",
-                "uploaded_at": "2026-01-01",
-            }
-        ]
-    }
-
-    client = make_client(user)
-
-    with patch("app.routers.verification.storage") as mock_storage:
-        mock_storage.upload_file = AsyncMock(
-            return_value={"url": "https://storage/new.jpg", "key": "new"}
-        )
-        resp = client.post(
-            "/verification/guarantor/upload",
-            files={"file": ("new_id.jpg", io.BytesIO(b"fake-image"), "image/jpeg")},
-            data={"document_type": "id_card"},
-        )
-
-    assert resp.status_code == 200, f"Upload failed: {resp.status_code} — {resp.text}"
-    files = user.guarantor_data.get("files", [])
-    assert len(files) == 1, (
-        f"Expected 1 file after re-upload, got {len(files)} — dedup not working"
-    )
-    assert files[0]["uploaded_at"] != "2026-01-01"
-    assert "filename" not in files[0] and "file_url" not in files[0]
-    mock_storage.upload_file.assert_not_awaited()
-
-
 # ── Ownership status ──────────────────────────────────────────────────────────
 
 def test_ownership_status_set_on_verification():

@@ -336,6 +336,7 @@ _TRANSIENT_IDENTITY_PREFIXES = (
     "verification/intl/identity/",
     "verification/guarantor/",
 )
+GUARANTOR_PAPERS_DAYS = 30  # an unfinished guarantor file is forgotten after this
 _GUARANTOR_FILE_FIELDS = ("document_type", "uploaded_at")
 
 
@@ -405,12 +406,18 @@ def purge_stale_identity_docs_task(self) -> dict:
                 }
                 cleared += 1
 
+            abandoned = (naive_utcnow() - timedelta(days=GUARANTOR_PAPERS_DAYS)).isoformat()
             # Guarantor records keep no pointer into verification/guarantor/: file
             # entries keep only the type and date, and the top-level key/URL older
             # Visale and Garantme records carried goes.
             result = await db.execute(select(User).where(User.guarantor_data.isnot(None)))
             for user in result.scalars().all():
                 data = user.guarantor_data or {}
+                if data.get("papers") and (data.get("started_at") or "") < abandoned:
+                    # A person's guarantor file nobody finished: forget what was read.
+                    user.guarantor_type, user.guarantor_status, user.guarantor_data = None, "unverified", None
+                    cleared += 1
+                    continue
                 files = data.get("files") or []
                 if all(set(f) <= set(_GUARANTOR_FILE_FIELDS) for f in files) and not (
                     data.keys() & {"storage_key", "file_url"}

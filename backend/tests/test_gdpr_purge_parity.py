@@ -2,21 +2,17 @@
 GDPR purge-parity tests: any endpoint that drops the last reference to a stored
 document must also delete the underlying storage object (no orphaned PII at rest).
 
-Covers the three orphaning paths found in the 2026-07-02 stress test:
+Covers the orphaning paths found in the 2026-07-02 stress test:
   - DELETE /verification/guarantor left all guarantor files in storage
-  - POST /verification/guarantor/upload orphaned the replaced same-type file
   - DELETE /documents/{id} deleted the DB row but not the storage object
 
 Mocks storage and DB — no real I/O.
 """
 
-import io
 import uuid
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from conftest import make_mock_user
-
-FAKE_PDF = b"%PDF-1.4 fake pdf content for testing"
 
 
 def _guarantor_user(files):
@@ -107,90 +103,6 @@ class TestDeleteGuarantorPurgesFiles:
 
             assert resp.status_code == 200
             mock_delete.assert_not_awaited()
-        finally:
-            target.dependency_overrides.clear()
-
-
-class TestGuarantorReuploadPurgesReplacedFile:
-    def test_same_type_reupload_deletes_old_storage_object(self):
-        """An entry from before files stopped being stored still has its object purged."""
-        from app.main import app
-        from app.services.storage import storage
-
-        files = [{"document_type": "id_card", "file_url": "http://r2/old.pdf", "storage_key": "g/old-key"}]
-        user = _guarantor_user(files)
-        user.guarantor_status = "pending"
-        target, _ = _override_db_and_user(app, user)
-
-        try:
-            with (
-                patch.object(storage, "upload_file", new=AsyncMock()) as mock_upload,
-                patch.object(storage, "delete_file", new=AsyncMock(return_value=True)) as mock_delete,
-                patch("app.routers.verification._check_upload_rate_limit", new=AsyncMock()),
-            ):
-                from fastapi.testclient import TestClient
-                with TestClient(app, base_url="http://testserver/api/v1") as c:
-                    resp = c.post(
-                        "/verification/guarantor/upload",
-                        data={"document_type": "id_card"},
-                        files={"file": ("id.pdf", io.BytesIO(FAKE_PDF), "application/pdf")},
-                    )
-
-            assert resp.status_code == 200
-            mock_delete.assert_awaited_once_with("g/old-key")
-            mock_upload.assert_not_awaited()
-            # The new entry replaces the old one and names no file
-            entries = [f for f in resp.json()["files"] if f["document_type"] == "id_card"]
-            assert len(entries) == 1
-            assert set(entries[0]) == {"document_type", "uploaded_at"}
-            stored = user.guarantor_data["files"]
-            assert stored == [{"document_type": "id_card", "uploaded_at": stored[0]["uploaded_at"]}]
-        finally:
-            target.dependency_overrides.clear()
-
-    def test_different_type_upload_deletes_nothing(self):
-        from app.main import app
-        from app.services.storage import storage
-
-        files = [{"document_type": "id_card", "file_url": "http://r2/old.pdf", "storage_key": "g/old-key"}]
-        user = _guarantor_user(files)
-        user.guarantor_status = "pending"
-        target, _ = _override_db_and_user(app, user)
-
-        try:
-            with (
-                patch.object(storage, "upload_file", new=AsyncMock()) as mock_upload,
-                patch.object(storage, "delete_file", new=AsyncMock(return_value=True)) as mock_delete,
-                patch("app.routers.verification._check_upload_rate_limit", new=AsyncMock()),
-            ):
-                from fastapi.testclient import TestClient
-                with TestClient(app, base_url="http://testserver/api/v1") as c:
-                    resp = c.post(
-                        "/verification/guarantor/upload",
-                        data={"document_type": "payslip"},
-                        files={"file": ("pay.pdf", io.BytesIO(FAKE_PDF), "application/pdf")},
-                    )
-
-            assert resp.status_code == 200
-            mock_delete.assert_not_awaited()
-            mock_upload.assert_not_awaited()
-        finally:
-            target.dependency_overrides.clear()
-
-    def test_unknown_document_type_is_refused(self):
-        from app.main import app
-
-        user = _guarantor_user([])
-        target, _ = _override_db_and_user(app, user)
-        try:
-            from fastapi.testclient import TestClient
-            with TestClient(app, base_url="http://testserver/api/v1") as c:
-                resp = c.post(
-                    "/verification/guarantor/upload",
-                    data={"document_type": "selfie"},
-                    files={"file": ("x.pdf", io.BytesIO(FAKE_PDF), "application/pdf")},
-                )
-            assert resp.status_code == 422
         finally:
             target.dependency_overrides.clear()
 

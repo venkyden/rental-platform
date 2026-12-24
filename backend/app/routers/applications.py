@@ -52,8 +52,10 @@ def _bands_for_listing(summary, application: Application):
     if listing and summary.guarantor_status == "verified":
         update["guarantee_covers_rent"] = rent_within_limits(
             (tenant.guarantor_data or {}).get("rent_limits"), listing.postal_code,
-            float(listing.monthly_rent or 0) + float(listing.charges or 0),
+            listing.rent_with_charges,
         )
+    if listing and summary.guarantor_checked_on:
+        update["guarantor_income_covers"] = application.guarantor_income_covers(listing)
     for band_field, rent in (("income_band", tenant.income_band_rent), ("funds_band", tenant.funds_band_rent)):
         if getattr(summary, band_field) == LOAN_BAND:
             continue  # a loan approval isn't measured against any rent
@@ -125,6 +127,7 @@ async def create_application(
         status=ApplicationStatus.PENDING,
         cover_letter=application_in.cover_letter,
     )
+    new_app.keep_guarantor_income(current_user, property_obj)
 
     db.add(new_app)
     try:

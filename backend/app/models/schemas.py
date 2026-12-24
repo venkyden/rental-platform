@@ -222,6 +222,10 @@ class TenantSummary(BaseModel):
     guarantee_sign_by: Optional[str] = None
     # Whether the certificate covers this listing's rent: "yes", "no" or "check".
     guarantee_covers_rent: Optional[str] = None
+    # A person as guarantor: the day their papers were read, and whether their income
+    # reaches three times the rent ("yes", "no" or "unknown"). Never the amount.
+    guarantor_checked_on: Optional[str] = None
+    guarantor_income_covers: Optional[str] = None
 
     @model_validator(mode="after")
     def _expired_guarantee(self):

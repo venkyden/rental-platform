@@ -14,7 +14,7 @@ export function TickMark({ size = 'md' }: { size?: 'sm' | 'md' }) {
 
 /** An empty dashed circle for something not done yet. */
 export function TodoMark() {
-  return <span className="h-[22px] w-[22px] flex-none rounded-full border-2 border-dashed border-gold-ink" aria-hidden="true" />;
+  return <span className="block h-[22px] w-[22px] flex-none rounded-full border-2 border-dashed border-gold-ink" aria-hidden="true" />;
 }
 
 interface TickRowProps {

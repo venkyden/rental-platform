@@ -11,6 +11,7 @@ from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
 from app.core.database import Base
+from app.services.guarantor_papers import income_covers
 
 
 class ApplicationStatus(str, enum.Enum):
@@ -46,6 +47,25 @@ class Application(Base):
 
     # Snapshot of profile/docs at time of application (optional, for immutability)
     snapshot_data = Column(JSONB, nullable=True)
+
+    def keep_guarantor_income(self, tenant, listing) -> None:
+        """Keep whether the guarantor's income reaches three times this listing's rent.
+
+        Worked out once: if it followed the listing's rent, a landlord could find the
+        income by editing the rent and watching the answer change.
+        """
+        if tenant.guarantor_checked_on and listing:
+            rent = listing.rent_with_charges
+            answer = {"answer": income_covers(tenant.guarantor_data, rent), "rent": rent}
+            self.snapshot_data = {**(self.snapshot_data or {}), "guarantor_income": answer}
+
+    def guarantor_income_covers(self, listing) -> str:
+        """The answer kept, as far as it still holds for the listing's rent today."""
+        kept = (self.snapshot_data or {}).get("guarantor_income") or {}
+        rent = listing.rent_with_charges
+        if kept.get("answer") == "yes" and rent <= kept["rent"]:
+            return "yes"
+        return "no" if kept.get("answer") == "no" and rent >= kept["rent"] else "unknown"
 
     # Timestamps
     created_at = Column(TIMESTAMP, server_default=func.now())

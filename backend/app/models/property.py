@@ -150,6 +150,11 @@ class Property(Base):
     published_at = Column(TIMESTAMP)
     views_count = Column(Integer, default=0)
 
+    @property
+    def rent_with_charges(self) -> float:
+        charges = 0 if self.charges_included else self.charges or 0
+        return float(self.monthly_rent or 0) + float(charges)
+
     # Relationships
     landlord = relationship("User", backref="properties", foreign_keys=[landlord_id])
     media_sessions = relationship(
