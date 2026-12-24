@@ -113,9 +113,10 @@ def test_a_genuine_company_number_is_accepted(siret):
 
 
 def test_an_unknown_company_is_refused_but_a_register_outage_is_not():
-    unknown = {"valid": False, "error": "SIRET not found in national register"}
-    assert _code(_upload(_paper(siret="73282932000074"), "payslip", registry=unknown)[1]) == "employer"
-    down = {"valid": False, "error": "API error: 503"}
+    for reason in ("not_found", "invalid"):
+        unknown = {"valid": False, "reason": reason}
+        assert _code(_upload(_paper(siret="73282932000074"), "payslip", registry=unknown)[1]) == "employer"
+    down = {"valid": False, "reason": "unavailable"}
     assert _upload(_paper(siret="73282932000074"), "payslip", registry=down)[1].status_code == 200
 
 
@@ -165,4 +166,11 @@ def _funds(kind, holder, source):
 def test_own_savings_must_be_in_the_tenants_name():
     assert _code(_funds("bank_statement", "Anil Sharma", "self")) == "name"
     assert _code(_funds("scholarship_letter", "Anil Sharma", "sponsor")) == "name"
+    assert _code(_funds("sponsorship_letter", "Anil Sharma", "sponsor")) == "name"
     assert _funds("bank_statement", "Anil Sharma", "sponsor").status_code == 200  # a sponsor's own account
+
+
+@pytest.mark.parametrize("siret", ["1234567890123", "7328293200007X"])
+async def test_a_malformed_company_number_is_a_definite_no(siret):
+    from app.services.french_government_api import french_gov_service
+    assert (await french_gov_service.verify_siret(siret))["reason"] == "invalid"

@@ -23,8 +23,8 @@ class FrenchGovernmentService:
         Verify a SIRET number against the national register.
         """
         siret = re.sub(r"\s", "", siret)
-        if not siret or len(siret) != 14:
-            return {"valid": False, "error": "Invalid SIRET format"}
+        if not siret.isdigit() or len(siret) != 14:
+            return {"valid": False, "error": "Invalid SIRET format", "reason": "invalid"}
 
         try:
             async with httpx.AsyncClient() as client:
@@ -36,13 +36,13 @@ class FrenchGovernmentService:
                 )
                 
                 if response.status_code != 200:
-                    return {"valid": False, "error": f"API error: {response.status_code}"}
+                    return {"valid": False, "error": f"API error: {response.status_code}", "reason": "unavailable"}
                 
                 data = response.json()
                 results = data.get("results", [])
                 
                 if not results:
-                    return {"valid": False, "error": "SIRET not found in national register"}
+                    return {"valid": False, "error": "SIRET not found in national register", "reason": "not_found"}
                 
                 # Check if the exact SIRET is in the results (the API returns companies)
                 company = results[0]
@@ -58,7 +58,7 @@ class FrenchGovernmentService:
                 }
         except Exception as e:
             logger.error(f"SIRET verification failed: {e}")
-            return {"valid": False, "error": "Internal verification error"}
+            return {"valid": False, "error": "Internal verification error", "reason": "unavailable"}
 
     async def verify_entity(self, siren: str) -> Dict[str, Any]:
         """

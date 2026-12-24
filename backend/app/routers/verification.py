@@ -2671,7 +2671,7 @@ async def upload_intl_funds_document(
 
     # A sponsor's own account carries the sponsor's name; everything else must name the tenant.
     name_present = name_overlap(beneficiary_name, current_user.full_name)[0]
-    if not name_present and (funds_source == "self" or document_type == "scholarship_letter"):
+    if not name_present and not (funds_source == "sponsor" and document_type == "bank_statement"):
         raise document_rules.refuse("name")
 
     prior = current_user.income_data or {}

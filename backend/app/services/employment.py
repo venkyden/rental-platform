@@ -131,9 +131,9 @@ class EmploymentVerificationService:
 
         refusal = self._refusal(extracted_data, expected_name, document_type)
         if not refusal and document_type == "payslip" and extracted_data.siret:
-            # Only a clear "not in the register" refuses: an outage isn't the tenant's fault.
+            # A definite no refuses. An outage doesn't: it isn't the tenant's fault.
             register = await french_gov_service.verify_siret(extracted_data.siret)
-            if register.get("error") == "SIRET not found in national register":
+            if register.get("reason") in ("invalid", "not_found"):
                 refusal = "employer"
 
         return {

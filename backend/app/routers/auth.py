@@ -155,6 +155,7 @@ def _name_is_bound(user: User) -> bool:
         user.identity_verified, user.income_verified, user.employment_verified,
         user.ownership_verified, user.kbis_verified,
         user.guarantor_status == "verified", bool(user.deposit_binding_data),
+        bool(user.situation_checked), bool(user.funds_band),
     ))
 
 
