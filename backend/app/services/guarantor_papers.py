@@ -10,6 +10,7 @@ from datetime import date, timedelta
 from typing import Optional
 
 from app.services.document_rules import positive_amount
+from app.services.fr_2ddoc import _normalize
 from app.services.guarantor_compliance import name_overlap
 
 STEPS = ("identity", "address", "income", "tax")
@@ -127,6 +128,11 @@ def _why_not(p: dict, today: date) -> Optional[str]:
     return "no_amount" if step == "income" and not p.get("amount") else None
 
 
+def _is_students(name: str, student: Optional[str]) -> bool:
+    """Stricter than a name match: an account with one word, or no name, can't rule its owner out."""
+    return _normalize(student or "") <= _normalize(name) or name_overlap(name, student)[0]
+
+
 def _same_person(a: dict, b: dict) -> bool:
     return any(name_overlap(x, y)[0] for x in a["names"] for y in b["names"])
 
@@ -145,7 +151,7 @@ def add_papers(held: list[dict], new: list[dict], student: Optional[str], today:
     # The ID first: every other paper is compared with it.
     for p in sorted(new, key=lambda p: _STEP_OF.get(p["kind"]) != "identity"):
         code = _why_not(p, today)
-        if not code and all(name_overlap(n, student)[0] for n in p["names"]):
+        if not code and all(_is_students(n, student) for n in p["names"]):
             code = "own_paper"
         kept = held if code else [h for h in held if not _replaces(p, h)]
         if not code and not all(_same_person(p, h) for h in kept):

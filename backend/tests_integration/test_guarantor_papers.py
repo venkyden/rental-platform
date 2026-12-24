@@ -173,3 +173,83 @@ async def test_a_file_nobody_finishes_is_forgotten_after_a_month(client):
     forgotten = await _stored(client, student)
     assert (forgotten.guarantor_type, forgotten.guarantor_status, forgotten.guarantor_data) == (None, "unverified", None)
     assert len((await _stored(client, recent)).guarantor_data["papers"]) == 2
+
+
+async def test_a_name_is_needed_and_changing_it_starts_the_papers_again(client):
+    nameless = await _student(client, full_name="")
+    r, reader = await _send(client, nameless, _papers())
+    assert r.status_code == 422
+    reader.assert_not_awaited()
+
+    student = await _student(client)
+    await _send(client, student, _papers()[:2])
+    r = await client.patch("/auth/me", headers=auth(student), json={"full_name": "Vikas Mehta"})
+    assert r.status_code == 200, r.text
+    user = await _stored(client, student)
+    assert user.guarantor_data is None and user.guarantor_status == "unverified"
+    r, _ = await _send(client, student, _papers())
+    assert "own_paper" in {x["code"] for x in r.json()["refused"]}
+
+
+async def test_the_answer_goes_with_the_guarantor(client):
+    sm = client._sessionmaker
+    landlord = await make_user(sm, "landlord")
+    student = await _student(client)
+    app = await make_application(sm, student, await make_property(sm, landlord, status="active"))
+    rejected = await make_application(sm, student, await make_property(sm, landlord, status="active"), status="rejected")
+
+    async def kept(a):
+        async with sm() as s:
+            return (await s.get(Application, a.id)).snapshot_data
+
+    await _send(client, student, _papers())
+    assert (await kept(app))["guarantor_income"]["answer"] == "yes"
+    assert not await kept(rejected)
+    await client.delete("/verification/guarantor", headers=auth(student))
+    assert not await kept(app)
+
+
+async def _send_while(client, user, change, path="papers"):
+    """Something else happens to the account while the file is being read."""
+    from app.services.guarantor_compliance import GuarantorCertData
+
+    async def read(*_, **__):
+        await change()
+        return {"papers": _papers()} if path == "papers" else GuarantorCertData(
+            cert_id="V1", guaranteed_amount=None, validity_date=naive_utcnow().date() + timedelta(days=30),
+            tenant_name="Tenant User", document_kind="visale", rent_limits={"elsewhere": 500.0})
+
+    method = "read_json" if path == "papers" else "extract_guarantor_cert"
+    with patch(f"app.services.employment.employment_service.{method}", AsyncMock(side_effect=read)):
+        return await client.post(
+            f"/verification/guarantor/{path}", headers=auth(user), data={"consent": "true"},
+            files={"file": ("p.pdf", b"%PDF-1.4 x", "application/pdf")})
+
+
+@pytest.mark.parametrize("path", ["papers", "visale"])
+async def test_nothing_is_saved_on_an_account_deleted_meanwhile(client, path):
+    student = await _student(client)
+
+    async def delete_account():
+        async with client._sessionmaker() as s:
+            u = await s.get(User, student.id)
+            u.is_active, u.guarantor_status, u.guarantor_data = False, "deleted", None
+            await s.commit()
+
+    r = await _send_while(client, student, delete_account, path)
+    assert r.status_code == 409
+    assert (await _stored(client, student)).guarantor_data is None
+
+
+async def test_the_score_goes_up_once_when_two_checks_end_together(client):
+    student = await _student(client)
+
+    async def other_check_ends():
+        async with client._sessionmaker() as s:
+            u = await s.get(User, student.id)
+            u.guarantor_type, u.guarantor_status, u.trust_score = "visale", "verified", 65
+            await s.commit()
+
+    r = await _send_while(client, student, other_check_ends, "visale")
+    assert r.status_code == 200, r.text
+    assert (await _stored(client, student)).trust_score == 65

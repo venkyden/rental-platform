@@ -365,6 +365,7 @@ async def delete_user_data(
             # guarantor's) name/metadata. Encryption at rest is not erasure.
             income_data=None,
             income_status="deleted",
+            guarantor_type=None,
             guarantor_data=None,
             guarantor_status="deleted",
             visale_id=None,

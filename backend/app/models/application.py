@@ -23,6 +23,9 @@ class ApplicationStatus(str, enum.Enum):
     CLOSED = "closed"  # the home was let to someone else, or its listing deleted
 
 
+_OPEN = (ApplicationStatus.PENDING, ApplicationStatus.REVIEWING, ApplicationStatus.APPROVED)
+
+
 class Application(Base):
     __tablename__ = "applications"
     __table_args__ = (
@@ -52,12 +55,14 @@ class Application(Base):
         """Keep whether the guarantor's income reaches three times this listing's rent.
 
         Worked out once: if it followed the listing's rent, a landlord could find the
-        income by editing the rent and watching the answer change.
+        income by editing the rent and watching the answer change. Dropped when the
+        guarantor goes, and on applications that are closed.
         """
-        if tenant.guarantor_checked_on and listing:
+        kept = {k: v for k, v in (self.snapshot_data or {}).items() if k != "guarantor_income"}
+        if tenant.guarantor_checked_on and listing and self.status in _OPEN:
             rent = listing.rent_with_charges
-            answer = {"answer": income_covers(tenant.guarantor_data, rent), "rent": rent}
-            self.snapshot_data = {**(self.snapshot_data or {}), "guarantor_income": answer}
+            kept["guarantor_income"] = {"answer": income_covers(tenant.guarantor_data, rent), "rent": rent}
+        self.snapshot_data = kept or None
 
     def guarantor_income_covers(self, listing) -> str:
         """The answer kept, as far as it still holds for the listing's rent today."""

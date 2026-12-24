@@ -212,7 +212,7 @@ def _require_account_name(user: User) -> None:
     if not (user.full_name or "").strip():
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Add your full name in your account settings before checking your identity.",
+            detail="Add your full name in your account settings before this check.",
         )
 
 
@@ -1327,6 +1327,7 @@ async def init_guarantor(
     db: AsyncSession = Depends(get_db),
 ):
     """Initialize or change guarantor type"""
+    await _lock_guarantor(current_user, db)
     if request.guarantor_type == current_user.guarantor_type and current_user.guarantor_status == "pending":
         # Coming back to a file already started: keep what was read.
         return {
@@ -1353,6 +1354,7 @@ async def init_guarantor(
     if request.guarantor_type == "none":
         current_user.guarantor_status = "unverified"
         
+    await _update_guarantor_answers(current_user, db)
     await db.commit()
     await db.refresh(current_user)
     
@@ -1387,6 +1389,7 @@ async def _check_certificate(cert_type: str, file: UploadFile, current_user: Use
     if refusal:
         raise document_rules.refuse(refusal)
 
+    await _lock_guarantor(current_user, db)
     if current_user.guarantor_status != "verified":
         await db.execute(
             update(User).where(User.id == current_user.id)
@@ -1406,6 +1409,7 @@ async def _check_certificate(cert_type: str, file: UploadFile, current_user: Use
         "validity_date": cert.validity_date.isoformat() if cert.validity_date else None,
     }
 
+    await _update_guarantor_answers(current_user, db)
     await db.commit()
     await db.refresh(current_user)
 
@@ -1440,6 +1444,14 @@ async def verify_garantme(
     return await _check_certificate("garantme", file, current_user, db)
 
 
+async def _lock_guarantor(user: User, db: AsyncSession) -> None:
+    """Reload the account and hold it until the commit, so two changes to its guarantor
+    can't overlap, and nothing is saved on an account deleted in the meantime."""
+    await db.refresh(user, with_for_update=True)
+    if not user.is_active:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="This account is closed.")
+
+
 def _guarantor_receipts(files: list) -> list:
     """What a guarantor entry may show: the document type and when it came in."""
     return [
@@ -1462,6 +1474,7 @@ async def add_guarantor_papers(
     every paper is in, so they can be compared; then only the monthly income is kept, to
     tell landlords whether it reaches three times their rent.
     """
+    _require_account_name(current_user)  # to tell the guarantor from the student
     if not consent:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="The guarantor's consent is required.")
     await _check_upload_rate_limit(str(current_user.id), "guarantor_papers", limit=15)
@@ -1480,7 +1493,7 @@ async def add_guarantor_papers(
         raise document_rules.refuse("unavailable")
 
     # Another upload, or a removal, may have finished while this file was being read.
-    await db.refresh(current_user, with_for_update=True)
+    await _lock_guarantor(current_user, db)
     if current_user.guarantor_type != "physical" or current_user.guarantor_status == "verified":
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="No guarantor file is open. Start again.")
 
@@ -1513,19 +1526,18 @@ async def add_guarantor_papers(
             "monthly_income": guarantor_papers.monthly_income(held),
             "several_incomes": guarantor_papers.several_incomes(held),
         }
-        await _answer_open_applications(current_user, db)
+        await _update_guarantor_answers(current_user, db)
     await db.commit()
 
     return {"found": [s for s in guarantor_papers.STEPS if s not in missing], "missing": missing, "refused": refused}
 
 
-async def _answer_open_applications(user: User, db: AsyncSession) -> None:
-    """Work out "three times the rent" for the applications already sent."""
+async def _update_guarantor_answers(user: User, db: AsyncSession) -> None:
+    """Bring "three times the rent" up to date on the applications already sent."""
     from app.models.application import Application
 
     result = await db.execute(
-        select(Application).options(selectinload(Application.property)).where(
-            Application.tenant_id == user.id, Application.status.in_(("pending", "reviewing", "approved")))
+        select(Application).options(selectinload(Application.property)).where(Application.tenant_id == user.id)
     )
     for application in result.scalars().all():
         application.keep_guarantor_income(user, application.property)
@@ -1537,6 +1549,7 @@ async def delete_guarantor(
     db: AsyncSession = Depends(get_db),
 ):
     """Remove guarantor and reset credentials"""
+    await _lock_guarantor(current_user, db)
     if current_user.guarantor_status == "verified":
         await db.execute(
             update(User).where(User.id == current_user.id)
@@ -1555,6 +1568,7 @@ async def delete_guarantor(
     current_user.visale_id = None
     current_user.garantme_ref = None
     
+    await _update_guarantor_answers(current_user, db)
     await db.commit()
     await db.refresh(current_user)
     

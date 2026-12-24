@@ -77,6 +77,13 @@ def test_the_student_cannot_be_their_own_guarantor():
     assert held == [] and refused[0]["code"] == "own_paper"
 
 
+@pytest.mark.parametrize("account", ["Arjun", "Mehta", "", None])
+def test_an_account_without_a_full_name_cannot_hide_the_students_own_paper(account):
+    own = paper("passport", names=["Arjun MEHTA"], expires="2030-01-01")
+    held, refused = add_papers([], [own], account, TODAY)
+    assert held == [] and refused[0]["code"] == "own_paper"
+
+
 def test_all_papers_belong_to_one_person():
     held, _ = add([ID])
     held, refused = add([paper("tax_notice", names=["Priya SHARMA"], year=2024)], held)
