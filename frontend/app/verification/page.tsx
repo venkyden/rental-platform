@@ -79,6 +79,7 @@ function ChecksHub() {
     const guarantor = guarantorState(status);
     const guarantorDone = guarantor === 'checked' || guarantor === 'sent' || guarantor === 'none';
     const band = bandKey(status);
+    const situation = status?.income_data?.situation?.kind;
     const incomeDetail = band ? t(`tenantHome.bands.${band}`) : t('tenantHome.sees.incomeDetail');
 
     const checks: { id: CheckId; done: boolean }[] = [
@@ -102,7 +103,7 @@ function ChecksHub() {
                     ? { label: t('verification.hub.identity.done'), detail: t('verification.hub.identity.detail') }
                     : { label: t('verification.hub.list.identityTodo') };
             case 'income':
-                return incomeDone ? { label: t('verification.hub.income.done'), detail: incomeDetail } : { label: t('verification.hub.list.incomeTodo') };
+                return incomeDone ? { label: t('verification.hub.income.done'), detail: incomeDetail } : { label: t('verification.hub.list.incomeTodo'), detail: situation && t(`applicants.checks.situation.${situation}`) };
             case 'guarantor':
                 return guarantorRow(guarantor, t);
             case 'property':
@@ -313,6 +314,7 @@ function ChecksHub() {
                                         {incomeDone ? t('verification.hub.income.done') : t('verification.hub.list.incomeTodo')}
                                     </TickRow>
                                 )}
+                                {isTenant && situation && <TickRow>{t(`applicants.checks.situation.${situation}`)}</TickRow>}
                                 {isTenant && guarantor === 'checked' && <TickRow>{t('verification.hub.guarantor.certificate')}</TickRow>}
                                 {owner && (
                                     <TickRow done={propertyDone} detail={propertyDone ? t('verification.hub.property.detail') : undefined}>

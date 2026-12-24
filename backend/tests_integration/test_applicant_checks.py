@@ -108,3 +108,15 @@ async def test_a_loan_approval_is_shown_whatever_the_rent_and_never_as_months(cl
     summary = (await _received(client, landlord)).json()[0]["tenant"]
     assert summary["funds_band"] == "loan_approved"
     assert summary["band_below_listing_rent"] is False
+
+
+async def test_a_student_status_is_shown_as_itself_never_as_income(client):
+    sm = client._sessionmaker
+    landlord = await _checked_landlord(sm)
+    tenant = await make_user(sm, "tenant")
+    await _set_user(sm, tenant, income_data={"situation": {"kind": "student", "checked_at": "2026-12-24"}})
+    prop = await make_property(sm, landlord, status="active")
+    await make_application(sm, tenant, prop)
+    summary = (await _received(client, landlord)).json()[0]["tenant"]
+    assert summary["situation_checked"] == "student"
+    assert summary["income_verified"] is False and summary["solvency_verified"] is False

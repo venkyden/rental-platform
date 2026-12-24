@@ -285,6 +285,7 @@ function WaitingCard({ app, title, onWithdraw }: { app: TenantApplication; title
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
                         {me.identity_verified ? <Chip tone="done">{t('tenantHome.applied.chips.identity')}</Chip> : <Chip tone="todo">{t('tenantHome.applied.chips.identityTodo')}</Chip>}
                         {incomeDone ? <Chip tone="done">{t('tenantHome.applied.chips.income')}</Chip> : <Chip tone="todo">{t('tenantHome.applied.chips.incomeTodo')}</Chip>}
+                        {me.situation_checked && <Chip tone="done">{t(`applicants.checks.situation.${me.situation_checked}`)}</Chip>}
                         {me.guarantor_status === 'verified' && <Chip tone="done">{t('tenantHome.applied.chips.guarantor')}</Chip>}
                         {me.bio?.trim() && <Chip>{t('tenantHome.applied.chips.intro')}</Chip>}
                     </div>

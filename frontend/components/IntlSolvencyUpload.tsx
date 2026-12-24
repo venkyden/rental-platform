@@ -15,6 +15,7 @@ import { useState } from 'react';
 import { apiClient } from '@/lib/api';
 import { useLanguage } from '@/lib/LanguageContext';
 import { Upload, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { RefusalNote, refusalText } from '@/components/verification/RefusalNote';
 
 interface Props {
     onSuccessAction: () => void;
@@ -35,6 +36,7 @@ export default function IntlSolvencyUpload({ onSuccessAction }: Props) {
     const [consent, setConsent] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState('');
+    const [failures, setFailures] = useState(0);
     const [result, setResult] = useState<string | null>(null);
 
     // An approval is a promise: it is never compared with a rent.
@@ -78,8 +80,8 @@ export default function IntlSolvencyUpload({ onSuccessAction }: Props) {
                 }
             }
         } catch (err: any) {
-            const detail = err?.response?.data?.detail;
-            setError(typeof detail === 'string' ? detail : t('verification.intl.errors.generic', undefined, 'Verification failed. Please try again.'));
+            setFailures((n) => n + 1);
+            setError(refusalText(err, t, t('verification.intl.errors.generic', undefined, 'Verification failed. Please try again.')));
         } finally {
             setSubmitting(false);
         }
@@ -184,11 +186,7 @@ export default function IntlSolvencyUpload({ onSuccessAction }: Props) {
                 </span>
             </label>
 
-            {error && (
-                <div className="p-4 rounded-2xl border border-red-200 bg-red-50 text-red-800" role="alert">
-                    <p className="text-sm font-bold">{error}</p>
-                </div>
-            )}
+            {error && <RefusalNote message={error} failures={failures} />}
 
             <button type="submit" disabled={submitting || !file || !consent}
                 className="btn-primary w-full">

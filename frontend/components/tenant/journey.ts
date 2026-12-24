@@ -20,6 +20,7 @@ export interface TenantApplication {
         identity_verified: boolean;
         income_verified?: boolean;
         solvency_verified?: boolean;
+        situation_checked?: string | null;
         guarantor_type?: string | null;
         guarantor_status?: string | null;
         bio?: string | null;
@@ -44,6 +45,7 @@ export interface VerificationStatus {
     guarantor_status?: string | null;
     identity_data?: { solvency_ratio?: string | null; solvency_assurance?: string | null } | null;
     income_data?: {
+        situation?: { kind: string } | null;
         solvency_ratio?: string | null;
         solvency_assurance?: string | null;
         funds_coverage?: { funds_band?: string | null; assurance?: string | null; valid_until?: string | null } | null;

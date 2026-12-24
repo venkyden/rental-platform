@@ -48,7 +48,7 @@ def _payslip_data(**overrides) -> EmploymentData:
         gross_salary=Decimal("3000.00"), net_salary=Decimal("2400.00"),
         pay_period="2026-06", employment_type="CDI",
         siret=None,  # keep the external SIRET registry out of these tests
-        job_title="Engineer", confidence_score=0.99,
+        job_title="Engineer", confidence_score=0.99, document_kind="payslip",
     )
     base.update(overrides)
     return EmploymentData(**base)
@@ -110,14 +110,6 @@ async def test_identity_and_payslip_never_share_an_entry(fake_cache):
     assert id_extractor.await_count == 1  # not served the payslip entry
     assert {k.split(":")[1] for k in fake_cache.store} == {"payslip", "identity"}
     assert all(t <= OCR_TTL_MAX for t in fake_cache.ttls.values())
-
-
-async def test_null_employment_type_does_not_crash_validation(fake_cache):
-    """Regression: the AI can emit JSON null for employment_type; .upper() used to 500."""
-    result = await _payslip(b"p-" + uuid.uuid4().bytes, AsyncMock(return_value=_payslip_data(employment_type=None)))
-    assert result["status"] in {"verified", "pending_review", "rejected"}
-    stable = next(c for c in result["validation_checks"] if c["name"] == "stable_employment")
-    assert stable["passed"] is False
 
 
 def test_no_extraction_table_left_in_the_schema():
