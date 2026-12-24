@@ -1,99 +1,41 @@
-"""Unit tests for guarantor_compliance.py — pure function, no I/O."""
-
-import pytest
+"""Unit tests for guarantor_compliance.py — pure functions, no I/O. All names and amounts are invented."""
 from datetime import date
 
-from app.services.guarantor_compliance import (
-    GuarantorCertData,
-    assess_guarantor_cert,
-)
+import pytest
+
+from app.services.guarantor_compliance import GuarantorCertData, certificate_refusal, rent_within_limits
 
 TODAY = date(2026, 6, 12)
+LIMITS = {"ile_de_france": 900.0, "large_city": 700.0, "elsewhere": 500.0}
 
 
-def _valid_visale(
-    cert_id="VS-2025-123456",
-    guaranteed_amount=1200.0,
-    validity_date=date(2027, 1, 1),
-    tenant_name="Jean Dupont",
-    institution="Visale",
-):
-    return GuarantorCertData(
-        cert_id=cert_id,
-        guaranteed_amount=guaranteed_amount,
-        validity_date=validity_date,
-        tenant_name=tenant_name,
-        institution=institution,
-    )
+def _visale(**changes):
+    return GuarantorCertData(**{
+        "document_kind": "visale", "cert_id": "V0", "guaranteed_amount": None, "tenant_name": "Arjun Mehta",
+        "validity_date": date(2027, 1, 1), "rent_limits": LIMITS, **changes})
 
 
-# --- Happy path ---
-
-def test_valid_visale_cert_no_warnings():
-    a = assess_guarantor_cert("visale", _valid_visale(), "Jean Dupont", TODAY)
-    error_warnings = [w for w in a.warnings if w.severity == "error"]
-    assert not error_warnings
-    assert a.name_matched is True
-    assert a.expired is False
-    assert a.assurance == "MEDIUM"
-    assert a.cert_ref == "VS-2025-123456"
-    assert a.guaranteed_amount == 1200.0
+def _refusal(cert, name="Arjun Mehta", kind="visale"):
+    return certificate_refusal(kind, cert, name, TODAY)
 
 
-def test_valid_garantme_cert():
-    cert = GuarantorCertData(
-        cert_id="GM-REF-789",
-        guaranteed_amount=900.0,
-        validity_date=date(2027, 6, 1),
-        tenant_name="Marie Martin",
-        institution="Garantme",
-    )
-    a = assess_guarantor_cert("garantme", cert, "Marie Martin", TODAY)
-    error_warnings = [w for w in a.warnings if w.severity == "error"]
-    assert not error_warnings
-    assert a.cert_ref == "GM-REF-789"
-    assert a.name_matched is True
+def test_a_certificate_in_the_tenants_name_is_accepted():
+    assert _refusal(_visale()) is None
+    assert _refusal(_visale(validity_date=TODAY)) is None  # the last day still counts
+    assert _refusal(_visale(cert_id=None)) is None
+    assert _refusal(_visale(document_kind="garantme", validity_date=None, rent_limits={}), kind="garantme") is None
 
 
-# --- Expiry ---
-
-def test_expired_cert_produces_error_warning():
-    cert = _valid_visale(validity_date=date(2026, 6, 11))  # yesterday
-    a = assess_guarantor_cert("visale", cert, "Jean Dupont", TODAY)
-    codes = [w.code for w in a.warnings]
-    assert "CERT_EXPIRED" in codes
-    assert any(w.severity == "error" for w in a.warnings if w.code == "CERT_EXPIRED")
-    assert a.expired is True
-
-
-def test_cert_expiring_today_is_not_expired():
-    cert = _valid_visale(validity_date=TODAY)
-    a = assess_guarantor_cert("visale", cert, "Jean Dupont", TODAY)
-    assert a.expired is False
-    assert all(w.code != "CERT_EXPIRED" for w in a.warnings)
-
-
-def test_no_validity_date_is_not_expired():
-    cert = _valid_visale(validity_date=None)
-    a = assess_guarantor_cert("visale", cert, "Jean Dupont", TODAY)
-    assert a.expired is False
-
-
-# --- Name mismatch ---
-
-def test_name_mismatch_produces_error_warning():
-    cert = _valid_visale(tenant_name="Pierre Durand")
-    a = assess_guarantor_cert("visale", cert, "Jean Dupont", TODAY)
-    codes = [w.code for w in a.warnings]
-    assert "NAME_MISMATCH" in codes
-    assert a.name_matched is False
-
-
-def test_minor_name_variation_passes():
-    # Accent differences / short form
-    cert = _valid_visale(tenant_name="jean dupont")
-    a = assess_guarantor_cert("visale", cert, "Jean Dupont", TODAY)
-    assert a.name_matched is True
+@pytest.mark.parametrize("changes, code", [
+    ({"document_kind": "other"}, "wrong_document"),
+    ({"document_kind": None}, "wrong_document"),
+    ({"document_kind": "garantme"}, "wrong_document"),
+    ({"validity_date": date(2026, 6, 11)}, "expired_certificate"),
+    ({"validity_date": None}, "unreadable"),
+    ({"rent_limits": {}}, "unreadable"),
+])
+def test_other_papers_are_refused_with_a_reason(changes, code):
+    assert _refusal(_visale(**changes)) == code
 
 
 @pytest.mark.parametrize("on_certificate, account", [
@@ -104,8 +46,7 @@ def test_minor_name_variation_passes():
     ("Suharto", "SUHARTO"),                       # one-word legal name
 ])
 def test_same_person_written_differently_passes(on_certificate, account):
-    a = assess_guarantor_cert("visale", _valid_visale(tenant_name=on_certificate), account, TODAY)
-    assert a.name_matched is True
+    assert _refusal(_visale(tenant_name=on_certificate), account) is None
 
 
 @pytest.mark.parametrize("on_certificate, account", [
@@ -116,26 +57,21 @@ def test_same_person_written_differently_passes(on_certificate, account):
     ("Arjun Mehta", ""),
 ])
 def test_another_person_is_refused(on_certificate, account):
-    a = assess_guarantor_cert("visale", _valid_visale(tenant_name=on_certificate), account, TODAY)
-    assert a.name_matched is False
-    assert "NAME_MISMATCH" in [w.code for w in a.warnings]
+    assert _refusal(_visale(tenant_name=on_certificate), account) == "name"
 
 
-# --- Missing fields (info-only, not errors) ---
+@pytest.mark.parametrize("postal_code, rent, covered", [
+    ("75011", 900, "yes"), ("93200", 900.5, "no"),
+    ("44000", 500, "yes"), ("44000", 701, "no"),
+    ("44000", 600, "check"),                  # depends on the size of the urban area
+    ("97400", 300, "check"),                  # overseas limits aren't on the certificate
+    (None, 400, "yes"), ("75011", 0, None),
+])
+def test_the_rent_is_compared_with_the_limit_for_the_area(postal_code, rent, covered):
+    assert rent_within_limits(LIMITS, postal_code, rent) == covered
 
-def test_missing_cert_id_is_info_not_error():
-    cert = _valid_visale(cert_id=None)
-    a = assess_guarantor_cert("visale", cert, "Jean Dupont", TODAY)
-    codes_by_sev = {w.code: w.severity for w in a.warnings}
-    assert codes_by_sev.get("CERT_ID_NOT_EXTRACTED") == "info"
-    error_warnings = [w for w in a.warnings if w.severity == "error"]
-    assert not error_warnings  # cert is still accepted
 
-
-def test_missing_amount_is_info_not_error():
-    cert = _valid_visale(guaranteed_amount=None)
-    a = assess_guarantor_cert("visale", cert, "Jean Dupont", TODAY)
-    codes_by_sev = {w.code: w.severity for w in a.warnings}
-    assert codes_by_sev.get("AMOUNT_NOT_EXTRACTED") == "info"
-    error_warnings = [w for w in a.warnings if w.severity == "error"]
-    assert not error_warnings
+def test_missing_limits_are_never_guessed():
+    assert rent_within_limits(None, "75011", 400) is None
+    assert rent_within_limits({"elsewhere": 500.0}, "44000", 400) == "check"
+    assert rent_within_limits({"elsewhere": 500.0}, "75011", 400) == "check"

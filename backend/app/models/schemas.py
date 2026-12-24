@@ -1,5 +1,5 @@
 import re
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any, Dict, Optional
 from uuid import UUID
 
@@ -219,6 +219,15 @@ class TenantSummary(BaseModel):
     situation_checked: Optional[str] = None
     guarantor_type: Optional[str] = None
     guarantor_status: Optional[str] = None
+    guarantee_sign_by: Optional[str] = None
+    # Whether the certificate covers this listing's rent: "yes", "no" or "check".
+    guarantee_covers_rent: Optional[str] = None
+
+    @model_validator(mode="after")
+    def _expired_guarantee(self):
+        if self.guarantee_sign_by and self.guarantee_sign_by < date.today().isoformat():
+            self.guarantor_status = "expired"
+        return self
 
     class Config:
         from_attributes = True

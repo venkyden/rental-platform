@@ -106,6 +106,17 @@ class User(Base):
         return bool(self.income_verified) or has_funds
 
     @property
+    def guarantee_sign_by(self) -> Optional[str]:
+        """Last day to sign a lease with the checked certificate (ISO date)."""
+        return (self.guarantor_data or {}).get("validity_date") if self.guarantor_status == "verified" else None
+
+    @property
+    def guarantor_status_now(self) -> Optional[str]:
+        """guarantor_status, except that a certificate past its deadline reads "expired"."""
+        sign_by = self.guarantee_sign_by
+        return "expired" if sign_by and sign_by < date.today().isoformat() else self.guarantor_status
+
+    @property
     def situation_checked(self) -> Optional[str]:
         """What a school letter or company registration showed. Never counts as income."""
         return ((self.income_data or {}).get("situation") or {}).get("kind")

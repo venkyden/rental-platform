@@ -55,7 +55,7 @@ def _cert_data(cert_id="VS-2025-123", validity_date=date(2027, 1, 1), tenant_nam
         guaranteed_amount=1200.0,
         validity_date=validity_date,
         tenant_name=tenant_name,
-        institution="Visale",
+        document_kind="visale", rent_limits={"elsewhere": 500.0},
     )
 
 
@@ -140,7 +140,7 @@ class TestVisaleVerify:
                     )
 
             assert resp.status_code == 422
-            assert "expired" in resp.json()["detail"].lower()
+            assert resp.json()["detail"]["code"] == "expired_certificate"
         finally:
             target.dependency_overrides.clear()
 
@@ -169,7 +169,7 @@ class TestVisaleVerify:
                     )
 
             assert resp.status_code == 422
-            assert "name" in resp.json()["detail"].lower()
+            assert resp.json()["detail"]["code"] == "name"
         finally:
             target.dependency_overrides.clear()
 
@@ -216,7 +216,7 @@ class TestGarantmeVerify:
             guaranteed_amount=900.0,
             validity_date=date(2027, 6, 1),
             tenant_name="Jean Dupont",
-            institution="Garantme",
+            document_kind="garantme",
         )
         try:
             with (

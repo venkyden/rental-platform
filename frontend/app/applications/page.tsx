@@ -266,6 +266,7 @@ function WaitingCard({ app, title, onWithdraw }: { app: TenantApplication; title
     ];
     const me = app.tenant;
     const incomeDone = Boolean(me?.solvency_verified ?? me?.income_verified);
+    const incomeNeeded = !incomeDone && me?.guarantor_status !== 'verified';
 
     return (
         <article className="rounded-[1.5rem] border border-zinc-200 bg-white p-5 shadow-[0_14px_28px_-22px_rgba(60,42,10,0.45)] sm:p-6">
@@ -284,12 +285,12 @@ function WaitingCard({ app, title, onWithdraw }: { app: TenantApplication; title
                     <p className="text-[13px] text-zinc-600">{t('tenantHome.applied.ownerSees')}</p>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
                         {me.identity_verified ? <Chip tone="done">{t('tenantHome.applied.chips.identity')}</Chip> : <Chip tone="todo">{t('tenantHome.applied.chips.identityTodo')}</Chip>}
-                        {incomeDone ? <Chip tone="done">{t('tenantHome.applied.chips.income')}</Chip> : <Chip tone="todo">{t('tenantHome.applied.chips.incomeTodo')}</Chip>}
+                        {incomeDone ? <Chip tone="done">{t('tenantHome.applied.chips.income')}</Chip> : incomeNeeded && <Chip tone="todo">{t('tenantHome.applied.chips.incomeTodo')}</Chip>}
                         {me.situation_checked && <Chip tone="done">{t(`applicants.checks.situation.${me.situation_checked}`)}</Chip>}
                         {me.guarantor_status === 'verified' && <Chip tone="done">{t('tenantHome.applied.chips.guarantor')}</Chip>}
                         {me.bio?.trim() && <Chip>{t('tenantHome.applied.chips.intro')}</Chip>}
                     </div>
-                    {(!me.identity_verified || !incomeDone) && <TallLink href="/verification">{t('tenantHome.applied.addChecks')}</TallLink>}
+                    {(!me.identity_verified || incomeNeeded) && <TallLink href="/verification">{t('tenantHome.applied.addChecks')}</TallLink>}
                 </div>
             )}
 

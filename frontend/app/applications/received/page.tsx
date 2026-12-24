@@ -98,7 +98,8 @@ function AskQuestion({ app, name, t }: { app: ReceivedApplication; name: string;
 
 /** What the applicant wrote and what was checked. */
 function ApplicantDetails({ app, headingId, t }: { app: ReceivedApplication; headingId: string; t: Translate }) {
-    const checks = applicantChecks(app.tenant, t);
+    const { language } = useLanguage();
+    const checks = applicantChecks(app.tenant, t, language);
     return (
         <>
             {app.cover_letter && (

@@ -1,3 +1,5 @@
+import { fullDate } from '../tenant/journey';
+
 // Applicant data as `/applications/received` returns it, and the honest
 // "What we checked" rows built from it. Only results and bands: the backend
 // never sends a document or an amount, and nothing here asks for one.
@@ -19,6 +21,10 @@ export interface ApplicantSummary {
     situation_checked?: string | null;
     guarantor_type?: string | null;
     guarantor_status?: string | null;
+    /** Last day to sign a lease with the certificate (ISO date). */
+    guarantee_sign_by?: string | null;
+    /** Does the certificate cover this listing's rent? 'yes', 'no' or 'check'. */
+    guarantee_covers_rent?: string | null;
 }
 
 export interface ReceivedApplication {
@@ -57,7 +63,7 @@ const FUNDS_BAND_KEYS: Record<string, string> = {
 };
 
 /** Rows for what was checked. Absent checks are left out, never shown as failures. */
-export function applicantChecks(tenant: ApplicantSummary | null | undefined, t: Translate): CheckRow[] {
+export function applicantChecks(tenant: ApplicantSummary | null | undefined, t: Translate, language = 'en'): CheckRow[] {
     if (!tenant) return [];
     const rows: CheckRow[] = [];
 
@@ -99,11 +105,13 @@ export function applicantChecks(tenant: ApplicantSummary | null | undefined, t: 
     }
 
     if (tenant.guarantor_status === 'verified') {
-        rows.push(
-            tenant.guarantor_type === 'visale'
-                ? { key: 'guarantor', label: t('applicants.checks.visale'), detail: t('applicants.checks.visaleHow') }
-                : { key: 'guarantor', label: t('applicants.checks.guarantee') },
-        );
+        const visale = tenant.guarantor_type === 'visale';
+        const detail = [
+            tenant.guarantee_covers_rent && t(`applicants.checks.guaranteeRent.${tenant.guarantee_covers_rent}`),
+            tenant.guarantee_sign_by && t('applicants.checks.guaranteeSignBy', { date: fullDate(tenant.guarantee_sign_by, language) }),
+            visale && t('applicants.checks.visaleHow'),
+        ].filter(Boolean).join(' ');
+        rows.push({ key: 'guarantor', label: t(visale ? 'applicants.checks.visale' : 'applicants.checks.guarantee'), detail: detail || undefined });
     }
     return rows;
 }

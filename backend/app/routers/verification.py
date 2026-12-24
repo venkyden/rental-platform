@@ -28,7 +28,7 @@ from app.services.storage import storage
 logger = logging.getLogger(__name__)
 from app.models.biometric_consent import BIOMETRIC_CONSENT_VERSION, BiometricConsent
 from app.services import document_rules
-from app.services.guarantor_compliance import name_overlap
+from app.services.guarantor_compliance import certificate_refusal, name_overlap
 from app.services.name_lock import hold_name
 from app.services.identity_assurance import OCR_LIVENESS_LABEL, derive_identity_assurance
 
@@ -1300,7 +1300,7 @@ async def get_verification_status(current_user: User = Depends(get_current_user)
         "ownership_data": _strip_check_pii(current_user.ownership_data),
         "income_data": _strip_check_pii(current_user.income_data),
         "guarantor_type": current_user.guarantor_type,
-        "guarantor_status": current_user.guarantor_status,
+        "guarantor_status": current_user.guarantor_status_now,
         "guarantor_assurance": (current_user.guarantor_data or {}).get("assurance"),
         "guarantor_data": safe_guarantor,
         "visale_id": current_user.visale_id,
@@ -1349,14 +1349,9 @@ async def init_guarantor(
     }
 
 
-@router.post("/guarantor/visale")
-async def verify_visale(
-    file: UploadFile = File(...),
-    current_user: User = Depends(_user_to_check),
-    db: AsyncSession = Depends(get_db),
-):
-    """Upload and AI-verify a Visale guarantee certificate"""
-    await _check_upload_rate_limit(str(current_user.id), "visale")
+async def _check_certificate(cert_type: str, file: UploadFile, current_user: User, db: AsyncSession) -> dict:
+    """Read a guarantee certificate, keep what it says about the guarantee, discard the file."""
+    await _check_upload_rate_limit(str(current_user.id), cert_type)
 
     allowed_types = ["image/jpeg", "image/png", "image/jpg", "application/pdf"]
     if file.content_type not in allowed_types:
@@ -1369,29 +1364,14 @@ async def verify_visale(
     content = await file.read()
 
     from app.services.employment import employment_service
-    from app.services.guarantor_compliance import assess_guarantor_cert
-    from datetime import date
 
-    cert_data = await employment_service.extract_guarantor_cert(
-        file_content=content,
-        file_type=file.content_type,
-        cert_type="visale",
-    )
-    if cert_data is None:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Could not read the Visale certificate. Please upload a clear copy.",
-        )
+    cert = await employment_service.extract_guarantor_cert(file_content=content, file_type=file.content_type)
+    if cert is None:
+        raise document_rules.refuse("unavailable")
+    refusal = certificate_refusal(cert_type, cert, current_user.full_name, naive_utcnow().date())
+    if refusal:
+        raise document_rules.refuse(refusal)
 
-    assessment = assess_guarantor_cert("visale", cert_data, current_user.full_name or "", date.today())
-    error_warnings = [w for w in assessment.warnings if w.severity == "error"]
-    if error_warnings:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=error_warnings[0].en,
-        )
-
-    # Certificate processed transiently — extracted claims stored, source doc discarded (GDPR)
     if current_user.guarantor_status != "verified":
         await db.execute(
             update(User).where(User.id == current_user.id)
@@ -1399,31 +1379,40 @@ async def verify_visale(
         )
         await db.refresh(current_user)
     # ORM attributes AFTER refresh to avoid clobbering by the SELECT
-    current_user.guarantor_type = "visale"
+    current_user.guarantor_type = cert_type
     current_user.guarantor_status = "verified"
-    if assessment.cert_ref:
-        current_user.visale_id = assessment.cert_ref
+    current_user.visale_id = cert.cert_id if cert_type == "visale" else None
+    current_user.garantme_ref = cert.cert_id if cert_type == "garantme" else None
     current_user.guarantor_data = {
         "verified_at": naive_utcnow().isoformat(),
-        "assurance": assessment.assurance,
-        "name_matched": assessment.name_matched,
-        "name_match_score": assessment.name_match_score,
-        "guaranteed_amount": assessment.guaranteed_amount,
-        "validity_date": assessment.validity_date.isoformat() if assessment.validity_date else None,
-        "warnings": [{"code": w.code, "severity": w.severity, "en": w.en, "fr": w.fr} for w in assessment.warnings],
+        "assurance": "MEDIUM",
+        "guaranteed_amount": cert.guaranteed_amount,
+        "rent_limits": cert.rent_limits,
+        "validity_date": cert.validity_date.isoformat() if cert.validity_date else None,
     }
 
     await db.commit()
     await db.refresh(current_user)
 
     return {
-        "message": "Visale certificate verified successfully",
+        "message": "Guarantee certificate checked",
         "guarantor_type": current_user.guarantor_type,
         "guarantor_status": current_user.guarantor_status,
-        "guarantor_assurance": assessment.assurance,
+        "guarantor_assurance": "MEDIUM",
         "visale_id": current_user.visale_id,
+        "garantme_ref": current_user.garantme_ref,
         "trust_score": current_user.trust_score,
     }
+
+
+@router.post("/guarantor/visale")
+async def verify_visale(
+    file: UploadFile = File(...),
+    current_user: User = Depends(_user_to_check),
+    db: AsyncSession = Depends(get_db),
+):
+    """Read a certified Visale visa."""
+    return await _check_certificate("visale", file, current_user, db)
 
 
 @router.post("/guarantor/garantme")
@@ -1432,75 +1421,8 @@ async def verify_garantme(
     current_user: User = Depends(_user_to_check),
     db: AsyncSession = Depends(get_db),
 ):
-    """Upload and AI-verify a Garantme guarantee certificate"""
-    await _check_upload_rate_limit(str(current_user.id), "garantme")
-
-    allowed_types = ["image/jpeg", "image/png", "image/jpg", "application/pdf"]
-    if file.content_type not in allowed_types:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Invalid file type: {file.content_type}. Please upload JPEG, PNG, or PDF",
-        )
-
-    await _validate_file_size(file)
-    content = await file.read()
-
-    from app.services.employment import employment_service
-    from app.services.guarantor_compliance import assess_guarantor_cert
-    from datetime import date
-
-    cert_data = await employment_service.extract_guarantor_cert(
-        file_content=content,
-        file_type=file.content_type,
-        cert_type="garantme",
-    )
-    if cert_data is None:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Could not read the Garantme certificate. Please upload a clear copy.",
-        )
-
-    assessment = assess_guarantor_cert("garantme", cert_data, current_user.full_name or "", date.today())
-    error_warnings = [w for w in assessment.warnings if w.severity == "error"]
-    if error_warnings:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=error_warnings[0].en,
-        )
-
-    # Certificate processed transiently — extracted claims stored, source doc discarded (GDPR)
-    if current_user.guarantor_status != "verified":
-        await db.execute(
-            update(User).where(User.id == current_user.id)
-            .values(trust_score=func.least(100, User.trust_score + 15))
-        )
-        await db.refresh(current_user)
-    # ORM attributes AFTER refresh to avoid clobbering by the SELECT
-    current_user.guarantor_type = "garantme"
-    current_user.guarantor_status = "verified"
-    if assessment.cert_ref:
-        current_user.garantme_ref = assessment.cert_ref
-    current_user.guarantor_data = {
-        "verified_at": naive_utcnow().isoformat(),
-        "assurance": assessment.assurance,
-        "name_matched": assessment.name_matched,
-        "name_match_score": assessment.name_match_score,
-        "guaranteed_amount": assessment.guaranteed_amount,
-        "validity_date": assessment.validity_date.isoformat() if assessment.validity_date else None,
-        "warnings": [{"code": w.code, "severity": w.severity, "en": w.en, "fr": w.fr} for w in assessment.warnings],
-    }
-
-    await db.commit()
-    await db.refresh(current_user)
-
-    return {
-        "message": "Garantme certificate verified successfully",
-        "guarantor_type": current_user.guarantor_type,
-        "guarantor_status": current_user.guarantor_status,
-        "guarantor_assurance": assessment.assurance,
-        "garantme_ref": current_user.garantme_ref,
-        "trust_score": current_user.trust_score,
-    }
+    """Read a Garantme certificate."""
+    return await _check_certificate("garantme", file, current_user, db)
 
 
 PHYSICAL_GUARANTOR_DOC_TYPES = {"id_card", "payslip", "tax_assessment", "proof_address"}

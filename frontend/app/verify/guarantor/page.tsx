@@ -6,16 +6,13 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
     ShieldCheck, 
     ChevronLeft, 
-    Upload, 
     Link as LinkIcon, 
     FileText, 
     CheckCircle, 
     User, 
     Loader2, 
-    ExternalLink, 
     Trash2, 
-    AlertTriangle,
-    Eye
+    AlertTriangle
 } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 import { useToast } from '@/lib/ToastContext';
@@ -23,6 +20,7 @@ import PremiumLayout from '@/components/PremiumLayout';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { useLanguage } from '@/lib/LanguageContext';
 import { useAuth } from '@/lib/useAuth';
+import { CertificateForm } from '@/components/verification/CertificateForm';
 
 type GuarantorType = 'selection' | 'visale' | 'garantme' | 'physical' | 'none';
 
@@ -48,18 +46,12 @@ export default function GuarantorVerifyPage() {
     const [existingAssurance, setExistingAssurance] = useState<string | null>(null);
     const [existingData, setExistingData] = useState<any | null>(null);
     
-    // Visale / Garantme certificate upload
-    const [visaleFile, setVisaleFile] = useState<File | null>(null);
-    const [garantmeFile, setGarantmeFile] = useState<File | null>(null);
-    
     // Physical guarantor upload progress
     const [uploadedDocs, setUploadedDocs] = useState<Record<string, GuarantorFile>>({});
     const [uploadingDocType, setUploadingDocType] = useState<string | null>(null);
     const [consentChecked, setConsentChecked] = useState(false);
     
     // Refs for file inputs
-    const visaleFileRef = useRef<HTMLInputElement>(null);
-    const garantmeFileRef = useRef<HTMLInputElement>(null);
     const physicalFileRefs = {
         id_card: useRef<HTMLInputElement>(null),
         payslip: useRef<HTMLInputElement>(null),
@@ -118,46 +110,10 @@ export default function GuarantorVerifyPage() {
         }
     };
 
-    const handleSubmitVisale = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!visaleFile) {
-            toast.error(t('verify.guarantor.uploadCertificate', undefined, 'Upload Guarantee Certificate'));
-            return;
-        }
-        try {
-            setSubmitting(true);
-            const formData = new FormData();
-            formData.append('file', visaleFile);
-            await apiClient.client.post('/verification/guarantor/visale', formData);
-            toast.success(t('verify.guarantor.success', undefined, 'Guarantor successfully registered!'));
-            await checkAuth();
-            router.push('/dashboard');
-        } catch (error: any) {
-            toast.error(error.response?.data?.detail || t('verify.guarantor.verificationFailed', undefined, 'Certificate could not be verified.'));
-        } finally {
-            setSubmitting(false);
-        }
-    };
-
-    const handleSubmitGarantme = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!garantmeFile) {
-            toast.error(t('verify.guarantor.uploadCertificate', undefined, 'Upload Guarantee Certificate'));
-            return;
-        }
-        try {
-            setSubmitting(true);
-            const formData = new FormData();
-            formData.append('file', garantmeFile);
-            await apiClient.client.post('/verification/guarantor/garantme', formData);
-            toast.success(t('verify.guarantor.success', undefined, 'Guarantor successfully registered!'));
-            await checkAuth();
-            router.push('/dashboard');
-        } catch (error: any) {
-            toast.error(error.response?.data?.detail || t('verify.guarantor.verificationFailed', undefined, 'Certificate could not be verified.'));
-        } finally {
-            setSubmitting(false);
-        }
+    const handleCertificateDone = async () => {
+        toast.success(t('verify.guarantor.success'));
+        await checkAuth();
+        router.push('/verification');
     };
 
     // Physical guarantor file upload
@@ -221,6 +177,9 @@ export default function GuarantorVerifyPage() {
         }
     };
 
+    // Picked but never finished, or past its deadline: offer the choices again.
+    const hasGuarantor = existingType === 'none' || (existingType && !['unverified', 'expired', null].includes(existingStatus));
+
     const isPhysicalComplete = 
         uploadedDocs['id_card'] && 
         uploadedDocs['payslip'] && 
@@ -252,7 +211,6 @@ export default function GuarantorVerifyPage() {
                         className="max-w-2xl w-full relative z-10"
                     >
                         <div className="glass-card !p-10 sm:!p-14 rounded-[3.5rem] shadow-[0_60px_120px_-20px_rgba(0,0,0,0.15)] border-zinc-100 relative overflow-hidden">
-                            <div className="absolute top-0 right-0 w-64 h-64 bg-zinc-900/5 rounded-full blur-[80px] -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
 
                             {/* Back Button */}
                             {currentStep === 'selection' ? (
@@ -275,7 +233,7 @@ export default function GuarantorVerifyPage() {
                             )}
 
                             {/* Existing Guarantor View */}
-                            {existingType && currentStep === 'selection' ? (
+                            {hasGuarantor && currentStep === 'selection' ? (
                                 <div className="space-y-8">
                                     <div className="text-center space-y-4 mb-8">
                                         <div className="w-20 h-20 bg-zinc-900 rounded-[2rem] flex items-center justify-center mx-auto shadow-lg shadow-zinc-900/10">
@@ -322,14 +280,6 @@ export default function GuarantorVerifyPage() {
                                                 )}
                                             </div>
                                         </div>
-                                        {(existingType === 'visale' || existingType === 'garantme') && existingData?.file_url && (
-                                            <div className="flex justify-between items-center">
-                                                <span className="text-xs uppercase font-bold text-zinc-400 tracking-wider">Certificate</span>
-                                                <a href={existingData.file_url} target="_blank" rel="noopener noreferrer" className="text-zinc-400 hover:text-zinc-950 flex items-center gap-1 text-xs font-bold transition-all">
-                                                    <Eye className="w-3.5 h-3.5" /> View
-                                                </a>
-                                            </div>
-                                        )}
                                         {existingType === 'physical' && existingData?.files && (
                                             <div className="space-y-2 pt-2 border-t border-zinc-200/60">
                                                 <span className="text-xs uppercase font-bold text-zinc-400 tracking-wider block mb-2">Uploaded Documents</span>
@@ -477,158 +427,8 @@ export default function GuarantorVerifyPage() {
                                         </motion.div>
                                     )}
 
-                                    {/* Visale Stage */}
-                                    {currentStep === 'visale' && (
-                                        <motion.div
-                                            key="visale"
-                                            initial={{ opacity: 0, x: 20 }}
-                                            animate={{ opacity: 1, x: 0 }}
-                                            exit={{ opacity: 0, x: -20 }}
-                                            className="space-y-8"
-                                        >
-                                            <div className="text-center space-y-4">
-                                                <h2 className="text-3xl font-black text-zinc-950 uppercase tracking-tighter">
-                                                    {t('verify.guarantor.visale', undefined, 'Visale (Action Logement)')}
-                                                </h2>
-                                                <p className="text-zinc-500 max-w-sm mx-auto font-medium">
-                                                    {t('verify.guarantor.uploadCertificateInstruction', undefined, 'Upload the certificate issued by Visale. The name on the document must match your account.')}
-                                                </p>
-                                            </div>
-
-                                            {/* Shown to everyone: eligibility depends on studying or working in France, never on nationality. */}
-                                            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex gap-3 items-start">
-                                                <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-                                                <p className="text-sm font-medium text-amber-800">
-                                                    {t('verify.guarantor.visaleNotEligibleInternational', undefined, 'Visale is only available to residents working or studying in France. Consider Garantme as an alternative — it accepts international profiles.')}
-                                                </p>
-                                            </div>
-
-                                            <form onSubmit={handleSubmitVisale} className="space-y-6">
-                                                <div className="space-y-2">
-                                                    <label className="text-xs uppercase font-black text-zinc-400 tracking-wider block">
-                                                        {t('verify.guarantor.uploadCertificate', undefined, 'Upload Guarantee Certificate')}
-                                                    </label>
-                                                    <div
-                                                        onClick={() => visaleFileRef.current?.click()}
-                                                        className={`w-full p-6 border-2 border-dashed rounded-3xl cursor-pointer flex flex-col items-center justify-center gap-2 transition-all ${
-                                                            visaleFile ? 'border-emerald-300 bg-emerald-50/30' : 'border-zinc-200 hover:border-zinc-900 hover:bg-zinc-50/50'
-                                                        }`}
-                                                    >
-                                                        {visaleFile ? (
-                                                            <CheckCircle className="w-6 h-6 text-emerald-600" />
-                                                        ) : (
-                                                            <Upload className="w-6 h-6 text-zinc-400" />
-                                                        )}
-                                                        <span className="text-sm font-bold text-zinc-800">
-                                                            {visaleFile ? visaleFile.name : 'Select PDF, JPG, or PNG'}
-                                                        </span>
-                                                        <span className="text-xs text-zinc-400 font-medium">Max 10MB</span>
-                                                        <input
-                                                            type="file"
-                                                            ref={visaleFileRef}
-                                                            className="hidden"
-                                                            accept=".pdf,.jpg,.jpeg,.png,.heic,.heif"
-                                                            onChange={(e) => setVisaleFile(e.target.files?.[0] || null)}
-                                                        />
-                                                    </div>
-                                                </div>
-
-                                                <div className="p-4 rounded-2xl bg-zinc-100 border border-zinc-200/60 flex items-center justify-between">
-                                                    <span className="text-xs text-zinc-500 font-bold">Don't have a Visale certificate yet?</span>
-                                                    <a
-                                                        href="https://www.visale.fr"
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                        className="text-xs text-zinc-950 font-black hover:underline inline-flex items-center gap-1 uppercase tracking-wider"
-                                                    >
-                                                        {t('verify.guarantor.visaleLinkText', undefined, 'visale.fr')}
-                                                        <ExternalLink className="w-3 h-3" />
-                                                    </a>
-                                                </div>
-
-                                                <button
-                                                    type="submit"
-                                                    disabled={submitting || !visaleFile}
-                                                    className="w-full py-5 bg-zinc-950 hover:bg-zinc-900 text-white font-black text-xs uppercase tracking-widest transition-all rounded-3xl flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-50"
-                                                >
-                                                    {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-                                                    {t('common.submit', undefined, 'Submit')}
-                                                </button>
-                                            </form>
-                                        </motion.div>
-                                    )}
-
-                                    {/* Garantme Stage */}
-                                    {currentStep === 'garantme' && (
-                                        <motion.div
-                                            key="garantme"
-                                            initial={{ opacity: 0, x: 20 }}
-                                            animate={{ opacity: 1, x: 0 }}
-                                            exit={{ opacity: 0, x: -20 }}
-                                            className="space-y-8"
-                                        >
-                                            <div className="text-center space-y-4">
-                                                <h2 className="text-3xl font-black text-zinc-950 uppercase tracking-tighter">
-                                                    {t('verify.guarantor.garantme', undefined, 'Garantme Guarantee')}
-                                                </h2>
-                                                <p className="text-zinc-500 max-w-sm mx-auto font-medium">
-                                                    {t('verify.guarantor.uploadCertificateInstruction', undefined, 'Upload the certificate issued by Garantme. The name on the document must match your account.')}
-                                                </p>
-                                            </div>
-
-                                            <form onSubmit={handleSubmitGarantme} className="space-y-6">
-                                                <div className="space-y-2">
-                                                    <label className="text-xs uppercase font-black text-zinc-400 tracking-wider block">
-                                                        {t('verify.guarantor.uploadCertificate', undefined, 'Upload Guarantee Certificate')}
-                                                    </label>
-                                                    <div
-                                                        onClick={() => garantmeFileRef.current?.click()}
-                                                        className={`w-full p-6 border-2 border-dashed rounded-3xl cursor-pointer flex flex-col items-center justify-center gap-2 transition-all ${
-                                                            garantmeFile ? 'border-emerald-300 bg-emerald-50/30' : 'border-zinc-200 hover:border-zinc-900 hover:bg-zinc-50/50'
-                                                        }`}
-                                                    >
-                                                        {garantmeFile ? (
-                                                            <CheckCircle className="w-6 h-6 text-emerald-600" />
-                                                        ) : (
-                                                            <Upload className="w-6 h-6 text-zinc-400" />
-                                                        )}
-                                                        <span className="text-sm font-bold text-zinc-800">
-                                                            {garantmeFile ? garantmeFile.name : 'Select PDF, JPG, or PNG'}
-                                                        </span>
-                                                        <span className="text-xs text-zinc-400 font-medium">Max 10MB</span>
-                                                        <input
-                                                            type="file"
-                                                            ref={garantmeFileRef}
-                                                            className="hidden"
-                                                            accept=".pdf,.jpg,.jpeg,.png,.heic,.heif"
-                                                            onChange={(e) => setGarantmeFile(e.target.files?.[0] || null)}
-                                                        />
-                                                    </div>
-                                                </div>
-
-                                                <div className="p-4 rounded-2xl bg-zinc-100 border border-zinc-200/60 flex items-center justify-between">
-                                                    <span className="text-xs text-zinc-500 font-bold">Don't have a Garantme certificate yet?</span>
-                                                    <a
-                                                        href="https://garantme.fr"
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                        className="text-xs text-zinc-950 font-black hover:underline inline-flex items-center gap-1 uppercase tracking-wider"
-                                                    >
-                                                        {t('verify.guarantor.garantmeLinkText', undefined, 'garantme.fr')}
-                                                        <ExternalLink className="w-3 h-3" />
-                                                    </a>
-                                                </div>
-
-                                                <button
-                                                    type="submit"
-                                                    disabled={submitting || !garantmeFile}
-                                                    className="w-full py-5 bg-zinc-950 hover:bg-zinc-900 text-white font-black text-xs uppercase tracking-widest transition-all rounded-3xl flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-50"
-                                                >
-                                                    {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-                                                    {t('common.submit', undefined, 'Submit')}
-                                                </button>
-                                            </form>
-                                        </motion.div>
+                                    {(currentStep === 'visale' || currentStep === 'garantme') && (
+                                        <CertificateForm key={currentStep} kind={currentStep} onDone={handleCertificateDone} />
                                     )}
 
                                     {/* Physical Guarantor Uploads Stage */}

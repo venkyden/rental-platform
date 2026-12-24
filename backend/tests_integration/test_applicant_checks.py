@@ -120,3 +120,26 @@ async def test_a_student_status_is_shown_as_itself_never_as_income(client):
     summary = (await _received(client, landlord)).json()[0]["tenant"]
     assert summary["situation_checked"] == "student"
     assert summary["income_verified"] is False and summary["solvency_verified"] is False
+
+
+@pytest.mark.parametrize("sign_by, status, covers", [("2099-01-01", "verified", "no"), ("2020-01-01", "expired", None)])
+async def test_a_guarantee_comes_with_its_deadline_and_the_rent_it_covers(client, sign_by, status, covers):
+    from app.models.property import Property
+    sm = client._sessionmaker
+    landlord = await _checked_landlord(sm)
+    tenant = await make_user(sm, "tenant")
+    await _set_user(sm, tenant, guarantor_type="visale", guarantor_status="verified", guarantor_data={
+        "validity_date": sign_by, "rent_limits": {"ile_de_france": 900, "large_city": 700, "elsewhere": 500}})
+    prop = await make_property(sm, landlord, status="active")
+    async with sm() as s:
+        p = await s.get(Property, prop.id)
+        p.postal_code, p.monthly_rent, p.charges = "75011", 880, 40  # the limit includes charges
+        await s.commit()
+    await make_application(sm, tenant, prop)
+    r = await _received(client, landlord)
+    summary = r.json()[0]["tenant"]
+    assert (summary["guarantor_status"], summary["guarantee_covers_rent"]) == (status, covers)
+    assert summary["guarantee_sign_by"] == sign_by
+    assert "rent_limits" not in r.text  # the answer, never the amounts
+    mine = (await client.get("/verification/status", headers=auth(tenant))).json()
+    assert mine["guarantor_status"] == status

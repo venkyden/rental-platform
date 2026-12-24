@@ -55,6 +55,8 @@ _REFUSALS = {
                      "Don't send bank details: a landlord can't ask for them before the lease is signed."),
     "name": ("Le nom sur le document ne correspond pas à celui de votre compte.",
              "The name on the document doesn't match your account name."),
+    "expired_certificate": ("La date limite de ce certificat est dépassée. Demandez-en un nouveau.",
+                            "This certificate's deadline has passed. Ask for a new one."),
     "not_income": ("Ce document n'indique pas de revenus. Envoyez une fiche de paie, un avis d'imposition ou un relevé de compte.",
                    "This document doesn't show income. Send a payslip, a tax return or a bank statement."),
     "no_amount": ("Ce document n'indique aucun montant.",

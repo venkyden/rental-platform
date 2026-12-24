@@ -75,6 +75,7 @@ function Skeleton({ label }: { label: string }) {
 }
 
 function NextStepPanel({ places, received, verified, t }: { places: Place[]; received: ReceivedApplication[]; verified: boolean; t: Translate }) {
+    const { language } = useLanguage();
     const open = received.filter(isOpen);
     const name = (a: ReceivedApplication) => a.tenant?.full_name || t('applicants.anApplicant');
     const place = (a: ReceivedApplication) => a.property?.title || t('applicants.aPlace');
@@ -102,7 +103,7 @@ function NextStepPanel({ places, received, verified, t }: { places: Place[]; rec
             >
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
                     {open.slice(0, 2).map((a) => {
-                        const checks = applicantChecks(a.tenant, t);
+                        const checks = applicantChecks(a.tenant, t, language);
                         return (
                             <article key={a.id} className="min-w-0 rounded-3xl border border-zinc-800 bg-zinc-900 p-5">
                                 <h3 className="break-words text-xl text-white">{name(a)}</h3>

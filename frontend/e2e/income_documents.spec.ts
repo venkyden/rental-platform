@@ -27,4 +27,19 @@ test.describe('income documents', () => {
             for (const code of codes) expect(lookup(lang)(`verification.upload.refusals.${code}`), code).toEqual(expect.any(String));
         });
     }
+
+    for (const [covers, text] of [['yes', /covers this rent/i], ['no', /above its limit/i], ['check', /visale\.fr/i]] as const) {
+        test(`a Visale certificate tells the landlord its deadline and what it covers (${covers})`, () => {
+            const t: Translate = (key, params) => String(lookup('en')(key)).replace('{{date}}', String(params?.date));
+            const tenant: ApplicantSummary = {
+                id: '1', email: 'student@example.com', identity_verified: false, income_verified: false,
+                guarantor_type: 'visale', guarantor_status: 'verified', guarantee_sign_by: '2027-03-01', guarantee_covers_rent: covers,
+            };
+            const [row] = applicantChecks(tenant, t);
+            expect(row.detail).toMatch(text);
+            expect(row.detail).toContain('Lease to sign by 1 March 2027.');
+            expect(row.detail).toMatch(/approve the guarantee/i);
+            expect(applicantChecks({ ...tenant, guarantor_status: 'expired' }, t)).toEqual([]);
+        });
+    }
 });
