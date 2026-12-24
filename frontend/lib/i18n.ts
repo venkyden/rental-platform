@@ -298,7 +298,7 @@ export const translations = {
                 waiting: "Waiting for the landlord to upload the lease.",
             },
             sign: {
-                ready: "The lease is ready for your signature.",
+                ready: "Read the whole lease before you sign.",
                 draw: "Draw your signature",
                 clear: "Clear",
                 orTyped: "Or type your full name",
@@ -307,13 +307,17 @@ export const translations = {
                 submit: "Sign the lease",
                 waitingOther: "You have signed. Waiting for the other party to sign.",
             },
+            document: {
+                read: "Read the lease (PDF)",
+                keep: "Download the lease you both signed (PDF)",
+            },
             done: {
                 title: "Lease signed by both parties",
                 body: "A tamper-evident proof of signature is available. It records both checked signers, the document fingerprint (SHA-256), and timestamps, sealed with Roomivo’s Ed25519 signature.",
                 download: "Download proof of signature",
             },
             legality: {
-                validated: "Legality screen passed: the lease references French tenancy law, the mandatory annexes, and no prohibited clause was detected.",
+                validated: "Our automatic check found nothing to flag. It isn't legal advice and can miss things.",
                 flaggedTitle: "Lease attached — not legality-verified",
                 flaggedBody: "This is an automated screen, not legal advice. The following points were flagged; you may still proceed — signing records that they were shown and accepted.",
             },
@@ -325,6 +329,8 @@ export const translations = {
                 noConsent: "You must consent to sign electronically",
                 sign: "Signing failed",
                 evidence: "Could not download the evidence pack",
+                document: "Could not open the lease. Try again in a moment.",
+                notRead: "Open and read the lease above first.",
             },
         },
         // Bios (WP3): required on both sides
@@ -4258,7 +4264,7 @@ export const translations = {
                 waiting: "En attente du bail : le bailleur doit encore l'importer.",
             },
             sign: {
-                ready: "Le bail est prêt à être signé.",
+                ready: "Lisez tout le bail avant de signer.",
                 draw: "Dessinez votre signature",
                 clear: "Effacer",
                 orTyped: "Ou saisissez votre nom complet",
@@ -4267,13 +4273,17 @@ export const translations = {
                 submit: "Signer le bail",
                 waitingOther: "Vous avez signé. En attente de la signature de l'autre partie.",
             },
+            document: {
+                read: "Lire le bail (PDF)",
+                keep: "Télécharger le bail que vous avez signé (PDF)",
+            },
             done: {
                 title: "Bail signé par les deux parties",
                 body: "Une preuve de signature infalsifiable est disponible. Elle enregistre les deux signataires contrôlés, l'empreinte du document (SHA-256) et les horodatages, scellés par la signature Ed25519 de Roomivo.",
                 download: "Télécharger la preuve de signature",
             },
             legality: {
-                validated: "Contrôle de légalité réussi : le bail fait référence au droit locatif français et aux annexes obligatoires, et aucune clause prohibée n'a été détectée.",
+                validated: "Notre contrôle automatique n’a rien relevé. Ce n’est pas un avis juridique, et il peut passer à côté d’un problème.",
                 flaggedTitle: "Bail joint — non vérifié juridiquement",
                 flaggedBody: "Il s'agit d'un contrôle automatique, pas d'un avis juridique. Les points suivants ont été signalés ; vous pouvez néanmoins poursuivre — la signature enregistre qu'ils ont été présentés et acceptés.",
             },
@@ -4285,6 +4295,8 @@ export const translations = {
                 noConsent: "Vous devez consentir à signer électroniquement",
                 sign: "Échec de la signature",
                 evidence: "Impossible de télécharger le dossier de preuve",
+                document: "Impossible d’ouvrir le bail. Réessayez dans un instant.",
+                notRead: "Ouvrez et lisez d’abord le bail ci-dessus.",
             },
         },
         inbox: {

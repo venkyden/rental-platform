@@ -42,8 +42,6 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/esign", tags=["esign"])
 
 MAX_PDF_MB = 15
-VERIFY_BASE_URL = "https://roomivo.app"
-
 
 async def _notify(db: AsyncSession, method_name: str, recipient_id, lease_id) -> None:
     """Best-effort notification — a delivery failure must never break signing."""
@@ -58,19 +56,33 @@ async def _notify(db: AsyncSession, method_name: str, recipient_id, lease_id) ->
             pass
 
 
-async def _get_lease_or_404(lease_id: UUID, db: AsyncSession) -> Lease:
-    result = await db.execute(select(Lease).where(Lease.id == lease_id))
+async def _get_lease_or_404(lease_id: UUID, db: AsyncSession, lock: bool = False) -> Lease:
+    """`lock` makes writers wait for each other: signatures live in one JSON column, so
+    two at once would lose one, and a replaced file could inherit the old file's."""
+    query = select(Lease).where(Lease.id == lease_id)
+    result = await db.execute(query.with_for_update() if lock else query)
     lease = result.scalar_one_or_none()
     if not lease:
         raise HTTPException(status_code=404, detail="Bail introuvable")
     return lease
 
 
-class SignRequest(BaseModel):
+class SignCodeRequest(BaseModel):
+    document_hash: str  # SHA-256 of the file the signer opened
+
+
+class SignRequest(SignCodeRequest):
     signature_image: str | None = None  # Base64 PNG of a drawn signature
     typed_name: str | None = None       # typed-name signature (alternative to drawn)
     consent: bool = False
     code: str | None = None             # one-time code from POST .../sign-code
+
+
+def _require_document_read(lease: Lease, read_hash: str) -> None:
+    """Nobody signs a file they have not opened: the landlord may have replaced it since."""
+    if read_hash != lease.document_hash:
+        raise HTTPException(
+            status_code=409, detail="Le bail a été remplacé depuis votre lecture. Relisez-le avant de signer.")
 
 
 # Step-up: signing also needs a one-time code emailed to the signer. Without it
@@ -98,7 +110,7 @@ async def upload_lease_document(
     store it, and open the signing round. Roomivo authors no wording (loi 1971 clear);
     the document is recorded as ATTACHED / NOT LEGALITY-VERIFIED.
     """
-    lease = await _get_lease_or_404(lease_id, db)
+    lease = await _get_lease_or_404(lease_id, db, lock=True)
 
     if lease.landlord_id != current_user.id:
         raise HTTPException(status_code=403, detail="Seul le bailleur peut téléverser le document du bail")
@@ -172,12 +184,13 @@ async def upload_lease_document(
 @limiter.limit("5/hour")
 async def request_sign_code(
     lease_id: UUID,
+    body: SignCodeRequest,
     request: Request,  # noqa: ARG001 — consumed by @limiter
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Email the signer a one-time code that /sign requires (step-up)."""
-    lease = await _get_lease_or_404(lease_id, db)
+    lease = await _get_lease_or_404(lease_id, db, lock=True)
     allowed, reason = esign.can_sign(current_user, lease)
     if not allowed:
         raise HTTPException(status_code=403, detail=reason)
@@ -185,6 +198,7 @@ async def request_sign_code(
         raise HTTPException(status_code=400, detail="Aucun document n'a été téléversé pour signature")
     if lease.status == "signed":
         raise HTTPException(status_code=409, detail="Le bail est déjà entièrement signé")
+    _require_document_read(lease, body.document_hash)
 
     party = esign.party_of(current_user, lease)
     code = f"{secrets.randbelow(1_000_000):06d}"
@@ -216,7 +230,7 @@ async def sign_lease(
     SG-3 (document unaltered since upload), and explicit consent. When both parties
     have signed, emits the Ed25519-signed manifest and marks the lease signed (SG-2).
     """
-    lease = await _get_lease_or_404(lease_id, db)
+    lease = await _get_lease_or_404(lease_id, db, lock=True)
 
     # SG-1 — signer must be a verified party.
     allowed, reason = esign.can_sign(current_user, lease)
@@ -227,6 +241,7 @@ async def sign_lease(
         raise HTTPException(status_code=400, detail="Aucun document n'a été téléversé pour signature")
     if lease.status == "signed":
         raise HTTPException(status_code=409, detail="Le bail est déjà entièrement signé")
+    _require_document_read(lease, body.document_hash)
     if not body.consent:
         raise HTTPException(status_code=400, detail="Le consentement explicite est requis pour signer")
     if not body.signature_image and not body.typed_name:
@@ -375,7 +390,7 @@ async def esign_evidence(
     if not esign.verify_manifest(lease.esign_manifest):
         raise HTTPException(status_code=409, detail="La vérification du procès-verbal de signature a échoué")
 
-    pdf_bytes = esign.export_signature_evidence_pdf(lease.esign_manifest, verify_base_url=VERIFY_BASE_URL)
+    pdf_bytes = esign.export_signature_evidence_pdf(lease.esign_manifest)
     return Response(
         content=pdf_bytes,
         media_type="application/pdf",

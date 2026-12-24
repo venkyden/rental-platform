@@ -22,8 +22,10 @@ from app.models.property import Property
 from app.models.user import User
 from app.models.visits_and_leases import Lease
 from app.routers.auth import get_current_user
+from app.services import esign
 from app.services.lease_generator import lease_generator
 from app.services.lease_rules import FURNISHED_REQUIRED_ITEMS, LEASE_TYPES, max_deposit, validate_deposit
+from app.services.storage import storage, StorageUnavailableError
 from app.services.walkthrough_catalogue import bedroom_count, furnished_gaps
 
 logger = logging.getLogger(__name__)
@@ -138,8 +140,8 @@ async def generate_lease(
     _refuse_furnished_lease_with_missing_items(request.lease_type, property_obj)
 
     # Generate HTML
-    rent = request.rent_override or float(property_obj.monthly_rent or 0)
-    charges = request.charges_override or float(property_obj.charges or 0)
+    rent = request.rent_override if request.rent_override is not None else float(property_obj.monthly_rent or 0)
+    charges = request.charges_override if request.charges_override is not None else float(property_obj.charges or 0)
     deposit = request.deposit_override
 
     try:
@@ -208,8 +210,8 @@ async def create_lease(
     _refuse_furnished_lease_with_missing_items(request.lease_type, property_obj)
 
     # Create lease record
-    rent = request.rent_override or float(property_obj.monthly_rent or 0)
-    charges = request.charges_override or float(property_obj.charges or 0)
+    rent = request.rent_override if request.rent_override is not None else float(property_obj.monthly_rent or 0)
+    charges = request.charges_override if request.charges_override is not None else float(property_obj.charges or 0)
 
     # Deposit — loi 89 art. 22 / loi ELAN art. 25-12. The previous default of
     # `rent * 2` applied a meublé cap to EVERY type: illegal for a bail vide
@@ -262,6 +264,27 @@ async def create_lease(
     return response
 
 
+def _pdf_response(content: bytes, filename: str) -> Response:
+    return Response(
+        content=content,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f"attachment; filename={filename}"},
+    )
+
+
+async def _stored_lease(lease: Lease) -> bytes:
+    """The file the parties sign, or an error if it is gone or no longer the same."""
+    try:
+        content = await storage.download_file(lease.pdf_path)
+    except StorageUnavailableError:
+        logger.exception("Storage unavailable for lease %s", lease.id)
+        raise HTTPException(status_code=503, detail="Le bail est momentanément indisponible. Réessayez dans un instant.")
+    if content is None or esign.compute_document_hash(content) != lease.document_hash:
+        logger.error("Stored lease missing or altered, lease %s", lease.id)
+        raise HTTPException(status_code=409, detail="Le fichier du bail est introuvable ou a été modifié.")
+    return content
+
+
 @router.get("/{lease_id}/download")
 async def download_lease_pdf(
     lease_id: UUID,
@@ -291,6 +314,12 @@ async def download_lease_pdf(
     ):
         raise HTTPException(status_code=403, detail="Not authorized")
 
+    filename = f"Bail_{lease.start_date.strftime('%Y%m%d')}.pdf"
+
+    # Once a file is up for signature, that exact file is the lease: never rebuild one.
+    if lease.pdf_path and lease.document_hash:
+        return _pdf_response(await _stored_lease(lease), filename)
+
     # Get landlord
     landlord_result = await db.execute(
         select(User).where(User.id == property_obj.landlord_id)
@@ -314,6 +343,7 @@ async def download_lease_pdf(
             output_path=tmp_path,
             lease_type=lease.lease_type or "meuble",
             deposit=float(lease.deposit_amount or 0),
+            charges=float(lease.charges_amount or 0),
         )
 
         with open(tmp_path, "rb") as f:
@@ -321,14 +351,7 @@ async def download_lease_pdf(
 
         os.remove(tmp_path)
 
-        filename = f"Bail_{property_obj.city.replace(' ', '_')}_{lease.start_date.strftime('%Y%m%d')}.pdf"
-        return Response(
-            content=pdf_content,
-            media_type="application/pdf",
-            headers={
-                "Content-Disposition": f"attachment; filename={filename}"
-            },
-        )
+        return _pdf_response(pdf_content, filename)
     except ValueError as e:
         # unsupported/blocked lease type (e.g. bail mobilité, art. 25-13) — client error
         if os.path.exists(tmp_path):

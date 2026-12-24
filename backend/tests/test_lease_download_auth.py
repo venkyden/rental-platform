@@ -35,6 +35,7 @@ def test_a_generation_failure_does_not_echo_internals():
     lease = types.SimpleNamespace(
         id=uuid.uuid4(), property_id=uuid.uuid4(), tenant_id=uuid.uuid4(),
         start_date=date(2027, 1, 1), rent_amount=700, deposit_amount=700, lease_type="meuble",
+        charges_amount=0, pdf_path=None, document_hash=None,
     )
     prop = types.SimpleNamespace(id=lease.property_id, landlord_id=user.id, city="Nantes")
     results = [

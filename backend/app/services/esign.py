@@ -161,13 +161,11 @@ def verify_manifest(manifest: dict, *, current_document_hash: str | None = None)
     return True
 
 
-def export_signature_evidence_pdf(
-    manifest: dict, verify_base_url: str = "https://roomivo.app"
-) -> bytes:
+def export_signature_evidence_pdf(manifest: dict) -> bytes:
     """
     Watermarked signature evidence pack (SG-4): the dispute artifact listing both
     signers, their verification + consent, the document SHA-256, per-signature
-    timestamps/IP, the Ed25519 signature, and the verify-by-ID instruction.
+    timestamps/IP, the Ed25519 signature, and how to check the file against it.
     Labelled as a simple/advanced eIDAS signature — never QTSP.
     """
     try:
@@ -225,7 +223,7 @@ def export_signature_evidence_pdf(
     legality_status = manifest.get("legality_status", LEGALITY_STATUS_ATTACHED)
     legality_flags = manifest.get("legality_flags", [])
     if legality_status == "VALIDATED":
-        conformity = "Contrôle de légalité passé (VÉRIFIÉ)"
+        conformity = "Contrôle automatique : aucun point signalé (ce n'est pas un avis juridique)"
     else:
         conformity = "Joint — non vérifié juridiquement"
         if legality_flags:
@@ -290,8 +288,9 @@ def export_signature_evidence_pdf(
     story.append(Paragraph("Comment vérifier ce procès-verbal", h2))
     mid = manifest.get("manifest_id", "")
     story.append(Paragraph(
-        f"<b>Ne faites pas confiance au lien — vérifiez la signature sur {verify_base_url} "
-        f"avec la clé publique Ed25519 publiée.</b>", body,
+        "<b>Calculez l'empreinte SHA-256 de votre exemplaire du bail : elle doit être identique à "
+        "celle indiquée plus haut.</b> La signature Ed25519 ci-dessous se vérifie avec la clé "
+        "publique de Roomivo.", body,
     ))
     story.append(Paragraph(f"Identifiant du procès-verbal : <font name='Courier'>{mid}</font>", body))
     sig_hex = manifest.get("signature", "")
