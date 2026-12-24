@@ -323,7 +323,7 @@ export default function PropertiesPage() {
                                                 </button>
                                             </div>
                                             <div className="grid grid-cols-2 gap-4">
-                                                {property.status === 'archived' ? (
+                                                {['archived', 'rented'].includes(property.status) ? (
                                                     <button
                                                         onClick={() => handleUnarchive(property.id)}
                                                         className="py-3 bg-zinc-50 text-zinc-600 rounded-[1.5rem] font-black text-xs uppercase tracking-[0.3em] hover:bg-zinc-200 transition-all duration-500 shadow-sm"

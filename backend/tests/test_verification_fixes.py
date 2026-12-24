@@ -325,6 +325,7 @@ def test_gdpr_erasure_deactivates_properties():
     mock_result.scalars = MagicMock(return_value=MagicMock(all=MagicMock(return_value=[property_owned])))
     mock_db.execute = AsyncMock(return_value=mock_result)
     mock_db.commit = AsyncMock()
+    mock_db.scalar = AsyncMock(return_value=property_owned)  # the listing lock
 
     client = make_client(landlord)
     target_app = app.app if hasattr(app, "app") else app

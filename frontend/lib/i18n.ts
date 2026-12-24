@@ -1361,6 +1361,10 @@ export const translations = {
                     cta: "Read the lease",
                     also: "Also said yes",
                 },
+                unavailable: {
+                    label: "No longer available",
+                    body: "This home was let to someone else or taken down. It says nothing about your application.",
+                },
                 declined: {
                     label: "Not this time",
                     body: "The owner chose someone else. Your checks still count for your next application.",
@@ -1946,6 +1950,7 @@ export const translations = {
                 lease_created: "Lease started",
                 rejected: "You said no",
                 withdrawn: "They withdrew",
+                closed: "Home let or removed",
             },
             emptyTitle: "No applications yet.",
             emptyBody: "When a student applies to one of your places, they appear here with what we checked.",
@@ -5333,6 +5338,10 @@ export const translations = {
                     cta: "Lire le bail",
                     also: "A aussi dit oui",
                 },
+                unavailable: {
+                    label: "Plus disponible",
+                    body: "Ce logement a été loué à une autre personne ou l’annonce a été retirée. Votre dossier n’est pas en cause.",
+                },
                 declined: {
                     label: "Pas cette fois",
                     body: "Le propriétaire a choisi quelqu'un d'autre. Vos vérifications restent valables pour votre prochaine candidature.",
@@ -5917,6 +5926,7 @@ export const translations = {
                 lease_created: "Bail commencé",
                 rejected: "Vous avez dit non",
                 withdrawn: "Candidature retirée",
+                closed: "Logement loué ou retiré",
             },
             emptyTitle: "Aucune candidature pour l’instant.",
             emptyBody: "Quand un étudiant candidate pour l’un de vos logements, il apparaît ici avec ce que nous avons contrôlé.",

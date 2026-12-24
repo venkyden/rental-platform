@@ -77,6 +77,7 @@ async def create_application(
     # 1. Check if property exists
     result = await db.execute(
         select(Property).where(Property.id == application_in.property_id)
+        .with_for_update(read=True)  # waits for a listing being let or deleted
     )
     property_obj = result.scalar_one_or_none()
     if not property_obj:
@@ -228,7 +229,7 @@ class ApplicationUpdate(PydanticBaseModel):
 
 
 _LANDLORD_SETTABLE = {ApplicationStatus.REVIEWING, ApplicationStatus.APPROVED, ApplicationStatus.REJECTED}
-_CLOSED_TO_LANDLORD = {"withdrawn", "lease_created"}
+_CLOSED_TO_LANDLORD = {"withdrawn", "lease_created", "closed"}
 
 
 @router.patch("/{application_id}", response_model=ApplicationResponse)

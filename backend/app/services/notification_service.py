@@ -170,6 +170,16 @@ class NotificationService:
             action_url="/applications",
         )
 
+    async def notify_listing_closed(self, tenant_id: UUID, property_title: str):
+        """Tell an applicant the home was let or its listing deleted."""
+        await self.create_notification(
+            user_id=tenant_id,
+            notification_type=NotificationType.APPLICATION.value,
+            title="Home No Longer Available",
+            message=f"{property_title} is no longer available. Your application is closed.",
+            action_url="/applications",
+        )
+
     async def notify_visit_scheduled(
         self,
         user_id: UUID,
