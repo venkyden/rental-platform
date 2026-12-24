@@ -5,10 +5,11 @@ No DB access, no I/O — fully unit-testable.
 
 from __future__ import annotations
 
-import difflib
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Optional
+
+from app.services.fr_2ddoc import _normalize
 
 
 @dataclass
@@ -40,14 +41,18 @@ class GuarantorAssessment:
     warnings: list[GuarantorWarning] = field(default_factory=list)
 
 
-def _name_similarity(a: Optional[str], b: Optional[str]) -> float:
+def _name_overlap(on_certificate: Optional[str], account: Optional[str]) -> tuple[bool, float]:
+    """Same person, whatever the word order, accents or missing middle names.
+
+    Every word of the shorter name must be in the longer one: a shared surname alone
+    must not match, because relatives and namesakes hold certificates too.
+    """
+    a, b = _normalize(on_certificate or ""), _normalize(account or "")
     if not a or not b:
-        return 0.0
-    return difflib.SequenceMatcher(
-        None,
-        a.strip().lower(),
-        b.strip().lower(),
-    ).ratio()
+        return False, 0.0
+    shorter = min(len(a), len(b))
+    matched = a == b or (shorter >= 2 and (a <= b or b <= a))
+    return matched, len(a & b) / shorter
 
 
 def assess_guarantor_cert(
@@ -74,8 +79,7 @@ def assess_guarantor_cert(
         ))
 
     # Name cross-check
-    score = _name_similarity(cert_data.tenant_name, expected_name)
-    name_matched = score >= 0.5
+    name_matched, score = _name_overlap(cert_data.tenant_name, expected_name)
     if not name_matched:
         warnings.append(GuarantorWarning(
             code="NAME_MISMATCH",
