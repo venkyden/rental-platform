@@ -125,8 +125,6 @@ export default async function Image() {
               marginTop: '48px',
             }}
           >
-            <span style={{ color: '#71717a', fontSize: '14px' }}>✓ AES-256 Encrypted</span>
-            <span style={{ color: '#71717a', fontSize: '14px' }}>•</span>
             <span style={{ color: '#71717a', fontSize: '14px' }}>✓ GDPR Compliant</span>
             <span style={{ color: '#71717a', fontSize: '14px' }}>•</span>
             <span style={{ color: '#71717a', fontSize: '14px' }}>✓ Verified Profiles</span>
