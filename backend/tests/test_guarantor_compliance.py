@@ -96,6 +96,31 @@ def test_minor_name_variation_passes():
     assert a.name_matched is True
 
 
+@pytest.mark.parametrize("on_certificate, account", [
+    ("Arjun MEHTA", "Arjun Rameshkumar Mehta"),   # middle name only on the account
+    ("MEHTA Arjun", "Arjun Mehta"),               # surname first
+    ("MEHTA Arjun", "Arjun Rameshkumar Mehta"),   # both
+    ("Élodie Le-Goff", "Elodie LE GOFF"),         # accents and hyphens
+    ("Suharto", "SUHARTO"),                       # one-word legal name
+])
+def test_same_person_written_differently_passes(on_certificate, account):
+    a = assess_guarantor_cert("visale", _valid_visale(tenant_name=on_certificate), account, TODAY)
+    assert a.name_matched is True
+
+
+@pytest.mark.parametrize("on_certificate, account", [
+    ("Vikas MEHTA", "Arjun Mehta"),                          # same surname
+    ("Vikas Kumar MEHTA", "Arjun Kumar Mehta"),              # surname and middle name shared
+    ("MEHTA", "Arjun Mehta"),                                # surname alone proves nothing
+    (None, "Arjun Mehta"),
+    ("Arjun Mehta", ""),
+])
+def test_another_person_is_refused(on_certificate, account):
+    a = assess_guarantor_cert("visale", _valid_visale(tenant_name=on_certificate), account, TODAY)
+    assert a.name_matched is False
+    assert "NAME_MISMATCH" in [w.code for w in a.warnings]
+
+
 # --- Missing fields (info-only, not errors) ---
 
 def test_missing_cert_id_is_info_not_error():
