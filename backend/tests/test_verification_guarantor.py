@@ -34,20 +34,6 @@ def _make_guarantor_user(
     return user
 
 
-def _physical_user_with_all_docs():
-    files = [
-        {"document_type": "id_card", "filename": "id.pdf", "file_url": "http://x/id.pdf", "uploaded_at": "2026-01-01"},
-        {"document_type": "payslip", "filename": "pay.pdf", "file_url": "http://x/pay.pdf", "uploaded_at": "2026-01-01"},
-        {"document_type": "tax_assessment", "filename": "tax.pdf", "file_url": "http://x/tax.pdf", "uploaded_at": "2026-01-01"},
-        {"document_type": "proof_address", "filename": "addr.pdf", "file_url": "http://x/addr.pdf", "uploaded_at": "2026-01-01"},
-    ]
-    return _make_guarantor_user(
-        guarantor_type="physical",
-        guarantor_status="pending",
-        guarantor_data={"files": files},
-    )
-
-
 def _cert_data(cert_id="VS-2025-123", validity_date=date(2027, 1, 1), tenant_name="Jean Dupont"):
     from app.services.guarantor_compliance import GuarantorCertData
     return GuarantorCertData(
@@ -244,93 +230,6 @@ class TestGarantmeVerify:
             assert data["guarantor_status"] == "verified"
             assert data["guarantor_assurance"] == "MEDIUM"
             assert data["garantme_ref"] == "GM-REF-789"
-        finally:
-            target.dependency_overrides.clear()
-
-
-class TestPhysicalGuarantorSubmit:
-    def test_all_docs_and_consent_returns_submitted(self):
-        from app.main import app
-
-        user = _physical_user_with_all_docs()
-        target, _ = _override_db_and_user(app, user)
-
-        try:
-            from fastapi.testclient import TestClient
-            with TestClient(app, base_url="http://testserver/api/v1") as c:
-                resp = c.post(
-                    "/verification/guarantor/physical/submit",
-                    json={"consent": True},
-                )
-
-            assert resp.status_code == 200
-            data = resp.json()
-            assert data["guarantor_status"] == "submitted"
-            assert data["guarantor_assurance"] == "DOCUMENT_SUBMITTED"
-        finally:
-            target.dependency_overrides.clear()
-
-    def test_consent_false_returns_400(self):
-        from app.main import app
-
-        user = _physical_user_with_all_docs()
-        target, _ = _override_db_and_user(app, user)
-
-        try:
-            from fastapi.testclient import TestClient
-            with TestClient(app, base_url="http://testserver/api/v1") as c:
-                resp = c.post(
-                    "/verification/guarantor/physical/submit",
-                    json={"consent": False},
-                )
-
-            assert resp.status_code == 400
-            assert "consent" in resp.json()["detail"].lower()
-        finally:
-            target.dependency_overrides.clear()
-
-    def test_missing_docs_returns_400(self):
-        from app.main import app
-
-        # Only 2 of 4 docs uploaded
-        user = _make_guarantor_user(
-            guarantor_type="physical",
-            guarantor_status="pending",
-            guarantor_data={"files": [
-                {"document_type": "id_card", "filename": "id.pdf", "file_url": "http://x/id.pdf", "uploaded_at": "2026-01-01"},
-                {"document_type": "payslip", "filename": "pay.pdf", "file_url": "http://x/pay.pdf", "uploaded_at": "2026-01-01"},
-            ]},
-        )
-        target, _ = _override_db_and_user(app, user)
-
-        try:
-            from fastapi.testclient import TestClient
-            with TestClient(app, base_url="http://testserver/api/v1") as c:
-                resp = c.post(
-                    "/verification/guarantor/physical/submit",
-                    json={"consent": True},
-                )
-
-            assert resp.status_code == 400
-            assert "missing" in resp.json()["detail"].lower()
-        finally:
-            target.dependency_overrides.clear()
-
-    def test_wrong_guarantor_type_returns_400(self):
-        from app.main import app
-
-        user = _make_guarantor_user(guarantor_type="visale", guarantor_status="verified")
-        target, _ = _override_db_and_user(app, user)
-
-        try:
-            from fastapi.testclient import TestClient
-            with TestClient(app, base_url="http://testserver/api/v1") as c:
-                resp = c.post(
-                    "/verification/guarantor/physical/submit",
-                    json={"consent": True},
-                )
-
-            assert resp.status_code == 400
         finally:
             target.dependency_overrides.clear()
 

@@ -560,6 +560,9 @@ async def update_me(
         elif not _same_name(new_name, current_user.full_name):
             # An ID read under the old name may be waiting for its selfie: start again.
             current_user.identity_data = None
+            if current_user.guarantor_type == "physical" and current_user.guarantor_status == "pending":
+                # These papers were accepted as someone else's under the old name.
+                current_user.guarantor_status, current_user.guarantor_data = "unverified", None
         current_user.full_name = new_name
     if user_update.first_name is not None:
         new_first = user_update.first_name.strip() or None

@@ -286,12 +286,6 @@ Return ONLY the JSON, no explanation."""
         Returns a GuarantorCertData or None on failure. Intentionally separate from
         the employment extraction path — guarantee certs are not employment documents.
         """
-        if not GEMINI_AVAILABLE or not self.ai_client:
-            logger.warning("Gemini not available; cannot extract guarantor certificate")
-            return None
-
-        document_part = types.Part.from_bytes(data=file_content, mime_type=file_type)
-
         prompt = """Read this document, which may be a French rent guarantee certificate.
 Return ONLY valid JSON with these exact keys:
 {
@@ -308,53 +302,58 @@ Rules:
 - rent_limits: for Visale, the maximum monthly rent printed for each area: Île-de-France, urban areas of more than 100,000 people ("large_city"), and the rest of France ("elsewhere").
 - Return null for anything not printed on the document. Never guess."""
 
-        models_to_try = settings.GEMINI_MODEL_CANDIDATES
-        for model_name in models_to_try:
+        data = await self.read_json(file_content, file_type, prompt)
+        if not isinstance(data, dict):
+            return None
+
+        try:
+            validity_date = date.fromisoformat(data.get("validity_date"))
+        except (ValueError, TypeError):
+            validity_date = None
+
+        limits = data.get("rent_limits") or {}
+        return GuarantorCertData(
+            document_kind=data.get("document_kind"),
+            cert_id=data.get("cert_id") or None,
+            guaranteed_amount=document_rules.positive_amount(data.get("guaranteed_amount")),
+            validity_date=validity_date,
+            tenant_name=data.get("tenant_name") or None,
+            rent_limits={
+                area: amount for area in LIMIT_AREAS
+                if (amount := document_rules.positive_amount(limits.get(area)))
+            },
+        )
+
+    async def read_json(self, file_content: bytes, file_type: str, prompt: str):
+        """Ask the reader about a file. Returns its JSON answer, or None if it can't answer."""
+        if not GEMINI_AVAILABLE or not self.ai_client:
+            logger.warning("Gemini not available; cannot read the document")
+            return None
+
+        from app.core.gemini_quota import check_quota
+        await check_quota()
+
+        contents = [types.Part.from_bytes(data=file_content, mime_type=file_type), prompt]
+        config = types.GenerateContentConfig(response_mime_type="application/json")
+        for model_name in settings.GEMINI_MODEL_CANDIDATES:
             for attempt in range(2):
                 try:
-                    response = self.ai_client.models.generate_content(
-                        model=model_name,
-                        contents=[document_part, prompt],
-                        config=types.GenerateContentConfig(
-                            response_mime_type="application/json",
-                        ),
+                    # In a thread: a long file takes many seconds and must not hold up other requests.
+                    response = await asyncio.to_thread(
+                        self.ai_client.models.generate_content, model=model_name, contents=contents, config=config,
                     )
-                    data = json.loads(response.text)
-
-                    validity_date = None
-                    raw_date = data.get("validity_date")
-                    if raw_date:
-                        try:
-                            from datetime import date as _date
-                            validity_date = _date.fromisoformat(raw_date)
-                        except (ValueError, TypeError):
-                            pass
-
-                    limits = data.get("rent_limits") or {}
-                    return GuarantorCertData(
-                        document_kind=data.get("document_kind"),
-                        cert_id=data.get("cert_id") or None,
-                        guaranteed_amount=document_rules.positive_amount(data.get("guaranteed_amount")),
-                        validity_date=validity_date,
-                        tenant_name=data.get("tenant_name") or None,
-                        rent_limits={
-                            area: amount for area in LIMIT_AREAS
-                            if (amount := document_rules.positive_amount(limits.get(area)))
-                        },
-                    )
+                    return json.loads(response.text)
                 except Exception as e:
                     error_str = str(e)
                     if "503" in error_str or "UNAVAILABLE" in error_str or "429" in error_str:
-                        import asyncio as _aio
-                        await _aio.sleep((attempt + 1) * 2)
+                        await asyncio.sleep((attempt + 1) * 2)
                         continue
-                    elif "404" in error_str or "NOT_FOUND" in error_str:
+                    if "404" in error_str or "NOT_FOUND" in error_str:
                         break
-                    else:
-                        logger.error(f"Guarantor cert extraction failed: {e}", exc_info=True)
-                        return None
+                    logger.error("Document reading failed: %s", type(e).__name__)
+                    return None
 
-        logger.error("All AI models failed for guarantor cert extraction")
+        logger.error("All AI models failed to read the document")
         return None
 
     def calculate_income_ratio(

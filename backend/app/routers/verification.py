@@ -17,6 +17,7 @@ from pydantic import BaseModel
 from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.core.database import get_db
 from app.models.user import LOAN_BAND, User
@@ -27,7 +28,7 @@ from app.services.storage import storage
 
 logger = logging.getLogger(__name__)
 from app.models.biometric_consent import BIOMETRIC_CONSENT_VERSION, BiometricConsent
-from app.services import document_rules
+from app.services import document_rules, guarantor_papers
 from app.services.guarantor_compliance import certificate_refusal, name_overlap
 from app.services.name_lock import hold_name
 from app.services.identity_assurance import OCR_LIVENESS_LABEL, derive_identity_assurance
@@ -211,7 +212,7 @@ def _require_account_name(user: User) -> None:
     if not (user.full_name or "").strip():
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Add your full name in your account settings before checking your identity.",
+            detail="Add your full name in your account settings before this check.",
         )
 
 
@@ -1037,14 +1038,14 @@ async def avis_cross_check(
 # NOTE: Upload rate limits are backed by Redis (distributed, survives restarts).
 # Falls back to fail-open if Redis is unavailable — the per-IP slowapi limits
 # still apply as a second layer of defence.
-async def _check_upload_rate_limit(user_id: str, doc_type: str):
+async def _check_upload_rate_limit(user_id: str, doc_type: str, limit: int = 5):
     key = f"upload_rl:{user_id}:{doc_type}"
     count = await cache.incr_with_expire(key, ttl=3600)
     # incr_with_expire returns 0 when Redis is unavailable (fail-open)
-    if count and count > 5:
+    if count and count > limit:
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail="Rate limit exceeded. Maximum 5 uploads per hour per document type.",
+            detail=f"Rate limit exceeded. Maximum {limit} uploads per hour per document type.",
         )
 
 
@@ -1278,7 +1279,12 @@ def _strip_check_pii(data: Optional[dict]) -> Optional[dict]:
 async def get_verification_status(current_user: User = Depends(get_current_user)):
     """Get current verification status for user"""
     guarantor_data_raw = current_user.guarantor_data or {}
-    safe_guarantor = {k: v for k, v in guarantor_data_raw.items() if k != "files"}
+    # Never sent back: what was read on the guarantor's papers.
+    hidden = ("files", "papers", "monthly_income", "several_incomes")
+    safe_guarantor = {k: v for k, v in guarantor_data_raw.items() if k not in hidden}
+    if current_user.guarantor_type == "physical" and current_user.guarantor_status == "pending":
+        safe_guarantor["missing"] = guarantor_papers.still_missing(
+            guarantor_data_raw.get("papers") or [], naive_utcnow().date())
     safe_guarantor["files"] = _guarantor_receipts(guarantor_data_raw.get("files", []))
     safe_guarantor["file_count"] = len(safe_guarantor["files"])
 
@@ -1321,6 +1327,16 @@ async def init_guarantor(
     db: AsyncSession = Depends(get_db),
 ):
     """Initialize or change guarantor type"""
+    await _lock_guarantor(current_user, db)
+    if request.guarantor_type == current_user.guarantor_type and current_user.guarantor_status == "pending":
+        # Coming back to a file already started: keep what was read.
+        return {
+            "message": "Guarantor flow already started",
+            "guarantor_type": current_user.guarantor_type,
+            "guarantor_status": current_user.guarantor_status,
+            "trust_score": current_user.trust_score,
+        }
+
     # If switching away from verified, decrement trust score
     if current_user.guarantor_status == "verified":
         await db.execute(
@@ -1338,6 +1354,7 @@ async def init_guarantor(
     if request.guarantor_type == "none":
         current_user.guarantor_status = "unverified"
         
+    await _update_guarantor_answers(current_user, db)
     await db.commit()
     await db.refresh(current_user)
     
@@ -1372,6 +1389,7 @@ async def _check_certificate(cert_type: str, file: UploadFile, current_user: Use
     if refusal:
         raise document_rules.refuse(refusal)
 
+    await _lock_guarantor(current_user, db)
     if current_user.guarantor_status != "verified":
         await db.execute(
             update(User).where(User.id == current_user.id)
@@ -1391,6 +1409,7 @@ async def _check_certificate(cert_type: str, file: UploadFile, current_user: Use
         "validity_date": cert.validity_date.isoformat() if cert.validity_date else None,
     }
 
+    await _update_guarantor_answers(current_user, db)
     await db.commit()
     await db.refresh(current_user)
 
@@ -1425,130 +1444,103 @@ async def verify_garantme(
     return await _check_certificate("garantme", file, current_user, db)
 
 
-PHYSICAL_GUARANTOR_DOC_TYPES = {"id_card", "payslip", "tax_assessment", "proof_address"}
+async def _lock_guarantor(user: User, db: AsyncSession) -> None:
+    """Reload the account and hold it until the commit, so two changes to its guarantor
+    can't overlap, and nothing is saved on an account deleted in the meantime."""
+    await db.refresh(user, with_for_update=True)
+    if not user.is_active:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="This account is closed.")
 
 
 def _guarantor_receipts(files: list) -> list:
-    """What a physical-guarantor entry may show: the document type and when it came in."""
+    """What a guarantor entry may show: the document type and when it came in."""
     return [
         {"document_type": f.get("document_type"), "uploaded_at": f.get("uploaded_at")}
         for f in files
     ]
 
 
-@router.post("/guarantor/upload")
-async def upload_guarantor_document(
+@router.post("/guarantor/papers")
+async def add_guarantor_papers(
     file: UploadFile = File(...),
-    document_type: str = Form("id_card"),
-    current_user: User = Depends(get_current_user),
+    consent: bool = Form(False),
+    current_user: User = Depends(_user_to_check),
     db: AsyncSession = Depends(get_db),
 ):
     """
-    Record that a physical guarantor's document was presented.
+    Read the papers of a person who stands guarantor. One file may hold several.
 
-    The file is checked (type, size) and never kept: the guarantor's ID, payslip,
-    tax notice and proof of address are a third party's identity and financial
-    source documents (CLAUDE.md: no source documents at rest). Only the document
-    type and upload time are recorded.
+    The file is never kept. What was read (names, dates, amounts) stays encrypted until
+    every paper is in, so they can be compared; then only the monthly income is kept, to
+    tell landlords whether it reaches three times their rent.
     """
-    if document_type not in PHYSICAL_GUARANTOR_DOC_TYPES:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=f"Unknown document type: {document_type}",
-        )
-    await _check_upload_rate_limit(str(current_user.id), document_type)
+    _require_account_name(current_user)  # to tell the guarantor from the student
+    if not consent:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="The guarantor's consent is required.")
+    await _check_upload_rate_limit(str(current_user.id), "guarantor_papers", limit=15)
 
-    allowed_types = ["image/jpeg", "image/png", "image/jpg", "application/pdf", "image/heic", "image/heif"]
-    if file.content_type not in allowed_types:
+    if file.content_type not in ("image/jpeg", "image/png", "application/pdf", "image/heic", "image/heif"):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Invalid file type: {file.content_type}. Please upload JPEG, PNG, HEIC, or PDF",
         )
-
     await _validate_file_size(file)
 
-    # Initialize guarantor_data if empty or if type changed
-    if not current_user.guarantor_data or current_user.guarantor_type != "physical":
-        current_user.guarantor_data = {"files": []}
-        
-    current_user.guarantor_type = "physical"
-    current_user.guarantor_status = "pending"
-    
-    files_list = current_user.guarantor_data.get("files", [])
-    new_entry = {"document_type": document_type, "uploaded_at": naive_utcnow().isoformat()}
-    # Replace existing entry for same doc_type (last-write-wins). Entries from
-    # before this flow stopped storing files may still name an object: purge it.
-    _kept = []
-    for _f in files_list:
-        if _f.get("document_type") == document_type:
-            if _f.get("storage_key"):
-                await storage.purge_object(_f["storage_key"], "guarantor_reupload")
-        else:
-            _kept.append(_f)
-    files_list = _kept
-    files_list.append(new_entry)
-    current_user.guarantor_data = {"files": files_list}
-    
-    await db.commit()
-    await db.refresh(current_user)
-    
-    return {
-        "message": "Guarantor document uploaded successfully",
-        "guarantor_type": current_user.guarantor_type,
-        "guarantor_status": current_user.guarantor_status,
-        "files": _guarantor_receipts(files_list),
+    from app.services.employment import employment_service
+
+    raw = await employment_service.read_json(await file.read(), file.content_type, guarantor_papers.PROMPT)
+    if raw is None:
+        raise document_rules.refuse("unavailable")
+
+    # Another upload, or a removal, may have finished while this file was being read.
+    await _lock_guarantor(current_user, db)
+    if current_user.guarantor_type != "physical" or current_user.guarantor_status == "verified":
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="No guarantor file is open. Start again.")
+
+    now, data = naive_utcnow(), current_user.guarantor_data or {}
+    before = data.get("papers") or []
+    held, refused = guarantor_papers.add_papers(
+        before, guarantor_papers.clean_papers(raw), current_user.full_name, now.date())
+    missing = guarantor_papers.still_missing(held, now.date())
+    data = {
+        "papers": held,
+        "files": [{"document_type": p["kind"], "uploaded_at": now.isoformat()} for p in held],
+        "started_at": data.get("started_at") or now.isoformat(),
+        "consent_at": data.get("consent_at") or now.isoformat(),
     }
-
-
-class PhysicalGuarantorSubmitRequest(BaseModel):
-    consent: bool  # explicit GDPR consent that the guarantor agreed to data upload
-
-
-@router.post("/guarantor/physical/submit")
-async def submit_physical_guarantor(
-    request: PhysicalGuarantorSubmitRequest,
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
-):
-    """Mark physical guarantor dossier as submitted once all required docs are uploaded."""
-    if current_user.guarantor_type != "physical":
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="No physical guarantor flow in progress. Please upload documents first.",
-        )
-
-    if not request.consent:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Guarantor's explicit GDPR consent is required before submitting their documents.",
-        )
-
-    required_doc_types = PHYSICAL_GUARANTOR_DOC_TYPES
-    existing_files = (current_user.guarantor_data or {}).get("files", [])
-    uploaded_types = {f.get("document_type") for f in existing_files}
-    missing = required_doc_types - uploaded_types
     if missing:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Missing required documents: {', '.join(sorted(missing))}",
+        current_user.guarantor_status = "pending" if held else current_user.guarantor_status
+        current_user.guarantor_data = data if held else current_user.guarantor_data
+    else:
+        await db.execute(
+            update(User).where(User.id == current_user.id)
+            .values(trust_score=func.least(100, User.trust_score + 15))
         )
-
-    current_user.guarantor_status = "submitted"
-    current_user.guarantor_data = {
-        **current_user.guarantor_data,
-        "assurance": "DOCUMENT_SUBMITTED",
-        "consent_at": naive_utcnow().isoformat(),
-    }
-
+        await db.refresh(current_user)
+        current_user.guarantor_status = "verified"
+        current_user.guarantor_data = {
+            "verified_at": now.isoformat(),
+            "assurance": "MEDIUM",
+            "files": data["files"],
+            "consent_at": data["consent_at"],
+            "monthly_income": guarantor_papers.monthly_income(held),
+            "several_incomes": guarantor_papers.several_incomes(held),
+        }
+        await _update_guarantor_answers(current_user, db)
     await db.commit()
-    await db.refresh(current_user)
 
-    return {
-        "message": "Physical guarantor dossier submitted successfully.",
-        "guarantor_type": current_user.guarantor_type,
-        "guarantor_status": current_user.guarantor_status,
-        "guarantor_assurance": "DOCUMENT_SUBMITTED",
-    }
+    return {"found": [s for s in guarantor_papers.STEPS if s not in missing], "missing": missing, "refused": refused}
+
+
+async def _update_guarantor_answers(user: User, db: AsyncSession) -> None:
+    """Bring "three times the rent" up to date on the applications already sent."""
+    from app.models.application import Application
+
+    result = await db.execute(
+        select(Application).options(selectinload(Application.property)).where(Application.tenant_id == user.id)
+    )
+    for application in result.scalars().all():
+        application.keep_guarantor_income(user, application.property)
 
 
 @router.delete("/guarantor")
@@ -1557,6 +1549,7 @@ async def delete_guarantor(
     db: AsyncSession = Depends(get_db),
 ):
     """Remove guarantor and reset credentials"""
+    await _lock_guarantor(current_user, db)
     if current_user.guarantor_status == "verified":
         await db.execute(
             update(User).where(User.id == current_user.id)
@@ -1575,6 +1568,7 @@ async def delete_guarantor(
     current_user.visale_id = None
     current_user.garantme_ref = None
     
+    await _update_guarantor_answers(current_user, db)
     await db.commit()
     await db.refresh(current_user)
     

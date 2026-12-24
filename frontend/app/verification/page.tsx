@@ -85,7 +85,9 @@ function ChecksHub() {
     const signBy = status?.guarantor_data?.validity_date;
     const guaranteeText = guarantor === 'checked' && signBy
         ? { label: t('verification.hub.guarantor.certificate'), detail: t('verification.hub.guarantor.signBy', { date: fullDate(signBy, language) }) }
-        : guarantorRow(guarantor, t);
+        : guarantor === 'checked' && status?.guarantor_type === 'physical'
+            ? { label: t('verification.hub.guarantor.papers'), detail: t('verification.hub.guarantor.papersDetail') }
+            : guarantorRow(guarantor, t);
     const limits = Object.entries((guarantor === 'checked' && status?.guarantor_data?.rent_limits) || {});
 
     const checks: { id: CheckId; done: boolean }[] = [
@@ -337,7 +339,7 @@ function ChecksHub() {
                                     </TickRow>
                                 )}
                                 {isTenant && situation && <TickRow>{t(`applicants.checks.situation.${situation}`)}</TickRow>}
-                                {isTenant && guarantor === 'checked' && <TickRow>{t('verification.hub.guarantor.certificate')}</TickRow>}
+                                {isTenant && guarantor === 'checked' && <TickRow>{guaranteeText.label}</TickRow>}
                                 {owner && (
                                     <TickRow done={propertyDone} detail={propertyDone ? t('verification.hub.property.detail') : undefined}>
                                         {propertyDone ? t('verification.hub.property.done') : t('verification.hub.list.propertyTodo')}
