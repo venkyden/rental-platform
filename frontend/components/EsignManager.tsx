@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import SignatureCanvas from 'react-signature-canvas';
 import { apiClient } from '@/lib/api';
+import { downloadPdf } from '@/lib/downloadPdf';
 import { useLanguage } from '@/lib/LanguageContext';
 import { Loader2, FileText, ShieldCheck, UploadCloud, PenLine, Clock, Download, AlertTriangle, BadgeCheck } from 'lucide-react';
 
@@ -122,23 +123,13 @@ export default function EsignManager({ leaseId }: EsignManagerProps) {
         }
     };
 
-    const handleDownloadEvidence = async () => {
+    const handleDownload = async (path: string, filename: string, failure: string) => {
         setBusy(true);
         setError('');
         try {
-            const res = await apiClient.client.get(`/esign/leases/${leaseId}/evidence.pdf`, {
-                responseType: 'blob',
-            });
-            const url = window.URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }));
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `Roomivo_signature_${leaseId}.pdf`;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            window.URL.revokeObjectURL(url);
-        } catch (err: any) {
-            setError(err.response?.data?.detail || t('esign.error.evidence', undefined, 'Could not download the evidence pack'));
+            await downloadPdf(path, filename);
+        } catch {
+            setError(failure);
         } finally {
             setBusy(false);
         }
@@ -198,7 +189,7 @@ export default function EsignManager({ leaseId }: EsignManagerProps) {
             {status.document_present && status.legality_status === 'VALIDATED' && (
                 <div className="mb-8 flex items-center gap-3 px-4 py-3 bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm rounded">
                     <BadgeCheck className="w-5 h-5 shrink-0" />
-                    {t('esign.legality.validated', undefined, 'Legality screen passed: the lease references French tenancy law, the mandatory annexes, and no prohibited clause was detected.')}
+                    {t('esign.legality.validated')}
                 </div>
             )}
             {status.document_present && status.legality_status !== 'VALIDATED' && (status.legality_flags?.length ?? 0) > 0 && (
@@ -214,6 +205,19 @@ export default function EsignManager({ leaseId }: EsignManagerProps) {
                         {status.legality_notes?.map((note, i) => (<li key={i}>{note}</li>))}
                     </ul>
                 </div>
+            )}
+
+            {/* The exact file being signed: read it before signing, keep it after. */}
+            {status.document_present && (
+                <button
+                    type="button"
+                    onClick={() => handleDownload(`/leases/${leaseId}/download`, `Bail_${leaseId}.pdf`, t('esign.error.document'))}
+                    disabled={busy}
+                    className="mb-8 inline-flex items-center gap-2 min-h-11 border border-zinc-300 text-zinc-900 font-bold px-5 py-2 rounded-lg disabled:opacity-50"
+                >
+                    <FileText className="w-4 h-4" aria-hidden="true" />
+                    {t(status.fully_signed ? 'esign.document.keep' : 'esign.document.read')}
+                </button>
             )}
 
             {/* Upload — landlord only */}
@@ -356,7 +360,7 @@ export default function EsignManager({ leaseId }: EsignManagerProps) {
                     </p>
                     <button
                         type="button"
-                        onClick={handleDownloadEvidence}
+                        onClick={() => handleDownload(`/esign/leases/${leaseId}/evidence.pdf`, `Roomivo_signature_${leaseId}.pdf`, t('esign.error.evidence'))}
                         disabled={busy}
                         className="inline-flex items-center gap-2 bg-emerald-700 text-white font-black uppercase tracking-tight px-6 py-3 rounded-lg disabled:opacity-50"
                     >

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { apiClient } from '@/lib/api';
+import { downloadPdf } from '@/lib/downloadPdf';
 import { useAuth } from '@/lib/useAuth';
 import { useLanguage } from '@/lib/LanguageContext';
 import { ArrowLeft, Building2, ArrowRight, Download, CheckCheck, Send, Loader2, Archive } from 'lucide-react';
@@ -66,15 +67,7 @@ export default function ConversationView({ conversationId, onClose, onArchive }:
     const downloadLease = async (messageId: string, leaseId: string) => {
         setDownloadingLease(messageId);
         try {
-            const response = await apiClient.client.get(`/leases/${encodeURIComponent(leaseId)}/download`, { responseType: 'blob' });
-            const blobUrl = window.URL.createObjectURL(new Blob([response.data], { type: 'application/pdf' }));
-            const link = document.createElement('a');
-            link.href = blobUrl;
-            link.setAttribute('download', 'lease.pdf');
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-            window.URL.revokeObjectURL(blobUrl);
+            await downloadPdf(`/leases/${encodeURIComponent(leaseId)}/download`, 'lease.pdf');
         } catch (error) {
             console.error('Error downloading lease:', error);
         } finally {
