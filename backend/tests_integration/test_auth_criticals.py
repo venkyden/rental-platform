@@ -363,6 +363,7 @@ async def test_malformed_account_id_is_refused_not_an_error(client, sessionmaker
 @pytest.mark.asyncio
 @pytest.mark.parametrize("bound", [
     {"income_data": {"situation": {"kind": "student"}}},
+    {"income_data": {"funds_coverage": {"funds_band": "amount_only", "assurance": "MEDIUM"}}},
     {"income_data": {"funds_coverage": {"funds_band": "covers_6m", "assurance": "MEDIUM"}}},
     {"income_verified": True},
     {"guarantor_status": "verified"},

@@ -104,13 +104,11 @@ from fastapi.exceptions import RequestValidationError
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
     # Log to the application logger only — never write to the app server disk
     # in the request path (blocking I/O + grows an untracked artifact file).
-    logger.warning(
-        "Validation error on %s %s: %s", request.method, request.url.path, exc.errors()
-    )
-    return JSONResponse(
-        status_code=422,
-        content={"detail": exc.errors()},
-    )
+    # Field, rule and reason only: "input" can hold a password, and "ctx" can hold
+    # an exception, which JSON can't carry (it turned this answer into a 500).
+    errors = [{k: e[k] for k in ("type", "loc", "msg")} for e in exc.errors()]
+    logger.warning("Validation error on %s %s: %s", request.method, request.url.path, errors)
+    return JSONResponse(status_code=422, content={"detail": errors})
 
 
 # ------------------------------------------------------------------
