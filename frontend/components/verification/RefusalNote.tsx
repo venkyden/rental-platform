@@ -13,18 +13,24 @@ export function refusalText(err: unknown, t: Translate, fallback: string): strin
     return first?.msg || fallback;
 }
 
+/** From the second failure in a row, a person to write to. */
+export function StuckHelp({ failures }: { failures: number }) {
+    const { t } = useLanguage();
+    if (failures < 2) return null;
+    return (
+        <p className="mt-2">
+            {t('verification.upload.stuck')}{' '}
+            <a href="mailto:contact@roomivo.eu" className="font-semibold underline underline-offset-2">contact@roomivo.eu</a>
+        </p>
+    );
+}
+
 /** The refusal, and from the second one in a row, a person to write to. */
 export function RefusalNote({ message, failures }: { message: string; failures: number }) {
-    const { t } = useLanguage();
     return (
         <div role="alert" className="mt-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
             <p>{message}</p>
-            {failures >= 2 && (
-                <p className="mt-2">
-                    {t('verification.upload.stuck')}{' '}
-                    <a href="mailto:contact@roomivo.eu" className="font-semibold underline underline-offset-2">contact@roomivo.eu</a>
-                </p>
-            )}
+            <StuckHelp failures={failures} />
         </div>
     );
 }

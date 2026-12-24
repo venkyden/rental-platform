@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Camera, CheckCircle2, AlertCircle, Shield, RefreshCcw, ArrowRight, Loader2 } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 import { useLanguage } from '@/lib/LanguageContext';
+import { StuckHelp } from '@/components/verification/RefusalNote';
 
 type Step = 'loading' | 'select_doc' | 'guide' | 'preview' | 'uploading' | 'success' | 'error';
 type CaptureSide = 'front' | 'back' | 'selfie';
@@ -66,6 +67,7 @@ export default function VerifyCapturePage() {
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const [uploadProgress, setUploadProgress] = useState(0);
     const [errorMessage, setErrorMessage] = useState('');
+    const [failures, setFailures] = useState(0);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
@@ -177,6 +179,7 @@ export default function VerifyCapturePage() {
             });
             setStep('success');
         } catch (err: any) {
+            setFailures((n) => n + 1);
             const detail = err.response?.data?.detail;
             if (detail?.code === 'BIOMETRIC_CONSENT_REQUIRED') {
                 setErrorMessage(fr
@@ -229,7 +232,6 @@ export default function VerifyCapturePage() {
         }
     };
 
-    console.log('RENDER -> step:', step, 'previewUrl:', !!previewUrl, 'errorMessage:', errorMessage);
     return (
         <div className="min-h-[100dvh] bg-white flex flex-col font-sans selection:bg-zinc-900/20 overflow-x-hidden">
             <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
@@ -278,7 +280,10 @@ export default function VerifyCapturePage() {
                             <h1 className="text-3xl font-black uppercase tracking-tighter mb-4 text-zinc-900">
                                 {fr ? 'Erreur' : 'Error'}
                             </h1>
-                            <p className="text-zinc-500 font-bold mb-8 px-4">{errorMessage}</p>
+                            <div className="text-zinc-500 font-bold mb-8 px-4">
+                                <p>{errorMessage}</p>
+                                <StuckHelp failures={failures} />
+                            </div>
                             <button onClick={validateSession}
                                 className="w-full py-5 bg-zinc-900 text-white rounded-2xl text-xs font-black uppercase tracking-[0.3em] shadow-xl active:scale-95 transition-transform">
                                 {fr ? 'Réessayer' : 'Try Again'}
@@ -423,6 +428,7 @@ export default function VerifyCapturePage() {
                                     {errorMessage}
                                 </div>
                             )}
+                            {errorMessage && <div className="mb-4 text-center text-sm text-zinc-700"><StuckHelp failures={failures} /></div>}
                             <div className="grid grid-cols-2 gap-4">
                                 <button onClick={() => { setPreviewUrl(null); setErrorMessage(''); setStep('guide'); setTimeout(() => fileInputRef.current?.click(), 100); }}
                                     className="flex items-center justify-center gap-3 bg-zinc-100 text-zinc-900 font-black py-5 rounded-2xl text-xs uppercase tracking-[0.3em] active:scale-95 transition-transform">

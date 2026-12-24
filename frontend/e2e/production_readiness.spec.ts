@@ -476,6 +476,11 @@ test.describe('2. KYC — Identity (verify-capture/[code])', () => {
         await expect(page.locator('text=/Check the photo|Vérifiez la photo/i').first()).toBeVisible({ timeout: 8_000 });
         await page.locator('button:has-text("Submit"), button:has-text("Envoyer")').first().click();
         await expect(page.locator('text=/blurry|upload|failed|error/i').first()).toBeVisible({ timeout: 8_000 });
+        // A second refusal in a row gives a person to write to.
+        const help = page.getByRole('link', { name: 'contact@roomivo.eu' });
+        await expect(help).toHaveCount(0);
+        await page.locator('button:has-text("Submit"), button:has-text("Envoyer")').first().click();
+        await expect(help).toBeVisible();
     });
 });
 
