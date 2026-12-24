@@ -30,7 +30,6 @@ interface ConversationSummary {
     property_title: string | null;
     property_address: string | null;
     other_party_name: string;
-    other_party_email: string;
     subject: string | null;
     status: string;
     last_message_preview: string | null;
