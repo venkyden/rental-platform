@@ -23,6 +23,7 @@ from app.models.schemas import (ForgotPasswordRequest, ForgotEmailRequest, Googl
                                 SwitchRoleRequest)
 from app.models.user import User
 from app.services.email import email_service
+from app.services.name_lock import may_rename
 from app.core.cache import cache
 
 # Set up audit logger
@@ -138,6 +139,9 @@ _NAME_LOCKED = (
 )
 
 
+_NAME_BEING_CHECKED = "One of your documents is being checked. Wait a minute, then change your name."
+
+
 def _name_words(name: str | None) -> list[str]:
     return (name or "").replace("-", " ").casefold().split()
 
@@ -155,7 +159,7 @@ def _name_is_bound(user: User) -> bool:
         user.identity_verified, user.income_verified, user.employment_verified,
         user.ownership_verified, user.kbis_verified,
         user.guarantor_status == "verified", bool(user.deposit_binding_data),
-        bool(user.situation_checked), bool(user.funds_band),
+        bool(user.situation_checked), bool(user.solvency_verified), bool(user.funds_band),
     ))
 
 
@@ -531,6 +535,10 @@ async def update_me(
     current_user: User = Depends(get_current_user)
 ):
     """Update current user profile (name, bio)"""
+    renaming = any(new is not None and not _same_name(new, old) for new, old in (
+        (user_update.full_name, current_user.full_name), (user_update.first_name, current_user.first_name)))
+    if renaming and not await may_rename(db, current_user):
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=_NAME_BEING_CHECKED)
     bound = _name_is_bound(current_user)
     if bound and not (current_user.full_name or "").strip() and (user_update.full_name or "").strip():
         # Verified before a name was required (a Google account with no name):
@@ -549,6 +557,9 @@ async def update_me(
             # guarantor certificate, deposit payee, SCI) and credentials sign
             # them; a new name would carry those results over.
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=_NAME_LOCKED)
+        elif not _same_name(new_name, current_user.full_name):
+            # An ID read under the old name may be waiting for its selfie: start again.
+            current_user.identity_data = None
         current_user.full_name = new_name
     if user_update.first_name is not None:
         new_first = user_update.first_name.strip() or None

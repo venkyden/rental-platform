@@ -29,7 +29,16 @@ logger = logging.getLogger(__name__)
 from app.models.biometric_consent import BIOMETRIC_CONSENT_VERSION, BiometricConsent
 from app.services import document_rules
 from app.services.guarantor_compliance import name_overlap
+from app.services.name_lock import hold_name
 from app.services.identity_assurance import OCR_LIVENESS_LABEL, derive_identity_assurance
+
+
+async def _user_to_check(
+    current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
+) -> User:
+    """The signed-in user, for endpoints that compare a document with their name."""
+    await hold_name(db, current_user)
+    return current_user
 
 
 async def _has_biometric_consent(user_id, db: AsyncSession) -> bool:
@@ -214,7 +223,7 @@ async def upload_identity_document(
     document_type_query: Optional[str] = Query(None, alias="document_type"),
     side: str = Form("front"),
     file: UploadFile = File(...),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(_user_to_check),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -486,6 +495,7 @@ async def upload_identity_multi_mobile(
     user = result.scalar_one_or_none()
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
+    await hold_name(db, user)
 
     await _require_biometric_consent(user.id, db)
     await _check_upload_rate_limit(str(user.id), "identity")
@@ -620,6 +630,7 @@ async def upload_identity_mobile(
 
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
+    await hold_name(db, user)
 
     # GDPR Art. 9: selfie sides run a face-match on the image
     if side in ("selfie_with_id", "selfie"):
@@ -868,7 +879,7 @@ async def upload_identity_mobile(
 @router.post("/identity/upload-selfie")
 async def upload_identity_selfie(
     file: UploadFile = File(...),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(_user_to_check),
     db: AsyncSession = Depends(get_db),
 ):
     """Upload selfie for face-match against the stored identity document."""
@@ -979,7 +990,7 @@ async def upload_identity_selfie(
 @router.post("/identity/avis-cross-check")
 async def avis_cross_check(
     file: UploadFile = File(...),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(_user_to_check),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -1041,7 +1052,7 @@ async def _check_upload_rate_limit(user_id: str, doc_type: str):
 async def fr_solvency_check(
     file: UploadFile = File(...),
     monthly_rent: int = Form(...),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(_user_to_check),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -1130,7 +1141,7 @@ async def fr_solvency_check(
 async def upload_income_document(
     document_type: str = Form(...),
     file: UploadFile = File(...),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(_user_to_check),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -1229,7 +1240,7 @@ async def upload_income_document(
 async def upload_employment_document(
     document_type: str = Form(...),
     file: UploadFile = File(...),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(_user_to_check),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -1341,7 +1352,7 @@ async def init_guarantor(
 @router.post("/guarantor/visale")
 async def verify_visale(
     file: UploadFile = File(...),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(_user_to_check),
     db: AsyncSession = Depends(get_db),
 ):
     """Upload and AI-verify a Visale guarantee certificate"""
@@ -1418,7 +1429,7 @@ async def verify_visale(
 @router.post("/guarantor/garantme")
 async def verify_garantme(
     file: UploadFile = File(...),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(_user_to_check),
     db: AsyncSession = Depends(get_db),
 ):
     """Upload and AI-verify a Garantme guarantee certificate"""
@@ -1771,7 +1782,7 @@ async def upload_property_document(
     document_type: Optional[str] = Query(None),
     document_type_form: Optional[str] = Form(None, alias="document_type"),
     file: UploadFile = File(...),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(_user_to_check),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -1911,7 +1922,7 @@ class DepositBindRequest(BaseModel):
 @router.post("/deposit/bind")
 async def bind_deposit(
     body: DepositBindRequest,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(_user_to_check),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -2021,7 +2032,7 @@ class LandlordEntityRequest(BaseModel):
 @router.post("/landlord-entity/verify")
 async def verify_landlord_entity(
     body: LandlordEntityRequest,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(_user_to_check),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -2213,7 +2224,7 @@ async def _ai_extract_intl_funds(
 @router.post("/intl/identity/upload")
 async def upload_intl_identity_document(
     file: UploadFile = File(...),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(_user_to_check),
     db: AsyncSession = Depends(get_db),
 ):
     """Passport upload for INTL MEDIUM rail: MRZ scan + expiry check + temp store."""
@@ -2348,7 +2359,7 @@ async def upload_intl_identity_document(
 @router.post("/intl/identity/selfie")
 async def upload_intl_identity_selfie(
     file: UploadFile = File(...),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(_user_to_check),
     db: AsyncSession = Depends(get_db),
 ):
     """Selfie face-match against stored INTL passport -> MEDIUM identity credential."""
@@ -2482,7 +2493,7 @@ def _require_sane_rent(monthly_rent: Optional[float]) -> None:
 async def upload_intl_solvency_document(
     file: UploadFile = File(...),
     monthly_rent: Optional[float] = Form(None),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(_user_to_check),
     db: AsyncSession = Depends(get_db),
 ):
     """Foreign income doc -> FX-normalised banded solvency -> MEDIUM (or UNVERIFIED if FX unavailable)."""
@@ -2591,7 +2602,7 @@ async def upload_intl_funds_document(
     funds_source: str = Form(...),    # self|sponsor
     monthly_rent: Optional[float] = Form(None),
     lease_months: Optional[int] = Form(None),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(_user_to_check),
     db: AsyncSession = Depends(get_db),
 ):
     """Foreign funding doc -> FX-normalised banded fiscal capacity -> MEDIUM.

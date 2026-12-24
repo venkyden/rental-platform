@@ -135,8 +135,9 @@ class TestConsentEnforcement:
 
         def session_override():
             s = MagicMock()
-            # 1st execute: user lookup → user; 2nd: consent lookup → none
-            s.execute = AsyncMock(side_effect=[_result(user), _result(None)])
+            # user lookup, name lock, then consent lookup → none
+            s.execute = AsyncMock(side_effect=[_result(user), _result(None), _result(None)])
+            s.refresh = AsyncMock()
             s.add = MagicMock()
             s.commit = AsyncMock()
             yield s

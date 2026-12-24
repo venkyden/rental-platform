@@ -742,7 +742,7 @@ class TestIntlFunds:
         target_app.dependency_overrides.clear()
         assert resp.status_code == 200
         # no trust-bump UPDATE should have been issued (prior funds already counted)
-        assert mock_db.execute.await_count == 0
+        assert mock_db.execute.await_count == 1  # the name lock only
 
     def test_solvency_bumps_trust_for_fresh_user(self):
         """Sanity: a user with no prior solvency DOES get the solvency bump."""
@@ -776,7 +776,7 @@ class TestIntlFunds:
                                    files={"file": ("s.jpg", b"x", "image/jpeg")})
         target_app.dependency_overrides.clear()
         assert resp.status_code == 200
-        assert mock_db.execute.await_count == 1   # the +20 bump fired
+        assert mock_db.execute.await_count == 2   # the name lock, then the +20 bump
 
 
 class TestEvidencePdfRows:
