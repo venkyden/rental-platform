@@ -47,9 +47,9 @@ def certificate_refusal(cert_type: str, cert: GuarantorCertData, account_name: O
         return "wrong_document"
     if not name_overlap(cert.tenant_name, account_name)[0]:
         return "name"
-    if cert_type == "visale" and not (cert.validity_date and cert.rent_limits):
-        return "unreadable"  # without the deadline and the limits a landlord can't rely on it
-    if cert.validity_date and cert.validity_date < today:
+    if not cert.validity_date or (cert_type == "visale" and not cert.rent_limits):
+        return "unreadable"  # without the last day (and Visale's limits) a landlord can't rely on it
+    if cert.validity_date < today:
         return "expired_certificate"
     return None
 

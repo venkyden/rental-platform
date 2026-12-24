@@ -23,7 +23,13 @@ def test_a_certificate_in_the_tenants_name_is_accepted():
     assert _refusal(_visale()) is None
     assert _refusal(_visale(validity_date=TODAY)) is None  # the last day still counts
     assert _refusal(_visale(cert_id=None)) is None
-    assert _refusal(_visale(document_kind="garantme", validity_date=None, rent_limits={}), kind="garantme") is None
+    assert _refusal(_visale(document_kind="garantme", rent_limits={}), kind="garantme") is None
+
+
+def test_a_garantme_certificate_needs_a_last_day_too():
+    # Without one it would never expire, and count as checked for good.
+    undated = _visale(document_kind="garantme", validity_date=None, rent_limits={})
+    assert _refusal(undated, kind="garantme") == "unreadable"
 
 
 @pytest.mark.parametrize("changes, code", [
