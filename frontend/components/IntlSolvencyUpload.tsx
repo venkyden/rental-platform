@@ -23,7 +23,7 @@ interface Props {
 type Path = 'funds' | 'income';
 
 const FUNDS_DOC_TYPES = ['bank_statement', 'scholarship_letter', 'sponsorship_letter', 'loan_approval'] as const;
-const FUNDS_BANDS = ['covers_12m_plus', 'covers_6m', 'covers_3m', 'covers_under_3m', 'amount_only'] as const;
+const FUNDS_BANDS = ['covers_12m_plus', 'covers_6m', 'covers_3m', 'covers_under_3m', 'amount_only', 'loan_approved'] as const;
 
 export default function IntlSolvencyUpload({ onSuccessAction }: Props) {
     const { t } = useLanguage();
@@ -36,6 +36,9 @@ export default function IntlSolvencyUpload({ onSuccessAction }: Props) {
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState('');
     const [result, setResult] = useState<string | null>(null);
+
+    // An approval is a promise: it is never compared with a rent.
+    const isLoan = path === 'funds' && documentType === 'loan_approval';
 
     const bandText = (band: string) =>
         FUNDS_BANDS.includes(band as (typeof FUNDS_BANDS)[number])
@@ -51,11 +54,11 @@ export default function IntlSolvencyUpload({ onSuccessAction }: Props) {
         try {
             const fd = new FormData();
             fd.append('file', file);
-            if (monthlyRent) fd.append('monthly_rent', monthlyRent);
+            if (monthlyRent && !isLoan) fd.append('monthly_rent', monthlyRent);
 
             if (path === 'funds') {
                 fd.append('document_type', documentType);
-                fd.append('funds_source', fundsSource);
+                fd.append('funds_source', isLoan ? 'self' : fundsSource);
                 const res = await apiClient.client.post('/verification/intl/funds', fd);
                 const d = res.data;
                 if (d.assurance === 'UNVERIFIED') {
@@ -132,7 +135,9 @@ export default function IntlSolvencyUpload({ onSuccessAction }: Props) {
                             ))}
                         </select>
                     </div>
-                    <div>
+                    {isLoan ? (
+                        <p className="text-sm text-zinc-600">{t('verification.intl.loanHint')}</p>
+                    ) : (<div>
                         <label className={labelCls}>{t('verification.intl.fundsSourceLabel', undefined, 'Whose funds?')}</label>
                         <div className="grid grid-cols-2 gap-3">
                             <button type="button" onClick={() => setFundsSource('self')}
@@ -144,16 +149,16 @@ export default function IntlSolvencyUpload({ onSuccessAction }: Props) {
                                 {t('verification.intl.fundsSource.sponsor', undefined, 'Sponsor / parent')}
                             </button>
                         </div>
-                    </div>
+                    </div>)}
                 </div>
             )}
 
-            <div>
+            {!isLoan && <div>
                 <label className={labelCls}>{t('verification.intl.rentLabel', undefined, 'Monthly rent (€) — optional')}</label>
                 <input type="number" min="0" step="1" value={monthlyRent} onChange={(e) => setMonthlyRent(e.target.value)}
                     placeholder={t('verification.intl.rentPlaceholder', undefined, 'e.g. 700')} className={inputCls} />
                 <p className="text-xs text-zinc-600 mt-1">{t('verification.intl.rentHint', undefined, 'The rent you are aiming for. Landlords see your result only for places at or below it.')}</p>
-            </div>
+            </div>}
 
             {/* File */}
             <label className="flex flex-col items-center justify-center gap-3 w-full py-10 rounded-[1.25rem] border-2 border-dashed border-gold bg-[#fffaf0] text-gold-text cursor-pointer">

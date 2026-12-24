@@ -72,6 +72,9 @@ export function applicantChecks(tenant: ApplicantSummary | null | undefined, t: 
             detail: t('applicants.checks.incomeHow', { band: t(`applicants.checks.band.${incomeBand}`) }),
         });
     }
+    if (tenant.funds_band === 'loan_approved') {
+        rows.push({ key: 'loan', label: t('applicants.checks.loan'), detail: t('applicants.checks.loanHow') });
+    }
     if (fundsBand) {
         const band = t(`applicants.checks.fundsBand.${fundsBand}`);
         rows.push({
@@ -80,7 +83,7 @@ export function applicantChecks(tenant: ApplicantSummary | null | undefined, t: 
             detail: tenant.funds_from_sponsor ? t('applicants.checks.fundsSponsor', { band }) : band,
         });
     }
-    if (!incomeBand && !fundsBand && (tenant.solvency_verified || tenant.income_verified || tenant.band_below_listing_rent)) {
+    if (!incomeBand && !tenant.funds_band && (tenant.solvency_verified || tenant.income_verified || tenant.band_below_listing_rent)) {
         rows.push({
             key: 'income',
             label: t('applicants.checks.incomeNoBand'),

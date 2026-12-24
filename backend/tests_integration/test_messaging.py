@@ -103,3 +103,23 @@ async def test_client_cannot_forge_typed_message_or_metadata(client):
     assert len(sent) == 1
     assert sent[0]["message_type"] == "text"
     assert not sent[0]["metadata"]
+
+
+@pytest.mark.asyncio
+async def test_no_message_response_carries_the_other_persons_email(client):
+    """Both sides talk in the app: neither needs, nor consented to share, an email address."""
+    landlord, tenant, conv_id = await _conversation(client, client._sessionmaker)
+    other_tenant = await make_user(client._sessionmaker, "tenant")
+    prop = await make_property(client._sessionmaker, landlord)
+    await make_application(client._sessionmaker, other_tenant, prop)
+    created = await client.post("/conversations", headers=auth(landlord), json={
+        "property_id": str(prop.id), "tenant_email": other_tenant.email, "initial_message": "Hello",
+    })
+    assert created.status_code == 200, created.text
+    assert other_tenant.email not in created.text
+
+    for reader, other in ((landlord, tenant), (tenant, landlord)):
+        for path in ("/inbox", f"/conversations/{conv_id}"):
+            r = await client.get(path, headers=auth(reader))
+            assert r.status_code == 200, r.text
+            assert other.email not in r.text, path

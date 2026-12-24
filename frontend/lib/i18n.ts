@@ -158,7 +158,19 @@ export const translations = {
             intl: {
                 bands: {
                     amount_only: "Funds checked",
+                    covers_12m_plus: "Funds checked: they cover 12 months of rent or more",
+                    covers_6m: "Funds checked: they cover 6 to 11 months of rent",
+                    covers_3m: "Funds checked: they cover 3 to 5 months of rent",
+                    covers_under_3m: "Funds checked: they cover less than 3 months of rent",
+                    loan_approved: "Student loan approved, not yet paid out",
                 },
+                docTypes: {
+                    bank_statement: "Bank statement (yours or a sponsor's)",
+                    scholarship_letter: "Scholarship award letter",
+                    sponsorship_letter: "Sponsorship letter",
+                    loan_approval: "Student loan approval",
+                },
+                loanHint: "Send only the page showing your name, the amount and the date. Landlords see that a loan was approved, never the amount.",
                 docTypeLabel: "Document type",
                 errors: {
                     fundsCurrency: "We couldn't verify these funds — the currency isn't supported. Try a document in euros.",
@@ -603,7 +615,6 @@ export const translations = {
                 }
             },
             footer: {
-                aesEncrypted: "AES-256 encryption",
                 backedBy: "Backed by",
                 gdprCompliant: "GDPR compliant",
                 privacyLink: "Privacy",
@@ -1305,6 +1316,7 @@ export const translations = {
                 funds3: "Covers 3 to 6 months of rent",
                 fundsUnder3: "Covers less than 3 months of rent",
                 fundsOnly: "Funds checked without a rent to compare",
+                loanApproved: "Student loan approved, not yet paid out",
             },
             messages: {
                 one: "You have 1 unread message.",
@@ -1904,6 +1916,8 @@ export const translations = {
                 incomeLowerRent: "Checked for a lower rent than this place’s",
                 funds: "Savings or funding checked against the rent",
                 fundsSponsor: "{{band}}, from a sponsor",
+                loan: "Student loan approved",
+                loanHow: "Not yet paid out. The lender can still change or cancel it",
                 visale: "Visale certificate checked",
                 visaleHow: "A free guarantee from Action Logement",
                 guarantee: "Guarantee certificate checked",
@@ -3951,7 +3965,7 @@ export const translations = {
                         },
                         encryption: {
                             title: 'Encryption & Data Minimisation',
-                            content: 'Data is encrypted in transit and at rest using industry-standard protocols (TLS, AES-256). Verification source documents are processed transiently and deleted after verification — we keep the signed result, not your documents.'
+                            content: 'Data is encrypted in transit (TLS). Verification source documents are processed transiently and deleted after verification — we keep the signed result, not your documents.'
                         }
                     }
                 },
@@ -4110,7 +4124,19 @@ export const translations = {
             intl: {
                 bands: {
                     amount_only: "Fonds contrôlés",
+                    covers_12m_plus: "Fonds contrôlés : ils couvrent 12 mois de loyer ou plus",
+                    covers_6m: "Fonds contrôlés : ils couvrent 6 à 11 mois de loyer",
+                    covers_3m: "Fonds contrôlés : ils couvrent 3 à 5 mois de loyer",
+                    covers_under_3m: "Fonds contrôlés : ils couvrent moins de 3 mois de loyer",
+                    loan_approved: "Prêt étudiant accordé, pas encore versé",
                 },
+                docTypes: {
+                    bank_statement: "Relevé bancaire (le vôtre ou celui d’un proche qui vous aide)",
+                    scholarship_letter: "Attestation de bourse",
+                    sponsorship_letter: "Lettre de prise en charge",
+                    loan_approval: "Accord de prêt étudiant",
+                },
+                loanHint: "Envoyez uniquement la page qui indique votre nom, le montant et la date. Les propriétaires voient qu’un prêt a été accordé, jamais son montant.",
                 docTypeLabel: "Type de document",
                 errors: {
                     fundsCurrency: "Impossible de vérifier ces fonds — devise non prise en charge. Essayez un document en euros.",
@@ -4727,7 +4753,6 @@ export const translations = {
                 }
             },
             footer: {
-                aesEncrypted: "Chiffrement AES-256",
                 backedBy: "Soutenu par",
                 gdprCompliant: "Conforme RGPD",
                 privacyLink: "Confidentialité",
@@ -5277,6 +5302,7 @@ export const translations = {
                 funds3: "Couvre de 3 à 6 mois de loyer",
                 fundsUnder3: "Couvre moins de 3 mois de loyer",
                 fundsOnly: "Fonds contrôlés sans loyer de comparaison",
+                loanApproved: "Prêt étudiant accordé, pas encore versé",
             },
             messages: {
                 one: "Vous avez 1 message non lu.",
@@ -5875,6 +5901,8 @@ export const translations = {
                 incomeLowerRent: "Contrôlés pour un loyer inférieur à celui de ce logement",
                 funds: "Épargne ou financement comparés au loyer",
                 fundsSponsor: "{{band}}, apporté par un garant financier",
+                loan: "Prêt étudiant accordé",
+                loanHow: "Pas encore versé. La banque peut encore le modifier ou l’annuler",
                 visale: "Certificat Visale contrôlé",
                 visaleHow: "Une garantie gratuite d’Action Logement",
                 guarantee: "Certificat de garantie contrôlé",
@@ -7953,7 +7981,7 @@ export const translations = {
                         },
                         encryption: {
                             title: 'Chiffrement et minimisation des données',
-                            content: 'Les données sont chiffrées en transit et au repos selon les protocoles standards (TLS, AES-256). Les documents sources de vérification sont traités de manière transitoire puis supprimés — nous conservons le résultat signé, pas vos documents.'
+                            content: 'Les données sont chiffrées en transit (TLS). Les documents sources de vérification sont traités de manière transitoire puis supprimés — nous conservons le résultat signé, pas vos documents.'
                         }
                     }
                 },
