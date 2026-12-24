@@ -5,7 +5,7 @@ import { Upload } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 import { useLanguage } from '@/lib/LanguageContext';
 import { TickList, TickRow } from '@/components/ui/Tick';
-import { RefusalNote, refusalText } from '@/components/verification/RefusalNote';
+import { RefusalNote, StuckHelp, refusalText } from '@/components/verification/RefusalNote';
 
 const STEPS = ['identity', 'address', 'income', 'tax'] as const;
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -106,12 +106,7 @@ export function GuarantorPapers({ missing: startMissing, onDone }: { missing?: s
                             </li>
                         ))}
                     </ul>
-                    {failures >= 2 && (
-                        <p className="mt-2">
-                            {t('verification.upload.stuck')}{' '}
-                            <a href="mailto:contact@roomivo.eu" className="font-semibold underline underline-offset-2">contact@roomivo.eu</a>
-                        </p>
-                    )}
+                    <StuckHelp failures={failures} />
                 </div>
             )}
         </div>
