@@ -23,6 +23,7 @@ from app.models.user import LOAN_BAND, User
 from app.routers.auth import get_current_user
 from app.core.cache import cache
 import logging
+import math
 from app.services.storage import storage
 
 logger = logging.getLogger(__name__)
@@ -2181,13 +2182,15 @@ async def _ai_extract_intl_funds(
         "(bank statement, scholarship award letter, sponsorship letter, or "
         "education loan approval).\n\n"
         "Return ONLY this JSON — no markdown:\n"
-        '{"funds_amount": <number or null>, "funds_currency": "<ISO 4217>", '
+        '{"document_kind": "<bank_statement|scholarship_letter|sponsorship_letter|loan_approval|other>", '
+        '"funds_amount": <number or null>, "funds_currency": "<ISO 4217>", '
         '"coverage_period_months": <number or null>, '
         '"beneficiary_name": "<name or null>", '
         '"issue_date": "<YYYY-MM-DD or null>", "expiry_date": "<YYYY-MM-DD or null>", '
         '"validity_months": <number or null>, '
         '"issuer": "<bank/awarding body/sponsor/lender or null>"}\n\n'
         "Rules:\n"
+        "- document_kind: what the document really is, whatever it is called; \"other\" if unsure\n"
         "- funds_amount: total available balance, awarded amount, sponsored sum, "
         "or sanctioned loan amount\n"
         "- funds_currency: must be ISO 4217 (INR, USD, GBP, CNY, EUR, etc.)\n"
@@ -2654,9 +2657,21 @@ async def upload_intl_funds_document(
             ),
         )
 
+    # The applicant picks the type, but the document decides: a loan approval sent as
+    # a bank statement would otherwise read as money in the bank.
+    if extraction.get("document_kind") != document_type:
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "Ce document ne correspond pas au type choisi. / "
+                "This document doesn't match the type you picked."
+            ),
+        )
+
     is_loan = document_type == "loan_approval"
+    valid_until = None
     if is_loan:
-        refusal = check_loan_letter(extraction, current_user.full_name or "", naive_utcnow().date())
+        refusal, valid_until = check_loan_letter(extraction, current_user.full_name or "", naive_utcnow().date())
         if refusal:
             raise HTTPException(status_code=422, detail=REFUSAL_MESSAGES[refusal])
         funds_source, monthly_rent = "self", None  # the student's own promise, compared with no rent
@@ -2665,7 +2680,7 @@ async def upload_intl_funds_document(
         raw_amount = float(extraction["funds_amount"])
     except (ValueError, TypeError):
         raise HTTPException(status_code=422, detail="Could not parse funds amount.")
-    if raw_amount <= 0:
+    if not math.isfinite(raw_amount) or raw_amount <= 0:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="Funds amount must be greater than 0.",
@@ -2708,6 +2723,7 @@ async def upload_intl_funds_document(
         "funds_source": funds_source,
         "document_type": document_type,
         "source_strength": source_strength,
+        "valid_until": valid_until.isoformat() if valid_until else None,
         "assurance": funds_assurance,
         "flags": {"name_present": name_present, "duration_covers_lease": duration_flag},
         "fx_source": fx.fx_source,
@@ -2717,7 +2733,7 @@ async def upload_intl_funds_document(
     }
     current_user.income_data = new_income
 
-    if funds_assurance == "MEDIUM" and not had_solvency:
+    if funds_assurance == "MEDIUM" and not is_loan and not had_solvency:
         await db.execute(
             update(User)
             .where(User.id == current_user.id)

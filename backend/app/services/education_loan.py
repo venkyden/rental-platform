@@ -3,7 +3,7 @@
 An approval is a promise: lenders can still cancel it, and much of it pays tuition.
 So it is never converted into months of rent.
 """
-from datetime import date
+from datetime import date, timedelta
 from typing import Literal, Optional
 
 from dateutil.relativedelta import relativedelta
@@ -11,6 +11,7 @@ from dateutil.relativedelta import relativedelta
 from app.services.guarantor_compliance import name_overlap
 
 _DEFAULT_VALIDITY_MONTHS = 6  # what lenders usually grant when the letter doesn't say
+_MAX_VALIDITY_MONTHS = 24     # longer than any course year: more likely a misread
 
 Refusal = Literal["name", "date", "expired"]
 
@@ -37,16 +38,30 @@ def _date(value) -> Optional[date]:
         return None
 
 
-def check_loan_letter(letter: dict, account_name: str, today: date) -> Optional[Refusal]:
-    """Why the letter is refused, or None when it is the student's own and still valid."""
+def _months(value) -> Optional[int]:
+    """Validity in months. Not printed: the usual six. Printed but unusable: None."""
+    if value is None:
+        return _DEFAULT_VALIDITY_MONTHS
+    try:
+        months = int(float(value))
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return months if 1 <= months <= _MAX_VALIDITY_MONTHS else None
+
+
+def check_loan_letter(letter: dict, account_name: str, today: date) -> tuple[Optional[Refusal], Optional[date]]:
+    """(reason for refusal, None), or (None, last day the approval is valid)."""
     if not name_overlap(letter.get("beneficiary_name"), account_name)[0]:
-        return "name"
-    expiry = _date(letter.get("expiry_date"))
-    if expiry is None:
-        issued = _date(letter.get("issue_date"))
-        if issued is None:
-            return "date"
-        months = letter.get("validity_months")
-        valid_for = months if isinstance(months, int) and months > 0 else _DEFAULT_VALIDITY_MONTHS
-        expiry = issued + relativedelta(months=valid_for)
-    return "expired" if expiry < today else None
+        return "name", None
+    issued = _date(letter.get("issue_date"))
+    # One day of slack: the letter may be issued in a time zone ahead of ours.
+    if issued is None or issued > today + timedelta(days=1):
+        return "date", None
+    valid_until = _date(letter.get("expiry_date"))
+    if valid_until is None:
+        months = _months(letter.get("validity_months"))
+        if months is None:
+            return "date", None
+        valid_until = issued + relativedelta(months=months)
+    valid_until = min(valid_until, issued + relativedelta(months=_MAX_VALIDITY_MONTHS))
+    return ("expired", None) if valid_until < today else (None, valid_until)

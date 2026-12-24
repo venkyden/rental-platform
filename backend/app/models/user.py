@@ -1,6 +1,6 @@
 import enum
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from typing import Optional
 from app.core.timeutils import naive_utcnow
 
@@ -99,9 +99,11 @@ class User(Base):
         rail OR a MEDIUM funds_coverage (INTL funds rail). Consumed by the status
         endpoint, the auth/me UserResponse, and the landlord-facing applicant schema,
         so funds-only applicants read as verified everywhere — not just their own
-        dashboard. Does NOT mutate income_verified (the rails stay distinct axes)."""
+        dashboard. Does NOT mutate income_verified (the rails stay distinct axes).
+        A loan approval alone doesn't count: the money isn't paid out yet."""
         funds = (self.income_data or {}).get("funds_coverage") or {}
-        return bool(self.income_verified) or funds.get("assurance") == "MEDIUM"
+        has_funds = funds.get("assurance") == "MEDIUM" and funds.get("document_type") != "loan_approval"
+        return bool(self.income_verified) or has_funds
 
     def _income_band_source(self) -> Optional[dict]:
         for source in (self.income_data or {}, self.identity_data or {}):
@@ -139,7 +141,8 @@ class User(Base):
         A loan approval is only a promise, so it never reads as months of rent."""
         funds = (self.income_data or {}).get("funds_coverage") or {}
         if funds.get("document_type") == "loan_approval":
-            return LOAN_BAND if funds.get("assurance") == "MEDIUM" else None
+            # ISO dates compare as text. No date: checked before letters had to be current.
+            return LOAN_BAND if (funds.get("valid_until") or "") >= date.today().isoformat() else None
         band = funds.get("funds_band")
         return band if funds.get("assurance") == "MEDIUM" and band in _FUNDS_BANDS else None
 

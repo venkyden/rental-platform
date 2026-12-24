@@ -46,7 +46,7 @@ export interface VerificationStatus {
     income_data?: {
         solvency_ratio?: string | null;
         solvency_assurance?: string | null;
-        funds_coverage?: { funds_band?: string | null; assurance?: string | null } | null;
+        funds_coverage?: { funds_band?: string | null; assurance?: string | null; valid_until?: string | null } | null;
     } | null;
 }
 
@@ -88,7 +88,8 @@ export function bandKey(status: VerificationStatus | null): string | null {
     };
     if (ratio && ratioKeys[ratio]) return ratioKeys[ratio];
     const funds = status.income_data?.funds_coverage;
-    if (funds?.assurance === 'MEDIUM' && funds.funds_band) {
+    const expired = Boolean(funds?.valid_until && funds.valid_until < new Date().toISOString().slice(0, 10));
+    if (funds?.assurance === 'MEDIUM' && funds.funds_band && !expired) {
         const fundsKeys: Record<string, string> = {
             covers_12m_plus: 'funds12',
             covers_6m: 'funds6',

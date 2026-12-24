@@ -416,8 +416,10 @@ def _intl_client_for(user):
 
 
 class TestIntlFunds:
-    def _patches(self, extraction):
+    def _patches(self, extraction, kind="bank_statement"):
         from unittest.mock import AsyncMock, patch
+        if extraction is not None:
+            extraction = {"document_kind": kind, **extraction}
         return [
             patch("app.routers.verification._check_upload_rate_limit", new=AsyncMock()),
             patch("app.routers.verification._ai_extract_intl_funds",
@@ -466,7 +468,7 @@ class TestIntlFunds:
         }
         import contextlib
         with contextlib.ExitStack() as stack:
-            for p in self._patches(extraction):
+            for p in self._patches(extraction, kind="loan_approval"):
                 stack.enter_context(p)
             with client:
                 resp = client.post(

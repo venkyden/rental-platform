@@ -102,7 +102,7 @@ async def test_a_loan_approval_is_shown_whatever_the_rent_and_never_as_months(cl
     landlord = await _checked_landlord(sm)
     tenant = await make_user(sm, "tenant")
     await _set_user(sm, tenant, income_data={"funds_coverage": {
-        "funds_band": "covers_12m_plus", "document_type": "loan_approval", "assurance": "MEDIUM", "reference_rent": 1}})
+        "funds_band": "loan_approved", "document_type": "loan_approval", "assurance": "MEDIUM", "valid_until": "2999-01-01"}})
     await make_application(sm, tenant, await make_property(sm, landlord, status="active"))
 
     summary = (await _received(client, landlord)).json()[0]["tenant"]
