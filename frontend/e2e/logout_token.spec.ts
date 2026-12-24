@@ -16,6 +16,6 @@ test('logout sends the login header, then forgets the token', async ({ page }) =
     await page.goto('/profile');
     await page.getByRole('button', { name: /^(sign out|log ?out|se déconnecter)$/i }).click();
 
-    await expect(page).toHaveURL(/\/auth\/login/);
+    await expect(page).toHaveURL(url => url.pathname === '/');
     expect(authHeader).toBe('Bearer test-token');
 });

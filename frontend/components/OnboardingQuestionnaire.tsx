@@ -1,58 +1,34 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
-import { motion, AnimatePresence, Variants } from 'framer-motion';
+import { useState, useMemo, useEffect, useRef } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { ArrowLeft } from 'lucide-react';
 import { getTenantQuestions, getLandlordQuestions, getAgencyQuestions } from './onboarding/onboardingQuestions';
 import QuestionRenderer from './onboarding/QuestionRenderer';
 import { useLanguage } from '@/lib/LanguageContext';
-import { ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 import { apiClient } from '@/lib/api';
+import { apiErrorMessage } from '@/lib/apiError';
+import { Card } from '@/components/ui/Card';
+import { StepBar, type Step } from '@/components/ui/StepBar';
+import { FormAlert } from '@/components/auth/AuthParts';
 
 interface QuestionnaireProps {
     userType: 'tenant' | 'landlord' | 'agency';
     initialResponses?: Record<string, any>;
-    onCompleteAction: (responses: Record<string, any>) => void;
+    onCompleteAction: (responses: Record<string, any>) => Promise<void> | void;
 }
-
-/* ----------------------------------------------------------------
-   Framer-motion variants
-   ---------------------------------------------------------------- */
-const cardVariants: Variants = {
-    initial: (direction: number) => ({
-        opacity: 0,
-        x: direction > 0 ? 100 : -100,
-        rotateY: direction > 0 ? 15 : -15,
-        scale: 0.9,
-    }),
-    animate: {
-        opacity: 1,
-        x: 0,
-        rotateY: 0,
-        scale: 1,
-        transition: {
-            type: 'spring',
-            stiffness: 260,
-            damping: 25,
-            mass: 0.8
-        }
-    },
-    exit: (direction: number) => ({
-        opacity: 0,
-        x: direction > 0 ? -100 : 100,
-        rotateY: direction > 0 ? -15 : 15,
-        scale: 0.9,
-        transition: { duration: 0.3 }
-    })
-};
 
 export default function OnboardingQuestionnaire({ userType, initialResponses, onCompleteAction }: QuestionnaireProps) {
     const { t } = useLanguage();
+    const reduceMotion = useReducedMotion() ?? false;
     const [currentStepIndex, setCurrentStepIndex] = useState(0);
     const [direction, setDirection] = useState(1);
     const [responses, setResponses] = useState<Record<string, any>>(initialResponses || {});
     const [multiSelectValues, setMultiSelectValues] = useState<string[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
+    const headingRef = useRef<HTMLHeadingElement>(null);
+    const firstRender = useRef(true);
 
     const allQuestions = useMemo(() => {
         if (userType === 'tenant') return getTenantQuestions();
@@ -82,6 +58,16 @@ export default function OnboardingQuestionnaire({ userType, initialResponses, on
         }
     }, [initialResponses, allQuestions]);
 
+    // Move focus to the new question so keyboard and screen-reader users
+    // land on it, but not on first arrival.
+    useEffect(() => {
+        if (firstRender.current) {
+            firstRender.current = false;
+            return;
+        }
+        headingRef.current?.focus();
+    }, [currentStepIndex]);
+
     const getNextQuestionIndex = (startIndex: number, currentResponses: Record<string, any>) => {
         for (let i = startIndex; i < allQuestions.length; i++) {
             const q = allQuestions[i];
@@ -106,8 +92,17 @@ export default function OnboardingQuestionnaire({ userType, initialResponses, on
         return allQuestions.slice(0, currentStepIndex).filter(q => !q.showIf || q.showIf(responses)).length + 1;
     }, [allQuestions, responses, currentStepIndex]);
 
-    const progress = (currentVisibleIndex / totalVisibleQuestions) * 100;
     const currentQuestion = allQuestions[currentStepIndex];
+
+    // Three honest stages over however many questions this person sees.
+    const stage = totalVisibleQuestions > 0
+        ? Math.min(2, Math.floor(((currentVisibleIndex - 1) / totalVisibleQuestions) * 3))
+        : 0;
+    const steps: Step[] = [
+        t('onboarding.progress.start', undefined, 'Getting started'),
+        t('onboarding.progress.middle', undefined, 'Halfway'),
+        t('onboarding.progress.end', undefined, 'Nearly done'),
+    ].map((label, i) => ({ label, state: i < stage ? 'done' : i === stage ? 'now' : 'later' }));
 
     const handleAnswer = async (value: any) => {
         const newResponses = { ...responses, [currentQuestion.id]: value };
@@ -153,9 +148,9 @@ export default function OnboardingQuestionnaire({ userType, initialResponses, on
         setError('');
         try {
             await onCompleteAction({ ...finalResponses, user_type: userType });
-        } catch (err: any) {
+        } catch (err) {
             setLoading(false);
-            setError(err?.response?.data?.detail || err?.message || t('common.errors.unknown', undefined, 'An error occurred. Please try again.'));
+            setError(apiErrorMessage(err, t, t('onboarding.error.complete', undefined, 'We could not save your answers. Please try again.')));
         }
     };
 
@@ -170,167 +165,85 @@ export default function OnboardingQuestionnaire({ userType, initialResponses, on
 
     if (loading) {
         return (
-            <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-white">
-                <motion.div 
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    className="text-center"
-                >
-                    <div className="relative w-24 h-24 mb-12 mx-auto">
-                        <div className="absolute inset-0 border-4 border-zinc-100 rounded-full" />
-                        <motion.div 
-                            animate={{ rotate: 360 }}
-                            transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-                            className="absolute inset-0 border-4 border-zinc-900 border-t-transparent rounded-full"
-                        />
-                    </div>
-                    <p className="text-xs font-black uppercase tracking-[0.5em] text-zinc-900 animate-pulse">
-                        {t('onboarding.processing', undefined, 'Crafting your profile')}
-                    </p>
-                </motion.div>
-            </div>
+            <p role="status" className="py-20 text-center text-[15px] text-zinc-600">
+                {t('onboarding.processing', undefined, 'Saving your answers...')}
+            </p>
         );
     }
 
     if (!currentQuestion) return null;
 
+    const translationUserType = userType === 'agency' ? 'landlord' : userType;
+    const questionText = currentQuestion.question.startsWith('onboarding.questions.')
+        ? t(currentQuestion.question, undefined, currentQuestion.question)
+        : t(`onboarding.questions.${translationUserType}.${currentQuestion.id}.question`, undefined, currentQuestion.question);
+
+    const slide = reduceMotion ? 0 : 24;
+
     return (
-        <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-white relative overflow-hidden">
-            {/* Ambient Background */}
-            <div className="absolute inset-0 pointer-events-none">
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[150%] h-[150%] bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-zinc-50 via-white to-white opacity-50" />
-            </div>
+        <div className="flex flex-col">
+            <StepBar steps={steps} label={t('onboarding.progress.label', undefined, 'Your progress')} />
+            <p className="mt-3 text-sm text-zinc-600">
+                {t('onboarding.step', { current: currentVisibleIndex, total: totalVisibleQuestions }, `Question ${currentVisibleIndex} of ${totalVisibleQuestions}`)}
+            </p>
 
-            <div className="z-10 max-w-2xl w-full relative">
-                {/* Header & Progress */}
-                <div className="mb-16">
-                    <div className="flex justify-between items-end mb-6 px-4">
-                        <div className="flex items-center gap-3">
-                            <Sparkles className="w-4 h-4 text-zinc-400" />
-                            <span className="text-xs font-black text-zinc-400 uppercase tracking-[0.3em]">
-                                {t('onboarding.stepLabel', undefined, 'Personalization')}
-                            </span>
-                        </div>
-                        <span className="text-xs font-black text-zinc-900 uppercase tracking-widest">
-                            {currentVisibleIndex} / {totalVisibleQuestions}
-                        </span>
-                    </div>
-                    
-                    {/* Liquid Progress Bar */}
-                    <div className="h-2 bg-zinc-50 rounded-full overflow-hidden relative">
-                        <motion.div
-                            initial={{ width: 0 }}
-                            animate={{ width: `${progress}%` }}
-                            transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-                            className="h-full bg-zinc-900 relative"
-                        >
-                            <motion.div 
-                                animate={{ x: ['-100%', '100%'] }}
-                                transition={{ duration: 1.5, repeat: Infinity, ease: "linear" }}
-                                className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent w-full"
+            <AnimatePresence mode="wait" initial={false} custom={direction}>
+                <motion.div
+                    key={currentQuestion.id}
+                    initial={{ opacity: 0, x: direction * slide }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -direction * slide }}
+                    transition={{ duration: reduceMotion ? 0 : 0.25 }}
+                    className="mt-5"
+                >
+                    <Card className="sm:!p-8">
+                        <h2 ref={headingRef} tabIndex={-1} className="text-[1.6rem] leading-tight text-zinc-950 focus:outline-none sm:text-[2rem]">
+                            {questionText}
+                        </h2>
+                        {currentQuestion.description && (
+                            <p className="mt-2 text-[15px] text-zinc-600">
+                                {t(currentQuestion.description, undefined, currentQuestion.description)}
+                            </p>
+                        )}
+
+                        <div className="mt-6">
+                            <QuestionRenderer
+                                question={currentQuestion}
+                                responses={responses}
+                                onAnswerAction={handleAnswer}
+                                onRangeUpdateAction={handleRangeUpdate}
+                                multiSelectValues={multiSelectValues}
+                                onMultiSelectToggleAction={handleMultiSelectToggle}
+                                sanitizeInputAction={(i) => i.replace(/<[^>]*>?/gm, '')}
+                                userType={userType}
                             />
-                        </motion.div>
-                    </div>
-                </div>
+                        </div>
 
-                {/* Question Area */}
-                <div className="perspective-1000">
-                    <AnimatePresence mode="wait" custom={direction}>
-                        <motion.div
-                            key={currentQuestion.id}
-                            custom={direction}
-                            variants={cardVariants}
-                            initial="initial"
-                            animate="animate"
-                            exit="exit"
-                            className="bg-white rounded-[3.5rem] border border-zinc-100 shadow-[0_80px_160px_-40px_rgba(0,0,0,0.08)] p-12 md:p-16 relative overflow-hidden"
-                        >
-                            {/* Decorative Blur */}
-                            <div className="absolute -top-24 -right-24 w-64 h-64 bg-zinc-50 rounded-full blur-[80px] pointer-events-none" />
+                        <FormAlert message={error} className="mt-5" />
 
-                            <div className="text-center mb-12">
-                                <motion.div 
-                                    initial={{ scale: 0 }}
-                                    animate={{ scale: 1 }}
-                                    transition={{ type: 'spring', delay: 0.2 }}
-                                    className="text-5xl md:text-7xl mb-8 select-none"
-                                >
-                                    {currentQuestion.emoji}
-                                </motion.div>
-                                <h2 className="text-4xl md:text-5xl font-black text-zinc-900 mb-6 tracking-tighter leading-tight uppercase">
-                                    {(() => {
-                                        const qKey = currentQuestion.question;
-                                        if (qKey.startsWith('onboarding.questions.')) {
-                                            return t(qKey, undefined, qKey);
-                                        }
-                                        const translationUserType = userType === 'agency' ? 'landlord' : userType;
-                                        return t(`onboarding.questions.${translationUserType}.${currentQuestion.id}.question`, undefined, qKey);
-                                    })()}
-                                </h2>
-                                {currentQuestion.description && (
-                                    <p className="text-xs font-black text-zinc-400 uppercase tracking-[0.2em] max-w-xs mx-auto leading-relaxed">
-                                        {t(currentQuestion.description, undefined, currentQuestion.description)}
-                                    </p>
-                                )}
-                            </div>
-
-                            <div className="relative z-10 mb-12">
-                                <QuestionRenderer
-                                    question={currentQuestion}
-                                    responses={responses}
-                                    onAnswerAction={handleAnswer}
-                                    onRangeUpdateAction={handleRangeUpdate}
-                                    multiSelectValues={multiSelectValues}
-                                    onMultiSelectToggleAction={handleMultiSelectToggle}
-                                    sanitizeInputAction={(i) => i.replace(/<[^>]*>?/gm, '')}
-                                    userType={userType}
-                                />
-                            </div>
-
-                            {error && (
-                                <motion.div 
-                                    initial={{ opacity: 0, y: 10 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    role="alert"
-                                    className="bg-zinc-900 text-white p-6 rounded-2xl flex items-center justify-center gap-4 mb-8 shadow-2xl text-center"
-                                >
-                                    <div className="w-2 h-2 bg-red-500 rounded-full animate-ping" />
-                                    <span className="text-xs font-black uppercase tracking-[0.3em]">
-                                        {error}
-                                    </span>
-                                </motion.div>
-                            )}
-
-                            {/* Navigation Controls */}
-                            <div className="flex items-center justify-between border-t border-zinc-50 pt-10 mt-10">
-                                {currentStepIndex > 0 ? (
-                                    <button
-                                        onClick={handleBack}
-                                        className="flex items-center gap-3 text-xs font-black text-zinc-400 hover:text-zinc-900 uppercase tracking-widest transition-colors group"
-                                    >
-                                        <ChevronLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-                                        {t('common.back', undefined, 'Previous')}
-                                    </button>
-                                ) : <div />}
-
+                        <div className="mt-6 flex items-center justify-between gap-3 border-t border-zinc-200 pt-4">
+                            {currentStepIndex > 0 ? (
                                 <button
-                                    onClick={() => handleAnswer(responses[currentQuestion.id] || null)}
-                                    className="flex items-center gap-3 text-xs font-black text-zinc-300 hover:text-zinc-500 uppercase tracking-widest transition-colors group"
+                                    type="button"
+                                    onClick={handleBack}
+                                    className="inline-flex min-h-11 items-center gap-2 rounded-full px-2 text-sm font-semibold text-zinc-700 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
                                 >
-                                    {t('onboarding.skip', undefined, 'Skip')}
-                                    <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                                    <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                                    {t('onboarding.back', undefined, 'Back')}
                                 </button>
-                            </div>
-                        </motion.div>
-                    </AnimatePresence>
-                </div>
-            </div>
-            
-            <style jsx global>{`
-                .perspective-1000 {
-                    perspective: 1000px;
-                }
-            `}</style>
+                            ) : <span />}
+
+                            <button
+                                type="button"
+                                onClick={() => handleAnswer(responses[currentQuestion.id] ?? null)}
+                                className="inline-flex min-h-11 items-center rounded-full px-2 text-sm font-semibold text-gold-text underline-offset-4 hover:text-zinc-950 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                            >
+                                {t('onboarding.skip', undefined, 'Skip for now')}
+                            </button>
+                        </div>
+                    </Card>
+                </motion.div>
+            </AnimatePresence>
         </div>
     );
 }

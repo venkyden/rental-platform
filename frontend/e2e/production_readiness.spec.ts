@@ -241,49 +241,41 @@ test.describe('1. Auth — Register', () => {
     });
 
     // A. Error boundaries
-    // FIXME: flaky in full-suite runs — the multi-step register form re-renders
-    // (step transition) and detaches the submit button mid-click; passes reliably
-    // in isolation. Stabilise the stepper before re-enabling.
-    // (0a5cde8 re-enabled this without the stepper fix; restored to fixme.)
-    test.fixme('A — API 500 on submit shows error, form stays mounted', async ({ page }) => {
-        await page.route('**/auth/register', route =>
+    test('A — API 500 on submit shows error, form stays mounted', async ({ page }) => {
+        await page.route('**/api/v1/auth/register', route =>
             route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ detail: 'Server error' }) }),
         );
         await page.goto('/auth/register');
-        await page.locator('button:has-text("Tenant")').first().click();
-        await expect(page.locator('input[name="full_name"]')).toBeVisible({ timeout: 5_000 });
+        await expect(page.locator('input[name="full_name"]')).toBeVisible({ timeout: 15_000 });
         await page.locator('input[name="full_name"]').fill('Jane Doe');
         await page.locator('input[name="email"]').fill('jane@example.com');
-        await page.locator('button:has-text("Continue")').first().click();
         await page.locator('input[name="password"]').fill('SecurePass1!');
-        await page.locator('input[name="confirmPassword"]').fill('SecurePass1!');
-        await page.waitForTimeout(500);
-        await page.locator('label:has(input[name="gdprConsent"])').click();
+        await page.locator('input[name="gdprConsent"]').check();
         await page.locator('button[type="submit"]').click();
         await expect(page.locator('[role="alert"]').first()).toBeVisible({ timeout: 10_000 });
         await expect(page.locator('button[type="submit"]')).toBeVisible();
     });
 
-    // C. Form persistence
-    test('C — step 2 data persists after stepping back to step 1 and returning', async ({ page }) => {
+    // C. Form persistence: switching who the account is for keeps what was typed
+    test('C — typed details persist when switching the account role', async ({ page }) => {
         await page.goto('/auth/register');
-        await page.locator('button:has-text("Tenant")').first().click();
-        await expect(page.locator('input[name="full_name"]')).toBeVisible({ timeout: 5_000 });
+        await expect(page.locator('input[name="full_name"]')).toBeVisible({ timeout: 15_000 });
         await page.locator('input[name="full_name"]').fill('Marie Curie');
         await page.locator('input[name="email"]').fill('marie@example.com');
-        await page.locator('button:has-text("Back"), button:has(svg), button[aria-label*="back"]').first().click();
-        await expect(page.locator('button:has-text("Tenant")').first()).toBeVisible({ timeout: 5_000 });
-        await page.locator('button:has-text("Tenant")').first().click();
+        await page.locator('button', { hasText: 'Letting a place' }).click();
+        await expect(page.locator('button[aria-pressed="true"]', { hasText: 'Letting a place' })).toBeVisible();
         await expect(page.locator('input[name="full_name"]')).toHaveValue('Marie Curie');
         await expect(page.locator('input[name="email"]')).toHaveValue('marie@example.com');
     });
 
-    // C. Step indicator accuracy
-    test('C — step indicator reflects current step position', async ({ page }) => {
+    // C. Live password rules
+    test('C — password rule chips reflect what is typed', async ({ page }) => {
         await page.goto('/auth/register');
-        await expect(page.locator('text=/Step 1|Étape 1/i').first()).toBeVisible({ timeout: 5_000 });
-        await page.locator('button:has-text("Tenant")').first().click();
-        await expect(page.locator('text=/Step 2|Étape 2/i').first()).toBeVisible({ timeout: 5_000 });
+        const rules = page.locator('#password-rules');
+        await expect(page.locator('input[name="password"]')).toBeVisible({ timeout: 15_000 });
+        await expect(rules.locator('text=To do:')).toHaveCount(4);
+        await page.locator('input[name="password"]').fill('SecurePass1!');
+        await expect(rules.locator('text=Done:')).toHaveCount(4);
     });
 });
 
@@ -314,14 +306,14 @@ test.describe('1. Auth — Forgot / Reset Password', () => {
     // A + D — Reset password expired token
     test('A/D — expired token error displayed in form, not blank page', async ({ page }) => {
         await page.route('**/auth/reset-password', route =>
-            route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ detail: 'Token expired' }) }),
+            route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ detail: 'Invalid or expired reset token' }) }),
         );
         await page.goto('/auth/reset-password?token=bad-token');
         await page.locator('input[name="password"]').fill('NewPass1!@');
         await page.locator('input[name="confirmPassword"]').fill('NewPass1!@');
         await page.locator('button[type="submit"]').click();
         await expect(page.locator('[role="alert"]').first()).toBeVisible({ timeout: 8_000 });
-        await expect(page.locator('[role="alert"]').first()).toContainText(/token/i);
+        await expect(page.locator('[role="alert"]').first()).toContainText(/expired/i);
     });
 });
 
@@ -334,7 +326,7 @@ test.describe('1. Auth — Verify Email', () => {
     // B — Missing token
     test('B — no token param shows error state, not infinite spinner', async ({ page }) => {
         await page.goto('/auth/verify-email');
-        await expect(page.locator('text=/no.*token|invalid|failed/i').first()).toBeVisible({ timeout: 8_000 });
+        await expect(page.locator('text=/missing its code|did not work/i').first()).toBeVisible({ timeout: 8_000 });
         await expect(page.locator('.animate-spin')).toHaveCount(0, { timeout: 5_000 });
     });
 
@@ -344,7 +336,7 @@ test.describe('1. Auth — Verify Email', () => {
             route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ detail: 'Token expired' }) }),
         );
         await page.goto('/auth/verify-email?token=bad-token');
-        await expect(page.locator('text=Verification Failed').first()).toBeVisible({ timeout: 10_000 });
+        await expect(page.locator('text=/did not work/i').first()).toBeVisible({ timeout: 10_000 });
         await expect(page.locator('a[href="/auth/login"], a[href="/auth/register"]').first()).toBeVisible();
     });
 });
@@ -374,7 +366,7 @@ test.describe('2. KYC — Identity (verify/identity)', () => {
             route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ detail: 'Service unavailable' }) }),
         );
         await page.goto('/verify/identity');
-        await expect(page.locator('text=/session|unavailable|error|failed/i').first()).toBeVisible({ timeout: 15_000 });
+        await expect(page.locator('text=/session|unavailable|error|failed|couldn.t/i').first()).toBeVisible({ timeout: 15_000 });
     });
 
     // F — SSE dies, polling fails — user must not be stuck forever
@@ -678,6 +670,14 @@ test.describe('5. Properties — List', () => {
         await expect(page.locator('text=/error|failed|wrong/i').or(page.locator('.bg-red-50')).first()).toBeVisible({ timeout: 10_000 });
     });
 
+    // The API returns published listings only unless status is sent, which hid every draft.
+    test('the "All" tab asks for every listing, drafts included', async ({ page }) => {
+        const request = page.waitForRequest(/:8000\/api\/v1\/properties\?.*landlord_id=/);
+        await page.route(/:8000\/api\/v1\/properties\?/, route => route.fulfill({ status: 200, body: JSON.stringify([]) }));
+        await page.goto('/properties');
+        expect(new URL((await request).url()).searchParams.get('status')).toBe('all');
+    });
+
     // B — Loading spinner resolves
     test('B — loading spinner disappears after list loads', async ({ page }) => {
         await page.route('**/properties**', route => route.fulfill({ status: 200, body: JSON.stringify([]) }));
@@ -799,7 +799,7 @@ test.describe('6. Applications', () => {
             route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ detail: 'Server error' }) }),
         );
         await page.goto('/applications');
-        await expect(page.locator('text=/error|failed|wrong/i').first()).toBeVisible({ timeout: 10_000 });
+        await expect(page.locator('text=/error|failed|wrong|couldn.t/i').first()).toBeVisible({ timeout: 10_000 });
     });
 
     // B — Loading resolves
@@ -857,12 +857,11 @@ test.describe('6. Applications', () => {
         const withdrawBtn = page.locator('button:has-text("Withdraw"), button:has-text("Cancel")').first();
         await expect(withdrawBtn).toBeVisible({ timeout: 10_000 });
         await withdrawBtn.click();
-        // Confirm button lives in the modal overlay (destructive rose button);
-        // scope to it so we don't match the card's withdraw button behind the modal.
-        const confirmBtn = page.locator('.fixed.z-50 button.bg-rose-600').first();
+        // Confirm inside the dialog, so we don't match the card's withdraw button behind it.
+        const confirmBtn = page.getByRole('alertdialog').getByRole('button', { name: 'Withdraw' });
         await expect(confirmBtn).toBeVisible({ timeout: 5_000 });
-        await confirmBtn.click({ force: true });
-        await expect(page.locator('text=/error|failed|wrong/i').first()).toBeVisible({ timeout: 8_000 });
+        await confirmBtn.click();
+        await expect(page.locator('text=/error|failed|wrong|couldn.t/i').first()).toBeVisible({ timeout: 8_000 });
     });
 });
 

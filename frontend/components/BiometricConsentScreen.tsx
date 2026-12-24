@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
-import { ShieldCheck, Trash2, XCircle } from 'lucide-react';
+import { Loader2, ShieldCheck, Trash2, XCircle } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
 import { apiClient } from '@/lib/api';
 import { useLanguage } from '@/lib/LanguageContext';
 
@@ -38,80 +39,74 @@ export default function BiometricConsentScreen({ loading, onConsentedAction, onR
 
     if (loading) {
         return (
-            <div className="py-20 flex justify-center">
-                <div className="w-16 h-16 border-4 border-zinc-900/20 border-t-zinc-900 rounded-full animate-spin" />
+            <div className="flex py-10" role="status">
+                <Loader2 className="h-6 w-6 animate-spin text-gold-ink motion-reduce:animate-none" aria-hidden="true" />
             </div>
         );
     }
 
     const points = [
         {
-            icon: <ShieldCheck className="w-5 h-5 text-zinc-900" />,
+            icon: <ShieldCheck className="h-5 w-5 text-gold-ink" aria-hidden="true" />,
             text: t('verify.biometricConsent.point1', undefined,
                 'To verify your identity, we compare your selfie with the photo on your ID document. This is a biometric face-match.'),
         },
         {
-            icon: <Trash2 className="w-5 h-5 text-zinc-900" />,
+            icon: <Trash2 className="h-5 w-5 text-gold-ink" aria-hidden="true" />,
             text: t('verify.biometricConsent.point2', undefined,
                 'Your images are processed transiently and deleted immediately after the check — whatever the outcome. Nothing biometric is stored.'),
         },
         {
-            icon: <XCircle className="w-5 h-5 text-zinc-900" />,
+            icon: <XCircle className="h-5 w-5 text-gold-ink" aria-hidden="true" />,
             text: t('verify.biometricConsent.point3', undefined,
                 'You can refuse. Without the selfie step your identity simply stays unverified — you keep full access to your account.'),
         },
     ];
 
     return (
-        <div className="w-full max-w-xl mx-auto space-y-8">
-            <div className="text-center">
-                <h3 className="text-3xl sm:text-4xl font-black tracking-tighter uppercase leading-none mb-4">
+        <div className="w-full max-w-xl space-y-5">
+            <div>
+                <h3 className="text-zinc-950">
                     {t('verify.biometricConsent.title', undefined, 'Your Explicit Consent')}
                 </h3>
-                <p className="text-zinc-500 font-medium leading-relaxed">
+                <p className="mt-1 text-[15px] text-zinc-600">
                     {t('verify.biometricConsent.subtitle', undefined,
                         'European law (GDPR Art. 9) requires your explicit consent before any biometric processing.')}
                 </p>
             </div>
 
-            <div className="space-y-4">
+            <ul className="rounded-[1.5rem] border border-zinc-200 bg-white px-5 py-1">
                 {points.map((p, i) => (
-                    <div key={i} className="flex items-start gap-4 p-5 bg-zinc-50 border border-zinc-100 rounded-2xl">
-                        <div className="p-2 bg-white rounded-xl shadow-sm shrink-0">{p.icon}</div>
-                        <p className="text-sm text-zinc-600 font-medium leading-relaxed">{p.text}</p>
-                    </div>
+                    <li key={i} className="flex items-start gap-3 border-b border-zinc-200 py-4 last:border-b-0">
+                        <span className="mt-0.5 shrink-0">{p.icon}</span>
+                        <p className="text-sm text-zinc-700">{p.text}</p>
+                    </li>
                 ))}
-            </div>
+            </ul>
 
-            <label className="flex items-start gap-3 p-5 border-2 border-zinc-900 rounded-2xl cursor-pointer select-none">
+            <label className="flex cursor-pointer select-none items-start gap-3 rounded-[1.5rem] border border-gold-line bg-gold-wash p-5">
                 <input
                     type="checkbox"
                     checked={checked}
                     onChange={(e) => setChecked(e.target.checked)}
-                    className="mt-1 w-4 h-4 accent-zinc-900"
+                    className="mt-0.5 h-5 w-5 shrink-0 accent-gold-ink"
                 />
-                <span className="text-sm font-bold text-zinc-900 leading-relaxed">
+                <span className="text-sm font-semibold leading-relaxed text-zinc-900">
                     {t('verify.biometricConsent.checkbox', undefined,
                         'I explicitly consent to the processing of my biometric data (selfie face-match) for this identity verification.')}
                 </span>
             </label>
 
-            <div className="flex flex-col sm:flex-row gap-4">
-                <button
-                    onClick={consent}
-                    disabled={!checked || submitting}
-                    className="flex-1 py-5 bg-zinc-900 text-white text-xs font-black uppercase tracking-[0.3em] rounded-2xl shadow-xl hover:scale-[1.02] active:scale-95 transition-all disabled:opacity-40 disabled:hover:scale-100"
-                >
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <Button onClick={consent} disabled={!checked || submitting}>
+                    {submitting && <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />}
                     {submitting
                         ? t('verify.biometricConsent.submitting', undefined, 'Recording…')
                         : t('verify.biometricConsent.accept', undefined, 'I Consent — Continue')}
-                </button>
-                <button
-                    onClick={onRefuseAction ?? (() => router.push('/dashboard'))}
-                    className="py-5 px-8 text-zinc-500 hover:text-zinc-900 text-xs font-black uppercase tracking-[0.3em] transition-colors"
-                >
+                </Button>
+                <Button variant="secondary" onClick={onRefuseAction ?? (() => router.push('/dashboard'))}>
                     {t('verify.biometricConsent.refuse', undefined, 'Not now')}
-                </button>
+                </Button>
             </div>
         </div>
     );

@@ -20,6 +20,7 @@ import Step6Amenities from './steps/Step6Amenities';
 import Step7Description from './steps/Step7Description';
 import Step8Review from './steps/Step8Review';
 import Step9Success from './steps/Step9Success';
+import { maxDeposit } from '@/lib/deposit';
 
 export default function NewPropertyPage() {
     const router = useRouter();
@@ -323,11 +324,7 @@ export default function NewPropertyPage() {
                     return false;
                 }
                 if (ok && formData.deposit !== undefined) {
-                    const rentHc = formData.charges_included
-                        ? Math.max(0, formData.monthly_rent - (formData.charges || 0))
-                        : formData.monthly_rent;
-                    const max = rentHc * (formData.furnished ? 2 : 1);
-                    if (formData.deposit > max)
+                    if (formData.deposit > maxDeposit(formData))
                         toast.warning(t(formData.furnished
                             ? 'properties.new.steps.pricing.depositWarningFurnished'
                             : 'properties.new.steps.pricing.depositWarningUnfurnished'));

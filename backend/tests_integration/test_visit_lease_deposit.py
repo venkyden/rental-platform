@@ -16,7 +16,7 @@ RENT = 600
 async def _generate(client, lease_type, deposit=None):
     sm = client._sessionmaker
     landlord = await make_user(sm, "landlord")
-    # Verified, so this also passes the identity gate added to this endpoint elsewhere.
+    # The endpoint needs a verified landlord and an accepted applicant.
     async with sm() as s:
         await s.execute(update(User).where(User.id == landlord.id).values(identity_verified=True))
         await s.commit()

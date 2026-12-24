@@ -127,9 +127,9 @@ export default async function Image() {
           >
             <span style={{ color: '#71717a', fontSize: '14px' }}>✓ AES-256 Encrypted</span>
             <span style={{ color: '#71717a', fontSize: '14px' }}>•</span>
-            <span style={{ color: '#71717a', fontSize: '14px' }}>✓ GDPR Compliant</span>
+            <span style={{ color: '#71717a', fontSize: '14px' }}>✓ Papers checked, then deleted</span>
             <span style={{ color: '#71717a', fontSize: '14px' }}>•</span>
-            <span style={{ color: '#71717a', fontSize: '14px' }}>✓ Verified Profiles</span>
+            <span style={{ color: '#71717a', fontSize: '14px' }}>✓ One small fee, once</span>
           </div>
         </div>
       </div>

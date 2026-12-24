@@ -70,10 +70,15 @@ def test_revenue_chart_as_landlord(landlord_client):
     data = resp.json()
     assert "points" in data
     assert len(data["points"]) > 0
-    assert "revenue" in data["points"][0]
+    assert "views" not in data["points"][0]  # not tracked per day; never simulated
     assert "applications" in data["points"][0]
-    # Views are not recorded per day; the series used to carry random numbers.
-    assert "views" not in data["points"][0]
+    assert "revenue" in data["points"][0]
+
+
+def test_landlord_places_as_tenant(tenant_client):
+    """GET /stats/landlord/places is landlord-only."""
+    resp = tenant_client.get("/stats/landlord/places")
+    assert resp.status_code == 403
 
 
 def test_visits_as_landlord(landlord_client):
