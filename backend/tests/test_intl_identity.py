@@ -2,6 +2,7 @@
 Endpoint tests for INTL identity + solvency endpoints (Item 11).
 Mock DB + mock services — no real I/O. Same pattern as test_verification_fixes.py.
 """
+from datetime import date
 import io
 import os
 import sys
@@ -461,6 +462,7 @@ class TestIntlFunds:
             "funds_amount": 8000.0, "funds_currency": "EUR",
             "coverage_period_months": 6,
             "beneficiary_name": "Priya Sharma", "issuer": "HDFC Credila",
+            "issue_date": date.today().isoformat(),
         }
         import contextlib
         with contextlib.ExitStack() as stack:

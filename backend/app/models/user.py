@@ -23,6 +23,7 @@ class UserRole(str, enum.Enum):
 
 # The banded strings the solvency rails write (fr_2ddoc / fx_normalise).
 _INCOME_BANDS = (">=3.0", ">=2.5", ">=2.0", "<2.0")
+LOAN_BAND = "loan_approved"
 _FUNDS_BANDS = ("covers_12m_plus", "covers_6m", "covers_3m", "covers_under_3m")
 
 
@@ -129,20 +130,23 @@ class User(Base):
     @property
     def funds_band_rent(self) -> Optional[int]:
         funds = (self.income_data or {}).get("funds_coverage") or {}
-        rent = funds.get("reference_rent") if self.funds_band else None
+        rent = funds.get("reference_rent") if self.funds_band in _FUNDS_BANDS else None
         return rent if isinstance(rent, int) and rent > 0 else None
 
     @property
     def funds_band(self) -> Optional[str]:
-        """Months of rent the checked funds cover (INTL funds rail), as a band."""
+        """Months of rent the checked funds cover (INTL funds rail), as a band.
+        A loan approval is only a promise, so it never reads as months of rent."""
         funds = (self.income_data or {}).get("funds_coverage") or {}
+        if funds.get("document_type") == "loan_approval":
+            return LOAN_BAND if funds.get("assurance") == "MEDIUM" else None
         band = funds.get("funds_band")
         return band if funds.get("assurance") == "MEDIUM" and band in _FUNDS_BANDS else None
 
     @property
     def funds_from_sponsor(self) -> bool:
         funds = (self.income_data or {}).get("funds_coverage") or {}
-        return self.funds_band is not None and funds.get("funds_source") == "sponsor"
+        return self.funds_band in _FUNDS_BANDS and funds.get("funds_source") == "sponsor"
 
     # Trust scoring
     trust_score = Column(Integer, default=0)  # 0-100

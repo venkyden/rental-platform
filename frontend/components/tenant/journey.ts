@@ -95,6 +95,7 @@ export function bandKey(status: VerificationStatus | null): string | null {
             covers_3m: 'funds3',
             covers_under_3m: 'fundsUnder3',
             amount_only: 'fundsOnly',
+            loan_approved: 'loanApproved',
         };
         return fundsKeys[funds.funds_band] ?? null;
     }

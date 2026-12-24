@@ -19,7 +19,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
-from app.models.user import User
+from app.models.user import LOAN_BAND, User
 from app.routers.auth import get_current_user
 from app.core.cache import cache
 import logging
@@ -2184,6 +2184,8 @@ async def _ai_extract_intl_funds(
         '{"funds_amount": <number or null>, "funds_currency": "<ISO 4217>", '
         '"coverage_period_months": <number or null>, '
         '"beneficiary_name": "<name or null>", '
+        '"issue_date": "<YYYY-MM-DD or null>", "expiry_date": "<YYYY-MM-DD or null>", '
+        '"validity_months": <number or null>, '
         '"issuer": "<bank/awarding body/sponsor/lender or null>"}\n\n'
         "Rules:\n"
         "- funds_amount: total available balance, awarded amount, sponsored sum, "
@@ -2191,7 +2193,10 @@ async def _ai_extract_intl_funds(
         "- funds_currency: must be ISO 4217 (INR, USD, GBP, CNY, EUR, etc.)\n"
         "- coverage_period_months: for time-bounded funding (scholarship/loan/"
         "sponsorship) the number of months it covers; null for a bank balance\n"
-        "- beneficiary_name: the person who holds or receives the funds\n"
+        "- beneficiary_name: the person who holds or receives the funds; for a loan, "
+        "the student who borrows, never a co-borrower or guarantor\n"
+        "- issue_date, expiry_date, validity_months: for a loan approval, the letter's date, "
+        "the printed end date of the offer, and how many months the offer is valid\n"
         "- Return null for funds_amount if you cannot determine it"
     )
     try:
@@ -2613,6 +2618,7 @@ async def upload_intl_funds_document(
 
     Document discarded after banding (verify-and-forget). Never inflates to HIGH.
     """
+    from app.services.education_loan import REFUSAL_MESSAGES, check_loan_letter
     from app.services.fx_normalise import convert_to_eur, band_funds_coverage
     _require_sane_rent(monthly_rent)
 
@@ -2648,6 +2654,13 @@ async def upload_intl_funds_document(
             ),
         )
 
+    is_loan = document_type == "loan_approval"
+    if is_loan:
+        refusal = check_loan_letter(extraction, current_user.full_name or "", naive_utcnow().date())
+        if refusal:
+            raise HTTPException(status_code=422, detail=REFUSAL_MESSAGES[refusal])
+        funds_source, monthly_rent = "self", None  # the student's own promise, compared with no rent
+
     try:
         raw_amount = float(extraction["funds_amount"])
     except (ValueError, TypeError):
@@ -2663,7 +2676,10 @@ async def upload_intl_funds_document(
 
     fx = await convert_to_eur(raw_amount, currency)
 
-    if fx.eur_amount is not None:
+    if is_loan:
+        funds_band = LOAN_BAND
+        funds_assurance = "MEDIUM"
+    elif fx.eur_amount is not None:
         funds_band = band_funds_coverage(fx.eur_amount, monthly_rent or 0.0)
         funds_assurance = "MEDIUM"
     else:
