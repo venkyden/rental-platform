@@ -4,7 +4,7 @@ import { useLanguage } from '@/lib/LanguageContext';
 import Link from 'next/link';
 import Image from 'next/image';
 import RoomivoBrand from '../RoomivoBrand';
-import { ShieldCheck, Globe, Lock } from 'lucide-react';
+import { ShieldCheck, Globe } from 'lucide-react';
 
 export default function LandingFooter() {
   const { t } = useLanguage();
@@ -54,10 +54,6 @@ export default function LandingFooter() {
               <div className="flex items-center gap-3 text-zinc-400">
                 <ShieldCheck className="w-5 h-5 text-zinc-900" />
                 <span className="text-xs font-black uppercase tracking-widest">{t('landing.footer.secureConnection', undefined, 'Secure Connection')}</span>
-              </div>
-              <div className="flex items-center gap-3 text-zinc-400">
-                <Lock className="w-5 h-5 text-zinc-900" />
-                <span className="text-xs font-black uppercase tracking-widest">{t('landing.footer.aesEncrypted', undefined, 'AES-256 Encrypted')}</span>
               </div>
               <div className="flex items-center gap-3 text-zinc-400">
                 <Globe className="w-5 h-5 text-zinc-900" />
