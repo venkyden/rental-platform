@@ -28,6 +28,9 @@ from app.models.property_schemas import (MediaSessionCreate,
                                          PropertyResponse, PropertyUpdate,
                                          PropertyMatchResponse, DescriptionGenerationRequest)
 from app.models.user import User
+from app.models.visits_and_leases import Lease
+from app.services import listing_closure
+from app.services.storage import storage
 from app.services.walkthrough_catalogue import (bedroom_count, clean_flatmates,
                                                clean_space_answers, furnished_gaps,
                                                merge_space)
@@ -702,6 +705,14 @@ async def unsave_property(
     return
 
 
+async def _rents_here(db: AsyncSession, user_id: UUID, listing: Property) -> bool:
+    """The tenant of a let home keeps access to its page."""
+    if listing.status != "rented":
+        return False
+    return await db.scalar(select(Lease.id).where(
+        Lease.property_id == listing.id, Lease.tenant_id == user_id, Lease.status == "signed").limit(1)) is not None
+
+
 @router.get("/{property_id}", response_model=PropertyResponse)
 async def get_property(
     property_id: str,
@@ -736,7 +747,8 @@ async def get_property(
         if not current_user:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to view this property")
         
-        if property_obj.landlord_id != current_user.id and current_user.role != "admin":
+        if (property_obj.landlord_id != current_user.id and current_user.role != "admin"
+                and not await _rents_here(db, current_user.id, property_obj)):
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to view this property")
 
     # SECURE CHECK: Ensure photos JSONB is in sync with PropertyMedia table
@@ -907,8 +919,15 @@ async def delete_property(
         )
 
     # Use soft delete to preserve historical data (leases, applications) without cascading FK errors
+    await listing_closure.lock_listing(db, prop_uuid)
+    title = str(property_obj.title)
     property_obj.status = "deleted"  # type: ignore
+    applicants = await listing_closure.close_applications(db, prop_uuid)
+    await listing_closure.erase_media_rows(db, property_obj)
     await db.commit()
+
+    await storage.delete_files_by_prefix(f"properties/{prop_uuid}")
+    await listing_closure.tell_applicants(db, applicants, title)
 
     return
 
@@ -927,7 +946,7 @@ async def archive_property(
     result = await db.execute(select(Property).where(Property.id == prop_uuid))
     property_obj = result.scalar_one_or_none()
 
-    if not property_obj:
+    if not property_obj or property_obj.status == "deleted":
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Property not found"
         )
@@ -959,7 +978,7 @@ async def unarchive_property(
     result = await db.execute(select(Property).where(Property.id == prop_uuid))
     property_obj = result.scalar_one_or_none()
 
-    if not property_obj:
+    if not property_obj or property_obj.status == "deleted":
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Property not found"
         )
@@ -997,7 +1016,7 @@ async def publish_property(
     )
     property_obj = result.scalar_one_or_none()
 
-    if not property_obj:
+    if not property_obj or property_obj.status == "deleted":
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Property not found"
         )

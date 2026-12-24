@@ -28,6 +28,13 @@ import {
     type TenantLease,
 } from '@/components/tenant/journey';
 
+/** Closed applications: which wording says why. */
+const CLOSED_COPY: Record<string, 'declined' | 'withdrawn' | 'unavailable' | undefined> = {
+    rejected: 'declined',
+    withdrawn: 'withdrawn',
+    closed: 'unavailable',
+};
+
 type Load = 'loading' | 'error' | 'ready';
 
 const newest = (a: TenantApplication, b: TenantApplication) =>
@@ -108,10 +115,10 @@ function Applications() {
     };
 
     const accepted = applications.filter((a) => isAccepted(a.status)).sort(newest);
-    const known = (s: string) => isAccepted(s) || s === 'rejected' || s === 'withdrawn';
+    const known = (s: string) => isAccepted(s) || CLOSED_COPY[s] !== undefined;
     // Anything that is not accepted or closed is still waiting for an answer.
     const waiting = applications.filter((a) => isOpen(a.status) || !known(a.status)).sort(newest);
-    const closed = applications.filter((a) => a.status === 'rejected' || a.status === 'withdrawn').sort(newest);
+    const closed = applications.filter((a) => CLOSED_COPY[a.status]).sort(newest);
     const title = (a: TenantApplication) => a.property?.title || t('tenantHome.applied.untitled');
 
     return (
@@ -223,13 +230,13 @@ function Applications() {
                             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                                 <h2 className="text-[1.3rem] text-zinc-700">{title(app)}</h2>
                                 <span className="text-xs font-semibold text-zinc-600">
-                                    {app.status === 'rejected' ? t('tenantHome.applied.declined.label') : t('tenantHome.applied.withdrawn.label')}
+                                    {t(`tenantHome.applied.${CLOSED_COPY[app.status]}.label`)}
                                 </span>
                             </div>
                             <p className="mt-2 text-[15px] leading-relaxed text-zinc-600">
-                                {app.status === 'rejected' ? t('tenantHome.applied.declined.body') : t('tenantHome.applied.withdrawn.body')}
+                                {t(`tenantHome.applied.${CLOSED_COPY[app.status]}.body`)}
                             </p>
-                            {app.status === 'rejected' && <TallLink href="/search">{t('tenantHome.applied.declined.link')}</TallLink>}
+                            {app.status !== 'withdrawn' && <TallLink href="/search">{t('tenantHome.applied.declined.link')}</TallLink>}
                         </article>
                     ))}
                 </div>

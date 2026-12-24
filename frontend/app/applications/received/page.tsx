@@ -202,7 +202,7 @@ function ApplicantCard({ app, t, language }: { app: ReceivedApplication; t: Tran
 }
 
 function AnsweredRow({ app, t }: { app: ReceivedApplication; t: Translate }) {
-    const statusKey = ['approved', 'lease_created', 'rejected', 'withdrawn'].includes(app.status) ? app.status : 'rejected';
+    const statusKey = ['approved', 'lease_created', 'rejected', 'withdrawn', 'closed'].includes(app.status) ? app.status : 'rejected';
     return (
         <li className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 py-4 last:border-b-0">
             <div className="min-w-0">

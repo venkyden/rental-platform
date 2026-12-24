@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_db
 from app.models.user import User
 from app.routers.auth import get_current_user
+from app.services import listing_closure
 
 logger = logging.getLogger(__name__)
 
@@ -270,7 +271,11 @@ async def delete_user_data(
     # Delete property media and mark properties as inactive
     props_result = await db.execute(select(Property).where(Property.landlord_id == current_user.id))
     properties = props_result.scalars().all()
+    closed = []  # (applicants, title) to tell once the erasure is committed
     for prop in properties:
+        await listing_closure.lock_listing(db, prop.id)
+        closed.append((await listing_closure.close_applications(db, prop.id), str(prop.title)))
+        await listing_closure.erase_media_rows(db, prop)
         await storage.delete_files_by_prefix(f"properties/{prop.id}")
         # Also check property-level ownership docs
         if prop.ownership_data and isinstance(prop.ownership_data, dict):
@@ -373,6 +378,8 @@ async def delete_user_data(
         )
     )
     await db.commit()
+    for applicants, title in closed:
+        await listing_closure.tell_applicants(db, applicants, title)
 
     return {
         "status": "deleted",

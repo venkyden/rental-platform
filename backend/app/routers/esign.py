@@ -32,7 +32,7 @@ from app.core.timeutils import utcnow
 from app.models.user import User
 from app.models.visits_and_leases import Lease
 from app.routers.auth import get_current_user
-from app.services import esign, lease_legality
+from app.services import esign, lease_legality, listing_closure
 from app.services.email import email_service
 from app.services.notification_service import NotificationService
 from app.services.storage import storage, StorageUnavailableError
@@ -323,6 +323,16 @@ async def sign_lease(
         lease.esign_manifest = manifest
         lease.status = "signed"
 
+    # The home is let: take it offline. A shared home stays up for its other rooms.
+    applicants, title = [], ""
+    if finalised:
+        listing = await listing_closure.lock_listing(db, lease.property_id)
+        if listing and not listing.is_colocation:
+            title = str(listing.title)
+            if listing.status == "active":
+                listing.status = "rented"
+            applicants = await listing_closure.close_applications(db, listing.id, keep_tenant_id=lease.tenant_id)
+
     await db.commit()
 
     if finalised:
@@ -332,12 +342,14 @@ async def sign_lease(
             if recipient_id is not None:
                 await _notify(db, "notify_lease_fully_signed", recipient_id, lease.id)
 
-    return {
+    response = {
         "lease_id": str(lease.id),
         "status": lease.status,
         "signed_parties": [e["party"] for e in audit],
         "fully_signed": finalised,
     }
+    await listing_closure.tell_applicants(db, applicants, title)
+    return response
 
 
 @router.get("/leases/{lease_id}/status")

@@ -19,6 +19,7 @@ class ApplicationStatus(str, enum.Enum):
     APPROVED = "approved"
     REJECTED = "rejected"
     WITHDRAWN = "withdrawn"
+    CLOSED = "closed"  # the home was let to someone else, or its listing deleted
 
 
 class Application(Base):

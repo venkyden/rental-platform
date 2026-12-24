@@ -72,7 +72,7 @@ def send_email_task(
 )
 def purge_stale_applications_task(self) -> dict:
     """
-    Finds and deletes REJECTED or WITHDRAWN applications older than 30 days.
+    Finds and deletes REJECTED, WITHDRAWN or CLOSED applications older than 30 days.
     Purges associated snapshot documents from cloud storage (GDPR compliance).
     """
     from datetime import timedelta
@@ -89,7 +89,8 @@ def purge_stale_applications_task(self) -> dict:
         async with AsyncSessionLocal() as db:
             # Find stale applications
             stmt = select(Application).where(
-                Application.status.in_([ApplicationStatus.REJECTED.value, ApplicationStatus.WITHDRAWN.value]),
+                Application.status.in_([
+                    ApplicationStatus.REJECTED.value, ApplicationStatus.WITHDRAWN.value, ApplicationStatus.CLOSED.value]),
                 Application.updated_at < cutoff_date
             )
             result = await db.execute(stmt)
