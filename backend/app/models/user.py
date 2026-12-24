@@ -1,6 +1,6 @@
 import enum
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from typing import Optional
 from app.core.timeutils import naive_utcnow
 
@@ -23,6 +23,7 @@ class UserRole(str, enum.Enum):
 
 # The banded strings the solvency rails write (fr_2ddoc / fx_normalise).
 _INCOME_BANDS = (">=3.0", ">=2.5", ">=2.0", "<2.0")
+LOAN_BAND = "loan_approved"
 _FUNDS_BANDS = ("covers_12m_plus", "covers_6m", "covers_3m", "covers_under_3m")
 
 
@@ -98,9 +99,11 @@ class User(Base):
         rail OR a MEDIUM funds_coverage (INTL funds rail). Consumed by the status
         endpoint, the auth/me UserResponse, and the landlord-facing applicant schema,
         so funds-only applicants read as verified everywhere — not just their own
-        dashboard. Does NOT mutate income_verified (the rails stay distinct axes)."""
+        dashboard. Does NOT mutate income_verified (the rails stay distinct axes).
+        A loan approval alone doesn't count: the money isn't paid out yet."""
         funds = (self.income_data or {}).get("funds_coverage") or {}
-        return bool(self.income_verified) or funds.get("assurance") == "MEDIUM"
+        has_funds = funds.get("assurance") == "MEDIUM" and funds.get("document_type") != "loan_approval"
+        return bool(self.income_verified) or has_funds
 
     def _income_band_source(self) -> Optional[dict]:
         for source in (self.income_data or {}, self.identity_data or {}):
@@ -129,20 +132,24 @@ class User(Base):
     @property
     def funds_band_rent(self) -> Optional[int]:
         funds = (self.income_data or {}).get("funds_coverage") or {}
-        rent = funds.get("reference_rent") if self.funds_band else None
+        rent = funds.get("reference_rent") if self.funds_band in _FUNDS_BANDS else None
         return rent if isinstance(rent, int) and rent > 0 else None
 
     @property
     def funds_band(self) -> Optional[str]:
-        """Months of rent the checked funds cover (INTL funds rail), as a band."""
+        """Months of rent the checked funds cover (INTL funds rail), as a band.
+        A loan approval is only a promise, so it never reads as months of rent."""
         funds = (self.income_data or {}).get("funds_coverage") or {}
+        if funds.get("document_type") == "loan_approval":
+            # ISO dates compare as text. No date: checked before letters had to be current.
+            return LOAN_BAND if (funds.get("valid_until") or "") >= date.today().isoformat() else None
         band = funds.get("funds_band")
         return band if funds.get("assurance") == "MEDIUM" and band in _FUNDS_BANDS else None
 
     @property
     def funds_from_sponsor(self) -> bool:
         funds = (self.income_data or {}).get("funds_coverage") or {}
-        return self.funds_band is not None and funds.get("funds_source") == "sponsor"
+        return self.funds_band in _FUNDS_BANDS and funds.get("funds_source") == "sponsor"
 
     # Trust scoring
     trust_score = Column(Integer, default=0)  # 0-100

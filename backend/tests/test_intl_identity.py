@@ -2,6 +2,7 @@
 Endpoint tests for INTL identity + solvency endpoints (Item 11).
 Mock DB + mock services — no real I/O. Same pattern as test_verification_fixes.py.
 """
+from datetime import date
 import io
 import os
 import sys
@@ -415,8 +416,10 @@ def _intl_client_for(user):
 
 
 class TestIntlFunds:
-    def _patches(self, extraction):
+    def _patches(self, extraction, kind="bank_statement"):
         from unittest.mock import AsyncMock, patch
+        if extraction is not None:
+            extraction = {"document_kind": kind, **extraction}
         return [
             patch("app.routers.verification._check_upload_rate_limit", new=AsyncMock()),
             patch("app.routers.verification._ai_extract_intl_funds",
@@ -461,10 +464,11 @@ class TestIntlFunds:
             "funds_amount": 8000.0, "funds_currency": "EUR",
             "coverage_period_months": 6,
             "beneficiary_name": "Priya Sharma", "issuer": "HDFC Credila",
+            "issue_date": date.today().isoformat(),
         }
         import contextlib
         with contextlib.ExitStack() as stack:
-            for p in self._patches(extraction):
+            for p in self._patches(extraction, kind="loan_approval"):
                 stack.enter_context(p)
             with client:
                 resp = client.post(
