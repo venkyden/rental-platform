@@ -41,7 +41,7 @@ class GuarantorAssessment:
     warnings: list[GuarantorWarning] = field(default_factory=list)
 
 
-def _name_overlap(on_certificate: Optional[str], account: Optional[str]) -> tuple[bool, float]:
+def name_overlap(on_certificate: Optional[str], account: Optional[str]) -> tuple[bool, float]:
     """Same person, whatever the word order, accents or missing middle names.
 
     Every word of the shorter name must be in the longer one: a shared surname alone
@@ -79,7 +79,7 @@ def assess_guarantor_cert(
         ))
 
     # Name cross-check
-    name_matched, score = _name_overlap(cert_data.tenant_name, expected_name)
+    name_matched, score = name_overlap(cert_data.tenant_name, expected_name)
     if not name_matched:
         warnings.append(GuarantorWarning(
             code="NAME_MISMATCH",
