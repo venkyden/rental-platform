@@ -116,7 +116,7 @@ export default function NotificationsPage() {
                                         onClick={() => handleClick(n)}
                                         disabled={!clickable && n.read}
                                         className={`w-full flex items-start gap-4 border rounded-2xl p-5 text-left transition-colors ${
-                                            n.read ? 'border-zinc-150 bg-white' : 'border-zinc-900 bg-zinc-50'
+                                            n.read ? 'border-zinc-200 bg-white' : 'border-zinc-900 bg-zinc-50'
                                         } ${clickable ? 'hover:border-zinc-900 cursor-pointer' : 'cursor-default'}`}
                                     >
                                         <div className="shrink-0 mt-0.5">

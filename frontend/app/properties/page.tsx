@@ -76,7 +76,7 @@ export default function PropertiesPage() {
             const response = await apiClient.client.get('/properties', {
                 params: {
                     landlord_id: user.id,
-                    status: filter === 'all' ? undefined : filter,
+                    status: filter, // 'all' must be sent: without a status the API returns published listings only
                     skip: isLoadMore ? properties.length : 0,
                     limit: ITEMS_PER_PAGE
                 }
@@ -258,8 +258,8 @@ export default function PropertiesPage() {
                                         )}
                                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-1000" />
                                         <div className="absolute top-6 right-6">
-                                            <div className={`px-5 py-2 rounded-2xl text-xs font-black uppercase tracking-[0.2em] backdrop-blur-xl shadow-2xl ${property.status === 'active' ? 'bg-zinc-900 text-white' : 'bg-zinc-100 text-zinc-600'}`}>
-                                                {property.status}
+                                            <div className={`px-3 py-1 rounded-full text-xs font-semibold ${property.status === 'active' ? 'bg-gold-ink text-white' : 'bg-white border border-zinc-200 text-zinc-700'}`}>
+                                                {t(`properties.filters.${property.status}`, undefined, property.status)}
                                             </div>
                                         </div>
                                         <div className="absolute bottom-6 left-6 translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-700">
@@ -286,7 +286,7 @@ export default function PropertiesPage() {
                                             {property.ownership_verified ? (
                                                 <div className="flex items-center gap-3 text-xs font-black text-zinc-900 bg-zinc-900/5 px-5 py-3 rounded-2xl border border-zinc-900/20 uppercase tracking-[0.2em] shadow-sm">
                                                     <div className="w-2 h-2 rounded-full bg-zinc-900 shadow-[0_0_8px_rgba(0,0,0,0.2)]" />
-                                                    {t('property.status.verified', undefined, 'Verified Registry')}
+                                                    {t('property.status.verified', undefined, 'Property papers checked')}
                                                 </div>
                                             ) : (
                                                 <button 
@@ -303,9 +303,9 @@ export default function PropertiesPage() {
                                             {property.status === 'draft' && (
                                                 <button
                                                     onClick={() => handlePublishProperty(property.id)}
-                                                    className="w-full py-4 bg-emerald-900 text-white rounded-[1.5rem] font-black text-xs uppercase tracking-[0.3em] hover:bg-emerald-950 transition-all duration-500 shadow-lg mb-1 flex items-center justify-center gap-2"
+                                                    className="btn-primary w-full mb-1"
                                                 >
-                                                    🚀 {t('property.actions.publishNow', undefined, 'Publish Listing')}
+                                                    {t('property.actions.publishNow', undefined, 'Publish listing')}
                                                 </button>
                                             )}
                                             <div className="grid grid-cols-2 gap-4">

@@ -94,6 +94,11 @@ class Lease(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
+    @property  # keep above the `property` relationship, which shadows the builtin
+    def document_present(self) -> bool:
+        """Whether there is a document to sign (same test as the e-sign status)."""
+        return bool(self.document_hash)
+
     # Relationships
     property = relationship("Property", back_populates="leases")
     landlord = relationship("User", foreign_keys=[landlord_id])

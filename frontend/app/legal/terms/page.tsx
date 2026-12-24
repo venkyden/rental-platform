@@ -2,7 +2,6 @@
 
 import { motion, Variants } from 'framer-motion';
 import { useLanguage } from '@/lib/LanguageContext';
-import PremiumLayout from '@/components/PremiumLayout';
 
 export default function TermsPage() {
     const { t } = useLanguage();
@@ -25,39 +24,39 @@ export default function TermsPage() {
     };
 
     return (
-        <PremiumLayout withNavbar={true}>
-            <div className="max-w-4xl mx-auto px-6 py-24">
+        <>
+            <div className="max-w-[44rem] py-12 sm:py-16">
                 <motion.div
                     variants={containerVariants}
                     initial="hidden"
                     animate="visible"
-                    className="space-y-16"
+                    className="space-y-10"
                 >
                     {/* Header */}
-                    <motion.div variants={sectionVariants} className="text-center space-y-4">
-                        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-zinc-900/5 border border-zinc-900/10 text-zinc-900 text-xs font-black uppercase tracking-[0.2em]">
+                    <motion.div variants={sectionVariants} className="space-y-3 border-b border-zinc-200 pb-6">
+                        <div className="font-display text-lg italic text-gold-text">
                             {t('landing.hero.badge', undefined, 'Legal Framework')}
                         </div>
-                        <h1 className="text-6xl sm:text-7xl font-black tracking-tighter text-zinc-900 uppercase">
+                        <h1 className="text-zinc-950">
                             {t('legal.terms.title')}
                         </h1>
-                        <p className="text-xl text-zinc-500 font-medium max-w-2xl mx-auto">
+                        <p className="text-base text-zinc-600 sm:text-lg">
                             {t('legal.terms.description')}
                         </p>
                     </motion.div>
 
                     {/* Content Sections */}
-                    <div className="space-y-12">
+                    <div className="space-y-10">
                         {['service', 'obligations', 'fraud', 'listings', 'liability'].map((sectionKey) => (
                             <motion.section 
                                 key={sectionKey}
                                 variants={sectionVariants}
-                                className={`glass-card !p-12 rounded-[3rem] border-zinc-100 ${sectionKey === 'fraud' ? 'border-zinc-900 bg-zinc-900/5 shadow-2xl shadow-zinc-900/10' : ''}`}
+                                className={sectionKey === 'fraud' ? 'rounded-[1.5rem] border border-gold-line bg-gold-wash p-5' : ''}
                             >
-                                <h2 className="text-2xl font-black tracking-tight text-zinc-900 mb-6 uppercase">
+                                <h2 className="mb-3 text-[1.35rem] text-zinc-950 sm:text-[1.6rem]">
                                     {t(`legal.terms.sections.${sectionKey}.title`)}
                                 </h2>
-                                <p className="text-zinc-600 leading-relaxed text-lg">
+                                <p className="text-base leading-[1.75] text-zinc-700">
                                     {t(`legal.terms.sections.${sectionKey}.content`)}
                                 </p>
                             </motion.section>
@@ -67,14 +66,14 @@ export default function TermsPage() {
                     {/* Footer Info */}
                     <motion.div 
                         variants={sectionVariants}
-                        className="pt-12 border-t border-zinc-100 text-center"
+                        className="border-t border-zinc-200 pt-6"
                     >
-                        <p className="text-xs font-black text-zinc-400 uppercase tracking-[0.3em]">
+                        <p className="text-sm text-zinc-600">
                             {t('legal.terms.lastUpdated')}
                         </p>
                     </motion.div>
                 </motion.div>
             </div>
-        </PremiumLayout>
+        </>
     );
 }

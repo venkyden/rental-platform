@@ -135,7 +135,8 @@ def _evidence_claim_rows(claims: dict) -> list:
     Assurance is rendered as an affirmative phrase — never the internal tier word.
     """
     def phrase(level: str) -> str:
-        return "Vérifié ✓" if level in ("HIGH", "MEDIUM") else "Non vérifié"
+        # HIGH is verified against a state source; MEDIUM is a document check.
+        return {"HIGH": "Vérifié ✓", "MEDIUM": "Contrôlé ✓"}.get(level, "Non contrôlé")
 
     rows = []
 
@@ -143,12 +144,13 @@ def _evidence_claim_rows(claims: dict) -> list:
     identity_assur = claims.get("identity_assurance", "UNVERIFIED")
     if "identity_verified" in claims or identity_assur != "UNVERIFIED":
         verified = claims.get("identity_verified", identity_assur in ("HIGH", "MEDIUM"))
-        rows.append(("Identité vérifiée", "Oui" if verified else "Non", phrase(identity_assur)))
+        rows.append(("Identité", "Oui" if verified else "Non", phrase(identity_assur)))
 
     if "solvency_ratio" in claims:
         rows.append((
             "Capacité fiscale (ratio)",
-            str(claims["solvency_ratio"]),
+            str(claims["solvency_ratio"])
+            + (f" × un loyer de {claims['solvency_reference_rent_eur']} €" if claims.get("solvency_reference_rent_eur") else ""),
             phrase(claims.get("solvency_assurance", "UNVERIFIED")),
         ))
 
@@ -158,12 +160,14 @@ def _evidence_claim_rows(claims: dict) -> list:
             "covers_6m": "couvre 6 à 11 mois de loyer",
             "covers_3m": "couvre 3 à 5 mois de loyer",
             "covers_under_3m": "couvre moins de 3 mois de loyer",
-            "amount_only": "fonds vérifiés",
+            "amount_only": "fonds contrôlés",
         }
         src = " (via garant/sponsor)" if claims.get("funds_coverage_source") == "sponsor" else ""
         rows.append((
             "Capacité fiscale (fonds)",
-            band_fr.get(claims["funds_coverage_band"], "fonds vérifiés") + src,
+            band_fr.get(claims["funds_coverage_band"], "fonds contrôlés")
+            + (f" à {claims['funds_coverage_reference_rent_eur']} € par mois" if claims.get("funds_coverage_reference_rent_eur") else "")
+            + src,
             phrase(claims.get("funds_coverage_assurance", "UNVERIFIED")),
         ))
 
@@ -196,8 +200,8 @@ def _evidence_claim_rows(claims: dict) -> list:
         masked = deposit.get("payee_iban_masked", "")
         match = deposit.get("payee_name_match")
         verdict = (
-            "titulaire = bailleur vérifié ✓" if match == "MATCH"
-            else "⚠ titulaire ≠ bailleur vérifié — n'envoyez rien"
+            "titulaire = bailleur contrôlé ✓" if match == "MATCH"
+            else "⚠ titulaire ≠ bailleur contrôlé — n'envoyez rien"
         )
         rows.append((
             "Dépôt de garantie — engagement de paiement",
@@ -425,7 +429,7 @@ class CredentialService:
                 c.setFillColorRGB(0.85, 0.85, 0.85, alpha=0.35)
                 c.translate(width / 2, height / 2)
                 c.rotate(40)
-                c.drawCentredString(0, 0, "ROOMIVO VÉRIFIÉ")
+                c.drawCentredString(0, 0, "ROOMIVO")
                 c.restoreState()
 
         doc = _WatermarkedDoc(

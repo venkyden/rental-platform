@@ -6,8 +6,11 @@ import { useAuth } from '@/lib/useAuth';
 import { useLanguage } from '@/lib/LanguageContext';
 import { apiClient } from '@/lib/api';
 import { useGoogleSignIn } from '@/lib/useGoogleSignIn';
+import { apiErrorMessage } from '@/lib/apiError';
+import { isPasswordValid } from '@/lib/passwordRules';
+import PasswordRules from '@/components/auth/PasswordRules';
 import { 
-    Eye, EyeOff, User, Home, Building, ChevronRight, 
+    Eye, EyeOff, User, Home, ChevronRight, 
     ArrowLeft, Check, ShieldCheck, Mail, Lock, ShieldAlert, X 
 } from 'lucide-react';
 import { motion, AnimatePresence, Variants } from 'framer-motion';
@@ -106,7 +109,7 @@ export default function ProtectedRoute({
         confirmPassword: '',
         full_name: '',
         phone: '',
-        role: 'tenant' as 'tenant' | 'landlord' | 'property_manager',
+        role: 'tenant' as 'tenant' | 'landlord',
         gdprConsent: false,
         marketingConsent: false,
     });
@@ -162,25 +165,6 @@ export default function ProtectedRoute({
         return cleaned;
     };
 
-    const getPasswordStrength = () => {
-        const p = signupData.password;
-        if (!p) return 0;
-        let score = 0;
-        if (p.length >= 8) score += 20;
-        if (/[A-Z]/.test(p)) score += 20;
-        if (/[a-z]/.test(p)) score += 20;
-        if (/[0-9]/.test(p)) score += 20;
-        if (/[^A-Za-z0-9]/.test(p)) score += 20;
-        return score;
-    };
-
-    const strength = getPasswordStrength();
-    const strengthColor = strength < 40 
-        ? 'bg-red-500' 
-        : strength < 80 
-        ? 'bg-amber-500' 
-        : 'bg-green-500';
-
     const triggerShake = (msg: string) => {
         setError(msg);
         setIsError(true);
@@ -196,8 +180,7 @@ export default function ProtectedRoute({
             const result = await apiClient.googleLogin(credential, roleToUse);
             await checkAuth();
         } catch (err: any) {
-            const detail = err.response?.data?.detail;
-            triggerShake(typeof detail === 'string' ? detail : t('auth.login.error.googleFail', undefined, 'Google authentication failed'));
+            triggerShake(apiErrorMessage(err, t, t('auth.login.error.googleFail', undefined, 'Google authentication failed')));
         } finally {
             setAuthLoading(false);
         }
@@ -216,10 +199,7 @@ export default function ProtectedRoute({
             await apiClient.login(loginEmail, loginPassword);
             await checkAuth();
         } catch (err: any) {
-            const detail = err.response?.data?.detail;
-            let msg = t('auth.login.error.loginFail', undefined, 'Invalid email or password');
-            if (typeof detail === 'string') msg = detail;
-            triggerShake(msg);
+            triggerShake(apiErrorMessage(err, t, t('auth.login.error.loginFail', undefined, 'Invalid email or password')));
         } finally {
             setAuthLoading(false);
         }
@@ -233,8 +213,8 @@ export default function ProtectedRoute({
             triggerShake(t('auth.register.error.mismatch', undefined, 'Passwords do not match'));
             return;
         }
-        if (strength < 80) {
-            triggerShake(t('auth.register.error.security', undefined, 'Please use a stronger password'));
+        if (!isPasswordValid(signupData.password)) {
+            triggerShake(t('auth.register.error.passwordRules', undefined, 'Your password does not meet every rule yet. Check the list under it.'));
             return;
         }
         if (!signupData.gdprConsent) {
@@ -255,8 +235,7 @@ export default function ProtectedRoute({
             await apiClient.login(signupData.email, signupData.password);
             await checkAuth();
         } catch (err: any) {
-            const detail = err.response?.data?.detail;
-            triggerShake(typeof detail === 'string' ? detail : t('auth.register.error.fail', undefined, 'Registration failed'));
+            triggerShake(apiErrorMessage(err, t, t('auth.register.error.fail', undefined, 'Registration failed')));
         } finally {
             setAuthLoading(false);
         }
@@ -555,7 +534,6 @@ export default function ProtectedRoute({
                                                     {[
                                                         { role: 'tenant' as const, icon: User, label: t('auth.register.role.tenant', undefined, 'Tenant'), desc: t('auth.register.role.tenantDesc', undefined, 'Find your next home & apply securely with legal French ALUR guarantees') },
                                                         { role: 'landlord' as const, icon: Home, label: t('auth.register.role.landlord', undefined, 'Private Landlord'), desc: t('auth.register.role.landlordDesc', undefined, 'Rent out your listings and generate French ALUR compliant leases seamlessly') },
-                                                        { role: 'property_manager' as const, icon: Building, label: t('auth.register.role.manager', undefined, 'Agency / Property Manager'), desc: t('auth.register.role.managerDesc', undefined, 'Manage dynamic portfolio and scale verified applicant workflows') }
                                                     ].map(item => (
                                                         <button
                                                             key={item.role}
@@ -688,28 +666,7 @@ export default function ProtectedRoute({
                                                         </div>
                                                     </div>
 
-                                                    {/* Password Strength Meter */}
-                                                    {signupData.password && (
-                                                        <div className="space-y-1.5 px-1">
-                                                            <div className="flex justify-between items-center text-xs font-black uppercase tracking-wider text-zinc-400">
-                                                                <span>{t('auth.register.strength.label', undefined, 'Strength')}:</span>
-                                                                <span className="text-zinc-950">
-                                                                    {strength < 40 ? t('auth.register.strength.weak', undefined, 'Weak') :
-                                                                     strength < 80 ? t('auth.register.strength.medium', undefined, 'Medium') :
-                                                                     t('auth.register.strength.strong', undefined, 'Strong')}
-                                                                </span>
-                                                            </div>
-                                                            <div className="h-1.5 w-full bg-zinc-100 rounded-full overflow-hidden">
-                                                                <div 
-                                                                    className={`h-full ${strengthColor} transition-all duration-300`} 
-                                                                    style={{ width: `${strength}%` }}
-                                                                />
-                                                            </div>
-                                                            <p className="text-xs text-zinc-400 leading-normal">
-                                                                {t('auth.register.strength.info', undefined, 'Requires at least 8 characters, uppercase, number & symbol')}
-                                                            </p>
-                                                        </div>
-                                                    )}
+                                                    <PasswordRules id="modal-password-rules" password={signupData.password} />
 
                                                     <div className="space-y-1.5">
                                                         <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider pl-1">

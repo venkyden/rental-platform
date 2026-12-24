@@ -203,7 +203,7 @@ export default function Step9Success({ formData, t, language, propertyId, mediaS
             <div className="w-full max-w-md mx-auto flex items-start gap-3 p-5 bg-zinc-50 border border-zinc-100 rounded-2xl text-left">
                 <Shield className="w-5 h-5 text-zinc-900 shrink-0 mt-0.5" />
                 <p className="text-xs text-zinc-600 font-medium leading-relaxed">
-                    {t('properties.new.steps.success.gpsTrust', undefined, 'Photos captured with your phone through this QR code are GPS-verified on site. GPS-verified listings display a trust badge and get more applications.')}
+                    {t('properties.new.steps.success.gpsTrust', undefined, 'Photos taken with your phone through this QR code record where they were taken. A photo taken at the address shows a location mark on the listing.')}
                 </p>
             </div>
 

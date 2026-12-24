@@ -9,7 +9,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel as PydanticBaseModel
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -32,8 +32,29 @@ def _for_landlord(application: Application, landlord: User) -> ApplicationRespon
     (the cover letter is free text and may name them)."""
     response = ApplicationResponse.model_validate(application)
     if not landlord.identity_verified:
-        response = response.model_copy(update={"tenant": None, "cover_letter": None})
+        return response.model_copy(update={"tenant": None, "cover_letter": None})
+    if response.tenant is not None:
+        response = response.model_copy(update={"tenant": _bands_for_listing(response.tenant, application)})
     return response
+
+
+def _bands_for_listing(summary, application: Application):
+    """A band only means something against the rent it was measured on. The
+    tenant types that rent when checking; show the band for this listing only if
+    it was measured against at least this listing's rent (whole euros, as the
+    checked rent is stored). Bands recorded before the rent was kept are withheld
+    without saying the rent was lower: nobody knows."""
+    listing_rent = int((application.property.monthly_rent if application.property else None) or 0)
+    tenant = application.tenant
+    update = {}
+    for band_field, rent in (("income_band", tenant.income_band_rent), ("funds_band", tenant.funds_band_rent)):
+        if getattr(summary, band_field) and (rent is None or rent < listing_rent):
+            update[band_field] = None
+            if rent is not None:
+                update["band_below_listing_rent"] = True
+    if update.get("funds_band", "keep") is None:
+        update["funds_from_sponsor"] = False
+    return summary.model_copy(update=update) if update else summary
 
 
 @router.post(
@@ -161,7 +182,11 @@ async def list_received_applications(
             selectinload(Application.tenant),
             selectinload(Application.property)
         )
-        .where(Property.landlord_id == current_user.id)
+        .where(
+            Property.landlord_id == current_user.id,
+            # A deleted listing can no longer be let; its applications are not actionable.
+            or_(Property.status.is_(None), Property.status != "deleted"),
+        )
         .order_by(Application.created_at.desc())
     )
     return [_for_landlord(a, current_user) for a in result.scalars().all()]
@@ -274,7 +299,7 @@ async def update_application_status(
         application_id=application.id,
     )
 
-    return application
+    return _for_landlord(application, current_user)
 
 
 @router.delete("/{application_id}", response_model=ApplicationResponse)
