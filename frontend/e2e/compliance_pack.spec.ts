@@ -213,6 +213,10 @@ test.describe('legal pages', () => {
         }
     });
 
+    test('no text claims AES-256: the app encrypts with Fernet, which is AES-128', () => {
+        expect(JSON.stringify(translations)).not.toMatch(/AES-?256/i);
+    });
+
     test('the terms say how to report a listing and what happens next', () => {
         expect(translations.en.legal.terms.sections.listings.content).toContain('“Report this listing”');
         expect(translations.fr.legal.terms.sections.listings.content).toContain('« Signaler cette annonce »');

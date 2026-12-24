@@ -609,7 +609,6 @@ export const translations = {
                 }
             },
             footer: {
-                aesEncrypted: "AES-256 encryption",
                 backedBy: "Backed by",
                 gdprCompliant: "GDPR compliant",
                 privacyLink: "Privacy",
@@ -3960,7 +3959,7 @@ export const translations = {
                         },
                         encryption: {
                             title: 'Encryption & Data Minimisation',
-                            content: 'Data is encrypted in transit and at rest using industry-standard protocols (TLS, AES-256). Verification source documents are processed transiently and deleted after verification — we keep the signed result, not your documents.'
+                            content: 'Data is encrypted in transit (TLS). Verification source documents are processed transiently and deleted after verification — we keep the signed result, not your documents.'
                         }
                     }
                 },
@@ -4742,7 +4741,6 @@ export const translations = {
                 }
             },
             footer: {
-                aesEncrypted: "Chiffrement AES-256",
                 backedBy: "Soutenu par",
                 gdprCompliant: "Conforme RGPD",
                 privacyLink: "Confidentialité",
@@ -7971,7 +7969,7 @@ export const translations = {
                         },
                         encryption: {
                             title: 'Chiffrement et minimisation des données',
-                            content: 'Les données sont chiffrées en transit et au repos selon les protocoles standards (TLS, AES-256). Les documents sources de vérification sont traités de manière transitoire puis supprimés — nous conservons le résultat signé, pas vos documents.'
+                            content: 'Les données sont chiffrées en transit (TLS). Les documents sources de vérification sont traités de manière transitoire puis supprimés — nous conservons le résultat signé, pas vos documents.'
                         }
                     }
                 },
