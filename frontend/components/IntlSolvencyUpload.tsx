@@ -85,27 +85,27 @@ export default function IntlSolvencyUpload({ onSuccessAction }: Props) {
     if (result) {
         return (
             <div className="text-center py-16 space-y-6">
-                <div className="w-20 h-20 bg-emerald-600 text-white rounded-[2rem] flex items-center justify-center mx-auto shadow-2xl">
-                    <CheckCircle2 className="w-10 h-10" />
+                <div className="w-16 h-16 bg-gold-ink text-white rounded-full flex items-center justify-center mx-auto">
+                    <CheckCircle2 className="w-8 h-8" aria-hidden="true" />
                 </div>
-                <p className="text-2xl font-black text-zinc-900 tracking-tight">{result}</p>
-                <p className="text-zinc-500 font-medium max-w-sm mx-auto">
+                <p className="font-display text-2xl text-zinc-950">{result}</p>
+                <p className="text-zinc-600 max-w-sm mx-auto">
                     {t('verification.intl.successNote', undefined, 'Your document was analysed and discarded — only the verified band is kept.')}
                 </p>
             </div>
         );
     }
 
-    const inputCls = 'w-full px-4 py-3 rounded-2xl border border-zinc-200 text-sm focus:outline-none focus:border-zinc-900';
-    const labelCls = 'block text-xs font-bold text-zinc-500 mb-2';
+    const inputCls = 'w-full min-h-11 px-4 py-3 rounded-[14px] border border-zinc-200 bg-white text-base focus:outline-none focus:border-gold';
+    const labelCls = 'block text-[13px] font-semibold text-zinc-700 mb-1.5';
 
     return (
         <form onSubmit={handleSubmit} className="space-y-8 max-w-2xl mx-auto">
             <div>
-                <h3 className="text-2xl sm:text-3xl font-black tracking-tight leading-tight mb-1">
+                <h3 className="text-2xl text-zinc-950 mb-1">
                     {t('verification.intl.title', undefined, 'International solvency')}
                 </h3>
-                <p className="text-zinc-500 font-medium text-sm">
+                <p className="text-zinc-600 text-sm">
                     {t('verification.intl.subtitle', undefined, 'Use documents from outside France — foreign income, savings, scholarship, sponsorship or a student loan.')}
                 </p>
             </div>
@@ -113,11 +113,11 @@ export default function IntlSolvencyUpload({ onSuccessAction }: Props) {
             {/* Path selector */}
             <div className="grid grid-cols-2 gap-3">
                 <button type="button" onClick={() => setPath('funds')}
-                    className={`py-4 rounded-2xl text-sm font-bold border transition-all ${path === 'funds' ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-500 border-zinc-200 hover:text-zinc-900'}`}>
+                    className={`py-4 rounded-2xl text-sm font-bold border transition-all ${path === 'funds' ? 'bg-gold-wash text-zinc-950 border-2 border-gold' : 'bg-white text-zinc-600 border-zinc-200 hover:border-gold'}`}>
                     {t('verification.intl.paths.funds', undefined, 'Funds / sponsorship')}
                 </button>
                 <button type="button" onClick={() => setPath('income')}
-                    className={`py-4 rounded-2xl text-sm font-bold border transition-all ${path === 'income' ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-500 border-zinc-200 hover:text-zinc-900'}`}>
+                    className={`py-4 rounded-2xl text-sm font-bold border transition-all ${path === 'income' ? 'bg-gold-wash text-zinc-950 border-2 border-gold' : 'bg-white text-zinc-600 border-zinc-200 hover:border-gold'}`}>
                     {t('verification.intl.paths.income', undefined, 'Foreign income')}
                 </button>
             </div>
@@ -136,11 +136,11 @@ export default function IntlSolvencyUpload({ onSuccessAction }: Props) {
                         <label className={labelCls}>{t('verification.intl.fundsSourceLabel', undefined, 'Whose funds?')}</label>
                         <div className="grid grid-cols-2 gap-3">
                             <button type="button" onClick={() => setFundsSource('self')}
-                                className={`py-3 rounded-2xl text-sm font-bold border ${fundsSource === 'self' ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-500 border-zinc-200 hover:text-zinc-900'}`}>
+                                className={`py-3 rounded-2xl text-sm font-bold border ${fundsSource === 'self' ? 'bg-gold-wash text-zinc-950 border-2 border-gold' : 'bg-white text-zinc-600 border-zinc-200 hover:border-gold'}`}>
                                 {t('verification.intl.fundsSource.self', undefined, 'Mine')}
                             </button>
                             <button type="button" onClick={() => setFundsSource('sponsor')}
-                                className={`py-3 rounded-2xl text-sm font-bold border ${fundsSource === 'sponsor' ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-500 border-zinc-200 hover:text-zinc-900'}`}>
+                                className={`py-3 rounded-2xl text-sm font-bold border ${fundsSource === 'sponsor' ? 'bg-gold-wash text-zinc-950 border-2 border-gold' : 'bg-white text-zinc-600 border-zinc-200 hover:border-gold'}`}>
                                 {t('verification.intl.fundsSource.sponsor', undefined, 'Sponsor / parent')}
                             </button>
                         </div>
@@ -152,16 +152,16 @@ export default function IntlSolvencyUpload({ onSuccessAction }: Props) {
                 <label className={labelCls}>{t('verification.intl.rentLabel', undefined, 'Monthly rent (€) — optional')}</label>
                 <input type="number" min="0" step="1" value={monthlyRent} onChange={(e) => setMonthlyRent(e.target.value)}
                     placeholder={t('verification.intl.rentPlaceholder', undefined, 'e.g. 700')} className={inputCls} />
-                <p className="text-xs text-zinc-400 mt-1">{t('verification.intl.rentHint', undefined, 'Lets us show how many months your funds cover.')}</p>
+                <p className="text-xs text-zinc-600 mt-1">{t('verification.intl.rentHint', undefined, 'The rent you are aiming for. Landlords see your result only for places at or below it.')}</p>
             </div>
 
             {/* File */}
-            <label className="flex flex-col items-center justify-center gap-3 w-full py-10 rounded-3xl border-2 border-dashed border-zinc-200 cursor-pointer hover:border-zinc-400 transition-all">
-                <Upload className="w-7 h-7 text-zinc-400" />
-                <span className="text-sm font-bold text-zinc-900 break-all px-4 text-center">
+            <label className="flex flex-col items-center justify-center gap-3 w-full py-10 rounded-[1.25rem] border-2 border-dashed border-gold bg-[#fffaf0] text-gold-text cursor-pointer">
+                <Upload className="w-7 h-7" aria-hidden="true" />
+                <span className="text-sm font-bold break-all px-4 text-center">
                     {file ? file.name : t('verification.intl.fileSelect', undefined, 'Select document')}
                 </span>
-                <span className="text-xs font-medium text-zinc-400">{t('verification.intl.fileFormats', undefined, 'PDF, JPG or PNG, max 10MB')}</span>
+                <span className="text-xs text-zinc-600">{t('verification.intl.fileFormats', undefined, 'PDF, JPG or PNG, max 10MB')}</span>
                 <input type="file" accept="application/pdf,image/jpeg,image/png,image/heic,image/heif"
                     onChange={(e) => setFile(e.target.files?.[0] || null)} className="hidden" />
             </label>
@@ -169,8 +169,8 @@ export default function IntlSolvencyUpload({ onSuccessAction }: Props) {
             {/* Consent */}
             <label className="flex items-start gap-3 px-1 cursor-pointer select-none">
                 <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 shrink-0 accent-zinc-900" />
-                <span className="text-xs text-zinc-500 leading-relaxed">
+                    className="mt-0.5 h-5 w-5 shrink-0 accent-[#946608]" />
+                <span className="text-[13px] text-zinc-600 leading-relaxed">
                     {t('verification.upload.consent', undefined,
                         'I consent to secure, automated analysis of my uploaded document to extract only the information required for verification. Documents are processed transiently and permanently deleted immediately after — they are never stored.')}{' '}
                     <a href="/legal/privacy" target="_blank" rel="noopener noreferrer" className="underline text-zinc-700 hover:text-zinc-900">
@@ -180,16 +180,16 @@ export default function IntlSolvencyUpload({ onSuccessAction }: Props) {
             </label>
 
             {error && (
-                <div className="p-5 rounded-2xl bg-zinc-900 text-white text-center" role="alert">
+                <div className="p-4 rounded-2xl border border-red-200 bg-red-50 text-red-800" role="alert">
                     <p className="text-sm font-bold">{error}</p>
                 </div>
             )}
 
             <button type="submit" disabled={submitting || !file || !consent}
-                className="w-full py-5 bg-zinc-900 text-white rounded-[2rem] text-sm font-bold uppercase tracking-wider disabled:opacity-50 transition-all flex items-center justify-center gap-2">
+                className="btn-primary w-full">
                 {submitting
                     ? t('verification.intl.submitting', undefined, 'Verifying…')
-                    : <>{t('verification.intl.submit', undefined, 'Submit for verification')} <ArrowRight className="w-4 h-4" /></>}
+                    : <>{t('verification.intl.submit', undefined, 'Submit for verification')} <ArrowRight className="w-4 h-4" aria-hidden="true" /></>}
             </button>
         </form>
     );

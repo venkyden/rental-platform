@@ -150,16 +150,15 @@ test.describe('Phase 6: Slide-Up Auth Modal & Hybrid Verification Gates', () => 
                 });
             });
 
+            await page.addInitScript(() => localStorage.setItem('app-language', 'en'));
             // Visit general dashboard path (low-friction)
             await page.goto('/dashboard');
-            
-            // Dashboard page content should be visible (not hard gated)
-            await expect(page.locator('text=Welcome').first()).toBeVisible({ timeout: 15000 });
-            
-            // Sticky top alert banner should warn the user elegantly (bg-zinc-950)
-            const softBanner = page.locator('.bg-zinc-950').first();
-            await expect(softBanner).toBeVisible();
-            await expect(softBanner).toContainText(/Verify your email/i);
+
+            // The tenant home renders (not hard gated)...
+            await expect(page.getByRole('heading', { level: 1, name: /front door/i })).toBeVisible({ timeout: 15000 });
+
+            // ...under a sticky banner asking to verify the email.
+            await expect(page.getByText(/Verify your email to secure your account/i).first()).toBeVisible();
         });
     });
 
@@ -234,6 +233,18 @@ test.describe('Phase 6: Slide-Up Auth Modal & Hybrid Verification Gates', () => 
                     }),
                 });
             });
+
+            // The tenant home reads these on load. Unmocked, a real backend answers the
+            // made-up token with 401 and the session is (rightly) ended.
+            for (const [url, body] of [
+                [/:8000\/api\/v1\/verification\/status/, { identity_verified: true }],
+                [/:8000\/api\/v1\/applications\/me/, []],
+                [/:8000\/api\/v1\/leases\//, []],
+                [/:8000\/api\/v1\/properties\/wishlist/, []],
+                [/:8000\/api\/v1\/notifications\/unread-count/, { unread_count: 0 }],
+            ] as const) {
+                await page.route(url, route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) }));
+            }
 
             await page.route(/:8000\/api\/v1\/inbox\/unread-count/, async (route) => {
                 await route.fulfill({

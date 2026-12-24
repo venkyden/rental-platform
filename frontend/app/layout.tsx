@@ -110,7 +110,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className="antialiased bg-zinc-50 text-zinc-900 min-h-screen selection:bg-zinc-900 selection:text-white overflow-x-hidden"
+        className="antialiased bg-paper text-zinc-900 min-h-screen selection:bg-zinc-900 selection:text-white overflow-x-hidden"
         style={{ fontFamily: fontStack }}
       >
         <LanguageProvider>

@@ -1103,6 +1103,9 @@ async def fr_solvency_check(
         **(current_user.identity_data or {}),
         "solvency_assurance": solvency_assurance,
         "solvency_ratio": solvency_ratio,
+        # The rent the band was measured against, so a landlord is only shown
+        # it for a listing at or below that rent.
+        "solvency_reference_rent": int(round(monthly_rent)),
         "solvency_source": "fr_2ddoc_avis",
         "solvency_annee_des_revenus": avis.annee_des_revenus,
         "solvency_recency_flag": recency_flag,
@@ -2481,6 +2484,14 @@ async def upload_intl_identity_selfie(
     }
 
 
+def _require_sane_rent(monthly_rent: Optional[float]) -> None:
+    """The rent a band is measured against: absent, or a finite positive amount.
+    'inf' and 'nan' parse as floats and would crash the rounding below."""
+    import math
+    if monthly_rent is not None and (not math.isfinite(monthly_rent) or monthly_rent <= 0 or monthly_rent > 100_000):
+        raise HTTPException(status_code=422, detail="monthly_rent must be a positive amount in euros.")
+
+
 @router.post("/intl/solvency")
 async def upload_intl_solvency_document(
     file: UploadFile = File(...),
@@ -2490,6 +2501,7 @@ async def upload_intl_solvency_document(
 ):
     """Foreign income doc -> FX-normalised banded solvency -> MEDIUM (or UNVERIFIED if FX unavailable)."""
     from app.services.fx_normalise import convert_to_eur, normalise_income_to_monthly, band_solvency_ratio
+    _require_sane_rent(monthly_rent)
 
     if not current_user.identity_verified:
         raise HTTPException(
@@ -2550,6 +2562,7 @@ async def upload_intl_solvency_document(
         "upload_date": naive_utcnow().isoformat(),
         "solvency_assurance": solvency_assurance,
         "solvency_ratio": solvency_ratio,
+        "solvency_reference_rent": int(round(monthly_rent)) if monthly_rent and monthly_rent > 0 else None,
         "income_currency": currency,
         "income_period": income_period,
         "income_period_normalised": normalised_period,
@@ -2601,6 +2614,7 @@ async def upload_intl_funds_document(
     Document discarded after banding (verify-and-forget). Never inflates to HIGH.
     """
     from app.services.fx_normalise import convert_to_eur, band_funds_coverage
+    _require_sane_rent(monthly_rent)
 
     if not current_user.identity_verified:
         raise HTTPException(
@@ -2674,6 +2688,7 @@ async def upload_intl_funds_document(
     new_income = dict(prior)
     new_income["funds_coverage"] = {
         "funds_band": funds_band,
+        "reference_rent": int(round(monthly_rent)) if monthly_rent and monthly_rent > 0 else None,
         "funds_source": funds_source,
         "document_type": document_type,
         "source_strength": source_strength,

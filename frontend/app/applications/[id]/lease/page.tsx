@@ -226,7 +226,7 @@ export default function LeaseGeneratorPage() {
         return (
             <ProtectedRoute>
                 <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 flex items-center justify-center p-4">
-                    <div className="bg-white dark:bg-zinc-900 p-8 rounded-3xl text-center border border-zinc-150 dark:border-zinc-800 max-w-sm w-full shadow-lg">
+                    <div className="bg-white dark:bg-zinc-900 p-8 rounded-3xl text-center border border-zinc-200 dark:border-zinc-800 max-w-sm w-full shadow-lg">
                         <div className="w-14 h-14 bg-rose-50 dark:bg-rose-950/20 rounded-2xl flex items-center justify-center text-rose-500 mx-auto mb-4">
                             <Info className="w-8 h-8" />
                         </div>
@@ -267,7 +267,7 @@ export default function LeaseGeneratorPage() {
 
                     <main className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                         {/* Configuration Form */}
-                        <div className="bg-white dark:bg-zinc-900/60 rounded-3xl shadow-sm p-8 border border-zinc-150 dark:border-zinc-800/80 lg:col-span-5 space-y-6">
+                        <div className="bg-white dark:bg-zinc-900/60 rounded-3xl shadow-sm p-8 border border-zinc-200 dark:border-zinc-800/80 lg:col-span-5 space-y-6">
                             <h2 className="text-lg font-black text-zinc-900 dark:text-white uppercase tracking-tight flex items-center gap-2 pb-4 border-b border-zinc-100 dark:border-zinc-800/60">
                                 <FileText className="w-5 h-5 text-zinc-400" />
                                 {t('lease.error.setupTitle')}
@@ -410,14 +410,14 @@ export default function LeaseGeneratorPage() {
                         </div>
 
                         {/* Preview Iframe */}
-                        <div className="bg-white dark:bg-zinc-900/60 rounded-3xl shadow-sm p-8 border border-zinc-150 dark:border-zinc-800/80 lg:col-span-7 h-full min-h-[600px] flex flex-col">
+                        <div className="bg-white dark:bg-zinc-900/60 rounded-3xl shadow-sm p-8 border border-zinc-200 dark:border-zinc-800/80 lg:col-span-7 h-full min-h-[600px] flex flex-col">
                             <h2 className="text-lg font-black text-zinc-900 dark:text-white uppercase tracking-tight flex items-center gap-2 mb-6 pb-4 border-b border-zinc-100 dark:border-zinc-800/60">
                                 <Eye className="w-5 h-5 text-zinc-400" />
                                 {t('lease.contractPreview')}
                             </h2>
 
                             {previewHtml ? (
-                                <div className="border border-zinc-150 dark:border-zinc-800 rounded-2xl overflow-hidden flex-1 bg-white">
+                                <div className="border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden flex-1 bg-white">
                                     <iframe
                                         srcDoc={previewHtml}
                                         className="w-full h-[650px]"

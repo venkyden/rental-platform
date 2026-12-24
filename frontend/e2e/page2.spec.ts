@@ -24,7 +24,7 @@ test.describe('Page 2: Search Marketplace', () => {
     test('should show property results grid', async ({ page }) => {
         // Wait for properties to load (either property card or empty state to be visible)
         const propertyCard = page.locator('article').filter({ hasText: /€/ }).first();
-        const emptyState = page.locator('text=Market Vacant');
+        const emptyState = page.locator('text=/No listings found|Aucune annonce trouvée/');
         
         await expect(propertyCard.or(emptyState)).toBeVisible({ timeout: 15_000 });
         

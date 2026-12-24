@@ -284,7 +284,7 @@ export default function IncidentReportingPage() {
                                             className="aspect-square rounded-2xl border-2 border-dashed border-zinc-200 dark:border-zinc-800 flex flex-col items-center justify-center gap-2 hover:bg-white dark:hover:bg-zinc-900/40 transition-all text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200"
                                             aria-label="Upload photo from device"
                                         >
-                                            <div className="w-10 h-10 rounded-full bg-zinc-150 dark:bg-zinc-800 flex items-center justify-center">
+                                            <div className="w-10 h-10 rounded-full bg-zinc-200 dark:bg-zinc-800 flex items-center justify-center">
                                                 <Camera className="w-5 h-5" />
                                             </div>
                                             <span className="text-xs font-bold uppercase">{t('disputes.detail.addPhoto') || 'Upload Photo'}</span>
@@ -296,7 +296,7 @@ export default function IncidentReportingPage() {
                                             className="aspect-square rounded-2xl border-2 border-dashed border-zinc-200 dark:border-zinc-800 flex flex-col items-center justify-center gap-2 hover:bg-white dark:hover:bg-zinc-900/40 transition-all text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200"
                                             aria-label="Capture photo using camera"
                                         >
-                                            <div className="w-10 h-10 rounded-full bg-zinc-150 dark:bg-zinc-800 flex items-center justify-center">
+                                            <div className="w-10 h-10 rounded-full bg-zinc-200 dark:bg-zinc-800 flex items-center justify-center">
                                                 <Camera className="w-5 h-5 animate-pulse" />
                                             </div>
                                             <span className="text-xs font-bold uppercase">{t('disputes.detail.takePhoto') || 'Take Photo'}</span>

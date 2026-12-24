@@ -14,6 +14,7 @@ from app.models.property import Property
 from app.models.user import User
 from app.models.visits_and_leases import Lease, VisitSlot
 from app.routers.auth import get_current_user
+from app.services.lease_rules import LEASE_TYPES, max_deposit, validate_deposit
 
 router = APIRouter(tags=["Visits & Leases"])
 
@@ -120,7 +121,6 @@ async def generate_lease_directly(
     # Deposit: loi 89 art. 22 / loi ELAN art. 25-12, same rule as /leases/create.
     # The old `deposit_amount or rent * 2` turned a bail mobilité's 0 into two
     # months, and never checked a typed amount against the cap.
-    from app.services.lease_rules import LEASE_TYPES, max_deposit, validate_deposit
     if request.deposit_amount is not None:
         deposit = float(request.deposit_amount)
         cap_errors = validate_deposit(request.lease_type, deposit, request.rent_amount)

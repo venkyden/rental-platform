@@ -793,7 +793,7 @@ class TestEvidencePdfRows:
             "funds_coverage_assurance": "MEDIUM",
         })
         labels = self._labels(rows)
-        assert "Identité vérifiée" in labels          # was silently dropped before the fix
+        assert "Identité" in labels          # was silently dropped before the fix
         assert "Contrôle du bien (documentaire — n'atteste PAS la propriété)" in labels
         assert "Capacité fiscale (fonds)" in labels
         # property value cell uses the qualification label, not Oui/Non
@@ -810,9 +810,9 @@ class TestEvidencePdfRows:
             "property_assurance": "MEDIUM",
         })
         labels = self._labels(rows)
-        assert "Identité vérifiée" in labels
+        assert "Identité" in labels
         assert "Contrôle du bien (documentaire — n'atteste PAS la propriété)" in labels
-        ident = next(r for r in rows if r[0] == "Identité vérifiée")
+        ident = next(r for r in rows if r[0] == "Identité")
         assert ident[1] == "Oui"
 
     def test_no_internal_tier_words_in_assurance_cells(self):
@@ -823,7 +823,7 @@ class TestEvidencePdfRows:
             "funds_coverage_assurance": "MEDIUM",
         })
         for _, _, assur in rows:
-            assert assur in ("Vérifié ✓", "Non vérifié")  # never HIGH/MEDIUM/INTERMÉDIAIRE
+            assert assur in ("Vérifié ✓", "Contrôlé ✓", "Non contrôlé")  # never HIGH/MEDIUM/INTERMÉDIAIRE
 
     def test_unverified_identity_row_hidden(self):
         from app.services.credential import _evidence_claim_rows
