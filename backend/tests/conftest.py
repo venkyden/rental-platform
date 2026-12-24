@@ -61,7 +61,7 @@ def make_mock_user(role: str = "tenant", email: str = "test@example.com"):
     user.situation_checked = user.funds_band = None  # same: properties, None until a check
     user.avatar_storage_key = None  # real column defaults NULL; truthy MagicMock would trip purge branches
     user.guarantor_type = None
-    user.guarantor_status = "unverified"
+    user.guarantor_status = user.guarantor_status_now = "unverified"
     user.guarantor_data = None
     user.visale_id = None
     user.garantme_ref = None

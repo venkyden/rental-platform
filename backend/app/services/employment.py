@@ -15,7 +15,7 @@ from typing import Optional
 from app.core.config import settings
 from app.services import document_rules
 from app.services.french_government_api import french_gov_service
-from app.services.guarantor_compliance import name_overlap
+from app.services.guarantor_compliance import LIMIT_AREAS, GuarantorCertData, name_overlap
 from app.core.cache import OCR_CACHE_TTL_SECONDS, cache
 
 logger = logging.getLogger(__name__)
@@ -280,36 +280,33 @@ Return ONLY the JSON, no explanation."""
         self,
         file_content: bytes,
         file_type: str,
-        cert_type: str,  # "visale" | "garantme"
     ):
         """Extract certificate fields from a Visale or Garantme guarantee document.
 
         Returns a GuarantorCertData or None on failure. Intentionally separate from
         the employment extraction path — guarantee certs are not employment documents.
         """
-        from app.services.guarantor_compliance import GuarantorCertData
-
         if not GEMINI_AVAILABLE or not self.ai_client:
             logger.warning("Gemini not available; cannot extract guarantor certificate")
             return None
 
-        import base64
-        if file_type == "application/pdf":
-            document_part = types.Part.from_bytes(data=file_content, mime_type="application/pdf")
-        else:
-            document_part = types.Part.from_bytes(data=file_content, mime_type=file_type)
+        document_part = types.Part.from_bytes(data=file_content, mime_type=file_type)
 
-        prompt = f"""You are extracting fields from a French {cert_type.capitalize()} guarantee certificate.
+        prompt = """Read this document, which may be a French rent guarantee certificate.
 Return ONLY valid JSON with these exact keys:
-{{
-  "cert_id": "certificate number or reference visible on the document, or null",
-  "guaranteed_amount": 1200.00,
-  "validity_date": "YYYY-MM-DD or null",
+{
+  "document_kind": "visale" | "garantme" | "other",
+  "cert_id": "certificate or visa number visible on the document, or null",
   "tenant_name": "full name of the guaranteed tenant, or null",
-  "institution": "Visale / Action Logement / Garantme / etc., or null"
-}}
-If a field is not visible or not applicable, return null for that field.
-Return ONLY the JSON object, no explanation."""
+  "validity_date": "YYYY-MM-DD or null",
+  "guaranteed_amount": number or null,
+  "rent_limits": {"ile_de_france": number or null, "large_city": number or null, "elsewhere": number or null}
+}
+Rules:
+- document_kind: what the document really is, judged from its content. "visale" only for a certified Visale visa (visa certifié Visale, Action Logement), not a request, a guide or an email. "garantme" only for a Garantme certificate. "other" if unsure.
+- validity_date: the last day of validity, or the last day to sign the lease. Never the issue date.
+- rent_limits: for Visale, the maximum monthly rent printed for each area: Île-de-France, urban areas of more than 100,000 people ("large_city"), and the rest of France ("elsewhere").
+- Return null for anything not printed on the document. Never guess."""
 
         models_to_try = settings.GEMINI_MODEL_CANDIDATES
         for model_name in models_to_try:
@@ -333,12 +330,17 @@ Return ONLY the JSON object, no explanation."""
                         except (ValueError, TypeError):
                             pass
 
+                    limits = data.get("rent_limits") or {}
                     return GuarantorCertData(
+                        document_kind=data.get("document_kind"),
                         cert_id=data.get("cert_id") or None,
-                        guaranteed_amount=data.get("guaranteed_amount"),
+                        guaranteed_amount=document_rules.positive_amount(data.get("guaranteed_amount")),
                         validity_date=validity_date,
                         tenant_name=data.get("tenant_name") or None,
-                        institution=data.get("institution") or None,
+                        rent_limits={
+                            area: amount for area in LIMIT_AREAS
+                            if (amount := document_rules.positive_amount(limits.get(area)))
+                        },
                     )
                 except Exception as e:
                     error_str = str(e)

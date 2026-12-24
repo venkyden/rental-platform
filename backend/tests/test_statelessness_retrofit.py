@@ -445,27 +445,19 @@ class TestIncomeStateless:
 # ── Guarantor domain ──────────────────────────────────────────────────────────
 
 class TestGuarantorStateless:
-    def _mock_assessment(self):
-        a = MagicMock()
-        a.assurance = "MEDIUM"
-        a.name_matched = True
-        a.name_match_score = 0.95
-        a.guaranteed_amount = 1200.0
-        a.validity_date = None
-        a.cert_ref = "VISALE-2024-001"
-        a.warnings = []
-        return a
+    def _certificate(self, kind):
+        from datetime import date
+        from app.services.guarantor_compliance import GuarantorCertData
+        return GuarantorCertData(cert_id="REF-1", guaranteed_amount=1200.0, validity_date=date(2099, 1, 1),
+                                 tenant_name="Test User", document_kind=kind, rent_limits={"elsewhere": 500.0})
 
     def test_visale_no_file_stored(self):
         """Visale upload must not call storage.upload_file."""
         user = make_mock_user("tenant")
         client = make_client(user)
         from app.services.employment import employment_service
-        from app.services.guarantor_compliance import assess_guarantor_cert
-        cert_data = {"cert_ref": "VISALE-2024-001", "guaranteed_amount": 1200}
-        assessment = self._mock_assessment()
+        cert_data = self._certificate("visale")
         with patch.object(employment_service, "extract_guarantor_cert", new=AsyncMock(return_value=cert_data)), \
-             patch("app.services.guarantor_compliance.assess_guarantor_cert", return_value=assessment), \
              patch("app.routers.verification.storage") as mock_storage:
             mock_storage.upload_file = AsyncMock(return_value={"url": "x", "key": "y"})
             response = client.post(
@@ -480,10 +472,8 @@ class TestGuarantorStateless:
         user = make_mock_user("tenant")
         client = make_client(user)
         from app.services.employment import employment_service
-        cert_data = {"cert_ref": "VISALE-2024-001"}
-        assessment = self._mock_assessment()
+        cert_data = self._certificate("visale")
         with patch.object(employment_service, "extract_guarantor_cert", new=AsyncMock(return_value=cert_data)), \
-             patch("app.services.guarantor_compliance.assess_guarantor_cert", return_value=assessment), \
              patch("app.routers.verification.storage"):
             client.post(
                 "/verification/guarantor/visale",
@@ -494,7 +484,6 @@ class TestGuarantorStateless:
         assert "storage_key" not in stored
         # Claims must be present
         assert "assurance" in stored
-        assert "name_matched" in stored
         assert "guaranteed_amount" in stored
         assert "verified_at" in stored
 
@@ -503,11 +492,8 @@ class TestGuarantorStateless:
         user = make_mock_user("tenant")
         client = make_client(user)
         from app.services.employment import employment_service
-        cert_data = {"cert_ref": "GM-2024-002"}
-        assessment = self._mock_assessment()
-        assessment.cert_ref = "GM-2024-002"
+        cert_data = self._certificate("garantme")
         with patch.object(employment_service, "extract_guarantor_cert", new=AsyncMock(return_value=cert_data)), \
-             patch("app.services.guarantor_compliance.assess_guarantor_cert", return_value=assessment), \
              patch("app.routers.verification.storage") as mock_storage:
             mock_storage.upload_file = AsyncMock(return_value={"url": "x", "key": "y"})
             response = client.post(
@@ -522,11 +508,8 @@ class TestGuarantorStateless:
         user = make_mock_user("tenant")
         client = make_client(user)
         from app.services.employment import employment_service
-        cert_data = {"cert_ref": "GM-2024-002"}
-        assessment = self._mock_assessment()
-        assessment.cert_ref = "GM-2024-002"
+        cert_data = self._certificate("garantme")
         with patch.object(employment_service, "extract_guarantor_cert", new=AsyncMock(return_value=cert_data)), \
-             patch("app.services.guarantor_compliance.assess_guarantor_cert", return_value=assessment), \
              patch("app.routers.verification.storage"):
             client.post(
                 "/verification/guarantor/garantme",
@@ -536,4 +519,3 @@ class TestGuarantorStateless:
         assert "file_url" not in stored
         assert "storage_key" not in stored
         assert "assurance" in stored
-        assert "name_matched" in stored

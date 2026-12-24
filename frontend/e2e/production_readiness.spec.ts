@@ -540,6 +540,8 @@ test.describe('3. KYC — Guarantor', () => {
         await page.locator('button:has-text("Visale")').first().click();
         const fileInput = page.locator('input[type="file"]').first();
         await fileInput.setInputFiles({ name: 'cert.pdf', mimeType: 'application/pdf', buffer: Buffer.from('fake-pdf') });
+        await expect(page.locator('button[type="submit"]')).toBeDisabled(); // not before the reading is agreed to
+        await page.locator('input[type="checkbox"]').check();
         await page.locator('button[type="submit"]').click();
         await expect(page.locator('text=/mismatch|failed|error/i').first()).toBeVisible({ timeout: 8_000 });
     });

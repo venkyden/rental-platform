@@ -16,6 +16,7 @@ import { Stamp } from '@/components/ui/Stamp';
 import { TickList, TickRow } from '@/components/ui/Tick';
 import {
     bandKey,
+    guaranteeFirst,
     guarantorState,
     isAccepted,
     isLeaseSigned,
@@ -31,6 +32,7 @@ interface HomeUser {
     id: string;
     full_name?: string | null;
     first_name?: string | null;
+    preferences?: { tenant?: { situation?: string } };
 }
 
 interface HomeData {
@@ -149,18 +151,19 @@ export default function TenantHome({ user }: { user: HomeUser }) {
                 </Card>
             )}
 
-            {load.state === 'ready' && <Journey data={load.data} userId={user.id} />}
+            {load.state === 'ready' && <Journey data={load.data} userId={user.id} askGuaranteeFirst={guaranteeFirst(user)} />}
         </div>
     );
 }
 
-function Journey({ data, userId }: { data: HomeData; userId: string }) {
+function Journey({ data, userId, askGuaranteeFirst }: { data: HomeData; userId: string; askGuaranteeFirst: boolean }) {
     const { t } = useLanguage();
     const { status, applications, leases, saved, unread, signStatus } = data;
 
     const identityDone = Boolean(status.identity_verified);
     const incomeDone = Boolean(status.solvency_verified);
     const guarantor = guarantorState(status);
+    const incomeNeeded = !incomeDone && guarantor !== 'checked';
     const band = bandKey(status);
 
     const accepted = applications.filter((a) => isAccepted(a.status)).sort(byNewest);
@@ -179,7 +182,8 @@ function Journey({ data, userId }: { data: HomeData; userId: string }) {
     let next: { key: string; href: string; params?: Record<string, string> };
     if (!identityDone) next = { key: 'identity', href: '/verification' };
     else if (toSign?.lease && !youSigned) next = { key: 'sign', href: `/leases/${toSign.lease.id}/sign`, params: { property: propertyName(toSign.app) } };
-    else if (!incomeDone) next = { key: 'income', href: '/verification' };
+    else if (incomeNeeded && askGuaranteeFirst && (guarantor === 'optional' || guarantor === 'expired')) next = { key: 'guarantee', href: '/verification' };
+    else if (incomeNeeded) next = { key: 'income', href: '/verification' };
     else if (active.length === 0) next = { key: 'find', href: '/search' };
     else next = { key: 'applications', href: '/applications' };
 
@@ -204,7 +208,7 @@ function Journey({ data, userId }: { data: HomeData; userId: string }) {
     else signBody = t('tenantHome.stops.sign.later');
     const leaseLink = signedLease?.id ?? toSign?.lease?.id;
 
-    const done = [active.length > 0, identityDone && incomeDone, Boolean(signedLease), false];
+    const done = [active.length > 0, identityDone && !incomeNeeded, Boolean(signedLease), false];
     const firstOpen = done.indexOf(false);
     const stateOf = (i: number): StepState => (done[i] ? 'done' : i === firstOpen ? 'now' : 'later');
 
@@ -237,7 +241,7 @@ function Journey({ data, userId }: { data: HomeData; userId: string }) {
             extra: (
                 <>
                     {identityDone ? <Chip tone="done">{t('tenantHome.stops.checked.identity')}</Chip> : <Chip tone="todo">{t('tenantHome.stops.checked.identityTodo')}</Chip>}
-                    {incomeDone ? <Chip tone="done">{t('tenantHome.stops.checked.income')}</Chip> : <Chip tone="todo">{t('tenantHome.stops.checked.incomeTodo')}</Chip>}
+                    {incomeDone ? <Chip tone="done">{t('tenantHome.stops.checked.income')}</Chip> : incomeNeeded && <Chip tone="todo">{t('tenantHome.stops.checked.incomeTodo')}</Chip>}
                     {guarantorChip}
                     <span className="basis-full" aria-hidden="true" />
                     <TallLink href="/verification">{t('tenantHome.stops.checked.link')}</TallLink>
@@ -289,12 +293,12 @@ function Journey({ data, userId }: { data: HomeData; userId: string }) {
                             <TickRow done={identityDone} detail={identityDone ? t('tenantHome.sees.identityDetail') : undefined}>
                                 {identityDone ? t('tenantHome.sees.identity') : t('tenantHome.sees.identityTodo')}
                             </TickRow>
-                            <TickRow
+                            {(incomeDone || incomeNeeded) && <TickRow
                                 done={incomeDone}
                                 detail={incomeDone ? (band ? t(`tenantHome.bands.${band}`) : t('tenantHome.sees.incomeDetail')) : undefined}
                             >
                                 {incomeDone ? t('tenantHome.sees.income') : t('tenantHome.sees.incomeTodo')}
-                            </TickRow>
+                            </TickRow>}
                             {guarantor === 'checked' && <TickRow>{t('tenantHome.sees.guarantor')}</TickRow>}
                             {guarantor === 'sent' && <TickRow done={false}>{t('tenantHome.sees.guarantorSent')}</TickRow>}
                         </TickList>

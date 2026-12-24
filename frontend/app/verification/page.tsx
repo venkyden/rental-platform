@@ -19,7 +19,7 @@ import { Stamp } from '@/components/ui/Stamp';
 import { TickList, TickRow } from '@/components/ui/Tick';
 import { TallLink } from '@/components/tenant/TallLink';
 import { QuietSkeleton } from '@/components/tenant/TenantHome';
-import { bandKey, guarantorState, type GuarantorState, type VerificationStatus } from '@/components/tenant/journey';
+import { bandKey, fullDate, guaranteeFirst, guarantorState, type GuarantorState, type VerificationStatus } from '@/components/tenant/journey';
 
 type CheckId = 'identity' | 'income' | 'guarantor' | 'property';
 
@@ -35,7 +35,7 @@ export default function VerificationPage() {
 
 function ChecksHub() {
     const { user, checkAuth } = useAuth();
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     const toast = useToast();
 
     const [load, setLoad] = useState<'loading' | 'error' | 'ready'>('loading');
@@ -82,13 +82,23 @@ function ChecksHub() {
     const situation = status?.income_data?.situation?.kind;
     const incomeDetail = band ? t(`tenantHome.bands.${band}`) : t('tenantHome.sees.incomeDetail');
 
+    const signBy = status?.guarantor_data?.validity_date;
+    const guaranteeText = guarantor === 'checked' && signBy
+        ? { label: t('verification.hub.guarantor.certificate'), detail: t('verification.hub.guarantor.signBy', { date: fullDate(signBy, language) }) }
+        : guarantorRow(guarantor, t);
+    const limits = Object.entries((guarantor === 'checked' && status?.guarantor_data?.rent_limits) || {});
+
     const checks: { id: CheckId; done: boolean }[] = [
         { id: 'identity', done: identityDone },
-        ...(isTenant ? [{ id: 'income' as const, done: incomeDone }, { id: 'guarantor' as const, done: guarantorDone }] : []),
+        ...(isTenant
+            ? guaranteeFirst(user)
+                ? [{ id: 'guarantor' as const, done: guarantorDone }, { id: 'income' as const, done: incomeDone }]
+                : [{ id: 'income' as const, done: incomeDone }, { id: 'guarantor' as const, done: guarantorDone }]
+            : []),
         ...(owner ? [{ id: 'property' as const, done: propertyDone }] : []),
     ];
     // Open on the first check still to do; once everything is done, on identity.
-    const current: CheckId = active ?? checks.find((c) => !c.done)?.id ?? 'identity';
+    const current: CheckId = active ?? checks.find((c) => !c.done && !(c.id === 'income' && guarantor === 'checked'))?.id ?? 'identity';
     const currentIndex = checks.findIndex((c) => c.id === current);
 
     const steps: Step[] = checks.map((c) => ({
@@ -103,9 +113,9 @@ function ChecksHub() {
                     ? { label: t('verification.hub.identity.done'), detail: t('verification.hub.identity.detail') }
                     : { label: t('verification.hub.list.identityTodo') };
             case 'income':
-                return incomeDone ? { label: t('verification.hub.income.done'), detail: incomeDetail } : { label: t('verification.hub.list.incomeTodo'), detail: situation && t(`applicants.checks.situation.${situation}`) };
+                return incomeDone ? { label: t('verification.hub.income.done'), detail: incomeDetail } : { label: t(guarantor === 'checked' ? 'verification.hub.list.incomeOptional' : 'verification.hub.list.incomeTodo'), detail: situation && t(`applicants.checks.situation.${situation}`) };
             case 'guarantor':
-                return guarantorRow(guarantor, t);
+                return guaranteeText;
             case 'property':
                 return propertyDone
                     ? { label: t('verification.hub.property.done'), detail: t('verification.hub.property.detail') }
@@ -260,22 +270,34 @@ function ChecksHub() {
                             {current === 'guarantor' &&
                                 (!identityDone ? (
                                     <Locked text={t('verification.hub.guarantor.locked')} cta={t('verification.hub.lockedCta')} onClick={() => setActive('identity')} />
-                                ) : guarantor === 'optional' ? (
+                                ) : guarantor === 'optional' || guarantor === 'expired' ? (
                                     <>
-                                        <p className="mt-2 max-w-[36rem] text-[15px] text-zinc-600">{t('verification.hub.guarantor.intro')}</p>
+                                        {guarantor === 'expired' && <p className="mt-2 max-w-[36rem] text-[15px] font-semibold text-zinc-950">{t('verification.hub.guarantor.expiredDetail')}</p>}
+                                        <p className="mt-2 max-w-[36rem] text-[15px] text-zinc-600">{t(guaranteeFirst(user) ? 'verification.hub.guarantor.studentIntro' : 'verification.hub.guarantor.intro')}</p>
                                         <ButtonLink href="/verify/guarantor" arrow className="mt-5">
                                             {t('verification.hub.guarantor.add')}
                                         </ButtonLink>
+                                        {guaranteeFirst(user) && !incomeDone && (
+                                            <Button variant="secondary" className="mt-3 sm:ml-3" onClick={() => setActive('income')}>{t('verification.hub.guarantor.useIncome')}</Button>
+                                        )}
                                     </>
                                 ) : (
                                     <>
                                         <div className="mt-4 rounded-[1.5rem] border border-zinc-200 bg-white px-5 py-2">
                                             <TickList>
-                                                <TickRow done={guarantor === 'checked'} detail={guarantorRow(guarantor, t).detail}>
-                                                    {guarantorRow(guarantor, t).label}
+                                                <TickRow done={guarantor === 'checked'} detail={guaranteeText.detail}>
+                                                    {guaranteeText.label}
                                                 </TickRow>
                                             </TickList>
                                         </div>
+                                        {limits.length > 0 && (
+                                            <div className="mt-4 max-w-[36rem] text-[15px] text-zinc-600">
+                                                <p>{t('verification.hub.guarantor.limits')}</p>
+                                                <ul className="mt-1 list-disc pl-5">
+                                                    {limits.map(([area, amount]) => <li key={area}>{t(`verification.hub.guarantor.areas.${area}`, { amount })}</li>)}
+                                                </ul>
+                                            </div>
+                                        )}
                                         <TallLink href="/verify/guarantor" className="mt-3">
                                             {guarantor === 'started' ? t('verification.hub.guarantor.continue') : t('verification.hub.guarantor.manage')}
                                         </TallLink>
@@ -296,7 +318,7 @@ function ChecksHub() {
                                 </>
                             )}
 
-                            {isTenant && (current === 'income' || current === 'guarantor') && (
+                            {isTenant && guarantor !== 'checked' && (current === 'income' || current === 'guarantor') && (
                                 <p className="mt-6 text-[13px] leading-relaxed text-zinc-600">{t('verification.hub.visale')}</p>
                             )}
                         </section>
@@ -309,7 +331,7 @@ function ChecksHub() {
                                 <TickRow done={identityDone} detail={identityDone ? t('verification.hub.identity.detail') : undefined}>
                                     {identityDone ? t('verification.hub.identity.done') : t('verification.hub.list.identityTodo')}
                                 </TickRow>
-                                {isTenant && (
+                                {isTenant && (incomeDone || guarantor !== 'checked') && (
                                     <TickRow done={incomeDone} detail={incomeDone ? incomeDetail : undefined}>
                                         {incomeDone ? t('verification.hub.income.done') : t('verification.hub.list.incomeTodo')}
                                     </TickRow>
@@ -347,6 +369,8 @@ function guarantorRow(state: GuarantorState, t: (k: string) => string): { label:
     switch (state) {
         case 'checked':
             return { label: t('verification.hub.guarantor.certificate'), detail: t('verification.hub.guarantor.certificateDetail') };
+        case 'expired':
+            return { label: t('verification.hub.guarantor.expired'), detail: t('verification.hub.guarantor.expiredDetail') };
         case 'sent':
             return { label: t('verification.hub.guarantor.sent'), detail: t('verification.hub.guarantor.sentDetail') };
         case 'started':

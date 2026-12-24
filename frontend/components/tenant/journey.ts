@@ -43,6 +43,7 @@ export interface VerificationStatus {
     ownership_verified?: boolean;
     guarantor_type?: string | null;
     guarantor_status?: string | null;
+    guarantor_data?: { validity_date?: string | null; rent_limits?: Record<string, number> | null } | null;
     identity_data?: { solvency_ratio?: string | null; solvency_assurance?: string | null } | null;
     income_data?: {
         situation?: { kind: string } | null;
@@ -106,15 +107,24 @@ export function bandKey(status: VerificationStatus | null): string | null {
 }
 
 /** Guarantor state as the screens describe it. Visale/Garantme set `verified`; a physical guarantor goes pending → submitted. */
-export type GuarantorState = 'checked' | 'sent' | 'started' | 'none' | 'optional';
+export type GuarantorState = 'checked' | 'expired' | 'sent' | 'started' | 'none' | 'optional';
 
 export function guarantorState(status: VerificationStatus | null): GuarantorState {
     if (!status) return 'optional';
     if (status.guarantor_status === 'verified') return 'checked';
+    if (status.guarantor_status === 'expired') return 'expired';
     if (status.guarantor_status === 'submitted') return 'sent';
     if (status.guarantor_status === 'pending') return 'started';
     if (status.guarantor_type === 'none') return 'none';
     return 'optional';
+}
+
+/** Students are asked for a Visale certificate before income: with one, income is optional. */
+export const guaranteeFirst = (user: { preferences?: { tenant?: { situation?: string } } | null } | null) =>
+    user?.preferences?.tenant?.situation === 'student';
+
+export function fullDate(iso: string, language: string): string {
+    return new Intl.DateTimeFormat(language === 'fr' ? 'fr-FR' : 'en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${iso.slice(0, 10)}T00:00:00Z`));
 }
 
 export function shortDate(iso: string | null | undefined, language: string): string {

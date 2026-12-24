@@ -20,6 +20,7 @@ from app.models.property import Property
 from app.models.schemas import ApplicationCreate, ApplicationResponse
 from app.models.user import LOAN_BAND, User
 from app.routers.auth import get_current_user
+from app.services.guarantor_compliance import rent_within_limits
 from app.services.notification_service import NotificationService
 
 router = APIRouter(prefix="/applications", tags=["Applications"])
@@ -44,9 +45,15 @@ def _bands_for_listing(summary, application: Application):
     it was measured against at least this listing's rent (whole euros, as the
     checked rent is stored). Bands recorded before the rent was kept are withheld
     without saying the rent was lower: nobody knows."""
+    listing = application.property
     listing_rent = int((application.property.monthly_rent if application.property else None) or 0)
     tenant = application.tenant
     update = {}
+    if listing and summary.guarantor_status == "verified":
+        update["guarantee_covers_rent"] = rent_within_limits(
+            (tenant.guarantor_data or {}).get("rent_limits"), listing.postal_code,
+            float(listing.monthly_rent or 0) + float(listing.charges or 0),
+        )
     for band_field, rent in (("income_band", tenant.income_band_rent), ("funds_band", tenant.funds_band_rent)):
         if getattr(summary, band_field) == LOAN_BAND:
             continue  # a loan approval isn't measured against any rent

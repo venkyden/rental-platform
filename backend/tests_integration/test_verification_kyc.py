@@ -231,7 +231,7 @@ async def test_visale_cert_upload_verified(client, sessionmaker_):
             guaranteed_amount=1200.0,
             validity_date=date(2027, 1, 1),
             tenant_name="Tenant User",
-            institution="Visale",
+            document_kind="visale", rent_limits={"elsewhere": 500.0},
         ))
         r = await client.post(
             "/verification/guarantor/visale",
@@ -258,7 +258,7 @@ async def test_visale_cert_upload_ai_rejection_returns_422(client, sessionmaker_
             guaranteed_amount=1200.0,
             validity_date=date(2027, 1, 1),
             tenant_name="Mismatched Name",
-            institution="Visale",
+            document_kind="visale", rent_limits={"elsewhere": 500.0},
         ))
         r = await client.post(
             "/verification/guarantor/visale",
@@ -267,7 +267,7 @@ async def test_visale_cert_upload_ai_rejection_returns_422(client, sessionmaker_
         )
 
     assert r.status_code == 422
-    assert "name" in r.json()["detail"].lower()
+    assert r.json()["detail"]["code"] == "name"
 
 
 @pytest.mark.asyncio
@@ -302,7 +302,7 @@ async def test_garantme_cert_upload_verified(client, sessionmaker_):
             guaranteed_amount=1000.0,
             validity_date=date(2027, 1, 1),
             tenant_name="Tenant User",
-            institution="Garantme",
+            document_kind="garantme",
         ))
         r = await client.post(
             "/verification/guarantor/garantme",
