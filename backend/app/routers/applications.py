@@ -18,7 +18,7 @@ from app.core.database import get_db
 from app.models.application import Application, ApplicationStatus
 from app.models.property import Property
 from app.models.schemas import ApplicationCreate, ApplicationResponse
-from app.models.user import User
+from app.models.user import LOAN_BAND, User
 from app.routers.auth import get_current_user
 from app.services.notification_service import NotificationService
 
@@ -48,6 +48,8 @@ def _bands_for_listing(summary, application: Application):
     tenant = application.tenant
     update = {}
     for band_field, rent in (("income_band", tenant.income_band_rent), ("funds_band", tenant.funds_band_rent)):
+        if getattr(summary, band_field) == LOAN_BAND:
+            continue  # a loan approval isn't measured against any rent
         if getattr(summary, band_field) and (rent is None or rent < listing_rent):
             update[band_field] = None
             if rent is not None:
