@@ -44,7 +44,7 @@ test.describe('Cookie Consent Banner & Persistence', () => {
         await page.evaluate(() => localStorage.removeItem('roomivo_cookie_consent'));
         await page.reload();
 
-        const essentialBtn = page.locator('button:has-text("Essential"), button:has-text("Essentiels")').first();
+        const essentialBtn = page.getByRole('button', { name: /Only what's needed|Le nécessaire/ });
         await expect(essentialBtn).toBeVisible({ timeout: 5000 });
 
         await essentialBtn.click();
@@ -53,7 +53,7 @@ test.describe('Cookie Consent Banner & Persistence', () => {
         // Reload page
         await page.reload();
         await page.waitForTimeout(2000);
-        await expect(page.locator('button:has-text("Essential"), button:has-text("Essentiels")').first()).not.toBeVisible();
+        await expect(page.getByRole('button', { name: /Only what's needed|Le nécessaire/ })).not.toBeVisible();
 
         const stored = await page.evaluate(() => localStorage.getItem('roomivo_cookie_consent'));
         expect(stored).not.toBeNull();

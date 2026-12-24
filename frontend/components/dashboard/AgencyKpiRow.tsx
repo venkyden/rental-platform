@@ -10,7 +10,7 @@ interface AgencyStats {
     leased: number;
     applications: number;
     webhook_count: number;
-    avg_rental_days: number;
+    avg_rental_days: number | null;
     conversion_rate: number;
     managed_revenue: number;
 }
@@ -76,7 +76,7 @@ export default function AgencyKpiRow({ stats, loading = false }: AgencyKpiRowPro
             />
             <KpiCard
                 label={t('dashboard.agency.avgRentalTime', undefined, 'Avg. Rental Time')}
-                value={`${stats.avg_rental_days}${t('dashboard.agency.daysSuffix', undefined, 'd')}`}
+                value={stats.avg_rental_days === null ? '—' : `${stats.avg_rental_days}${t('dashboard.agency.daysSuffix', undefined, 'd')}`}
                 icon={<Clock className="w-5 h-5" />}
             />
         </div>

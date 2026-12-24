@@ -9,6 +9,7 @@ import PremiumEmptyState from '@/components/PremiumEmptyState';
 import { leaseApi, Lease } from '@/app/lib/api/lease';
 import { useToast } from '@/lib/ToastContext';
 import { useLanguage } from '@/lib/LanguageContext';
+import { TallLink } from '@/components/tenant/TallLink';
 
 const SIGN_STATES = new Set(['awaiting_signatures', 'partially_signed']);
 
@@ -69,7 +70,7 @@ export default function LeasesListPage() {
                                         key={lease.id}
                                         type="button"
                                         onClick={() => router.push(`/leases/${lease.id}/sign`)}
-                                        className="w-full flex items-center justify-between gap-4 border border-zinc-150 hover:border-zinc-900 rounded-2xl p-5 text-left transition-colors"
+                                        className="w-full flex items-center justify-between gap-4 border border-zinc-200 hover:border-zinc-900 rounded-2xl p-5 text-left transition-colors"
                                     >
                                         <div className="min-w-0">
                                             <div className="font-black uppercase tracking-tight text-zinc-900">
@@ -90,6 +91,7 @@ export default function LeasesListPage() {
                                     </button>
                                 );
                             })}
+                            <TallLink href="/disputes">{t('esign.list.problem', undefined, 'Report a problem in a home, or follow one')}</TallLink>
                         </div>
                     )}
                 </div>

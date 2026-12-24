@@ -251,8 +251,7 @@ class ApiClient {
         } finally {
             this.clearToken();
         }
-        // Redirect is the caller's responsibility — the logout page needs
-        // to finish its animation before navigating.
+        // Navigation is the caller's responsibility.
     }
 
     // Health check

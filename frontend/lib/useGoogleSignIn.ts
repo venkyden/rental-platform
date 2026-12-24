@@ -25,7 +25,7 @@ interface UseGoogleSignInOptions {
   onSuccess?: (credential: string) => void;
   onError?: (error: string) => void;
   buttonId?: string;
-  buttonText?: 'signin_with' | 'signup_with';
+  buttonText?: 'signin_with' | 'signup_with' | 'continue_with';
   locale?: string;
 }
 
@@ -99,6 +99,7 @@ export function useGoogleSignIn({
           width: buttonWidth,
           text: buttonText,
           shape: 'pill',
+          locale: locale || undefined,
         });
       } catch (err) {
         console.error('[useGoogleSignIn] Error rendering button:', err);

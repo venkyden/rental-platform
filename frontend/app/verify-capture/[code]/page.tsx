@@ -294,7 +294,7 @@ export default function VerifyCapturePage() {
                                 <CheckCircle2 className="w-12 h-12" />
                             </div>
                             <h1 className="text-4xl font-black uppercase tracking-tighter mb-4 text-zinc-900 leading-none">
-                                {fr ? 'Identité vérifiée !' : 'Identity Verified!'}
+                                {fr ? 'Identité contrôlée !' : 'Identity checked!'}
                             </h1>
                             <p className="text-zinc-500 font-bold text-lg leading-relaxed mb-12">
                                 {fr

@@ -75,6 +75,22 @@ function SearchContent() {
     const [orderDir, setOrderDir] = useState<string>('desc');
     const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
     const [savedOnly, setSavedOnly] = useState(false);
+
+    const resetFilters = () => {
+        setLocation('');
+        setPriceRange(3000);
+        setPropertyType('');
+        setFurnishedMode('');
+        setTypology('');
+        setCafOnly(false);
+        setColocation(false);
+        setSavedOnly(false);
+        setMinBedrooms(null);
+        setMinBathrooms(null);
+        setAmenities([]);
+        setMoveIn(null);
+        setStayMonths(null);
+    };
     const ITEMS_PER_PAGE = 12;
 
     useEffect(() => {
@@ -194,7 +210,7 @@ function SearchContent() {
         await fetchProperties(true, properties.length);
     };
 
-    if (segmentLoading || authLoading) return <div className="min-h-screen flex items-center justify-center font-black uppercase tracking-[0.4em] text-zinc-400 animate-pulse">{t('search.status.loading', undefined, undefined)}</div>;
+    if (segmentLoading || authLoading) return <div className="min-h-screen flex items-center justify-center text-sm text-zinc-600">{t('search.status.loading', undefined, undefined)}</div>;
 
     return (
         <PremiumLayout withNavbar={true}>
@@ -227,18 +243,18 @@ function SearchContent() {
                 {/* Search Header - Ultra Premium */}
                 <div className="mb-20 space-y-8">
                     <motion.div 
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-zinc-900 text-white text-xs font-black uppercase tracking-[0.2em] shadow-2xl"
+                        initial={{ x: -8 }}
+                        animate={{ x: 0 }}
+                        className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-gold-line bg-gold-wash text-xs font-semibold text-gold-text"
                     >
                         {t('search.discovery', undefined, 'Marketplace Discovery')}
                     </motion.div>
                     <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-12">
                         <div className="max-w-4xl">
                             <motion.h1 
-                                initial={{ opacity: 0, y: 30 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                className="text-4xl sm:text-7xl lg:text-9xl font-black tracking-tighter bg-clip-text text-transparent bg-gradient-to-b from-zinc-900 to-zinc-600 uppercase leading-[0.8]"
+                                initial={{ y: 8 }}
+                                animate={{ y: 0 }}
+                                className="font-display text-[clamp(2.4rem,5.4vw,4.2rem)] font-medium leading-[1] tracking-[-0.03em] text-zinc-950"
                             >
                                 {user ? t('search.welcome_user', { name: user.full_name?.split(' ')[0] || 'Adventurer' }, `Your Next Home, ${user.full_name?.split(' ')[0] || 'Adventurer'}`) : t('search.subtitle', undefined, 'Your Next Home')}
                             </motion.h1>
@@ -250,7 +266,7 @@ function SearchContent() {
                                 transition={{ delay: 0.3 }}
                                 className="text-base sm:text-lg lg:text-xl text-zinc-500 font-medium max-w-sm ml-auto leading-relaxed"
                             >
-                                {t('search.resultsCount', { count: properties.length }, `Explore ${properties.length} curated listings tailored to your preferences.`)}
+                                {t('search.resultsCount', { count: properties.length }, `${properties.length} listings found.`)}
                             </motion.p>
                         </div>
                     </div>
@@ -286,7 +302,7 @@ function SearchContent() {
                             <input
                                 type="text"
                                 placeholder={t('search.filters.locationPlaceholder', undefined, 'Where would you like to live?')}
-                                className="w-full bg-transparent border-none focus:ring-0 text-base md:text-xs font-black uppercase tracking-[0.1em] text-zinc-900 placeholder:text-zinc-400 placeholder:font-black placeholder:tracking-[0.1em]"
+                                className="w-full bg-transparent border-none focus:ring-0 text-base text-zinc-900 placeholder:text-zinc-500"
                                 value={location}
                                 onChange={(e) => setLocation(e.target.value)}
                             />
@@ -294,8 +310,8 @@ function SearchContent() {
 
                         <div className="flex-1 min-w-[200px] px-8 py-4 bg-zinc-100/50 rounded-[2rem] shadow-inner">
                             <div className="flex justify-between mb-2 px-1">
-                                <span className="text-xs font-black uppercase tracking-[0.2em] text-zinc-400">{t('search.filters.budget', undefined, 'Budget')}</span>
-                                <span className="text-xs font-black text-zinc-900 tracking-tighter">€{priceRange}</span>
+                                <span className="text-xs font-semibold text-zinc-600">{t('search.filters.budget', undefined, 'Budget')}</span>
+                                <span className="text-sm font-semibold text-zinc-900">€{priceRange}</span>
                             </div>
                             <input
                                 type="range" min="300" max="5000" step="100" value={priceRange}
@@ -308,7 +324,7 @@ function SearchContent() {
                             <select 
                                 value={propertyType}
                                 onChange={(e) => setPropertyType(e.target.value)}
-                                className="px-8 py-4 bg-zinc-100/50 rounded-[1.5rem] text-base md:text-xs font-black uppercase tracking-[0.2em] text-zinc-400 border-none focus:ring-0 cursor-pointer hover:bg-zinc-100 transition-colors"
+                                className="min-h-11 px-5 py-2.5 bg-white border border-zinc-200 rounded-full text-base md:text-sm font-semibold text-zinc-700 focus:ring-0 cursor-pointer hover:border-gold transition-colors"
                             >
                                 <option value="">{t('search.filters.allTypes', undefined, 'All Types')}</option>
                                 <option value="apartment">{t('properties.new.types.apartment')}</option>
@@ -324,7 +340,7 @@ function SearchContent() {
                                     setSortBy(field);
                                     setOrderDir(dir);
                                 }}
-                                className="px-8 py-4 bg-zinc-100/50 rounded-[1.5rem] text-base md:text-xs font-black uppercase tracking-[0.2em] text-zinc-400 border-none focus:ring-0 cursor-pointer hover:bg-zinc-100 transition-colors"
+                                className="min-h-11 px-5 py-2.5 bg-white border border-zinc-200 rounded-full text-base md:text-sm font-semibold text-zinc-700 focus:ring-0 cursor-pointer hover:border-gold transition-colors"
                             >
                                 <option value="created_at:desc">{t('search.sort.newest')}</option>
                                 <option value="monthly_rent:asc">{t('search.sort.priceAsc')}</option>
@@ -344,7 +360,7 @@ function SearchContent() {
                             <button
                                 key={c.key}
                                 onClick={() => setTypology(typology === c.key ? '' : c.key)}
-                                className={`px-6 py-2 rounded-xl text-xs font-black uppercase tracking-[0.2em] transition-all duration-700 ${typology === c.key ? 'bg-zinc-900 text-white shadow-lg' : 'bg-zinc-50 text-zinc-400 hover:text-zinc-600'}`}
+                                className={`min-h-11 px-4 py-2 rounded-full text-sm font-semibold transition-colors ${typology === c.key ? 'bg-zinc-900 text-white' : 'bg-white border border-zinc-200 text-zinc-600 hover:border-gold'}`}
                             >
                                 {c.label}
                             </button>
@@ -362,7 +378,7 @@ function SearchContent() {
                             <button
                                 key={i}
                                 onClick={() => filter.setter()}
-                                className={`px-6 py-2 rounded-xl text-xs font-black uppercase tracking-[0.2em] flex items-center gap-2 transition-all duration-700 ${filter.state ? 'bg-zinc-900 text-white shadow-lg' : 'bg-zinc-50 text-zinc-400 hover:text-zinc-600'}`}
+                                className={`min-h-11 px-4 py-2 rounded-full text-sm font-semibold flex items-center gap-2 transition-colors ${filter.state ? 'bg-zinc-900 text-white' : 'bg-white border border-zinc-200 text-zinc-600 hover:border-gold'}`}
                             >
                                 {filter.icon && <filter.icon className="w-3 h-3" />}
                                 {filter.label}
@@ -373,25 +389,11 @@ function SearchContent() {
 
                         <div className="flex bg-zinc-100 p-1 rounded-2xl ml-auto">
                             <button 
-                                onClick={() => { 
-                                    setLocation('');
-                                    setPriceRange(3000);
-                                    setPropertyType('');
-                                    setFurnishedMode('');
-                                    setTypology('');
-                                    setCafOnly(false);
-                                    setColocation(false);
-                                    setSavedOnly(false);
-                                    setMinBedrooms(null);
-                                    setMinBathrooms(null);
-                                    setAmenities([]);
-                                    setMoveIn(null);
-                                    setStayMonths(null);
-                                }}
+                                onClick={resetFilters}
                                 className="px-5 py-3 rounded-xl text-zinc-400 hover:text-zinc-900 hover:bg-zinc-200/50 transition-all flex items-center gap-2 group"
                             >
                                 <X className="w-3.5 h-3.5" />
-                                <span className="text-xs font-black uppercase tracking-[0.2em]">{t('search.filters.resetExploration', undefined, 'Reset')}</span>
+                                <span className="text-sm font-semibold">{t('search.filters.resetExploration', undefined, 'Reset')}</span>
                             </button>
                             <button 
                                 onClick={() => setViewMode('grid')}
@@ -433,7 +435,7 @@ function SearchContent() {
                             <p className="text-xl text-zinc-700 font-medium max-w-md mx-auto leading-relaxed mb-10">{error}</p>
                             <button
                                 onClick={() => fetchProperties(false)}
-                                className="px-12 py-5 bg-zinc-900 text-white text-xs font-black uppercase tracking-[0.3em] rounded-[2rem]"
+                                className="btn-primary"
                             >
                                 {t('search.smart.retry', undefined, 'Try again')}
                             </button>
@@ -449,21 +451,17 @@ function SearchContent() {
                             <div className="w-32 h-32 bg-zinc-50 rounded-full flex items-center justify-center mx-auto mb-12 shadow-inner">
                                 <Sparkles className="w-12 h-12 text-zinc-300" />
                             </div>
-                            <h3 className="text-4xl font-black mb-6 uppercase tracking-tighter">{t('search.status.noResults', undefined, 'Market Vacant')}</h3>
+                            <h3 className="text-3xl text-zinc-950 mb-4">{t('search.status.noResults', undefined, 'No listings found')}</h3>
                             <p className="text-xl text-zinc-500 font-medium max-w-sm mx-auto leading-relaxed mb-12">
-                                {user 
-                                    ? "No properties match your profile exactly. Try adjusting your preferences to find the perfect fit." 
-                                    : t('search.status.noResultsDesc', undefined, 'Try expanding your search parameters to discover hidden gems.')}
+                                {t('search.status.noResultsDesc', undefined, 'No listing fits these filters. Change or clear them to see more.')}
                             </p>
                             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                                {!user && (
-                                    <button 
-                                        onClick={() => router.push('/onboarding')}
-                                        className="px-16 py-6 bg-zinc-900 text-white text-xs font-black uppercase tracking-[0.4em] rounded-[2rem] shadow-2xl hover:scale-105 active:scale-95 transition-all"
-                                    >
-                                        {t('search.filters.setupMatchProfile', undefined, 'Setup Match Profile')}
-                                    </button>
-                                )}
+                                <button
+                                    onClick={resetFilters}
+                                    className="btn-primary"
+                                >
+                                    {t('search.filters.clearAll', undefined, 'Clear filters')}
+                                </button>
                             </div>
                         </motion.div>
                     ) : (
@@ -496,7 +494,7 @@ function SearchContent() {
                                 <div className="mt-20 flex justify-center pb-20">
                                     <button 
                                         onClick={handleLoadMore}
-                                        className="px-16 py-6 bg-white text-zinc-900 border border-zinc-200 text-xs font-black uppercase tracking-[0.4em] rounded-[2rem] shadow-xl hover:bg-zinc-50 transition-all hover:scale-105 active:scale-95"
+                                        className="btn-secondary"
                                     >
                                         {t('search.loadMore', undefined, 'Discover More Listings')}
                                     </button>
@@ -512,7 +510,7 @@ function SearchContent() {
 
 export default function SearchPage() {
     return (
-        <Suspense fallback={<div className="min-h-screen flex items-center justify-center font-black uppercase tracking-[0.4em] text-zinc-400 animate-pulse">Initializing Discovery...</div>}>
+        <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-sm text-zinc-600">Initializing Discovery...</div>}>
             <SearchContent />
         </Suspense>
     );

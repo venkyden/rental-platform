@@ -261,7 +261,8 @@ export default function LeaseWizard() {
             toast.success(t('lease.saved'));
             
             if (response.data?.lease_id) {
-                router.push(`/leases/${response.data.lease_id}`);
+                // Each lease opens on its signing page, as from the lease list.
+                router.push(`/leases/${response.data.lease_id}/sign`);
             } else {
                 router.push('/dashboard');
             }
@@ -323,7 +324,7 @@ export default function LeaseWizard() {
                     </div>
 
                     {/* Stepper (3-step flow) */}
-                    <div className="mb-12 bg-white dark:bg-zinc-900/60 !p-8 rounded-[2rem] border border-zinc-150 dark:border-zinc-800/80 shadow-sm relative">
+                    <div className="mb-12 bg-white dark:bg-zinc-900/60 !p-8 rounded-[2rem] border border-zinc-200 dark:border-zinc-800/80 shadow-sm relative">
                         <div className="absolute top-0 left-0 w-full h-1 bg-zinc-100 dark:bg-zinc-850" />
                         <div
                             className="absolute top-0 left-0 h-1 bg-zinc-950 dark:bg-white transition-all duration-500 ease-out"
@@ -351,7 +352,7 @@ export default function LeaseWizard() {
                             initial={{ opacity: 0, y: 15 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -15 }}
-                            className="bg-white dark:bg-zinc-900/60 rounded-[2.5rem] shadow-xl overflow-hidden border border-zinc-150 dark:border-zinc-800/80"
+                            className="bg-white dark:bg-zinc-900/60 rounded-[2.5rem] shadow-xl overflow-hidden border border-zinc-200 dark:border-zinc-800/80"
                         >
                             {/* Step 1: Asset selection & Lease Type */}
                             {step === 1 && (
@@ -520,7 +521,7 @@ export default function LeaseWizard() {
                                             </p>
                                         </div>
 
-                                        <div className="bg-zinc-50 dark:bg-zinc-950/40 border border-zinc-150 dark:border-zinc-800/80 p-8 rounded-[2rem]">
+                                        <div className="bg-zinc-50 dark:bg-zinc-950/40 border border-zinc-200 dark:border-zinc-800/80 p-8 rounded-[2rem]">
                                             <h3 className="text-lg font-black text-zinc-950 dark:text-white uppercase tracking-tight mb-1">{t('lease.wizard.lessorSignature')}</h3>
                                             <p className="text-xs font-bold text-zinc-400 uppercase tracking-widest mb-6">{t('lease.wizard.signatureSubtitle')}</p>
                                             <div ref={containerRef} className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden shadow-sm mb-4">
