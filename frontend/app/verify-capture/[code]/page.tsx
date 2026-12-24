@@ -44,8 +44,8 @@ const CHECK_MESSAGES: Record<string, { en: string; fr: string }> = {
         fr: 'Le document ne correspond pas au type sélectionné. Vérifiez votre choix et réessayez.',
     },
     name_match: {
-        en: "The name on the document doesn't match the name on your account.",
-        fr: 'Le nom sur le document ne correspond pas à celui de votre compte.',
+        en: "The name on the document doesn't match the name on your account. In your account settings, write it exactly as on the document, then try again.",
+        fr: 'Le nom sur le document ne correspond pas à celui de votre compte. Dans les paramètres du compte, écrivez-le exactement comme sur le document, puis réessayez.',
     },
     not_expired: {
         en: 'This document has expired. Please use a document that is still valid.',

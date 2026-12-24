@@ -246,8 +246,9 @@ test.describe('1. Auth — Register', () => {
             route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ detail: 'Server error' }) }),
         );
         await page.goto('/auth/register');
-        await expect(page.locator('input[name="full_name"]')).toBeVisible({ timeout: 15_000 });
-        await page.locator('input[name="full_name"]').fill('Jane Doe');
+        await expect(page.locator('input[name="given_names"]')).toBeVisible({ timeout: 15_000 });
+        await page.locator('input[name="given_names"]').fill('Jane');
+        await page.locator('input[name="surname"]').fill('Doe');
         await page.locator('input[name="email"]').fill('jane@example.com');
         await page.locator('input[name="password"]').fill('SecurePass1!');
         await page.locator('input[name="gdprConsent"]').check();
@@ -259,12 +260,13 @@ test.describe('1. Auth — Register', () => {
     // C. Form persistence: switching who the account is for keeps what was typed
     test('C — typed details persist when switching the account role', async ({ page }) => {
         await page.goto('/auth/register');
-        await expect(page.locator('input[name="full_name"]')).toBeVisible({ timeout: 15_000 });
-        await page.locator('input[name="full_name"]').fill('Marie Curie');
+        await expect(page.locator('input[name="given_names"]')).toBeVisible({ timeout: 15_000 });
+        await page.locator('input[name="given_names"]').fill('Marie');
+        await page.locator('input[name="surname"]').fill('Curie');
         await page.locator('input[name="email"]').fill('marie@example.com');
         await page.locator('button', { hasText: 'Letting a place' }).click();
         await expect(page.locator('button[aria-pressed="true"]', { hasText: 'Letting a place' })).toBeVisible();
-        await expect(page.locator('input[name="full_name"]')).toHaveValue('Marie Curie');
+        await expect(page.locator('input[name="surname"]')).toHaveValue('Curie');
         await expect(page.locator('input[name="email"]')).toHaveValue('marie@example.com');
     });
 

@@ -9,6 +9,7 @@ interface User {
     id: string;
     email: string;
     full_name: string;
+    first_name?: string | null;
     role: string;
     email_verified: boolean;
     identity_verified: boolean;

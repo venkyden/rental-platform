@@ -14,6 +14,7 @@ from datetime import datetime
 from typing import Optional
 from app.core.config import settings
 from app.core.cache import OCR_CACHE_TTL_SECONDS, cache
+from app.services.guarantor_compliance import name_overlap
 
 logger = logging.getLogger(__name__)
 
@@ -372,16 +373,7 @@ Return ONLY the JSON."""
         )
 
         # 4. CRITICAL: Name match (Blocking in production)
-        name_match = await self._robust_name_match(data.full_name, expected_name)
-        checks.append(
-            {
-                "name": "name_match",
-                "description": "Name on document matches account name",
-                "passed": name_match >= 0.5,
-                "critical": True,
-                "details": f"Document: {data.full_name} | Account: {expected_name} | Match: {name_match:.0%}",
-            }
-        )
+        checks.append(await self._name_check(data.full_name, expected_name))
 
         # 5. CRITICAL: Face photo present (all valid IDs have a face photo)
         checks.append(
@@ -396,44 +388,7 @@ Return ONLY the JSON."""
 
         return checks
 
-    def _fuzzy_name_match(self, name1: str, name2: str) -> float:
-        if not name1 or not name2:
-            return 0.0
-
-        import unicodedata
-        import re
-
-        def _clean_tokens(s: str) -> set:
-            # Strip accents, convert to lower case
-            norm = ''.join(
-                c for c in unicodedata.normalize('NFD', str(s).lower())
-                if unicodedata.category(c) != 'Mn'
-            )
-            # Tokenize on non-alphanumeric chars
-            tokens = [t for t in re.split(r'[^a-z0-9]+', norm) if len(t) > 1 or t.isalnum()]
-            return set(tokens)
-
-        n1 = _clean_tokens(name1)
-        n2 = _clean_tokens(name2)
-
-        if not n1 or not n2:
-            return 0.0
-
-        # Exact token subset match (e.g. "Venkat" in "Venkat Ramanathan" or "Jean" in "Jean-Paul Dupont")
-        if n1.issubset(n2) or n2.issubset(n1):
-            return 1.0
-
-        intersection = len(n1 & n2)
-        min_size = min(len(n1), len(n2))
-        max_size = max(len(n1), len(n2))
-
-        # Token overlap ratio relative to shorter name (handles middle names / extra surnames)
-        subset_ratio = intersection / min_size if min_size > 0 else 0.0
-        jaccard_ratio = intersection / max_size if max_size > 0 else 0.0
-
-        return max(subset_ratio, jaccard_ratio)
-
-    async def _name_check(self, name_on_id: str, expected_name: Optional[str], inclusive: bool) -> dict:
+    async def _name_check(self, name_on_id: str, expected_name: Optional[str]) -> dict:
         """The critical name check. An account without a name fails it: the
         verification would otherwise vouch for whatever name is set later."""
         if not (expected_name or "").strip():
@@ -444,79 +399,14 @@ Return ONLY the JSON."""
                 "critical": True,
                 "details": "The account has no name to compare with the document.",
             }
-        match = await self._robust_name_match(name_on_id, expected_name) if name_on_id != "Unknown" else 0.0
-        passed = (match >= 0.5 if inclusive else match > 0.5) and name_on_id != "Unknown"
+        matched, share = name_overlap(name_on_id, expected_name)
         return {
             "name": "name_match",
             "description": "Name on ID matches account name",
-            "passed": passed,
+            "passed": matched and name_on_id != "Unknown",
             "critical": True,
-            "details": f"ID: {name_on_id} | Account: {expected_name} | Match: {match:.0%}",
+            "details": f"ID: {name_on_id} | Account: {expected_name} | Match: {share:.0%}",
         }
-
-    async def _robust_name_match(self, name_on_id: str, expected_name: str) -> float:
-        """
-        Robust name matching using an initial fuzzy match, falling back to AI
-        for complex cultural or partial matches.
-        """
-        if not name_on_id or not expected_name or name_on_id == "Unknown":
-            return 0.0
-
-        # Fast path: evaluate basic string similarity
-        base_score = self._fuzzy_name_match(name_on_id, expected_name)
-        
-        # If it's a very strong match or completely different, trust the fast path
-        if base_score > 0.8 or base_score < 0.2:
-            return base_score
-
-        # Complex path: use AI to understand cultural nuances
-        if not self.ai_client:
-            return base_score
-
-        try:
-            from app.core.gemini_quota import gemini_slot
-            prompt = f"""You are a strict KYC name matching expert.
-Name on ID: "{name_on_id}"
-Expected Account Name: "{expected_name}"
-
-Determine the probability (0.0 to 1.0) that these names belong to the exact same person.
-Rules:
-1. Account for cultural naming conventions (e.g., South Indian patronymics where 'Nallam Venkat krishnan' and 'Venkat Raman' might match due to the shared 'Venkat' identifier).
-2. Account for missing middle names, maiden/married names, typos, and reversed order.
-3. If they share a generic first name but different last names (e.g., "John Smith" vs "John Doe"), score LOW (< 0.4).
-4. If they share a highly specific identifier or follow a known cultural pattern, score HIGH (>= 0.7).
-
-Return ONLY JSON:
-{{"confidence": 0.85, "reasoning": "brief explanation"}}"""
-            
-            response = None
-            for model_name in settings.GEMINI_MODEL_CANDIDATES:
-                try:
-                    async with gemini_slot():
-                        response = self.ai_client.models.generate_content(
-                            model=model_name,
-                            contents=[prompt],
-                            config={"response_mime_type": "application/json"}
-                        )
-                    break
-                except Exception as model_err:
-                    if "404" in str(model_err) or "NOT_FOUND" in str(model_err):
-                        logger.warning(f"Model {model_name} not found for name match, trying next model...")
-                        continue
-                    raise
-
-            if response is None:
-                logger.warning("AI name match: all models failed, falling back to fuzzy match")
-                return base_score
-
-            import json
-            data = json.loads(response.text)
-            ai_score = float(data.get("confidence", base_score))
-            logger.info(f"AI name match for '{name_on_id}' vs '{expected_name}': {ai_score} ({data.get('reasoning')})")
-            return max(base_score, ai_score)
-        except Exception as e:
-            logger.warning(f"AI name match failed, falling back to fuzzy match: {e}")
-            return base_score
 
     def _get_rejection_reason(self, checks: list) -> str:
         """Get human-readable rejection reason"""
@@ -691,7 +581,7 @@ Rules:
                     })
 
                     full_name = data.get("full_name", "Unknown")
-                    checks.append(await self._name_check(full_name, expected_name, inclusive=True))
+                    checks.append(await self._name_check(full_name, expected_name))
 
                     expiry_date = data.get("expiry_date")
                     if expiry_date:
@@ -938,7 +828,7 @@ Rules:
         })
 
         full_name = doc_data.get("full_name", "Unknown")
-        checks.append(await self._name_check(full_name, expected_name, inclusive=False))
+        checks.append(await self._name_check(full_name, expected_name))
 
         expiry_date = doc_data.get("expiry_date")
         if expiry_date:

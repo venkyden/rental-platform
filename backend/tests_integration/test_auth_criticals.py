@@ -404,7 +404,7 @@ async def test_verified_name_tolerates_spacing_and_case(client, sessionmaker_):
 async def test_identity_check_needs_an_account_name():
     from app.services.identity import identity_service
 
-    check = await identity_service._name_check("JEAN DUPONT", None, inclusive=True)
+    check = await identity_service._name_check("JEAN DUPONT", None)
     assert check["passed"] is False and check["critical"] is True
 
 

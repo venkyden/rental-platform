@@ -79,9 +79,10 @@ test.describe('Phase 6: Slide-Up Auth Modal & Hybrid Verification Gates', () => 
             await nextBtn.click();
             
             // Step 2: Basic Info
-            const nameInput = page.locator('input[name="full_name"]');
+            const nameInput = page.locator('input[name="given_names"]');
             await expect(nameInput).toBeVisible();
-            await nameInput.fill('Alex Mercer');
+            await nameInput.fill('Alex');
+            await page.locator('input[name="surname"]').fill('Mercer');
             
             const phoneInput = page.locator('input[type="tel"]');
             await expect(phoneInput).toBeVisible();
