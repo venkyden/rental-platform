@@ -318,6 +318,7 @@ export const translations = {
                 sign: "Signing failed",
                 evidence: "Could not download the evidence pack",
                 document: "Could not open the lease. Try again in a moment.",
+                notRead: "Open and read the lease above first.",
             },
         },
         // Bios (WP3): required on both sides
@@ -4269,6 +4270,7 @@ export const translations = {
                 sign: "Échec de la signature",
                 evidence: "Impossible de télécharger le dossier de preuve",
                 document: "Impossible d’ouvrir le bail. Réessayez dans un instant.",
+                notRead: "Ouvrez et lisez d’abord le bail ci-dessus.",
             },
         },
         inbox: {

@@ -41,14 +41,39 @@ export default function EsignManager({ leaseId }: EsignManagerProps) {
     const [code, setCode] = useState('');
     const [codeSent, setCodeSent] = useState(false);
 
+    // SHA-256 of the lease this person opened: the server refuses a code or a
+    // signature if the landlord has replaced the file since.
+    const [readHash, setReadHash] = useState('');
+
+    const readLease = () => handleDownload(async () => {
+        const bytes = await downloadPdf(`/leases/${leaseId}/download`, `Bail_${leaseId}.pdf`);
+        const digest = await crypto.subtle.digest('SHA-256', bytes);
+        setReadHash(Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join(''));
+    }, t('esign.error.document'));
+
+    /** The lease was replaced or its state moved on: start again from the current one. */
+    const restartIfStale = async (err: any) => {
+        if (err.response?.status !== 409) return;
+        setReadHash('');
+        setConsent(false);
+        setCode('');
+        setCodeSent(false);
+        await loadStatus();
+    };
+
     const requestCode = async () => {
+        if (!readHash) {
+            setError(t('esign.error.notRead'));
+            return;
+        }
         setBusy(true);
         setError('');
         try {
-            await apiClient.client.post(`/esign/leases/${leaseId}/sign-code`);
+            await apiClient.client.post(`/esign/leases/${leaseId}/sign-code`, { document_hash: readHash });
             setCodeSent(true);
         } catch (err: any) {
             setError(err.response?.data?.detail || t('esign.code.sendFailed', undefined, fr ? "Le code n'a pas pu être envoyé" : 'The code could not be sent'));
+            await restartIfStale(err);
         } finally {
             setBusy(false);
         }
@@ -87,6 +112,10 @@ export default function EsignManager({ leaseId }: EsignManagerProps) {
     };
 
     const handleSign = async () => {
+        if (!readHash) {
+            setError(t('esign.error.notRead'));
+            return;
+        }
         const drawn = sigPadRef.current && !sigPadRef.current.isEmpty()
             ? sigPadRef.current.getCanvas().toDataURL('image/png')
             : null;
@@ -110,6 +139,7 @@ export default function EsignManager({ leaseId }: EsignManagerProps) {
                 typed_name: drawn ? null : typedName.trim(),
                 consent: true,
                 code: code.trim(),
+                document_hash: readHash,
             });
             setCode('');
             setCodeSent(false);
@@ -118,16 +148,17 @@ export default function EsignManager({ leaseId }: EsignManagerProps) {
             await loadStatus();
         } catch (err: any) {
             setError(err.response?.data?.detail || t('esign.error.sign', undefined, 'Signing failed'));
+            await restartIfStale(err);
         } finally {
             setBusy(false);
         }
     };
 
-    const handleDownload = async (path: string, filename: string, failure: string) => {
+    const handleDownload = async (download: () => Promise<unknown>, failure: string) => {
         setBusy(true);
         setError('');
         try {
-            await downloadPdf(path, filename);
+            await download();
         } catch {
             setError(failure);
         } finally {
@@ -211,7 +242,7 @@ export default function EsignManager({ leaseId }: EsignManagerProps) {
             {status.document_present && (
                 <button
                     type="button"
-                    onClick={() => handleDownload(`/leases/${leaseId}/download`, `Bail_${leaseId}.pdf`, t('esign.error.document'))}
+                    onClick={readLease}
                     disabled={busy}
                     className="mb-8 inline-flex items-center gap-2 min-h-11 border border-zinc-300 text-zinc-900 font-bold px-5 py-2 rounded-lg disabled:opacity-50"
                 >
@@ -360,7 +391,7 @@ export default function EsignManager({ leaseId }: EsignManagerProps) {
                     </p>
                     <button
                         type="button"
-                        onClick={() => handleDownload(`/esign/leases/${leaseId}/evidence.pdf`, `Roomivo_signature_${leaseId}.pdf`, t('esign.error.evidence'))}
+                        onClick={() => handleDownload(() => downloadPdf(`/esign/leases/${leaseId}/evidence.pdf`, `Roomivo_signature_${leaseId}.pdf`), t('esign.error.evidence'))}
                         disabled={busy}
                         className="inline-flex items-center gap-2 bg-emerald-700 text-white font-black uppercase tracking-tight px-6 py-3 rounded-lg disabled:opacity-50"
                     >

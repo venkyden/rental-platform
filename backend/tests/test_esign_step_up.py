@@ -75,15 +75,18 @@ def client(tenant, lease, monkeypatch, sent_codes):
     limiter.reset()
 
 
-def _sign(client, lease, code=None):
-    body = {"typed_name": "Jean Dupont", "consent": True}
+READ = hashlib.sha256(PDF).hexdigest()  # fingerprint of the file the signer opened
+
+
+def _sign(client, lease, code=None, read=READ):
+    body = {"typed_name": "Jean Dupont", "consent": True, "document_hash": read}
     if code is not None:
         body["code"] = code
     return client.post(f"/esign/leases/{lease.id}/sign", json=body)
 
 
-def _request_code(client, lease):
-    return client.post(f"/esign/leases/{lease.id}/sign-code")
+def _request_code(client, lease, read=READ):
+    return client.post(f"/esign/leases/{lease.id}/sign-code", json={"document_hash": read})
 
 
 def test_signing_without_a_code_is_refused(client, lease):
@@ -131,7 +134,18 @@ def test_a_code_does_not_survive_a_new_document(client, lease, sent_codes):
     _request_code(client, lease)
     lease.document_hash = hashlib.sha256(b"%PDF-1.4 another lease").hexdigest()
     esign_router.storage.download_file.return_value = b"%PDF-1.4 another lease"
-    assert _sign(client, lease, sent_codes[-1]).status_code == 400
+    assert _sign(client, lease, sent_codes[-1], read=lease.document_hash).status_code == 400
+    assert lease.tenant_signature is None
+
+
+def test_no_code_or_signature_for_a_file_the_signer_has_not_read(client, lease, sent_codes):
+    """The landlord replaced the PDF while the signer still had the old one open."""
+    lease.document_hash = hashlib.sha256(b"%PDF-1.4 another lease").hexdigest()
+    esign_router.storage.download_file.return_value = b"%PDF-1.4 another lease"
+    assert _request_code(client, lease).status_code == 409
+    assert sent_codes == []
+    _request_code(client, lease, read=lease.document_hash)
+    assert _sign(client, lease, sent_codes[-1]).status_code == 409
     assert lease.tenant_signature is None
 
 

@@ -74,13 +74,18 @@ async def _upload(client, landlord, lease_id, content):
                              files={"file": ("bail.pdf", content, "application/pdf")})
 
 
+def _hash(content):
+    return hashlib.sha256(content).hexdigest()
+
+
 async def _sign(client, user, lease_id, codes):
     return await client.post(f"/esign/leases/{lease_id}/sign", headers=auth(user), json={
-        "typed_name": "Test", "consent": True, "code": codes[user.email]})
+        "typed_name": "Test", "consent": True, "code": codes[user.email], "document_hash": _hash(FIRST)})
 
 
 async def _ask_code(client, user, lease_id):
-    r = await client.post(f"/esign/leases/{lease_id}/sign-code", headers=auth(user))
+    r = await client.post(f"/esign/leases/{lease_id}/sign-code", headers=auth(user),
+                          json={"document_hash": _hash(FIRST)})
     assert r.status_code == 200, r.text
 
 
@@ -145,6 +150,6 @@ async def test_replacing_the_file_while_the_tenant_signs_never_moves_the_signatu
     await asyncio.gather(_sign(client, tenant, lease_id, codes), _upload(client, landlord, lease_id, SECOND))
     async with client._sessionmaker() as s:
         lease = await s.get(Lease, lease_id)
-        if lease.document_hash == hashlib.sha256(SECOND).hexdigest():
+        if lease.document_hash == _hash(SECOND):
             assert lease.tenant_signature is None
             assert lease.signature_data["esign_audit"] == []

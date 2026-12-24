@@ -67,11 +67,22 @@ async def _get_lease_or_404(lease_id: UUID, db: AsyncSession, lock: bool = False
     return lease
 
 
-class SignRequest(BaseModel):
+class SignCodeRequest(BaseModel):
+    document_hash: str  # SHA-256 of the file the signer opened
+
+
+class SignRequest(SignCodeRequest):
     signature_image: str | None = None  # Base64 PNG of a drawn signature
     typed_name: str | None = None       # typed-name signature (alternative to drawn)
     consent: bool = False
     code: str | None = None             # one-time code from POST .../sign-code
+
+
+def _require_document_read(lease: Lease, read_hash: str) -> None:
+    """Nobody signs a file they have not opened: the landlord may have replaced it since."""
+    if read_hash != lease.document_hash:
+        raise HTTPException(
+            status_code=409, detail="Le bail a été remplacé depuis votre lecture. Relisez-le avant de signer.")
 
 
 # Step-up: signing also needs a one-time code emailed to the signer. Without it
@@ -173,6 +184,7 @@ async def upload_lease_document(
 @limiter.limit("5/hour")
 async def request_sign_code(
     lease_id: UUID,
+    body: SignCodeRequest,
     request: Request,  # noqa: ARG001 — consumed by @limiter
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
@@ -186,6 +198,7 @@ async def request_sign_code(
         raise HTTPException(status_code=400, detail="Aucun document n'a été téléversé pour signature")
     if lease.status == "signed":
         raise HTTPException(status_code=409, detail="Le bail est déjà entièrement signé")
+    _require_document_read(lease, body.document_hash)
 
     party = esign.party_of(current_user, lease)
     code = f"{secrets.randbelow(1_000_000):06d}"
@@ -228,6 +241,7 @@ async def sign_lease(
         raise HTTPException(status_code=400, detail="Aucun document n'a été téléversé pour signature")
     if lease.status == "signed":
         raise HTTPException(status_code=409, detail="Le bail est déjà entièrement signé")
+    _require_document_read(lease, body.document_hash)
     if not body.consent:
         raise HTTPException(status_code=400, detail="Le consentement explicite est requis pour signer")
     if not body.signature_image and not body.typed_name:
