@@ -73,7 +73,6 @@ class ConversationSummary(BaseModel):
     property_title: Optional[str] = None
     property_address: Optional[str] = None
     other_party_name: str
-    other_party_email: str
     subject: Optional[str] = None
     status: str
     last_message_preview: Optional[str] = None
@@ -174,7 +173,6 @@ async def get_inbox(
                 property_title=prop.title if prop else "Unknown Property",
                 property_address=f"{prop.address_line1}, {prop.city}" if prop else None,
                 other_party_name=(other_user.full_name or "Unknown") if other_user else "Unknown",
-                other_party_email=other_user.email if other_user else "",
                 subject=conv.subject,
                 status=conv.status,
                 last_message_preview=last_msg.content[:100] if last_msg else None,
@@ -393,7 +391,6 @@ async def create_conversation(
         property_title=prop.title,
         property_address=f"{prop.address_line1}, {prop.city}",
         other_party_name=tenant.full_name or "Unknown",
-        other_party_email=tenant.email,
         subject=conv.subject,
         status=conv.status,
         last_message_preview=data.initial_message[:100],
