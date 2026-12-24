@@ -105,6 +105,11 @@ class User(Base):
         has_funds = funds.get("assurance") == "MEDIUM" and funds.get("document_type") != "loan_approval"
         return bool(self.income_verified) or has_funds
 
+    @property
+    def situation_checked(self) -> Optional[str]:
+        """What a school letter or company registration showed. Never counts as income."""
+        return ((self.income_data or {}).get("situation") or {}).get("kind")
+
     def _income_band_source(self) -> Optional[dict]:
         for source in (self.income_data or {}, self.identity_data or {}):
             band = source.get("solvency_ratio")

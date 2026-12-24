@@ -506,7 +506,7 @@ class TestIntlFunds:
         assert resp.status_code == 200
         assert resp.json()["assurance"] == "UNVERIFIED"
 
-    def test_name_mismatch_sets_flag_false(self):
+    def test_sponsor_account_name_sets_flag_false(self):
         user = _mock_user_id_verified()
         target_app, client = _intl_client_for(user)
         extraction = {
@@ -521,7 +521,7 @@ class TestIntlFunds:
             with client:
                 resp = client.post(
                     "/verification/intl/funds",
-                    data={"document_type": "bank_statement", "funds_source": "self",
+                    data={"document_type": "bank_statement", "funds_source": "sponsor",
                           "monthly_rent": "1000"},
                     files={"file": ("s.jpg", b"x", "image/jpeg")},
                 )
@@ -644,6 +644,8 @@ class TestIntlFunds:
                         "income_amount": 3000.0,
                         "income_currency": "EUR",
                         "income_period": "monthly",
+                        "employee_name": "Priya Sharma",
+                        "document_type": "payslip",
                     }),
                 )
             )
@@ -728,7 +730,8 @@ class TestIntlFunds:
         target_app.dependency_overrides[get_current_user] = lambda: user
         target_app.dependency_overrides[get_db] = lambda: mock_db
 
-        extraction = {"income_amount": 3000.0, "income_currency": "EUR", "income_period": "monthly"}
+        extraction = {"income_amount": 3000.0, "income_currency": "EUR", "income_period": "monthly",
+                      "employee_name": "Priya Sharma", "document_type": "payslip"}
         with patch("app.routers.verification._check_upload_rate_limit", new=AsyncMock()), \
              patch("app.routers.verification._ai_extract_intl_income", new=AsyncMock(return_value=extraction)), \
              patch("app.routers.verification.cache"):
@@ -762,7 +765,8 @@ class TestIntlFunds:
         target_app.dependency_overrides[get_current_user] = lambda: user
         target_app.dependency_overrides[get_db] = lambda: mock_db
 
-        extraction = {"income_amount": 3000.0, "income_currency": "EUR", "income_period": "monthly"}
+        extraction = {"income_amount": 3000.0, "income_currency": "EUR", "income_period": "monthly",
+                      "employee_name": "Priya Sharma", "document_type": "payslip"}
         with patch("app.routers.verification._check_upload_rate_limit", new=AsyncMock()), \
              patch("app.routers.verification._ai_extract_intl_income", new=AsyncMock(return_value=extraction)), \
              patch("app.routers.verification.cache"):

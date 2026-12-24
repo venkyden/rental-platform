@@ -10,6 +10,7 @@ import { useAuth } from '@/lib/useAuth';
 import BiometricConsentScreen from '@/components/BiometricConsentScreen';
 import { Button } from '@/components/ui/Button';
 import { TallLink } from '@/components/tenant/TallLink';
+import { RefusalNote, refusalText } from '@/components/verification/RefusalNote';
 import { Card } from '@/components/ui/Card';
 import { Chip } from '@/components/ui/Chip';
 
@@ -116,6 +117,7 @@ export default function VerificationUpload({ verificationType, propertyId, onSuc
     const [documentType, setDocumentType] = useState('');
     const [uploading, setUploading] = useState(false);
     const [error, setError] = useState('');
+    const [failures, setFailures] = useState(0);
     const [consent, setConsent] = useState(false);
     const [isMobile, setIsMobile] = useState(false);
     // GDPR Art. 9 — selfie face-match requires recorded explicit consent
@@ -258,11 +260,9 @@ export default function VerificationUpload({ verificationType, propertyId, onSuc
         }
         if (situation === 'student' || contractType === 'student' || contractType === 'internship') {
             return [
-                { value: 'student_id', label: t('docs.student_id', undefined, 'Student ID / Enrollment Certificate'), captures: 1, recommended: true },
+                { value: 'student_id', label: t('docs.student_id', undefined, 'Student ID / Enrollment Certificate'), captures: 1 },
                 { value: 'internship_contract', label: t('docs.internship_contract', undefined, 'Internship Agreement'), captures: 1, recommended: contractType === 'internship' },
                 { value: 'scholarship', label: t('docs.scholarship', undefined, 'Scholarship Notice'), captures: 1 },
-                { value: 'visale_certificate', label: t('docs.visale', undefined, 'Visale Guarantee Certificate'), captures: 1, recommended: true },
-                { value: 'garantme_certificate', label: t('docs.garantme', undefined, 'Garantme Certificate'), captures: 1 },
             ];
         }
         if (situation === 'self_employed' || contractType === 'self_employed') {
@@ -361,15 +361,8 @@ export default function VerificationUpload({ verificationType, propertyId, onSuc
             }
             onSuccessAction();
         } catch (err: any) {
-            const detail = err.response?.data?.detail;
-            const errorMessage = typeof detail === 'string'
-                ? detail
-                : Array.isArray(detail)
-                    ? detail[0]?.msg || t('verification.upload.errors.validation')
-                    : typeof detail === 'object' && detail !== null
-                        ? detail.msg || JSON.stringify(detail)
-                        : t('verification.upload.errors.upload');
-            setError(errorMessage);
+            setFailures((n) => n + 1);
+            setError(refusalText(err, t, t('verification.upload.errors.upload')));
         } finally {
             setUploading(false);
         }
@@ -624,9 +617,11 @@ export default function VerificationUpload({ verificationType, propertyId, onSuc
                         </div>
                     </div>
                 </div>
+
+                {documentType === 'student_id' && <p className="text-[13px] text-zinc-600">{t('verification.upload.studentHint')}</p>}
             </Card>
 
-            {error && <ErrorNote message={error} />}
+            {error && <RefusalNote message={error} failures={failures} />}
 
             {/* AI-processing consent (GDPR — documents analysed transiently, then discarded) */}
             <label className="flex cursor-pointer select-none items-start gap-3 px-1 py-1">

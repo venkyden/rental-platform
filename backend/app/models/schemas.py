@@ -215,6 +215,8 @@ class TenantSummary(BaseModel):
     # True when a band exists but was measured against a lower rent than this
     # listing's: the landlord sees "checked against a lower rent", not the band.
     band_below_listing_rent: bool = False
+    # A situation read from a paper that shows no income ('student', 'self_employed').
+    situation_checked: Optional[str] = None
     guarantor_type: Optional[str] = None
     guarantor_status: Optional[str] = None
 

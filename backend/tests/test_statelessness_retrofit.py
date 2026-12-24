@@ -409,7 +409,7 @@ class TestIncomeStateless:
             response = client.post(
                 "/verification/income/upload",
                 files={"file": ("avis.pdf", io.BytesIO(b"pdfdata"), "application/pdf")},
-                data={"document_type": "tax_assessment"},
+                data={"document_type": "tax_return"},
             )
         assert response.status_code == 200
         mock_storage.upload_file.assert_not_called()
@@ -430,7 +430,7 @@ class TestIncomeStateless:
             client.post(
                 "/verification/income/upload",
                 files={"file": ("avis.pdf", io.BytesIO(b"data"), "application/pdf")},
-                data={"document_type": "tax_assessment"},
+                data={"document_type": "tax_return"},
             )
         stored = user.income_data or {}
         assert "file_url" not in stored

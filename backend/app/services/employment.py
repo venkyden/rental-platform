@@ -8,13 +8,14 @@ import hashlib
 import logging
 import asyncio
 import json
-import re
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
-from typing import BinaryIO, Optional, Dict, Any
+from typing import Optional
 from app.core.config import settings
+from app.services import document_rules
 from app.services.french_government_api import french_gov_service
+from app.services.guarantor_compliance import name_overlap
 from app.core.cache import OCR_CACHE_TTL_SECONDS, cache
 
 logger = logging.getLogger(__name__)
@@ -44,7 +45,7 @@ class EmploymentData:
     job_title: Optional[str] = None
     start_date: Optional[date] = None
     confidence_score: float = 0.0
-    raw_text: Optional[str] = None
+    document_kind: Optional[str] = None  # what the document really is (DOCUMENT_KINDS)
 
 
 class EmploymentVerificationService:
@@ -79,16 +80,9 @@ class EmploymentVerificationService:
         self, file_content: bytes, file_type: str, expected_name: str, document_type: str = "payslip"
     ) -> dict:
         """
-        Verify French payslip (bulletin de paie).
+        Check a tenant's paper against the type they picked and their name.
 
-        Returns:
-            {
-                "verified": bool,
-                "status": "verified" | "pending_review" | "rejected",
-                "data": EmploymentData,
-                "validation_checks": [...],
-                "rejection_reason": Optional[str]
-            }
+        Returns "refusal", a code from document_rules, or None when the document passes.
         """
         file_hash = self._get_file_hash(file_content)
         cached_extraction = None
@@ -109,13 +103,14 @@ class EmploymentVerificationService:
                 siret=data.get("siret"),
                 job_title=data.get("job_title"),
                 confidence_score=data.get("confidence_score", 1.0),
+                document_kind=data.get("document_kind"),
             )
 
         # Extract data using AI if not cached
         if cached_extraction:
             extracted_data = cached_extraction
         else:
-            extracted_data = await self._extract_document_data(file_content, file_type, document_type)
+            extracted_data = await self._extract_document_data(file_content, file_type)
             
             if extracted_data:
                 await cache.set(cache_key, {
@@ -128,63 +123,23 @@ class EmploymentVerificationService:
                     "siret": extracted_data.siret,
                     "job_title": extracted_data.job_title,
                     "confidence_score": float(extracted_data.confidence_score),
+                    "document_kind": extracted_data.document_kind,
                 }, ttl=OCR_CACHE_TTL_SECONDS)
 
         if not extracted_data:
-            return {
-                "verified": False,
-                "status": "rejected",
-                "data": None,
-                "validation_checks": [],
-                "rejection_reason": "Could not extract data from document",
-            }
+            return {"verified": False, "status": "rejected", "refusal": "unavailable", "data": None}
 
-        # Run validation checks
-        validation_results = self._validate_employment_data(
-            extracted_data, expected_name, document_type
-        )
-
-        # SIRET Verification (Real-time check)
-        siret_data = None
-        if extracted_data.siret:
-            siret_result = await french_gov_service.verify_siret(extracted_data.siret)
-            if siret_result.get("valid"):
-                siret_data = siret_result
-                validation_results.append({
-                    "name": "siret_api_verified",
-                    "description": "Employer found in National Business Register",
-                    "passed": True,
-                    "critical": False,
-                    "details": f"Verified: {siret_result['company_name']}"
-                })
-            else:
-                validation_results.append({
-                    "name": "siret_api_verified",
-                    "description": "Employer verification in Register",
-                    "passed": False,
-                    "critical": False,
-                    "details": siret_result.get("error", "SIRET not found")
-                })
-
-        # Determine overall status
-        all_passed = all(check["passed"] for check in validation_results)
-        critical_failed = any(
-            not check["passed"] and check["critical"] for check in validation_results
-        )
-
-        if critical_failed:
-            status = "rejected"
-            verified = False
-        elif all_passed:
-            status = "verified"
-            verified = True
-        else:
-            status = "pending_review"
-            verified = False
+        refusal = self._refusal(extracted_data, expected_name, document_type)
+        if not refusal and document_type == "payslip" and extracted_data.siret:
+            # A definite no refuses. An outage doesn't: it isn't the tenant's fault.
+            register = await french_gov_service.verify_siret(extracted_data.siret)
+            if register.get("reason") in ("invalid", "not_found"):
+                refusal = "employer"
 
         return {
-            "verified": verified,
-            "status": status,
+            "verified": refusal is None,
+            "status": "rejected" if refusal else "verified",
+            "refusal": refusal,
             "data": {
                 "employer": extracted_data.employer_name,
                 "employee_name": extracted_data.employee_name,
@@ -194,17 +149,12 @@ class EmploymentVerificationService:
                 "pay_period": extracted_data.pay_period,
                 "job_title": extracted_data.job_title,
                 "siret": extracted_data.siret,
-                "siret_api_data": siret_data,
                 "confidence_score": float(extracted_data.confidence_score),
             },
-            "validation_checks": validation_results,
-            "rejection_reason": (
-                None if verified else self._get_rejection_reason(validation_results)
-            ),
         }
 
     async def _extract_document_data(
-        self, file_content: bytes, file_type: str, document_type: str
+        self, file_content: bytes, file_type: str
     ) -> Optional[EmploymentData]:
         """Extract data from document using AI OCR with retry and model fallback"""
 
@@ -224,28 +174,30 @@ class EmploymentVerificationService:
             mime_type=file_type,
         )
 
-        prompt = f"""Analyze this document of type '{document_type}' and extract the following information in JSON format:
+        # The picked type is left out on purpose: naming it would invite the reader to agree.
+        prompt = f"""Read this document and return the following information in JSON format:
 
 {{
+    "document_kind": "one of: {", ".join(document_rules.DOCUMENT_KINDS)}",
     "employer_name": "Company/University/Organization name",
-    "employee_name": "Person's full name",
+    "employee_name": "Full name of the person the document is about",
     "gross_salary": 0.00,
     "net_salary": 0.00,
-    "pay_period": "YYYY-MM or relevant period",
+    "pay_period": "YYYY-MM, for a payslip",
     "employment_type": "CDI/CDD/Student/Freelance/interim",
-    "siret": "SIRET number if visible",
+    "siret": "Employer's SIRET number if visible, or null",
     "job_title": "Job title or academic program if visible",
-    "is_rib": true or false,
     "confidence_score": 0.0 to 1.0
 }}
 
 Important Context:
-- If this is a Relevé d'Identité Bancaire (RIB), set 'is_rib' to true.
+- document_kind: what the document really is, judged from its content; "other" if unsure.
+- A bank details slip (Relevé d'Identité Bancaire, RIB) is "bank_details".
+- A school registration letter or student card is "enrolment_proof". A scholarship notice (CROUS) is "scholarship_notice".
+- A Kbis extract, SIRENE notice or URSSAF certificate is "company_registration". A Visale or Garantme certificate is "guarantee_certificate".
 - If this is a payslip, extract 'Salaire brut' (gross) and 'Net à payer' (net).
-- If this is a student ID or enrollment certificate, 'net_salary' and 'gross_salary' should be 0.00, 'employment_type' should be 'Student', 'employer_name' should be the University.
-- If this is a tax return or KBIS, extract relevant identifiers, incomes as salaried, and company names.
-- If this is an institutional guarantee (Visale, Garantme), extract the guaranteed amount as 'net_salary', 'employer_name' as the institution, and 'employment_type' as 'Guarantor'.
-- If this is a bank funds certificate, extract the total blocked funds as 'net_salary', 'employer_name' as the Bank.
+- For any other document that states income or money available, put that amount in 'net_salary' (tax notice: revenu fiscal de référence; scholarship: amount awarded; bank document: balance).
+- If the document states no such amount, 'net_salary' and 'gross_salary' must be 0.00. Never guess an amount.
 
 Return ONLY the JSON, no explanation."""
 
@@ -273,7 +225,8 @@ Return ONLY the JSON, no explanation."""
                         employment_type=data.get("employment_type") or "Unknown",
                         siret=data.get("siret"),
                         job_title=data.get("job_title"),
-                        confidence_score=data.get("confidence_score", 0.5),
+                        confidence_score=float(data.get("confidence_score") or 0),
+                        document_kind=data.get("document_kind"),
                     )
 
                 except Exception as e:
@@ -294,144 +247,23 @@ Return ONLY the JSON, no explanation."""
         logger.error(f"All AI models failed for employment extraction. Last error: {last_error}")
         return None
 
-    def _validate_employment_data(
-        self, data: EmploymentData, expected_name: str, document_type: str = "payslip"
-    ) -> list:
-        """Run validation checks on extracted data"""
-
-        checks = []
-
-        # 1. Name match check (CRITICAL)
-        name_match = self._fuzzy_name_match(data.employee_name, expected_name)
-        checks.append(
-            {
-                "name": "name_match",
-                "description": "Employee name matches account",
-                "passed": name_match > 0.5,
-                "critical": True,
-                "details": f"Document: {data.employee_name} | Account: {expected_name} | Match: {name_match:.0%}",
-            }
-        )
-
-        # 1b. RIB check (CRITICAL - Illegal to collect in dossier stage)
-        is_rib = getattr(data, "is_rib", False)
-        checks.append(
-            {
-                "name": "unauthorized_document",
-                "description": "Document type is allowed for dossier stage",
-                "passed": not is_rib,
-                "critical": True,
-                "details": "RIB (Bank Account details) are not allowed at this stage in France." if is_rib else "Document type is allowed.",
-            }
-        )
-
-        is_non_salaried = document_type in (
-            "student_id", "kbis", "urssaf", "scholarship", 
-            "tax_return", "foreign_tax_return", "contract", "internship_contract",
-            "caf", "benefits", "pension", "accounting", "bank_funds_certificate",
-            "visale_certificate", "garantme_certificate", "employer_certificate",
-            "professional_card", "bank_statement"
-        )
-
-        # 2. Salary sanity check
-        if is_non_salaried:
-            salary_valid = True
-        else:
-            salary_valid = data.net_salary > 0 and data.net_salary < 100000
-            
-        checks.append(
-            {
-                "name": "salary_valid",
-                "description": "Salary within reasonable range or not applicable",
-                "passed": salary_valid,
-                "critical": False,
-                "details": f"Net salary: €{data.net_salary}",
-            }
-        )
-
-        # 3. Recent payslip check
-        if is_non_salaried:
-            pay_period_recent = True
-        else:
-            pay_period_recent = self._is_recent_payslip(data.pay_period)
-            
-        checks.append(
-            {
-                "name": "recent_document",
-                "description": "Payslip from last 3 months or not applicable",
-                "passed": pay_period_recent,
-                "critical": not is_non_salaried,
-                "details": f"Pay period: {data.pay_period}",
-            }
-        )
-
-        # 4. Employment type check
-        if is_non_salaried:
-            stable_employment = True
-        else:
-            # `or ""` not just a None-check: the AI can emit an explicit JSON
-            # null for employment_type, which .get(key, default) passes through
-            # as None rather than substituting the default. Unguarded .upper()
-            # then 500s the whole payslip upload.
-            stable_employment = (data.employment_type or "").upper() in ["CDI", "FONCTIONNAIRE"]
-            
-        checks.append(
-            {
-                "name": "stable_employment",
-                "description": "Stable employment type (CDI) or not applicable",
-                "passed": stable_employment,
-                "critical": False,
-                "details": f"Type: {data.employment_type}",
-            }
-        )
-
-        # 5. Confidence score check
-        high_confidence = data.confidence_score >= 0.7
-        checks.append(
-            {
-                "name": "extraction_confidence",
-                "description": "High extraction confidence",
-                "passed": high_confidence,
-                "critical": False,
-                "details": f"Confidence: {data.confidence_score:.0%}",
-            }
-        )
-
-        # 6. SIRET validation (if provided)
-        if data.siret:
-            siret_valid = self._validate_siret(data.siret)
-            checks.append(
-                {
-                    "name": "siret_valid",
-                    "description": "Valid SIRET number",
-                    "passed": siret_valid,
-                    "critical": False,
-                    "details": f"SIRET: {data.siret}",
-                }
-            )
-
-        return checks
-
-    def _fuzzy_name_match(self, name1: Optional[str], name2: Optional[str]) -> float:
-        """Calculate fuzzy match score between two names"""
-        # Either side can be None: full_name is nullable on the account, and the
-        # AI can return an explicit null for employee_name (same guard as
-        # identity.py's _fuzzy_name_match).
-        if not name1 or not name2:
-            return 0.0
-
-        # Normalize names
-        n1 = set(name1.lower().split())
-        n2 = set(name2.lower().split())
-
-        if not n1 or not n2:
-            return 0.0
-
-        # Jaccard similarity
-        intersection = len(n1 & n2)
-        union = len(n1 | n2)
-
-        return intersection / union if union > 0 else 0.0
+    def _refusal(self, data: EmploymentData, expected_name: Optional[str], document_type: str) -> Optional[str]:
+        """The first reason to refuse this document, most useful to the tenant first."""
+        if data.document_kind == "bank_details":
+            return "bank_details"  # a landlord may not ask for one before the lease is signed
+        if not document_rules.kind_matches(document_type, data.document_kind):
+            return "wrong_document"
+        if data.confidence_score < 0.7:
+            return "unreadable"
+        if not name_overlap(data.employee_name, expected_name)[0]:
+            return "name"
+        if document_rules.proves_income(document_type) and not (
+            document_rules.positive_amount(data.net_salary) or document_rules.positive_amount(data.gross_salary)
+        ):
+            return "no_amount"
+        if document_type == "payslip" and not self._is_recent_payslip(data.pay_period):
+            return "old_payslip"
+        return None
 
     def _is_recent_payslip(self, pay_period: str) -> bool:
         """Check if payslip is from last 3 months"""
@@ -443,41 +275,6 @@ Return ONLY the JSON, no explanation."""
             return 0 <= months_ago <= 3
         except:
             return False
-
-    def _validate_siret(self, siret: str) -> bool:
-        """Validate French SIRET number (14 digits with Luhn check)"""
-        siret = re.sub(r"\s", "", siret)
-
-        if not siret.isdigit() or len(siret) != 14:
-            return False
-
-        # Luhn algorithm for SIRET
-        total = 0
-        for i, digit in enumerate(siret):
-            d = int(digit)
-            if i % 2 == 1:
-                d *= 2
-                if d > 9:
-                    d -= 9
-            total += d
-
-        return total % 10 == 0
-
-    def _get_rejection_reason(self, checks: list) -> str:
-        """Get human-readable rejection reason"""
-        failed_critical = [c for c in checks if not c["passed"] and c["critical"]]
-        if failed_critical:
-            return (
-                failed_critical[0]["description"]
-                + " - "
-                + failed_critical[0]["details"]
-            )
-
-        failed = [c for c in checks if not c["passed"]]
-        if failed:
-            return "Manual review required: " + ", ".join(c["name"] for c in failed)
-
-        return "Unknown error"
 
     async def extract_guarantor_cert(
         self,

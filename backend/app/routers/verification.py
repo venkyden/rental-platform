@@ -23,11 +23,12 @@ from app.models.user import LOAN_BAND, User
 from app.routers.auth import get_current_user
 from app.core.cache import cache
 import logging
-import math
 from app.services.storage import storage
 
 logger = logging.getLogger(__name__)
 from app.models.biometric_consent import BIOMETRIC_CONSENT_VERSION, BiometricConsent
+from app.services import document_rules
+from app.services.guarantor_compliance import name_overlap
 from app.services.identity_assurance import OCR_LIVENESS_LABEL, derive_identity_assurance
 
 
@@ -1143,6 +1144,8 @@ async def upload_income_document(
             detail="Add your full name to your profile first — we match the name on the document against your account.",
         )
 
+    document_rules.check_declared_type(document_type)
+
     # Rate limiting
     await _check_upload_rate_limit(str(current_user.id), document_type)
 
@@ -1167,42 +1170,36 @@ async def upload_income_document(
             expected_name=current_user.full_name,
             document_type=document_type,
         )
+    except HTTPException:
+        raise  # the daily reading limit already explains itself
     except Exception as e:
         logger.error(f"Income verification crashed: {e}", exc_info=True)
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Verification processing error: {str(e)}",
-        )
+        raise document_rules.refuse("unavailable")
 
-    if result["status"] == "rejected":
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Verification failed: {result.get('rejection_reason')}",
-        )
+    if result.get("refusal"):
+        raise document_rules.refuse(result["refusal"])
 
-    is_verified = result["verified"]
-    final_status = result["status"]
-
-    if result["status"] == "pending_review":
-        failed_checks = [c["name"] for c in result.get("validation_checks", []) if isinstance(c, dict) and not c.get("passed")]
-        
-        # French Law/KYC: A CDD contract is a legal employment type, so 'stable_employment' can fail.
-        # However, poor OCR, invalid salary data, or SIRET mismatch imply poor document quality or fraud.
-        allowed_soft_failures = {"stable_employment"}
-        unauthorized_failures = set(failed_checks) - allowed_soft_failures
-        
-        if unauthorized_failures:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"Verification failed: Document quality too low or data invalid ({', '.join(unauthorized_failures)})"
-            )
-            
-        # If only allowed soft failures occurred, it's legally authentic.
-        is_verified = True
-        final_status = "verified"
+    # Keep what earlier uploads proved (funds, rent band, situation). Only results are
+    # stored: never the name, the amount or the document (GDPR).
+    now = naive_utcnow().isoformat()
+    situation = document_rules.situation_proved(document_type)
+    if situation:
+        current_user.income_data = {
+            **(current_user.income_data or {}),
+            "situation": {"kind": situation, "checked_at": now},
+        }
+        await db.commit()
+        await db.refresh(current_user)
+        return {
+            "message": "Situation document processed",
+            "verified": False,
+            "status": current_user.income_status,
+            "situation": situation,
+            "trust_score": current_user.trust_score,
+        }
 
     # Trust score: +20 for first income verification (idempotent guard)
-    if is_verified and not current_user.income_verified:
+    if not current_user.income_verified:
         await db.execute(
             update(User).where(User.id == current_user.id)
             .values(trust_score=func.least(100, User.trust_score + 20))
@@ -1210,15 +1207,11 @@ async def upload_income_document(
         await db.refresh(current_user)
 
     # ORM attributes AFTER refresh to avoid clobbering by the SELECT
-    current_user.income_verified = is_verified
-    current_user.income_status = final_status
-
-    # Source document processed transiently — never stored (GDPR)
+    current_user.income_verified = True
+    current_user.income_status = "verified"
+    kept = {k: v for k, v in (current_user.income_data or {}).items() if k != "checks"}
     current_user.income_data = {
-        "verified": is_verified,
-        "verified_at": naive_utcnow().isoformat(),
-        "status": final_status,
-        "checks": result["validation_checks"],
+        **kept, "verified": True, "verified_at": now, "status": "verified", "document_type": document_type,
     }
 
     await db.commit()
@@ -1226,10 +1219,9 @@ async def upload_income_document(
 
     return {
         "message": "Income document processed",
-        "verified": is_verified,
-        "status": final_status,
+        "verified": True,
+        "status": "verified",
         "trust_score": current_user.trust_score,
-        "details": result.get("rejection_reason") or "Verification successful",
     }
 
 
@@ -1245,6 +1237,8 @@ async def upload_employment_document(
     Backward compatibility endpoint.
     """
     res = await upload_income_document(document_type, file, current_user, db)
+    if not res["verified"]:
+        return res  # a school letter or company registration says nothing about employment
     # Mirror employment fields from the result (income and employment use same flow here)
     current_user.employment_verified = res.get("verified", False)
     current_user.employment_status = res.get("status", "unverified")
@@ -2154,22 +2148,6 @@ async def _ai_extract_intl_income(
     return None
 
 
-def _name_present(user_full_name: str, document_name: str | None) -> bool:
-    """MEDIUM-grade anti-fraud flag: does the applicant's name appear on the doc?
-
-    For self-funds the applicant is the account holder; for sponsor-funds the
-    applicant should appear as the named beneficiary. Token-overlap check only —
-    this raises a flag, never an assurance tier.
-    """
-    if not user_full_name or not document_name:
-        return False
-
-    def _tokens(s: str) -> set:
-        return {t for t in "".join(c.lower() if c.isalnum() else " " for c in s).split() if len(t) >= 2}
-
-    return bool(_tokens(user_full_name) & _tokens(document_name))
-
-
 async def _ai_extract_intl_funds(
     file_content: bytes, content_type: str, ai_client=None
 ) -> Optional[dict]:
@@ -2528,16 +2506,15 @@ async def upload_intl_solvency_document(
     content = await file.read()
 
     extraction = await _ai_extract_intl_income(content, file.content_type or "image/jpeg")
-    if not extraction or extraction.get("income_amount") is None:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=(
-                "Impossible d'extraire les revenus du document. / "
-                "Could not extract income from document."
-            ),
-        )
-
-    raw_amount = float(extraction["income_amount"])
+    if not extraction:
+        raise document_rules.refuse("unavailable")
+    if extraction.get("document_type") not in {"payslip", "tax_return", "bank_statement"}:
+        raise document_rules.refuse("not_income")
+    if not name_overlap(extraction.get("employee_name"), current_user.full_name)[0]:
+        raise document_rules.refuse("name")
+    raw_amount = document_rules.positive_amount(extraction.get("income_amount"))
+    if raw_amount is None:
+        raise document_rules.refuse("no_amount")
     currency = str(extraction.get("income_currency", "EUR")).upper()
     income_period = str(extraction.get("income_period", "unknown"))
 
@@ -2648,25 +2625,13 @@ async def upload_intl_funds_document(
     content = await file.read()
 
     extraction = await _ai_extract_intl_funds(content, file.content_type or "image/jpeg")
-    if not extraction or extraction.get("funds_amount") is None:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=(
-                "Impossible d'extraire les fonds du document. / "
-                "Could not extract funds from document."
-            ),
-        )
+    if not extraction:
+        raise document_rules.refuse("unavailable")
 
     # The applicant picks the type, but the document decides: a loan approval sent as
     # a bank statement would otherwise read as money in the bank.
     if extraction.get("document_kind") != document_type:
-        raise HTTPException(
-            status_code=422,
-            detail=(
-                "Ce document ne correspond pas au type choisi. / "
-                "This document doesn't match the type you picked."
-            ),
-        )
+        raise document_rules.refuse("wrong_document")
 
     is_loan = document_type == "loan_approval"
     valid_until = None
@@ -2676,15 +2641,9 @@ async def upload_intl_funds_document(
             raise HTTPException(status_code=422, detail=REFUSAL_MESSAGES[refusal])
         funds_source, monthly_rent = "self", None  # the student's own promise, compared with no rent
 
-    try:
-        raw_amount = float(extraction["funds_amount"])
-    except (ValueError, TypeError):
-        raise HTTPException(status_code=422, detail="Could not parse funds amount.")
-    if not math.isfinite(raw_amount) or raw_amount <= 0:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Funds amount must be greater than 0.",
-        )
+    raw_amount = document_rules.positive_amount(extraction.get("funds_amount"))
+    if raw_amount is None:
+        raise document_rules.refuse("no_amount")
     currency = str(extraction.get("funds_currency", "EUR")).upper()
     coverage_period = extraction.get("coverage_period_months")
     beneficiary_name = extraction.get("beneficiary_name")
@@ -2710,7 +2669,10 @@ async def upload_intl_funds_document(
         except (ValueError, TypeError):
             duration_flag = None  # unparseable period → treat as N/A, never crash
 
-    name_present = _name_present(current_user.full_name or "", beneficiary_name)
+    # A sponsor's own account carries the sponsor's name; everything else must name the tenant.
+    name_present = name_overlap(beneficiary_name, current_user.full_name)[0]
+    if not name_present and not (funds_source == "sponsor" and document_type == "bank_statement"):
+        raise document_rules.refuse("name")
 
     prior = current_user.income_data or {}
     prior_funds = prior.get("funds_coverage") or {}

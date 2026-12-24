@@ -15,6 +15,8 @@ export interface ApplicantSummary {
     funds_from_sponsor?: boolean;
     /** A band exists but was measured on a lower rent than this listing's. */
     band_below_listing_rent?: boolean;
+    /** A situation read from a paper that shows no income: 'student' or 'self_employed'. */
+    situation_checked?: string | null;
     guarantor_type?: string | null;
     guarantor_status?: string | null;
 }
@@ -89,6 +91,11 @@ export function applicantChecks(tenant: ApplicantSummary | null | undefined, t: 
             label: t('applicants.checks.incomeNoBand'),
             detail: tenant.band_below_listing_rent ? t('applicants.checks.incomeLowerRent') : t('applicants.checks.incomeNoBandHow'),
         });
+    }
+
+    if (tenant.situation_checked === 'student' || tenant.situation_checked === 'self_employed') {
+        const key = tenant.situation_checked;
+        rows.push({ key: 'situation', label: t(`applicants.checks.situation.${key}`), detail: t(`applicants.checks.situation.${key}How`) });
     }
 
     if (tenant.guarantor_status === 'verified') {
