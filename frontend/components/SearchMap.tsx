@@ -7,6 +7,7 @@ import { useLanguage } from '@/lib/LanguageContext';
 import { resolveMediaUrl } from '@/lib/mediaUrl';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
+import { euros } from '@/lib/format';
 
 interface Property {
     id: string;
@@ -32,7 +33,7 @@ const ZoomControl = dynamic(() => import('react-leaflet').then(m => m.ZoomContro
 
 export default function SearchMap({ properties, center = [48.8566, 2.3522] }: SearchMapProps) {
     const [isMounted, setIsMounted] = useState(false);
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     const router = useRouter();
     const [L, setL] = useState<any>(null);
 
@@ -58,7 +59,7 @@ export default function SearchMap({ properties, center = [48.8566, 2.3522] }: Se
             html: `
                 <div class="group relative flex items-center justify-center">
                     <div class="px-3 py-1.5 rounded-full bg-zinc-900 text-white text-xs font-black shadow-2xl border-2 border-white/20 transition-all group-hover:scale-110 group-hover:-translate-y-1">
-                        €${price}
+                        ${euros(price, language)}
                     </div>
                 </div>
             `,
@@ -118,7 +119,7 @@ export default function SearchMap({ properties, center = [48.8566, 2.3522] }: Se
                                         />
                                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
                                         <div className="absolute bottom-3 left-4">
-                                            <span className="text-xl font-black text-white tracking-tighter">€${property.monthly_rent}</span>
+                                            <span className="text-xl font-black text-white tracking-tighter">{euros(property.monthly_rent, language)}</span>
                                         </div>
                                     </div>
                                     

@@ -16,6 +16,7 @@ import PremiumEmptyState from '@/components/PremiumEmptyState';
 import { PropertyCardSkeleton } from '@/components/SkeletonLoaders';
 import { Building } from 'lucide-react';
 import Image from 'next/image';
+import { euros } from '@/lib/format';
 
 const containerVariants: Variants = {
     hidden: { opacity: 0 },
@@ -47,7 +48,7 @@ interface Property {
 export default function PropertiesPage() {
     const { user, isAuthenticated } = useAuth();
     const router = useRouter();
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     const toast = useToast();
     const [properties, setProperties] = useState<Property[]>([]);
     const [loading, setLoading] = useState(true);
@@ -264,7 +265,7 @@ export default function PropertiesPage() {
                                         </div>
                                         <div className="absolute bottom-6 left-6 translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-700">
                                             <div className="flex items-baseline gap-1">
-                                                <span className="text-3xl font-black text-white tracking-tighter">€{property.monthly_rent}</span>
+                                                <span className="text-3xl font-black text-white tracking-tighter">{euros(property.monthly_rent, language)}</span>
                                                 <span className="text-xs text-zinc-300 font-black uppercase tracking-widest">{t('search.property.mo', undefined, '/mo')}</span>
                                             </div>
                                         </div>

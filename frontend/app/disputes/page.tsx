@@ -20,6 +20,7 @@ import { toast } from 'react-hot-toast';
 
 import { useLanguage } from '@/lib/LanguageContext';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import { euros } from '@/lib/format';
 
 function MyDisputesContent() {
     const { t, language } = useLanguage();
@@ -180,7 +181,7 @@ function MyDisputesContent() {
                                         {dispute.amount_claimed && (
                                             <div className="flex items-center gap-1">
                                                 <AlertTriangle className="w-3.5 h-3.5" />
-                                                <span>€{dispute.amount_claimed.toLocaleString()}</span>
+                                                <span>{euros(dispute.amount_claimed, language)}</span>
                                             </div>
                                         )}
                                         {dispute.response_description && (

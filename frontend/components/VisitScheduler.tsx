@@ -4,6 +4,8 @@ import React, { useState, useEffect } from 'react';
 import { Calendar, Clock, Plus, Trash2 } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 import toast from 'react-hot-toast';
+import { useLanguage } from '@/lib/LanguageContext';
+import { localeOf } from '@/lib/format';
 
 interface VisitSlot {
     id: string;
@@ -26,6 +28,7 @@ interface VisitSchedulerProps {
 }
 
 export default function VisitScheduler({ propertyId, rooms = [] }: VisitSchedulerProps) {
+    const { language } = useLanguage();
     const [slots, setSlots] = useState<VisitSlot[]>([]);
     const [selectedDate, setSelectedDate] = useState<string>(new Date().toISOString().split('T')[0]);
     const [selectedTime, setSelectedTime] = useState<string>('10:00');
@@ -184,7 +187,7 @@ export default function VisitScheduler({ propertyId, rooms = [] }: VisitSchedule
                                              : 'bg-white border border-zinc-100 text-zinc-400 hover:text-zinc-900 hover:border-zinc-900'}
                                      `}>
                                         <Clock className="w-3 h-3" />
-                                        {new Date(slot.start_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                        {new Date(slot.start_time).toLocaleTimeString(localeOf(language), { hour: '2-digit', minute: '2-digit' })}
                                         {slot.room_label && (
                                             <span className={`text-xs px-1.5 py-0.5 rounded-full ${slot.is_booked ? 'bg-white/20 text-white' : 'bg-zinc-100 text-zinc-900'}`}>
                                                 {slot.room_label}

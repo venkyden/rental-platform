@@ -1,5 +1,7 @@
 
 import { PropertyFormData, TFn } from './types';
+import { useLanguage } from '@/lib/LanguageContext';
+import { euros } from '@/lib/format';
 
 interface Props {
     formData: PropertyFormData;
@@ -12,6 +14,7 @@ interface Props {
 }
 
 export default function Step8Review({ formData, t, declared, setDeclared, loading, onSubmit, onBack }: Props) {
+    const { language } = useLanguage();
     return (
         <div className="space-y-10">
             <div className="glass-card !p-12 rounded-[4rem] border-zinc-100 space-y-8">
@@ -36,7 +39,7 @@ export default function Step8Review({ formData, t, declared, setDeclared, loadin
                             {t('properties.new.steps.review.pricing')}
                         </span>
                         <span className="text-sm font-black uppercase">
-                            €{formData.monthly_rent}/{t('properties.new.steps.review.perMonth')}
+                            {euros(formData.monthly_rent, language)}/{t('properties.new.steps.review.perMonth')}
                         </span>
                     </div>
                 </div>

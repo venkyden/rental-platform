@@ -50,13 +50,13 @@ export default function Navbar() {
 
 
     const navLinks = user ? [
-        { href: '/dashboard', label: t('dashboard.title', undefined, 'Dashboard'), icon: <Home className="w-4 h-4" /> },
+        { href: '/dashboard', label: t('navigation.dashboard'), icon: <Home className="w-4 h-4" /> },
         ...(user.role === 'landlord'
-            ? [{ href: '/properties', label: t('dashboard.stats.properties', undefined, 'Properties'), icon: <Building2 className="w-4 h-4" /> }]
-            : [{ href: '/search', label: t('dashboard.quickActions.browse.title', undefined, 'Browse'), icon: <Search className="w-4 h-4" /> }]),
-        { href: '/inbox', label: t('dashboard.inbox.title', undefined, 'Inbox'), icon: <Mail className="w-4 h-4" /> },
-        { href: '/leases', label: t('esign.list.title', undefined, 'My leases'), icon: <FileText className="w-4 h-4" /> },
-        { href: '/verification', label: t('dashboard.verification.verification.pageTitle', undefined, 'Verification'), icon: <ShieldCheck className="w-4 h-4" /> },
+            ? [{ href: '/properties', label: t('navigation.myProperties'), icon: <Building2 className="w-4 h-4" /> }]
+            : [{ href: '/search', label: t('navigation.listings'), icon: <Search className="w-4 h-4" /> }]),
+        { href: '/inbox', label: t('navigation.messages'), icon: <Mail className="w-4 h-4" /> },
+        { href: '/leases', label: t('navigation.leases'), icon: <FileText className="w-4 h-4" /> },
+        { href: '/verification', label: t('navigation.checks'), icon: <ShieldCheck className="w-4 h-4" /> },
     ] : [];
 
     return (
@@ -70,21 +70,23 @@ export default function Navbar() {
 
                     {/* Desktop Navigation */}
                     {user && (
-                        <nav aria-label={t('navigation.primary', undefined, 'Primary Navigation')} className="hidden md:flex items-center gap-1 ml-2 p-1 bg-zinc-900/5 rounded-full border border-zinc-900/5">
+                        <nav aria-label={t('navigation.primary', undefined, 'Primary Navigation')} className="hidden lg:flex items-center gap-1 ml-2 p-1 bg-zinc-900/5 rounded-full border border-zinc-900/5">
                             {navLinks.map((link) => {
                                 const isActive = pathname === link.href || pathname.startsWith(`${link.href}/`);
                                 return (
                                     <Link
                                         key={link.href}
                                         href={link.href}
-                                        className={`px-4 py-2 rounded-full text-xs font-black uppercase tracking-[0.1em] transition-all duration-500 flex items-center gap-2
+                                        aria-label={link.label}
+                                        title={link.label}
+                                        className={`px-3 py-2 rounded-full text-xs font-black uppercase tracking-wide transition-all duration-500 flex items-center gap-2
                                             ${isActive
                                                 ? 'bg-zinc-900 text-white shadow-xl scale-100'
                                                 : 'text-zinc-500 hover:text-zinc-900'
                                             }`}
                                     >
                                         <span className={isActive ? 'text-zinc-400' : ''}>{link.icon}</span>
-                                        <span className="hidden lg:block">{link.label}</span>
+                                        <span className="hidden xl:block whitespace-nowrap">{link.label}</span>
                                     </Link>
                                 );
                             })}
@@ -100,13 +102,13 @@ export default function Navbar() {
 
                     
                     {user ? (
-                        <div className="flex items-center gap-3 relative" ref={profileRef}>
+                        <div className="flex items-center gap-2 sm:gap-3 relative" ref={profileRef}>
 
                             <NotificationBell />
                             
                             <button 
                                 onClick={() => setIsProfileOpen(!isProfileOpen)}
-                                className={`flex items-center gap-2 p-1 pr-3 rounded-full transition-all active:scale-95 group border-2 ${isProfileOpen ? 'bg-zinc-100 border-zinc-900' : 'bg-transparent border-transparent'}`}
+                                className={`flex items-center gap-2 p-1 sm:pr-3 rounded-full transition-all active:scale-95 group border-2 ${isProfileOpen ? 'bg-zinc-100 border-zinc-900' : 'bg-transparent border-transparent'}`}
                             >
                                 <div className="w-8 h-8 rounded-full overflow-hidden shadow-lg bg-zinc-900 flex justify-center items-center">
                                     {user.profile_picture_url ? (
@@ -120,10 +122,7 @@ export default function Navbar() {
                                         <span className="text-white font-black text-xs">{user.full_name?.charAt(0) || user.email?.charAt(0).toUpperCase()}</span>
                                     )}
                                 </div>
-                                <span className="text-xs font-black text-zinc-900 hidden xl:block uppercase tracking-[0.2em] ml-1">
-                                    {user.full_name?.split(' ')[0]}
-                                </span>
-                                <ChevronDown className={`w-3 h-3 text-zinc-400 transition-transform duration-300 ${isProfileOpen ? 'rotate-180' : ''}`} />
+                                <ChevronDown className={`hidden sm:block w-3 h-3 text-zinc-400 transition-transform duration-300 ${isProfileOpen ? 'rotate-180' : ''}`} />
                             </button>
 
                             {/* Profile Dropdown */}
@@ -252,7 +251,7 @@ export default function Navbar() {
 
                             <button
                                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                                className="md:hidden p-2.5 rounded-xl bg-zinc-100 text-zinc-900 hover:bg-zinc-200 transition-all active:scale-90"
+                                className="lg:hidden p-2.5 rounded-xl bg-zinc-100 text-zinc-900 hover:bg-zinc-200 transition-all active:scale-90"
                             >
                                 {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
                             </button>
@@ -275,7 +274,7 @@ export default function Navbar() {
                                     e.stopPropagation();
                                     setIsMobileMenuOpen(prev => !prev);
                                 }}
-                                className="md:hidden p-2.5 rounded-xl bg-zinc-100 text-zinc-900 hover:bg-zinc-200 transition-all active:scale-90"
+                                className="lg:hidden p-2.5 rounded-xl bg-zinc-100 text-zinc-900 hover:bg-zinc-200 transition-all active:scale-90"
                             >
                                 {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
                             </button>
@@ -291,7 +290,7 @@ export default function Navbar() {
                         initial={{ opacity: 0, y: -20, scale: 0.95 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: -20, scale: 0.95 }}
-                        className="md:hidden mt-4 glass !rounded-[2rem] overflow-hidden shadow-2xl pointer-events-auto border-white/20 max-w-lg mx-auto"
+                        className="lg:hidden mt-4 glass !rounded-[2rem] overflow-hidden shadow-2xl pointer-events-auto border-white/20 max-w-lg mx-auto"
                     >
                         <nav data-testid="mobile-nav" aria-label={t('navigation.mobile', undefined, 'Mobile Navigation')} className="p-6 flex flex-col gap-4">
                             {user ? (

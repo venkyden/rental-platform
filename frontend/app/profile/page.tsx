@@ -12,6 +12,7 @@ import { useEffect, useState, Suspense } from 'react';
 import { apiClient } from '@/lib/api';
 import { safeRedirectPath } from '@/lib/safeRedirect';
 import { useToast } from '@/lib/ToastContext';
+import { euros } from '@/lib/format';
 
 function BioSection() {
     const { user, checkAuth } = useAuth() as any;
@@ -111,7 +112,7 @@ function BioSection() {
 export default function ProfilePage() {
     const router = useRouter();
     const { user, logout } = useAuth();
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
 
     return (
         <ProtectedRoute>
@@ -142,7 +143,7 @@ export default function ProfilePage() {
                                  <h2 className="text-2xl font-black text-zinc-900 uppercase tracking-tighter leading-none mb-2">{user?.full_name}</h2>
                                  <p className="text-zinc-400 font-medium tracking-tight mb-3">{user?.email}</p>
                                  <div className="inline-flex items-center px-3 py-1 bg-zinc-900/5 text-zinc-900 text-xs font-black rounded-full border border-zinc-900/10 uppercase tracking-[0.2em]">
-                                     {user?.role}
+                                     {t(`dashboard.roleSwitcher.roles.${user?.role}`, undefined, user?.role)}
                                  </div>
                              </div>
                         </div>
@@ -158,6 +159,8 @@ export default function ProfilePage() {
                             {(() => {
                                 const role = user?.role || 'tenant';
                                 const rolePrefs = user?.preferences?.[role] || user?.preferences || {};
+                                const placeName = (place: any) => (typeof place === 'string' ? place : place?.name || place?.address)
+                                    || (place ? t('profileHub.onMap') : t('profileHub.any'));
                                 const hasPrefs = Object.keys(rolePrefs).length > 0;
                                 if (!hasPrefs) {
                                     return (
@@ -172,22 +175,22 @@ export default function ProfilePage() {
                                             <>
                                                 <div className="p-4 bg-zinc-50 rounded-2xl border border-zinc-100">
                                                     <span className="text-xs font-bold text-zinc-400 uppercase tracking-widest block mb-1">{t('profileHub.location', undefined, 'Location')}</span>
-                                                    <span className="font-bold text-zinc-900">{rolePrefs.location_preference?.address || (typeof rolePrefs.location_preference === 'string' ? rolePrefs.location_preference : 'Selected on map') || 'Any'}</span>
+                                                    <span className="font-bold text-zinc-900">{placeName(rolePrefs.location_preference)}</span>
                                                 </div>
                                                  <div className="p-4 bg-zinc-50 rounded-2xl border border-zinc-100">
                                                      <span className="text-xs font-bold text-zinc-400 uppercase tracking-widest block mb-1">{t('profileHub.maxBudget', undefined, 'Max Budget')}</span>
-                                                     <span className="font-black text-zinc-900 notranslate" translate="no">{rolePrefs.budget ? `${rolePrefs.budget}€` : 'Any'}</span>
+                                                     <span className="font-black text-zinc-900 notranslate" translate="no">{rolePrefs.budget ? euros(Number(rolePrefs.budget), language) : t('profileHub.any')}</span>
                                                  </div>
                                             </>
                                         ) : (
                                             <>
                                                 <div className="p-4 bg-zinc-50 rounded-2xl border border-zinc-100">
                                                     <span className="text-xs font-bold text-zinc-400 uppercase tracking-widest block mb-1">{t('profileHub.location', undefined, 'Location')}</span>
-                                                    <span className="font-bold text-zinc-900">{rolePrefs.location?.name || rolePrefs.location?.address || (typeof rolePrefs.location === 'string' ? rolePrefs.location : 'Selected on map') || 'Any'}</span>
+                                                    <span className="font-bold text-zinc-900">{placeName(rolePrefs.location)}</span>
                                                 </div>
                                                  <div className="p-4 bg-zinc-50 rounded-2xl border border-zinc-100">
                                                      <span className="text-xs font-bold text-zinc-400 uppercase tracking-widest block mb-1">{t('profileHub.urgency', undefined, 'Urgency')}</span>
-                                                     <span className="font-black text-zinc-900 capitalize">{rolePrefs.urgency || 'Any'}</span>
+                                                     <span className="font-black text-zinc-900 capitalize">{rolePrefs.urgency ? t(`onboarding.questions.landlord.urgency.options.${rolePrefs.urgency}`, undefined, rolePrefs.urgency) : t('profileHub.any')}</span>
                                                  </div>
                                             </>
                                         )}

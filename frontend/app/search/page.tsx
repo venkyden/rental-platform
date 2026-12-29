@@ -16,6 +16,8 @@ import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 import ListingCard from '@/components/ListingCard';
 import type { ListingSummary } from '@/lib/listingDisplay';
+import { euros } from '@/lib/format';
+import { splitName } from '@/lib/names';
 
 type Property = ListingSummary & {
     latitude?: number;
@@ -28,6 +30,7 @@ type Property = ListingSummary & {
 function SearchContent() {
     const { config, loading: segmentLoading } = useSegment();
     const { user, loading: authLoading } = useAuth();
+    const givenNames = splitName(user?.full_name, user?.first_name).given;
     const { t, language } = useLanguage();
     const isAuthenticated = !!user;
     const router = useRouter();
@@ -256,7 +259,7 @@ function SearchContent() {
                                 animate={{ y: 0 }}
                                 className="font-display text-[clamp(2.4rem,5.4vw,4.2rem)] font-medium leading-[1] tracking-[-0.03em] text-zinc-950"
                             >
-                                {user ? t('search.welcome_user', { name: user.full_name?.split(' ')[0] || 'Adventurer' }, `Your Next Home, ${user.full_name?.split(' ')[0] || 'Adventurer'}`) : t('search.subtitle', undefined, 'Your Next Home')}
+                                {givenNames ? t('search.welcome_user', { name: givenNames }) : t('search.subtitle', undefined, 'Your Next Home')}
                             </motion.h1>
                         </div>
                         <div className="lg:text-right">
@@ -266,7 +269,7 @@ function SearchContent() {
                                 transition={{ delay: 0.3 }}
                                 className="text-base sm:text-lg lg:text-xl text-zinc-500 font-medium max-w-sm ml-auto leading-relaxed"
                             >
-                                {t('search.resultsCount', { count: properties.length }, `${properties.length} listings found.`)}
+                                {properties.length === 0 ? t('search.resultsNone') : properties.length === 1 ? t('search.resultsOne') : t('search.resultsCount', { count: properties.length })}
                             </motion.p>
                         </div>
                     </div>
@@ -311,7 +314,7 @@ function SearchContent() {
                         <div className="flex-1 min-w-[200px] px-8 py-4 bg-zinc-100/50 rounded-[2rem] shadow-inner">
                             <div className="flex justify-between mb-2 px-1">
                                 <span className="text-xs font-semibold text-zinc-600">{t('search.filters.budget', undefined, 'Budget')}</span>
-                                <span className="text-sm font-semibold text-zinc-900">€{priceRange}</span>
+                                <span className="text-sm font-semibold text-zinc-900">{euros(priceRange, language)}</span>
                             </div>
                             <input
                                 type="range" min="300" max="5000" step="100" value={priceRange}

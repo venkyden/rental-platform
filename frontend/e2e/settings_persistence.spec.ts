@@ -51,11 +51,11 @@ test.describe('Settings Preferences Persistence', () => {
     test('settings toggle persists state correctly', async ({ page }) => {
         await page.goto('/settings/preferences');
         
-        // Settings page should load the mocked budget preference which is €1000
-        await expect(page.getByText('€1000').first()).toBeVisible({ timeout: 10_000 });
+        // Settings page should load the mocked budget preference of 1,000 euros
+        await expect(page.getByText(/€1,000|1\s000\s€/).first()).toBeVisible({ timeout: 10_000 });
 
-        // Let's click on the element containing €1000 to open edit modal
-        await page.getByText('€1000').first().click();
+        // Let's click on the element containing the budget to open edit modal
+        await page.getByText(/€1,000|1\s000\s€/).first().click();
         
         // Wait for modal to open with Save button or Close button
         const cancelBtn = page.locator('button').filter({ hasText: /cancel|annuler|close/i }).first();
