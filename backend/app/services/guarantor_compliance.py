@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import Optional
 
-from app.services.fr_2ddoc import _normalize
+from app.services.fr_2ddoc import _normalize, _strip_accents
 
 # Visale prints one maximum rent, charges included, per area. The amounts change and
 # depend on the person, so they are always read from the certificate, never kept here.
@@ -31,13 +31,15 @@ def name_overlap(on_certificate: Optional[str], account: Optional[str]) -> tuple
     """Same person, whatever the word order, accents or missing middle names.
 
     Every word of the shorter name must be in the longer one: a shared surname alone
-    must not match, because relatives and namesakes hold certificates too.
+    must not match, because relatives and namesakes hold certificates too. The same
+    letters split differently ("Venkata Ramaya", "Venkataramaya") are the same name.
     """
     a, b = _normalize(on_certificate or ""), _normalize(account or "")
     if not a or not b:
         return False, 0.0
     shorter = min(len(a), len(b))
-    matched = a == b or (shorter >= 2 and (a <= b or b <= a))
+    joined = ["".join(filter(str.isalnum, _strip_accents(n or ""))) for n in (on_certificate, account)]
+    matched = a == b or joined[0] == joined[1] or (shorter >= 2 and (a <= b or b <= a))
     return matched, len(a & b) / shorter
 
 

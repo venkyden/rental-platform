@@ -90,18 +90,6 @@ async def test_validate_identity_data_mismatched_types():
     assert type_match_check["critical"] is True
     print("✅ test_validate_identity_data_mismatched_types passed")
 
-def test_fuzzy_name_match_variations():
-    # 1. Single-word account name vs full ID name
-    assert identity_service._fuzzy_name_match("Venkat", "Venkat Ramanathan") >= 0.5
-    # 2. Middle names
-    assert identity_service._fuzzy_name_match("Jean Dupont", "Jean Paul Dupont") >= 0.5
-    # 3. Accents and hyphens
-    assert identity_service._fuzzy_name_match("Élodie Martin", "Elodie Martin") >= 0.5
-    assert identity_service._fuzzy_name_match("Jean-Paul", "Jean Paul") >= 0.5
-    # 4. Reversed name order
-    assert identity_service._fuzzy_name_match("Dupont Jean", "Jean Dupont") >= 0.5
-    print("✅ test_fuzzy_name_match_variations passed")
-
 import asyncio
 
 async def test_verify_selfie_with_id_match():

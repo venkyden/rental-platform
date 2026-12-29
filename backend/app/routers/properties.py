@@ -34,7 +34,7 @@ from app.services.storage import storage
 from app.services.walkthrough_catalogue import (bedroom_count, clean_flatmates,
                                                clean_space_answers, furnished_gaps,
                                                merge_space)
-from app.routers.auth import get_current_user, get_current_user_optional
+from app.routers.auth import _is_part_of_name, get_current_user, get_current_user_optional
 
 # Rate limiting
 from app.core.rate_limit import limiter
@@ -317,6 +317,8 @@ def _landlord_trust_fields(landlord) -> dict:
     if landlord is None:
         return {"landlord_first_name": None, "landlord_identity_verified": False}
     first = (getattr(landlord, "first_name", None) or "").strip() or None
+    if first and landlord.full_name and not _is_part_of_name(first, landlord.full_name):
+        first = None  # typed before the name was checked: never next to the badge
     if first is None:
         tokens = (landlord.full_name or "").split()
         if len(tokens) >= 2 and not any(t.isupper() and len(t) > 1 for t in tokens):

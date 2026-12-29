@@ -12,6 +12,7 @@ class UserRegister(BaseModel):
     email: NormalizedEmail
     password: str = Field(min_length=8, max_length=128)
     full_name: str
+    first_name: Optional[str] = Field(None, max_length=100)
     phone: Optional[str] = Field(None, max_length=20)
     role: str = Field(pattern="^(tenant|landlord|property_manager)$")
     marketing_consent: bool = False
@@ -102,7 +103,7 @@ class SwitchRoleRequest(BaseModel):
     role: str
 
 class UserUpdate(BaseModel):
-    full_name: Optional[str] = Field(None, max_length=100)
+    full_name: Optional[str] = Field(None, max_length=201)  # given names, a space, surname
     first_name: Optional[str] = Field(None, max_length=100)
     bio: Optional[str] = Field(None, max_length=500)
 

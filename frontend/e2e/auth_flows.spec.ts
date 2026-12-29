@@ -290,8 +290,9 @@ test.describe('Registration error states', () => {
         );
 
         await page.goto('/auth/register');
-        await expect(page.locator('input[name="full_name"]')).toBeVisible({ timeout: 15_000 });
-        await page.locator('input[name="full_name"]').fill('Test User');
+        await expect(page.locator('input[name="given_names"]')).toBeVisible({ timeout: 15_000 });
+        await page.locator('input[name="given_names"]').fill('Test');
+        await page.locator('input[name="surname"]').fill('User');
         await page.locator('input[name="email"]').fill('existing@roomivo.com');
         await page.locator('input[name="password"]').fill('Password123!');
         await page.locator('input[name="gdprConsent"]').check();
@@ -317,8 +318,9 @@ test.describe('Registration error states', () => {
         );
 
         await page.goto('/auth/register');
-        await expect(page.locator('input[name="full_name"]')).toBeVisible({ timeout: 15_000 });
-        await page.locator('input[name="full_name"]').fill('Test User');
+        await expect(page.locator('input[name="given_names"]')).toBeVisible({ timeout: 15_000 });
+        await page.locator('input[name="given_names"]').fill('Test');
+        await page.locator('input[name="surname"]').fill('User');
         await page.locator('input[name="email"]').fill('new@roomivo.com');
         await page.locator('input[name="password"]').fill('Password123!');
         await page.locator('input[name="gdprConsent"]').check();
@@ -368,8 +370,9 @@ test.describe('Registration error states', () => {
         await page.route('**/api/v1/auth/register', route => { registerCalls += 1; return route.fulfill({ status: 201, body: '{}' }); });
 
         await page.goto('/auth/register');
-        await expect(page.locator('input[name="full_name"]')).toBeVisible({ timeout: 15_000 });
-        await page.locator('input[name="full_name"]').fill('Test User');
+        await expect(page.locator('input[name="given_names"]')).toBeVisible({ timeout: 15_000 });
+        await page.locator('input[name="given_names"]').fill('Test');
+        await page.locator('input[name="surname"]').fill('User');
         await page.locator('input[name="email"]').fill('new@roomivo.com');
         await page.locator('input[name="password"]').fill('Lyon-Sept2026');
         await page.locator('input[name="gdprConsent"]').check();

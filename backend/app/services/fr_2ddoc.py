@@ -68,12 +68,17 @@ AvisIdentity = AvisParsed
 
 # ── name matching ─────────────────────────────────────────────────────────────
 
-def _normalize(name: str) -> set:
+def _strip_accents(name: str) -> str:
+    """Lower case, without accents or apostrophes (typed ' or ’, or left out)."""
     norm = "".join(
         c for c in unicodedata.normalize("NFD", (name or "").lower())
         if unicodedata.category(c) != "Mn"
     )
-    return {t for t in norm.replace("-", " ").split() if t}
+    return norm.replace("'", "").replace("’", "")
+
+
+def _normalize(name: str) -> set:
+    return set(_strip_accents(name).replace("-", " ").split())
 
 
 def name_matches_any(id_name: str, candidate_names: list, threshold: float = _MATCH_THRESHOLD) -> bool:

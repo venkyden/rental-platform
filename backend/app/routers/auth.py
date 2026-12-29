@@ -248,6 +248,9 @@ async def register(
         email=user_data.email,
         hashed_password=hashed_password,
         full_name=user_data.full_name.strip() if user_data.full_name else None,
+        # Shown on listings, so only a part of the full name is kept.
+        first_name=(user_data.first_name.strip()
+                    if _is_part_of_name(user_data.first_name or "", user_data.full_name) else None),
         phone=user_data.phone.strip() if user_data.phone else None,
         role=user_data.role,
         available_roles=[user_data.role],

@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { apiClient } from '@/lib/api';
 import { useLanguage } from '@/lib/LanguageContext';
+import { joinName } from '@/lib/names';
 import { useGoogleSignIn } from '@/lib/useGoogleSignIn';
 import { useAuth } from '@/lib/useAuth';
 import { isValidEmail } from '@/app/lib/utils/validation';
@@ -45,7 +46,8 @@ function RegisterContent() {
 
     const returnUrl = searchParams.get('returnUrl');
     const [role, setRole] = useState<SignupRole>(() => roleFromParam(searchParams.get('role')));
-    const [fullName, setFullName] = useState('');
+    const [givenNames, setGivenNames] = useState('');
+    const [surname, setSurname] = useState('');
     const [email, setEmail] = useState(() => searchParams.get('email') ?? '');
     const [password, setPassword] = useState('');
     const [termsAccepted, setTermsAccepted] = useState(false);
@@ -127,9 +129,9 @@ function RegisterContent() {
         setError('');
         setInvalid(null);
 
-        const name = fullName.trim();
+        const name = joinName(givenNames, surname);
         const mail = email.trim();
-        if (!name) return reject('full_name', t('auth.register.error.nameRequired', undefined, 'Tell us your name.'));
+        if (!givenNames.trim()) return reject('full_name', t('auth.register.error.nameRequired', undefined, 'Tell us your name.'));
         if (/[<>]/.test(name) || name.toLowerCase().includes('script')) {
             return reject('full_name', t('auth.apiErrors.nameInvalid', undefined, 'Your name cannot contain the signs < or >.'));
         }
@@ -145,6 +147,7 @@ function RegisterContent() {
                     email: mail,
                     password,
                     full_name: name,
+                    first_name: joinName(givenNames, ''),
                     role,
                     marketing_consent: marketingConsent,
                 });
@@ -230,16 +233,30 @@ function RegisterContent() {
 
                 <AuthField
                     ref={nameRef}
-                    id="full_name"
-                    name="full_name"
+                    id="given_names"
+                    name="given_names"
                     type="text"
-                    autoComplete="name"
+                    autoComplete="given-name"
                     required
                     maxLength={100}
-                    label={t('auth.register.fullNameLabel', undefined, 'Full name')}
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
+                    label={t('auth.register.givenNames', undefined, 'Given names')}
+                    hint={t('auth.register.nameHint', undefined, 'Exactly as on your passport or ID card.')}
+                    value={givenNames}
+                    onChange={(e) => setGivenNames(e.target.value)}
                     aria-invalid={invalid === 'full_name' || undefined}
+                />
+
+                <AuthField
+                    id="surname"
+                    name="surname"
+                    type="text"
+                    autoComplete="family-name"
+                    maxLength={100}
+                    className="mt-3.5"
+                    label={t('auth.register.surname', undefined, 'Surname')}
+                    hint={t('auth.register.surnameHint', undefined, 'Leave this empty only if your ID shows a single name.')}
+                    value={surname}
+                    onChange={(e) => setSurname(e.target.value)}
                 />
 
                 <AuthField
