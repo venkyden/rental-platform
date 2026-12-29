@@ -352,7 +352,7 @@ def test_tenant_search_colocation(tenant_client):
 def test_tenant_property_detail_view(tenant_client):
     """Tenant retrieving property details gets photos, room_details, and landlord_first_name."""
     mock_landlord = make_mock_user("landlord", "jean@test.com")
-    mock_landlord.first_name = "Jean"
+    mock_landlord.full_name, mock_landlord.first_name = "Jean Dupont", "Jean"
     mock_landlord.identity_verified = True
     mock_landlord.bio = "Paris Landlord"
 

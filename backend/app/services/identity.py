@@ -14,6 +14,7 @@ from datetime import datetime
 from typing import Optional
 from app.core.config import settings
 from app.core.cache import OCR_CACHE_TTL_SECONDS, cache
+from app.services.fr_2ddoc import _normalize
 from app.services.guarantor_compliance import name_overlap
 
 logger = logging.getLogger(__name__)
@@ -400,10 +401,13 @@ Return ONLY the JSON."""
                 "details": "The account has no name to compare with the document.",
             }
         matched, share = name_overlap(name_on_id, expected_name)
+        # The ID may show more names than the account, never fewer: every other paper
+        # is compared with the account's name, so an extra name would pass unchecked.
+        extra = _normalize(name_on_id) < _normalize(expected_name or "")
         return {
             "name": "name_match",
             "description": "Name on ID matches account name",
-            "passed": matched and name_on_id != "Unknown",
+            "passed": matched and not extra and name_on_id != "Unknown",
             "critical": True,
             "details": f"ID: {name_on_id} | Account: {expected_name} | Match: {share:.0%}",
         }
