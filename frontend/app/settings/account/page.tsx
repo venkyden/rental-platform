@@ -10,10 +10,15 @@ import { useLanguage } from '@/lib/LanguageContext';
 import { joinName, splitName } from '@/lib/names';
 import { useToast } from '@/lib/ToastContext';
 import PremiumLayout from '@/components/PremiumLayout';
+import ProtectedRoute from '@/components/ProtectedRoute';
 
 
 
 export default function AccountSettingsPage() {
+    return <ProtectedRoute><AccountSettingsContent /></ProtectedRoute>;
+}
+
+function AccountSettingsContent() {
     const { user, logout } = useAuth();
     const { t } = useLanguage();
     const router = useRouter();

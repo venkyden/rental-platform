@@ -26,8 +26,13 @@ import { toast } from 'react-hot-toast';
 
 import { useLanguage } from '@/lib/LanguageContext';
 import { euros } from '@/lib/format';
+import ProtectedRoute from '@/components/ProtectedRoute';
 
 export default function DisputeDetailPage() {
+    return <ProtectedRoute><DisputeDetailContent /></ProtectedRoute>;
+}
+
+function DisputeDetailContent() {
     const { t, language } = useLanguage();
     const params = useParams();
     const id = params.id as string;
