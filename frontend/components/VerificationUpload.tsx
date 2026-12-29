@@ -13,6 +13,7 @@ import { TallLink } from '@/components/tenant/TallLink';
 import { RefusalNote, refusalText } from '@/components/verification/RefusalNote';
 import { Card } from '@/components/ui/Card';
 import { Chip } from '@/components/ui/Chip';
+import { localeOf } from '@/lib/format';
 
 // Quiet form parts in the landing look: a small sentence-case label over a
 // white field with a gold focus ring.
@@ -109,7 +110,7 @@ function IdSelfieIllustration() {
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export default function VerificationUpload({ verificationType, propertyId, onSuccessAction, user }: VerificationUploadProps) {
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     const { checkAuth } = useAuth();
 
     // Common state
@@ -459,7 +460,7 @@ export default function VerificationUpload({ verificationType, propertyId, onSuc
                             </ol>
                             <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-zinc-200 pt-4">
                                 <p className="text-[13px] text-zinc-600">
-                                    {t('verification.upload.qr.expiresAt', { time: new Date(qrSession.expiresAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) })}
+                                    {t('verification.upload.qr.expiresAt', { time: new Date(qrSession.expiresAt).toLocaleTimeString(localeOf(language), { hour: '2-digit', minute: '2-digit' }) })}
                                 </p>
                                 <button
                                     type="button"

@@ -5,6 +5,7 @@ import { Calendar, CheckCircle, Video, ChevronRight } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 import toast from 'react-hot-toast';
 import { useLanguage } from '@/lib/LanguageContext';
+import { localeOf } from '@/lib/format';
 
 interface VisitSlot {
     id: string;
@@ -34,7 +35,7 @@ interface VisitBookingProps {
 }
 
 export default function VisitBookingWizard({ propertyId, rooms = [], onBookingSuccess }: VisitBookingProps) {
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     const [slots, setSlots] = useState<VisitSlot[]>([]);
     const [selectedRoom, setSelectedRoom] = useState<number | null>(null);
     const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
@@ -189,7 +190,7 @@ export default function VisitBookingWizard({ propertyId, rooms = [], onBookingSu
                                                                 : 'hover:border-zinc-900 text-zinc-400 border-zinc-100 bg-zinc-50/50'}
                                                         `}
                                                     >
-                                                        {new Date(slot.start_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                                        {new Date(slot.start_time).toLocaleTimeString(localeOf(language), { hour: '2-digit', minute: '2-digit' })}
                                                     </button>
                                                 ))
                                             }

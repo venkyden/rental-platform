@@ -17,6 +17,7 @@ import { Chip } from '@/components/ui/Chip';
 import { Button, ButtonLink, buttonClasses } from '@/components/ui/Button';
 import { TickList, TickMark, TickRow } from '@/components/ui/Tick';
 import { applicantChecks, isOpen, type ReceivedApplication, type Translate } from '@/components/landlord/applicants';
+import { splitName } from '@/lib/names';
 
 // One place as `/stats/landlord/places` returns it: stored fields only.
 interface Place {
@@ -326,7 +327,7 @@ export default function LandlordHome() {
 
     if (!user || !isLandlord) return <Skeleton label={t('landlordHome.loading')} />;
 
-    const firstName = (user.full_name || '').trim().split(/\s+/)[0];
+    const firstName = splitName(user.full_name, user.first_name).given;
     const header = (
         <PageHeader
             eyebrow={firstName ? t('landlordHome.greeting', { name: firstName }) : t('landlordHome.greetingNoName')}

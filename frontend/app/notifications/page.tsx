@@ -9,6 +9,7 @@ import PremiumEmptyState from '@/components/PremiumEmptyState';
 import { apiClient } from '@/lib/api';
 import { useToast } from '@/lib/ToastContext';
 import { useLanguage } from '@/lib/LanguageContext';
+import { localeOf } from '@/lib/format';
 
 interface Notification {
     id: string;
@@ -34,7 +35,7 @@ const iconFor = (type: string) => {
 export default function NotificationsPage() {
     const router = useRouter();
     const toast = useToast();
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     const [notifications, setNotifications] = useState<Notification[]>([]);
     const [loading, setLoading] = useState(true);
 
@@ -132,7 +133,7 @@ export default function NotificationsPage() {
                                             <p className="text-sm text-zinc-600 mt-1 leading-relaxed">{n.message}</p>
                                             <div className="flex items-center gap-1.5 mt-2 text-xs font-medium text-zinc-400 uppercase tracking-wider">
                                                 <Clock className="w-3 h-3" />
-                                                {new Date(n.created_at).toLocaleString()}
+                                                {new Date(n.created_at).toLocaleString(localeOf(language), { dateStyle: 'medium', timeStyle: 'short' })}
                                             </div>
                                         </div>
                                     </button>

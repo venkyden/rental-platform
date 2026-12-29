@@ -8,6 +8,7 @@ import RadiusLocationPicker from '../RadiusLocationPicker';
 import AddressAutocomplete, { AddressResult } from '../AddressAutocomplete';
 import Combobox from '../Combobox';
 import { Question, FRENCH_UNIVERSITIES } from './onboardingQuestions';
+import { euros } from '@/lib/format';
 
 interface QuestionRendererProps {
     question: Question;
@@ -30,7 +31,7 @@ export default function QuestionRenderer({
     sanitizeInputAction,
     userType,
 }: QuestionRendererProps) {
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     const [showManualUniversityInput, setShowManualUniversityInput] = useState(false);
     const [manualUniName, setManualUniName] = useState('');
     const [manualUniCity, setManualUniCity] = useState('');
@@ -311,7 +312,7 @@ export default function QuestionRenderer({
                         className="absolute -top-16 -translate-x-1/2 flex flex-col items-center"
                     >
                         <span className="text-5xl font-black text-zinc-900 tracking-tighter mb-2">
-                            {question.unit === '€' ? '€' : ''}{value}{question.unit !== '€' ? question.unit : ''}
+                            {question.unit === '€' ? euros(Number(value), language) : `${value}${question.unit ?? ''}`}
                         </span>
                         <div className="w-0.5 h-6 bg-zinc-900" />
                     </motion.div>

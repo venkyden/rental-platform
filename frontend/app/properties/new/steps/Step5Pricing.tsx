@@ -2,6 +2,8 @@
 import { motion } from 'framer-motion';
 import { PropertyFormData, TFn } from './types';
 import { maxDeposit as depositCap, rentExcludingCharges } from '@/lib/deposit';
+import { useLanguage } from '@/lib/LanguageContext';
+import { euros } from '@/lib/format';
 
 interface Props {
     formData: PropertyFormData;
@@ -12,6 +14,7 @@ interface Props {
 }
 
 export default function Step5Pricing({ formData, updateFormData, t, showRentControl, setShowRentControl }: Props) {
+    const { language } = useLanguage();
     const baseRent = formData.monthly_rent || 0;
     const chargesAmount = formData.charges || 0;
     const totalRent = formData.charges_included ? baseRent : baseRent + chargesAmount;
@@ -37,7 +40,7 @@ export default function Step5Pricing({ formData, updateFormData, t, showRentCont
                         <p className="text-xs font-bold text-zinc-400 uppercase tracking-wider">
                             {t('property.create.pricing.baseRentHC', undefined, 'Loyer Hors Charges')}
                         </p>
-                        <p className="text-3xl font-black tracking-tight text-white">€{rentHC}</p>
+                        <p className="text-3xl font-black tracking-tight text-white">{euros(rentHC, language)}</p>
                     </div>
 
                     <div className="space-y-1">
@@ -45,7 +48,7 @@ export default function Step5Pricing({ formData, updateFormData, t, showRentCont
                             {t('property.create.pricing.monthlyCharges', undefined, 'Charges Mensuelles')}
                         </p>
                         <p className="text-3xl font-black tracking-tight text-zinc-300">
-                            {formData.charges_included ? 'Incluses' : `+ €${chargesAmount}`}
+                            {formData.charges_included ? t('property.create.pricing.included') : `+ ${euros(chargesAmount, language)}`}
                         </p>
                     </div>
 
@@ -53,7 +56,7 @@ export default function Step5Pricing({ formData, updateFormData, t, showRentCont
                         <p className="text-xs font-bold text-emerald-400 uppercase tracking-wider">
                             {t('property.create.pricing.totalMonthlyRent', undefined, 'Total Mensuel (CC)')}
                         </p>
-                        <p className="text-3xl font-black tracking-tight text-emerald-400">€{totalRent} <span className="text-xs font-medium text-emerald-300">/ mois</span></p>
+                        <p className="text-3xl font-black tracking-tight text-emerald-400">{euros(totalRent, language)} <span className="text-xs font-medium text-emerald-300">/ mois</span></p>
                     </div>
                 </div>
             </div>

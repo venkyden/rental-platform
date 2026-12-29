@@ -7,6 +7,7 @@ import { Heart, MapPin, ShieldCheck, BadgeCheck, Camera } from 'lucide-react';
 import { useLanguage } from '@/lib/LanguageContext';
 import { resolveMediaUrl } from '@/lib/mediaUrl';
 import { decodeHtmlEntities } from '@/lib/textUtils';
+import { euros } from '@/lib/format';
 import {
     ListingSummary,
     getTypology,
@@ -133,12 +134,12 @@ export default function ListingCard({ property, onToggleSave, index = 0 }: Listi
                             <>
                                 <p className="text-xs font-bold text-zinc-500 uppercase">{t('listing.colocationFrom', undefined, 'À partir de')}</p>
                                 <p className="text-xl font-black text-zinc-900 tracking-tight">
-                                    {Math.round(colocationPricing.fromPrice)}€
+                                    {euros(Math.round(colocationPricing.fromPrice), language)}
                                 </p>
                             </>
                         ) : (
                             <p className="text-xl font-black text-zinc-900 tracking-tight">
-                                {Math.round(price.amount)}€{' '}
+                                {euros(Math.round(price.amount), language)}{' '}
                                 <span className="text-xs font-bold text-zinc-500 uppercase">{t(`listing.${price.suffix}`, undefined, price.suffix)}</span>
                             </p>
                         )}

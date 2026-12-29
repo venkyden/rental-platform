@@ -15,6 +15,7 @@ import QRCodeDisplay from '@/components/QRCodeDisplay';
 import WalkthroughAnswersEditor from '@/components/walkthrough/WalkthroughAnswersEditor';
 import { bedroomCount, flattenAnswers, spaceKeys, type Flatmates, type SpaceAnswers } from '@/lib/walkthrough';
 import { maxDeposit } from '@/lib/deposit';
+import { euros } from '@/lib/format';
 
 const containerVariants: Variants = {
     hidden: { opacity: 0 },
@@ -1773,14 +1774,14 @@ export default function EditPropertyPage() {
                                                         <span className="text-xs font-black text-zinc-400 uppercase tracking-widest">
                                                             {t('properties.new.steps.review.pricing', undefined, 'Pricing')}
                                                         </span>
-                                                        <span className="text-sm font-black uppercase">€{formData.monthly_rent}/{t('properties.new.steps.review.perMonth', undefined, 'mo')}</span>
+                                                        <span className="text-sm font-black uppercase">{euros(formData.monthly_rent, language)}/{t('properties.new.steps.review.perMonth', undefined, 'mo')}</span>
                                                     </div>
                                                     {formData.deposit && (
                                                         <div className="flex justify-between items-center py-4 border-b border-zinc-100">
                                                             <span className="text-xs font-black text-zinc-400 uppercase tracking-widest">
                                                                 {t('property.create.pricing.deposit', undefined, 'Deposit')}
                                                             </span>
-                                                            <span className="text-sm font-black uppercase">€{formData.deposit}</span>
+                                                            <span className="text-sm font-black uppercase">{euros(formData.deposit, language)}</span>
                                                         </div>
                                                     )}
                                                     <div className="flex justify-between items-center py-4 border-b border-zinc-100">

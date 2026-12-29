@@ -25,6 +25,7 @@ import {
 import { toast } from 'react-hot-toast';
 
 import { useLanguage } from '@/lib/LanguageContext';
+import { euros } from '@/lib/format';
 
 export default function DisputeDetailPage() {
     const { t, language } = useLanguage();
@@ -175,7 +176,7 @@ export default function DisputeDetailPage() {
                             {dispute.amount_claimed && (
                                 <div className="flex items-center gap-1.5 text-zinc-900">
                                     <Euro className="w-4 h-4" />
-                                    <span>€{dispute.amount_claimed.toLocaleString()} {t('disputes.detail.claimed', undefined, undefined)}</span>
+                                    <span>{euros(dispute.amount_claimed, language)} {t('disputes.detail.claimed', undefined, undefined)}</span>
                                 </div>
                             )}
                         </div>

@@ -10,6 +10,7 @@ import { apiClient } from '@/lib/api';
 import { useToast } from '@/lib/ToastContext';
 import PremiumLayout from '@/components/PremiumLayout';
 import { useLanguage } from '@/lib/LanguageContext';
+import { euros } from '@/lib/format';
 
 // Preference card component for editable sections
 interface PreferenceCardProps {
@@ -22,13 +23,13 @@ interface PreferenceCardProps {
 }
 
 function PreferenceCard({ title, icon: Icon, value, onEdit, isCurrency, isSurface }: PreferenceCardProps) {
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     
     let displayValue = '';
     if (Array.isArray(value)) {
         displayValue = value.map(v => t(`settings.preferences.options.${v}`, undefined, v)).join(', ');
     } else if (isCurrency) {
-        displayValue = `€${value}`;
+        displayValue = euros(Number(value) || 0, language);
     } else if (isSurface) {
         displayValue = `${value}m²`;
     } else if (value !== undefined && value !== null) {
@@ -73,7 +74,7 @@ interface EditModalProps {
 }
 
 function EditModal({ isOpen, title, currentValue, options, type, min, max, unit, onSave, onClose }: EditModalProps) {
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     const [value, setValue] = useState(currentValue);
     const [multiValues, setMultiValues] = useState<string[]>(Array.isArray(currentValue) ? currentValue : []);
 
@@ -151,9 +152,9 @@ function EditModal({ isOpen, title, currentValue, options, type, min, max, unit,
                                         className="w-full h-2 bg-zinc-100 rounded-full appearance-none cursor-pointer accent-zinc-900"
                                     />
                                     <div className="flex justify-between mt-6">
-                                        <span className="text-xs font-black text-zinc-400 uppercase tracking-widest">{unit === '€' ? unit : ''}{min}{unit !== '€' ? unit : ''}</span>
-                                        <span className="text-2xl font-black text-zinc-900">{unit === '€' ? unit : ''}{value || min}{unit !== '€' ? unit : ''}</span>
-                                        <span className="text-xs font-black text-zinc-400 uppercase tracking-widest">{unit === '€' ? unit : ''}{max}{unit !== '€' ? unit : ''}+</span>
+                                        <span className="text-xs font-black text-zinc-400 uppercase tracking-widest">{unit === '€' ? euros(min ?? 0, language) : `${min}${unit}`}</span>
+                                        <span className="text-2xl font-black text-zinc-900">{unit === '€' ? euros(value || min, language) : `${value || min}${unit}`}</span>
+                                        <span className="text-xs font-black text-zinc-400 uppercase tracking-widest">{unit === '€' ? euros(max ?? 0, language) : `${max}${unit}`}+</span>
                                     </div>
                                 </div>
                             )}

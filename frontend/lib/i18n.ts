@@ -664,6 +664,12 @@ export const translations = {
             stop: { done: 'Done', now: 'Current step', later: 'Coming up' },
         },
         navigation: {
+            dashboard: "Dashboard",
+            listings: "Browse",
+            myProperties: "Properties",
+            messages: "Inbox",
+            leases: "My leases",
+            checks: "Verification",
             mobile: "Mobile navigation",
             primary: "Primary navigation",
             home: "Go Home"
@@ -2678,6 +2684,8 @@ export const translations = {
             location: "Location",
             maxBudget: "Max budget",
             urgency: "Urgency",
+            onMap: "Chosen on the map",
+            any: "Not set",
         },
         profile: {
             preferences: {
@@ -2851,6 +2859,7 @@ export const translations = {
                     typeLabel: "Rent Type",
                     chargesPlaceholder: "ex: 100",
                     depositLimit: "Maximum: 1 month of rent excluding charges (unfurnished) or 2 months (furnished). No deposit for a bail mobilité.",
+                    included: "Included",
                     preset1mHC: "1 month excluding charges (€{{amount}})",
                     preset2mHC: "2 months excluding charges (€{{amount}})",
                     depositWarning: "French law limits security deposit based on furnishing status.",
@@ -3553,6 +3562,8 @@ export const translations = {
             discovery: "Marketplace Discovery",
             subtitle: "Find your next home",
             welcome_user: "Your Next Home, {{name}}",
+            resultsNone: "No listings found.",
+            resultsOne: "1 listing found.",
             resultsCount: "{{count}} listings found.",
             smart: {
                 bedrooms: "Bedrooms: {{count}}+",
@@ -4923,6 +4934,12 @@ export const translations = {
             stop: { done: 'Terminé', now: 'Étape en cours', later: 'À venir' },
         },
         navigation: {
+            dashboard: "Accueil",
+            listings: "Logements",
+            myProperties: "Mes biens",
+            messages: "Messages",
+            leases: "Baux",
+            checks: "Vérifications",
             mobile: "Navigation mobile",
             primary: "Navigation principale",
             home: "Retour à l'accueil"
@@ -6784,6 +6801,8 @@ export const translations = {
             location: "Lieu",
             maxBudget: "Budget maximum",
             urgency: "Urgence",
+            onMap: "Choisi sur la carte",
+            any: "Non précisé",
         },
         profile: {
             preferences: {
@@ -6917,6 +6936,7 @@ export const translations = {
                     typeLabel: "Type de loyer",
                     chargesPlaceholder: "ex : 100",
                     depositLimit: "Maximum : 1 mois de loyer hors charges (vide) ou 2 mois (meublé). Aucun dépôt pour un bail mobilité.",
+                    included: "Incluses",
                     preset1mHC: "1 mois hors charges ({{amount}} €)",
                     preset2mHC: "2 mois hors charges ({{amount}} €)",
                     depositWarning: "La loi française plafonne le dépôt de garantie selon que le logement est loué vide ou meublé.",
@@ -7682,6 +7702,8 @@ export const translations = {
             discovery: "À découvrir",
             subtitle: "Trouvez votre futur chez-vous",
             welcome_user: "Votre futur chez-vous, {{name}}",
+            resultsNone: "Aucune annonce trouvée.",
+            resultsOne: "1 annonce trouvée.",
             resultsCount: "{{count}} annonces trouvées.",
             smart: {
                 bedrooms: "Chambres : {{count}}+",

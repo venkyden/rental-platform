@@ -4,6 +4,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { useLanguage } from '@/lib/LanguageContext';
 import { useToast } from '@/lib/ToastContext';
 import { Copy, QrCode, ShieldCheck } from 'lucide-react';
+import { localeOf } from '@/lib/format';
 
 interface QRCodeDisplayProps {
     verificationCode: string;
@@ -12,7 +13,7 @@ interface QRCodeDisplayProps {
 }
 
 export default function QRCodeDisplay({ verificationCode, captureUrl, expiresAt }: QRCodeDisplayProps) {
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     const toast = useToast();
 
     const copyToClipboard = () => {
@@ -84,9 +85,9 @@ export default function QRCodeDisplay({ verificationCode, captureUrl, expiresAt 
             <div className="flex items-center justify-center gap-2 text-xs font-black uppercase tracking-widest text-zinc-400">
                 <ShieldCheck className="w-4 h-4 text-zinc-400" />
                 {t('common.components.qrCode.expiry', {
-                    date: new Date(expiresAt).toLocaleDateString(),
-                    time: new Date(expiresAt).toLocaleTimeString()
-                }, `Expires ${new Date(expiresAt).toLocaleDateString()}`)}
+                    date: new Date(expiresAt).toLocaleDateString(localeOf(language)),
+                    time: new Date(expiresAt).toLocaleTimeString(localeOf(language), { hour: '2-digit', minute: '2-digit' })
+                }, `Expires ${new Date(expiresAt).toLocaleDateString(localeOf(language))}`)}
             </div>
 
             {/* Instructions */}

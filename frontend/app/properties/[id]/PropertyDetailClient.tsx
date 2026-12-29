@@ -21,6 +21,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import NeighborhoodMap from '@/components/NeighborhoodMap';
 import Image from 'next/image';
 import Link from 'next/link';
+import { euros } from '@/lib/format';
 import {
     MapPin, Share2, Shield, Zap, Wind, Check, LayoutGrid, Info,
     TrendingUp, Heart, Navigation, Building2, Flame, AlertTriangle, Calendar, BadgeCheck, Download, Video,
@@ -625,7 +626,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                                     </div>
                                                     <div className="flex items-center gap-3 shrink-0">
                                                         {typeof room.monthly_rent === 'number' && (
-                                                            <span className="font-black text-zinc-900">{room.monthly_rent}€</span>
+                                                            <span className="font-black text-zinc-900">{euros(room.monthly_rent, language)}</span>
                                                         )}
                                                         <span
                                                             className={`px-3 py-1.5 rounded-full text-xs font-black uppercase tracking-widest ${
@@ -704,7 +705,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                                 Reference Rent (Base)
                                             </div>
                                             <div className="text-lg font-black text-zinc-900">
-                                                €{property.loyer_reference.toFixed(2)}/m²
+                                                {euros(property.loyer_reference, language)}/m²
                                             </div>
                                         </div>
                                         <div className="p-6 bg-zinc-50 rounded-2xl">
@@ -712,7 +713,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                                 Reference Rent (Capped Max)
                                             </div>
                                             <div className="text-lg font-black text-zinc-900">
-                                                €{property.loyer_reference_majore?.toFixed(2)}/m²
+                                                {euros(property.loyer_reference_majore ?? 0, language)}/m²
                                             </div>
                                         </div>
                                         <div className="p-6 bg-zinc-50 rounded-2xl">
@@ -720,7 +721,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                                 Loi ALUR Rent Supplement
                                             </div>
                                             <div className="text-lg font-black text-zinc-900">
-                                                €{(property.complement_de_loyer || 0).toFixed(2)}/mo
+                                                {euros(property.complement_de_loyer || 0, language)}/{t('properties.new.steps.review.perMonth', undefined, 'mo')}
                                             </div>
                                         </div>
                                     </div>
@@ -1042,7 +1043,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                 
                                 <div className="text-center mb-8 pt-2">
                                     <div className="flex items-baseline justify-center gap-1.5 flex-wrap">
-                                        <span className="text-4xl sm:text-5xl font-black text-zinc-900 tracking-tighter">€{property.monthly_rent}</span>
+                                        <span className="text-4xl sm:text-5xl font-black text-zinc-900 tracking-tighter">{euros(property.monthly_rent, language)}</span>
                                         <span className="text-xs font-black text-zinc-400 uppercase tracking-widest">{t('search.property.mo', undefined, '/ Month')}</span>
                                     </div>
                                     <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-zinc-100 rounded-full mt-2">
@@ -1055,8 +1056,8 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
 
                                 <div className="space-y-4 mb-8">
                                     {[
-                                        { label: t('property.price.deposit', undefined, 'Security Deposit'), value: `€${property.deposit || 0}` },
-                                        { label: t('property.price.charges', undefined, 'Monthly Charges'), value: `€${property.charges || 0}` },
+                                        { label: t('property.price.deposit', undefined, 'Security Deposit'), value: euros(property.deposit || 0, language) },
+                                        { label: t('property.price.charges', undefined, 'Monthly Charges'), value: euros(property.charges || 0, language) },
                                         { label: t('property.guarantor.title', undefined, 'Guarantor Protocol'), value: property.guarantor_required ? t('property.guarantor.required', undefined, 'Required') : t('property.guarantor.notRequired', undefined, 'Flexible') },
                                         { label: t('property.status.available', undefined, 'Available From'), value: property.available_from ? new Date(property.available_from).toLocaleDateString() : t('common.immediate', undefined, 'Immediate') }
                                     ].map((item, i) => (
