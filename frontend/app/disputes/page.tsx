@@ -19,6 +19,7 @@ import {
 import { toast } from 'react-hot-toast';
 
 import { useLanguage } from '@/lib/LanguageContext';
+import ProtectedRoute from '@/components/ProtectedRoute';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { euros } from '@/lib/format';
 
@@ -227,7 +228,7 @@ export default function MyDisputesPage() {
                 <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-zinc-900"></div>
             </div>
         }>
-            <MyDisputesContent />
+            <ProtectedRoute><MyDisputesContent /></ProtectedRoute>
         </Suspense>
     );
 }

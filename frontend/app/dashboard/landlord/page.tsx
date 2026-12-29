@@ -18,6 +18,7 @@ import { Button, ButtonLink, buttonClasses } from '@/components/ui/Button';
 import { TickList, TickMark, TickRow } from '@/components/ui/Tick';
 import { applicantChecks, isOpen, type ReceivedApplication, type Translate } from '@/components/landlord/applicants';
 import { splitName } from '@/lib/names';
+import ProtectedRoute from '@/components/ProtectedRoute';
 
 // One place as `/stats/landlord/places` returns it: stored fields only.
 interface Place {
@@ -311,6 +312,10 @@ function PlaceCard({ place, t }: { place: Place; t: Translate }) {
 }
 
 export default function LandlordHome() {
+    return <ProtectedRoute><LandlordHomeContent /></ProtectedRoute>;
+}
+
+function LandlordHomeContent() {
     const { user, loading: authLoading } = useAuth();
     const { t } = useLanguage();
     const router = useRouter();
