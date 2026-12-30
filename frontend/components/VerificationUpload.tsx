@@ -194,8 +194,8 @@ export default function VerificationUpload({ verificationType, propertyId, onSuc
             startSseConnection(data.verification_code);
         } catch {
             setError(t('verification.upload.errors.session'));
-            setQrLoading(false);
         }
+        setQrLoading(false);
     };
 
     const startSseConnection = (code: string) => {

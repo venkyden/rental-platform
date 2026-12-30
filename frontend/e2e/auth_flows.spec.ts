@@ -289,7 +289,7 @@ test.describe('Registration error states', () => {
             }),
         );
 
-        await page.goto('/auth/register');
+        await page.goto('/auth/register?role=tenant');
         await expect(page.locator('input[name="given_names"]')).toBeVisible({ timeout: 15_000 });
         await page.locator('input[name="given_names"]').fill('Test');
         await page.locator('input[name="surname"]').fill('User');
@@ -317,7 +317,7 @@ test.describe('Registration error states', () => {
             }),
         );
 
-        await page.goto('/auth/register');
+        await page.goto('/auth/register?role=tenant');
         await expect(page.locator('input[name="given_names"]')).toBeVisible({ timeout: 15_000 });
         await page.locator('input[name="given_names"]').fill('Test');
         await page.locator('input[name="surname"]').fill('User');
@@ -345,12 +345,31 @@ test.describe('Registration error states', () => {
         await stubRefreshFail(page);
         await page.addInitScript(() => localStorage.setItem('app-language', 'en'));
 
-        await page.goto('/auth/register');
+        await page.goto('/auth/register?role=tenant');
         await page.getByRole('button', { name: /sign up as an agency/i }).click();
         await expect(page.getByText('Agency account')).toBeVisible();
         await expect(page.locator('button[aria-pressed="true"]')).toHaveCount(0);
         await page.getByRole('button', { name: /not an agency/i }).click();
         await expect(page.locator('button[aria-pressed="true"]', { hasText: 'Letting a place' })).toBeVisible();
+    });
+
+    test('sign-up first asks who the account is for, and keeps the rest of the link', async ({ page }) => {
+        await clearSession(page);
+        await stubRefreshFail(page);
+        await page.addInitScript(() => localStorage.setItem('app-language', 'en'));
+
+        await page.goto('/auth/register?returnUrl=%2Fsearch&email=owner%40example.com');
+        await expect(page.getByRole('heading', { name: /What brings you here/ })).toBeVisible({ timeout: 15_000 });
+        await expect(page.locator('input[name="email"]')).toHaveCount(0); // nobody becomes a tenant by default
+        await expect(page.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/auth/login?returnUrl=%2Fsearch');
+        await page.getByRole('link', { name: /I have a home to let/ }).click();
+        await expect(page).toHaveURL(/role=landlord/);
+        await expect(page).toHaveURL(/returnUrl=%2Fsearch/);
+        await expect(page.locator('button[aria-pressed="true"]', { hasText: 'Letting a place' })).toBeVisible();
+        await expect(page.locator('input[name="email"]')).toHaveValue('owner@example.com');
+        await page.goBack();
+        await page.getByRole('link', { name: /looking for a home/ }).click();
+        await expect(page.locator('button[aria-pressed="true"]', { hasText: 'Moving to France' })).toBeVisible();
     });
 
     test('?role=property_manager preselects the agency account', async ({ page }) => {
@@ -369,7 +388,7 @@ test.describe('Registration error states', () => {
         let registerCalls = 0;
         await page.route('**/api/v1/auth/register', route => { registerCalls += 1; return route.fulfill({ status: 201, body: '{}' }); });
 
-        await page.goto('/auth/register');
+        await page.goto('/auth/register?role=tenant');
         await expect(page.locator('input[name="given_names"]')).toBeVisible({ timeout: 15_000 });
         await page.locator('input[name="given_names"]').fill('Test');
         await page.locator('input[name="surname"]').fill('User');

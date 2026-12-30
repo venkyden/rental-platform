@@ -3,6 +3,7 @@
 import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 import { useLanguage } from '@/lib/LanguageContext';
 import { joinName } from '@/lib/names';
@@ -33,19 +34,68 @@ type Field = 'full_name' | 'email' | 'password' | 'terms';
  * 2026-10-27); existing accounts are never switched to an agency later. */
 type SignupRole = AccountRole | 'property_manager';
 
-/** `?role=` preselects who the account is for. */
-function roleFromParam(value: string | null): SignupRole {
-    return value === 'landlord' || value === 'property_manager' ? value : 'tenant';
+const SIGNUP_ROLES: readonly string[] = ['tenant', 'landlord', 'property_manager'];
+
+/** Who the account is for, as said by `?role=`. Without it, ask: never assume a tenant. */
+function RegisterContent() {
+    const role = useSearchParams().get('role');
+    return role && SIGNUP_ROLES.includes(role) ? <RegisterForm chosen={role as SignupRole} /> : <RoleChoice />;
 }
 
-function RegisterContent() {
+function RoleChoice() {
+    const { t } = useLanguage();
+    const searchParams = useSearchParams();
+    const withRole = (role: SignupRole) => {
+        const params = new URLSearchParams(searchParams.toString());
+        params.set('role', role);
+        return `/auth/register?${params.toString()}`;
+    };
+    const returnUrl = safeRedirectPath(searchParams.get('returnUrl') ?? '', '');
+    const choices: AccountRole[] = ['tenant', 'landlord'];
+    return (
+        <div className="flex flex-col">
+            <AuthHeading lead={t('auth.register.choice.lead')} accent={t('auth.register.choice.accent')} />
+            <ul className="mt-7 space-y-3">
+                {choices.map((role) => (
+                    <li key={role}>
+                        <Link href={withRole(role)} className="group flex items-center justify-between gap-4 rounded-[1.5rem] border border-zinc-200 bg-white p-5 shadow-sm transition-colors hover:border-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
+                            <span>
+                                <span className="block text-lg font-semibold text-zinc-950">{t(`auth.register.choice.${role}`)}</span>
+                                <span className="mt-1 block text-sm text-zinc-600">{t(`auth.register.choice.${role}Sub`)}</span>
+                            </span>
+                            <ArrowRight className="h-5 w-5 shrink-0 text-gold-ink" aria-hidden="true" />
+                        </Link>
+                    </li>
+                ))}
+            </ul>
+            <Link href={withRole('property_manager')} className={inlineLink('mt-4 inline-flex min-h-11 items-center self-start text-sm')}>
+                {t('auth.register.agencyLink')}
+            </Link>
+            <SignInLine returnUrl={returnUrl} />
+        </div>
+    );
+}
+
+function SignInLine({ returnUrl }: { returnUrl: string }) {
+    const { t } = useLanguage();
+    return (
+        <p className="mt-5 text-center text-sm text-zinc-600">
+            {t('auth.register.hasAccount', undefined, 'Already have an account?')}{' '}
+            <Link href={returnUrl ? `/auth/login?returnUrl=${encodeURIComponent(returnUrl)}` : '/auth/login'} className={inlineLink('font-bold')}>
+                {t('auth.register.signIn', undefined, 'Sign in')}
+            </Link>
+        </p>
+    );
+}
+
+function RegisterForm({ chosen }: { chosen: SignupRole }) {
     const { t, language } = useLanguage();
     const router = useRouter();
     const searchParams = useSearchParams();
     const { checkAuth } = useAuth();
 
     const returnUrl = searchParams.get('returnUrl');
-    const [role, setRole] = useState<SignupRole>(() => roleFromParam(searchParams.get('role')));
+    const [role, setRole] = useState<SignupRole>(chosen);
     const [givenNames, setGivenNames] = useState('');
     const [surname, setSurname] = useState('');
     const [email, setEmail] = useState(() => searchParams.get('email') ?? '');
@@ -65,10 +115,9 @@ function RegisterContent() {
 
     // Follow the link if it changes while the page is open (e.g. client-side
     // navigation from the landing's "List my place").
-    const roleParam = searchParams.get('role');
     useEffect(() => {
-        setRole(roleFromParam(roleParam));
-    }, [roleParam]);
+        setRole(chosen);
+    }, [chosen]);
 
     // The Google callback is registered once; read the role through a ref so
     // it always uses the current choice.
@@ -178,7 +227,6 @@ function RegisterContent() {
     const tenant = role === 'tenant';
     const agency = role === 'property_manager';
     const safeReturn = returnUrl ? safeRedirectPath(returnUrl, '') : '';
-    const loginHref = safeReturn ? `/auth/login?returnUrl=${encodeURIComponent(safeReturn)}` : '/auth/login';
     const busy = loading || googleLoading;
 
     return (
@@ -310,12 +358,7 @@ function RegisterContent() {
                 </Button>
             </form>
 
-            <p className="mt-5 text-center text-sm text-zinc-600">
-                {t('auth.register.hasAccount', undefined, 'Already have an account?')}{' '}
-                <Link href={loginHref} className={inlineLink('font-bold')}>
-                    {t('auth.register.signIn', undefined, 'Sign in')}
-                </Link>
-            </p>
+            <SignInLine returnUrl={safeReturn} />
         </div>
     );
 }

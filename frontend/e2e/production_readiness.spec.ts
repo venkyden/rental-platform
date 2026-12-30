@@ -245,7 +245,7 @@ test.describe('1. Auth — Register', () => {
         await page.route('**/api/v1/auth/register', route =>
             route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ detail: 'Server error' }) }),
         );
-        await page.goto('/auth/register');
+        await page.goto('/auth/register?role=tenant');
         await expect(page.locator('input[name="given_names"]')).toBeVisible({ timeout: 15_000 });
         await page.locator('input[name="given_names"]').fill('Jane');
         await page.locator('input[name="surname"]').fill('Doe');
@@ -259,7 +259,7 @@ test.describe('1. Auth — Register', () => {
 
     // C. Form persistence: switching who the account is for keeps what was typed
     test('C — typed details persist when switching the account role', async ({ page }) => {
-        await page.goto('/auth/register');
+        await page.goto('/auth/register?role=tenant');
         await expect(page.locator('input[name="given_names"]')).toBeVisible({ timeout: 15_000 });
         await page.locator('input[name="given_names"]').fill('Marie');
         await page.locator('input[name="surname"]').fill('Curie');
@@ -272,7 +272,7 @@ test.describe('1. Auth — Register', () => {
 
     // C. Live password rules
     test('C — password rule chips reflect what is typed', async ({ page }) => {
-        await page.goto('/auth/register');
+        await page.goto('/auth/register?role=tenant');
         const rules = page.locator('#password-rules');
         await expect(page.locator('input[name="password"]')).toBeVisible({ timeout: 15_000 });
         await expect(rules.locator('text=To do:')).toHaveCount(4);

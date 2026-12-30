@@ -259,6 +259,9 @@ export default function Navbar() {
                         </div>
                     ) : (
                         <div className="flex items-center gap-2 sm:gap-3">
+                            <Link href="/proprietaires" className="hidden lg:block px-4 py-2.5 text-sm font-bold text-zinc-600 hover:text-zinc-900 transition-all uppercase tracking-widest whitespace-nowrap">
+                                {t('landing.forLandlords')}
+                            </Link>
                             <Link href="/auth/login" className="hidden sm:block px-6 py-2.5 text-sm font-bold text-zinc-600 hover:text-zinc-900 transition-all uppercase tracking-widest whitespace-nowrap">
                                 {t('landing.signIn', undefined, 'Sign In')}
                             </Link>
@@ -369,6 +372,13 @@ export default function Navbar() {
                             ) : (
                                 <>
                                     <div className="flex flex-col gap-3">
+                                        <Link
+                                            href="/proprietaires"
+                                            onClick={() => setIsMobileMenuOpen(false)}
+                                            className="w-full p-4 rounded-2xl text-xs font-black uppercase tracking-widest text-zinc-600 bg-zinc-50 flex items-center justify-center gap-3 hover:bg-zinc-100 transition-all"
+                                        >
+                                            {t('landing.forLandlords')}
+                                        </Link>
                                         <Link 
                                             href="/auth/login" 
                                             onClick={() => setIsMobileMenuOpen(false)}
