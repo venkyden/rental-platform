@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useLanguage } from '@/lib/LanguageContext';
+import { useAuth } from '@/lib/useAuth';
 import PremiumLayout from '@/components/PremiumLayout';
 import { apiClient } from '@/lib/api';
 
@@ -13,6 +14,7 @@ type Reason = typeof REASONS[number];
 
 function ReportForm() {
     const { t } = useLanguage();
+    const { user } = useAuth();
     const listingId = useSearchParams().get('listing');
     const [title, setTitle] = useState<string | null>(null);
     const [reason, setReason] = useState<Reason | null>(null);
@@ -30,6 +32,12 @@ function ReportForm() {
             .then((r) => setTitle(r.data?.title ?? null))
             .catch(() => setTitle(null));
     }, [listingId]);
+
+    useEffect(() => {
+        if (!user) return;
+        setName((typed) => typed || user.full_name || '');
+        setEmail((typed) => typed || user.email || '');
+    }, [user]);
 
     if (!listingId) {
         return <p className="text-zinc-600 text-lg">{t('report.missingListing')}</p>;

@@ -166,6 +166,22 @@ async def test_lookup_dpe_expired_past_validity():
     assert result.expired is True
 
 
+@pytest.mark.asyncio
+async def test_lookup_dpe_refuses_a_row_for_another_number():
+    client = _MockClient(200, {"results": [_ademe_row("A")]})
+    with pytest.raises(ademe_dpe.DPENotFound):
+        await ademe_dpe.lookup_dpe("9999999999999", http_client=client)
+
+
+@pytest.mark.asyncio
+async def test_lookup_dpe_reads_what_the_listing_must_show_however_the_number_is_typed():
+    row = {**_ademe_row("C"), "numero_dpe": "2611E0031228S", "etiquette_ges": "A",
+           "conso_5_usages_par_m2_ep": 138.6, "emission_ges_5_usages_par_m2": 5}
+    result = await ademe_dpe.lookup_dpe(" 2611 e003 1228s ", http_client=_MockClient(200, {"results": [row]}))
+    assert result.dpe_number == "2611E0031228S"
+    assert (result.energy_use, result.ghg_class, result.ghg_emissions) == (139, "A", 5)
+
+
 # ── endpoint integration ─────────────────────────────────────────────────────
 
 from tests_integration.conftest import make_user, make_property, auth
@@ -523,3 +539,31 @@ async def test_property_upload_saves_nothing_once_the_account_is_erased(client, 
     async with sm() as s:
         assert not (await s.get(P, prop.id)).ownership_data
         assert not (await s.get(U, landlord.id)).ownership_verified
+
+
+@pytest.mark.asyncio
+async def test_the_listing_form_can_look_a_certificate_up(client, monkeypatch):
+    landlord = await make_user(client._sessionmaker, role="landlord")
+    found = _dpe_result("C")
+    found.energy_use, found.ghg_class, found.ghg_emissions = 139, "A", 5
+    _patch_ademe(monkeypatch, result=found)
+    url = "/location/energy-certificate/1234567890123"
+    assert (await client.get(url)).status_code == 401
+    r = await client.get(url, headers=auth(landlord))
+    assert r.status_code == 200, r.text
+    assert r.json() == {
+        "number": "1234567890123", "dpe_rating": "C", "dpe_value": 139, "ges_rating": "A", "ges_value": 5,
+        "address": "1 rue Test 75001 Paris", "expired": False}
+
+
+@pytest.mark.parametrize("error, status, code", [
+    (ademe_dpe.InvalidDPENumber("x"), 422, "energy_number_invalid"),
+    (ademe_dpe.DPENotFound("x"), 404, "energy_not_found"),
+    (ademe_dpe.ADEMEUnavailable("x"), 503, "energy_unavailable"),
+])
+@pytest.mark.asyncio
+async def test_the_listing_form_is_told_why_nothing_was_found(client, monkeypatch, error, status, code):
+    landlord = await make_user(client._sessionmaker, role="landlord")
+    _patch_ademe(monkeypatch, error=error)
+    r = await client.get("/location/energy-certificate/1234567890123", headers=auth(landlord))
+    assert (r.status_code, r.json()["detail"]) == (status, code)

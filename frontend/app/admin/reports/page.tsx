@@ -27,7 +27,7 @@ type Report = {
 function ReportCard({ report, onDecided }: { report: Report; onDecided: () => void }) {
     const { t, language } = useLanguage();
     const [reason, setReason] = useState('');
-    const [ground, setGround] = useState<'illegal' | 'terms'>('illegal');
+    const [ground, setGround] = useState<'illegal' | 'terms' | null>(null);
     const [saving, setSaving] = useState(false);
     const [message, setMessage] = useState<string | null>(null);
     const date = (iso: string | null) =>
@@ -99,7 +99,7 @@ function ReportCard({ report, onDecided }: { report: Report; onDecided: () => vo
                                 <label className="flex gap-2"><input type="radio" checked={ground === 'terms'} onChange={() => setGround('terms')} />{t('reportsAdmin.groundTerms')}</label>
                             </fieldset>
                             <div className="flex flex-wrap gap-3">
-                                <button disabled={saving || reasonTooShort} onClick={() => decide('upheld')} className={`${button} bg-zinc-900 text-white`}>{t('reportsAdmin.uphold')}</button>
+                                <button disabled={saving || reasonTooShort || !ground} onClick={() => decide('upheld')} className={`${button} bg-zinc-900 text-white`}>{t('reportsAdmin.uphold')}</button>
                                 <button disabled={saving || reasonTooShort} onClick={() => decide('rejected')} className={`${button} bg-zinc-100`}>{t('reportsAdmin.reject')}</button>
                             </div>
                         </>

@@ -4,9 +4,12 @@ Property location enrichment + directions endpoints.
 
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 
+from app.models.user import User
+from app.routers.auth import get_current_user
+from app.services import ademe_dpe
 from app.utils.location import enrich_property_location
 
 router = APIRouter(prefix="/location", tags=["Location"])
@@ -32,6 +35,26 @@ async def enrich_address(request: Request, body: AddressEnrichRequest):
     )
 
     return result
+
+
+@router.get("/energy-certificate/{number}")
+@limiter.limit("10/minute")
+async def energy_certificate(request: Request, number: str, _: User = Depends(get_current_user)):
+    """What the public ADEME register says of an energy certificate, to fill in a listing.
+    The address lets the landlord see that it is the right home."""
+    try:
+        found = await ademe_dpe.lookup_dpe(number)
+    except ademe_dpe.InvalidDPENumber:
+        raise HTTPException(status_code=422, detail="energy_number_invalid")
+    except ademe_dpe.DPENotFound:
+        raise HTTPException(status_code=404, detail="energy_not_found")
+    except ademe_dpe.ADEMEUnavailable:
+        raise HTTPException(status_code=503, detail="energy_unavailable")
+    return {
+        "number": found.dpe_number, "dpe_rating": found.energy_class, "dpe_value": found.energy_use,
+        "ges_rating": found.ghg_class, "ges_value": found.ghg_emissions,
+        "address": found.address_line, "expired": found.expired,
+    }
 
 
 class DirectionsRequest(BaseModel):

@@ -42,6 +42,7 @@
   "GET /api/v1/leases/official/form",
   "GET /api/v1/leases/{lease_id}",
   "GET /api/v1/leases/{lease_id}/download",
+  "GET /api/v1/location/energy-certificate/{number}",
   "GET /api/v1/notifications",
   "GET /api/v1/notifications/unread-count",
   "GET /api/v1/onboarding/resume",
