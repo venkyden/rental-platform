@@ -178,7 +178,23 @@ _ZONE_TENDUE_REF_LOYER_RE = re.compile(
 )
 
 
-def screen_lease_text(text: str, lease_type: str | None = None, in_zone_tendue: bool = False) -> LegalityResult:
+# LU-4 — since 1 October 2026 (decree of 6 July 2026) every lease carries the clause that
+# ends it for unpaid rent, charges or deposit, six weeks after an unanswered order to pay.
+_TERMINATION_CLAUSE_RE = re.compile(r"(resili\w+ de plein droit|clause resolutoire)[\s\S]{0,600}(six|6)( ?\(\w+\))? semaines")
+
+
+def _figure_missing(amount, norm: str) -> bool:
+    """Whether an amount agreed on Roomivo appears nowhere in the text ("1 080,00", "1080", "1.080")."""
+    if not amount:
+        return False
+    whole, cents = f"{float(amount):.2f}".split(".")
+    groups = f"{int(whole):,}".replace(",", r"[\s.]?")
+    ending = r"(?:[.,]00?)?" if cents == "00" else rf"[.,]{cents}"
+    return not re.search(rf"(?<![\d.,]){groups}{ending}(?![\d]|[.,]\d)", norm)
+
+
+def screen_lease_text(text: str, lease_type: str | None = None, in_zone_tendue: bool = False,
+                      amounts: dict | None = None) -> LegalityResult:
     """Run the deterministic red-line checks; return the tier + flags.
 
     Args:
@@ -186,6 +202,7 @@ def screen_lease_text(text: str, lease_type: str | None = None, in_zone_tendue: 
         lease_type: Optional lease type ("vide", "meuble", "mobilite", "etudiant"). When
             provided, type-specific checks are applied (e.g. IRL revision prohibition for
             bail mobilité).
+        amounts: What was agreed on Roomivo, by name; each one must appear in the lease.
         in_zone_tendue: When True, checks that the lease cites both loyer de référence
             and loyer de référence majoré as required by loi ALUR/ELAN Art. 140.
     """
@@ -232,6 +249,17 @@ def screen_lease_text(text: str, lease_type: str | None = None, in_zone_tendue: 
             flags.append(f"LU4_missing_{code}")
             notes.append(note + ".")
 
+    if not _TERMINATION_CLAUSE_RE.search(norm):
+        flags.append("LU4_missing_termination_clause")
+        notes.append("Clause résolutoire obligatoire non trouvée (depuis le 1er octobre 2026) : résiliation de plein "
+                     "droit pour impayé, six semaines après un commandement de payer resté sans effet.")
+
+    # LU-8 — the figures the tenant accepted on Roomivo
+    for name, amount in (amounts or {}).items():
+        if _figure_missing(amount, norm):
+            flags.append("LU8_amount_differs")
+            notes.append(f"{name} enregistré sur Roomivo ({float(amount):.2f} €) n'apparaît pas dans ce bail.")
+
     # LU-6 — bail mobilité: IRL revision clause prohibited (loi ELAN art. 25-13).
     if lease_type == "mobilite" and _MOBILITE_IRL_RE.search(norm):
         flags.append("LU6_mobilite_irl_revision_prohibited")
@@ -256,6 +284,7 @@ def screen_lease_pdf(
     pdf_bytes: bytes,
     lease_type: str | None = None,
     in_zone_tendue: bool = False,
+    amounts: dict | None = None,
 ) -> LegalityResult:
     """
     Extract the text layer then screen it. An extraction failure (corrupt file or
@@ -276,4 +305,4 @@ def screen_lease_pdf(
             flags=["LU1_extract_failed"],
             notes=["Le contenu du document n'a pas pu être analysé (fichier illisible ou corrompu)."],
         )
-    return screen_lease_text(text, lease_type=lease_type, in_zone_tendue=in_zone_tendue)
+    return screen_lease_text(text, lease_type=lease_type, in_zone_tendue=in_zone_tendue, amounts=amounts)

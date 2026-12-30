@@ -32,9 +32,10 @@ from app.core.timeutils import utcnow
 from app.models.user import User
 from app.models.visits_and_leases import Lease
 from app.routers.auth import get_current_user
+from app.routers.messages import post_lease_ready_message
 from app.services import esign, lease_legality, listing_closure
 from app.services.email import email_service
-from app.services.notification_service import NotificationService
+from app.services.notification_service import tell_quietly
 from app.services.storage import storage, StorageUnavailableError
 
 logger = logging.getLogger(__name__)
@@ -42,18 +43,6 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/esign", tags=["esign"])
 
 MAX_PDF_MB = 15
-
-async def _notify(db: AsyncSession, method_name: str, recipient_id, lease_id) -> None:
-    """Best-effort notification — a delivery failure must never break signing."""
-    try:
-        await getattr(NotificationService(db), method_name)(recipient_id, lease_id)
-    except Exception:
-        logger.warning("e-sign notification %s failed", method_name, exc_info=True)
-        # Clear any half-applied notification write so the shared session stays usable.
-        try:
-            await db.rollback()
-        except Exception:
-            pass
 
 
 async def _get_lease_or_404(lease_id: UUID, db: AsyncSession, lock: bool = False) -> Lease:
@@ -116,8 +105,8 @@ async def upload_lease_document(
         raise HTTPException(status_code=403, detail="Seul le bailleur peut téléverser le document du bail")
     if not current_user.identity_verified:
         raise HTTPException(status_code=403, detail="Vérification d'identité requise pour téléverser un bail")
-    if lease.status == "signed":
-        raise HTTPException(status_code=409, detail="Le bail est déjà signé ; le document ne peut être remplacé")
+    if lease.status in ("signed", "cancelled"):
+        raise HTTPException(status_code=409, detail="Le bail est déjà signé ou annulé ; le document ne peut être remplacé")
 
     # Reject oversized uploads BEFORE reading into memory (DoS guard).
     max_bytes = MAX_PDF_MB * 1024 * 1024
@@ -144,10 +133,14 @@ async def upload_lease_document(
         raise HTTPException(status_code=500, detail="Impossible d'enregistrer le document")
 
     # Deterministic legality red-line screen (§5.6) — advisory, never blocks signing.
-    legality = lease_legality.screen_lease_pdf(content).as_dict()
+    legality = lease_legality.screen_lease_pdf(content, amounts={
+        "Le loyer": lease.rent_amount, "Le montant des charges": lease.charges_amount,
+        "Le dépôt de garantie": lease.deposit_amount}).as_dict()
 
     # New document → fresh signing round: clear any prior signatures/manifest.
-    superseded_key = lease.pdf_path  # a prior upload being replaced (if any)
+    superseded = [lease.pdf_path, *((lease.terms or {}).get("annexes") or {}).values()]
+    first_document = not lease.pdf_path
+    lease.terms = lease.template_version = None
     lease.document_hash = esign.compute_document_hash(content)
     lease.document_source = "uploaded"
     lease.pdf_path = result["key"]  # storage key (cloud or local), not a raw path
@@ -160,20 +153,24 @@ async def upload_lease_document(
     await db.commit()
 
     # Best-effort: drop the superseded document so re-uploads don't orphan objects.
-    if superseded_key and superseded_key != result["key"]:
-        try:
-            await storage.delete_file(superseded_key)
-        except Exception:
-            logger.warning("Could not delete superseded lease document %s", superseded_key)
+    for key in superseded:
+        if key and key != result["key"]:
+            try:
+                await storage.delete_file(key)
+            except Exception:
+                logger.warning("Could not delete superseded lease document %s", key)
 
     # Best-effort: nudge the tenant that a lease awaits their signature.
+    # The answer is read first: a failed notification rolls back and expires the lease.
+    answer = {"lease_id": str(lease.id), "status": lease.status, "document_hash": lease.document_hash}
     if lease.tenant_id is not None:
-        await _notify(db, "notify_lease_ready_to_sign", lease.tenant_id, lease.id)
+        await tell_quietly(db, "notify_lease_ready_to_sign", lease.tenant_id, lease.id)
+        if first_document:
+            await db.refresh(lease)
+            await post_lease_ready_message(db, lease)
 
     return {
-        "lease_id": str(lease.id),
-        "status": lease.status,
-        "document_hash": lease.document_hash,
+        **answer,
         "legality_status": legality["status"],
         "legality_flags": legality["flags"],
         "legality_notes": legality["notes"],
@@ -340,7 +337,7 @@ async def sign_lease(
         # (The "ready to sign" nudge already went to the tenant at upload time.)
         for recipient_id in (lease.landlord_id, lease.tenant_id):
             if recipient_id is not None:
-                await _notify(db, "notify_lease_fully_signed", recipient_id, lease.id)
+                await tell_quietly(db, "notify_lease_fully_signed", recipient_id, lease.id)
 
     response = {
         "lease_id": str(lease.id),

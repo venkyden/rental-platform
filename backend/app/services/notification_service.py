@@ -4,6 +4,7 @@ Respects user contact preferences and verification status.
 """
 
 import json
+import logging
 import re
 from app.core.config import settings
 from app.core.timeutils import naive_utcnow
@@ -22,6 +23,8 @@ from app.services.listing_privacy import ERASED_USER, name_shown
 from app.services.notification_texts import DEFAULT_LANGUAGE, KINDS, language_of, text_of
 
 UNREAD_MESSAGE_EMAIL_DELAY = 600  # seconds: time to read a message before an email about it
+
+logger = logging.getLogger(__name__)
 
 _UUID = r"[0-9a-fA-F-]{36}"
 
@@ -248,6 +251,12 @@ class NotificationService:
         """Notify a party that a lease is uploaded and awaiting their e-signature."""
         await self._tell(recipient_id, "lease_ready", f"/leases/{lease_id}/sign", NotificationType.LEASE)
 
+    async def notify_lease_corrected(self, recipient_id: UUID, lease_id: UUID):
+        await self._tell(recipient_id, "lease_corrected", f"/leases/{lease_id}/sign", NotificationType.LEASE)
+
+    async def notify_lease_cancelled(self, recipient_id: UUID, lease_id: UUID):  # noqa: ARG002 (same shape as its siblings)
+        await self._tell(recipient_id, "lease_cancelled", "/leases", NotificationType.LEASE)
+
     async def notify_lease_fully_signed(self, recipient_id: UUID, lease_id: UUID):
         """Notify a party that the lease is signed by both sides and proof is available."""
         await self._tell(recipient_id, "lease_signed", f"/leases/{lease_id}/sign", NotificationType.LEASE)
@@ -298,3 +307,11 @@ class NotificationService:
         await self.db.commit()
         return result.rowcount
 
+
+async def tell_quietly(db: AsyncSession, method_name: str, recipient_id: UUID, lease_id: UUID) -> None:
+    """A lease notification that can fail without undoing what it is about."""
+    try:
+        await getattr(NotificationService(db), method_name)(recipient_id, lease_id)
+    except Exception:
+        logger.warning("lease notification %s failed", method_name, exc_info=True)
+        await db.rollback()  # clear a half-written notification, so the session stays usable

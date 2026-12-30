@@ -32,7 +32,7 @@ async def streets_open_to(db: AsyncSession, user_id: UUID, property_ids: list[UU
             Application.tenant_id == user_id, Application.property_id.in_(property_ids),
             Application.status == ApplicationStatus.APPROVED),
         select(Lease.property_id).where(
-            Lease.tenant_id == user_id, Lease.property_id.in_(property_ids)),
+            Lease.tenant_id == user_id, Lease.property_id.in_(property_ids), Lease.status != "cancelled"),
     ))
     return {row[0] for row in rows}
 

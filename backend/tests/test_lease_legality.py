@@ -17,6 +17,8 @@ COMPLIANT = (
     "Annexes obligatoires jointes au contrat : le diagnostic de performance énergétique, "
     "l'état des risques et pollutions, ainsi que la notice d'information réglementaire. "
     "Le loyer est payable mensuellement à terme échu. "
+    "Le contrat est résilié de plein droit pour défaut de paiement, six semaines après un "
+    "commandement de payer demeuré infructueux. "
     "Fait en deux exemplaires originaux remis à chacune des parties."
 )
 
@@ -114,3 +116,16 @@ def test_extract_pdf_text_raises_on_unreadable_bytes():
     import pytest
     with pytest.raises(ll.LegalityExtractError):
         ll.extract_pdf_text(b"not a pdf")
+
+
+def test_the_mandatory_termination_clause_is_looked_for():
+    without = COMPLIANT.replace("six semaines", "sans délai")
+    assert "LU4_missing_termination_clause" in ll.screen_lease_text(without).flags
+
+
+def test_figures_that_differ_from_what_was_agreed_are_flagged():
+    text = COMPLIANT + " Loyer : 1 080,00 €. Charges : 45 €. Dépôt : 1.080 €."
+    assert ll.screen_lease_text(text, amounts={"Le loyer": 1080, "Les charges": 45, "Rien": 0}).flags == []
+    res = ll.screen_lease_text(text, amounts={"Le loyer": 1100, "Les charges": 4.5})
+    assert res.flags == ["LU8_amount_differs"] * 2
+    assert "1100.00 €" in res.notes[0]

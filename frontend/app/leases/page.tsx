@@ -37,6 +37,7 @@ export default function LeasesListPage() {
         if (status === 'signed' || status === 'active') {
             return { icon: ShieldCheck, cls: 'bg-emerald-100 text-emerald-700', label: t('esign.list.statusSigned', undefined, 'Signed') };
         }
+        if (status === 'cancelled') return { icon: Clock, cls: 'bg-zinc-100 text-zinc-500', label: t('esign.list.statusCancelled') };
         if (SIGN_STATES.has(status)) {
             return { icon: PenLine, cls: 'bg-amber-100 text-amber-700', label: t('esign.list.statusToSign', undefined, 'To sign') };
         }

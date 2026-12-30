@@ -90,6 +90,11 @@ class Lease(Base):
     document_source = Column(String, nullable=True)  # 'uploaded' (Path B) | 'generated'
     esign_manifest = Column(JSONB, nullable=True)  # Ed25519-signed manifest, set when both sign
 
+    # Official lease: the landlord's answers and the stored diagnostics, to correct it later
+    from app.utils.encryption import EncryptedJSON
+    terms = Column(EncryptedJSON, nullable=True)  # {"answers": LeaseTerms, "annexes": {name: storage key}}
+    template_version = Column(String(20), nullable=True)
+
     # Metadata
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())

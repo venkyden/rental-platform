@@ -4,14 +4,11 @@ Provides endpoints for generating, downloading, and managing lease documents.
 """
 
 import logging
-import os
-import tempfile
 from datetime import date, datetime
 from typing import List, Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
-from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -23,7 +20,6 @@ from app.models.user import User
 from app.models.visits_and_leases import Lease
 from app.routers.auth import get_current_user
 from app.services import esign
-from app.services.lease_generator import lease_generator
 from app.services.lease_rules import FURNISHED_REQUIRED_ITEMS, LEASE_TYPES, max_deposit, validate_deposit
 from app.services.storage import storage, StorageUnavailableError
 from app.services.walkthrough_catalogue import bedroom_count, furnished_gaps
@@ -33,16 +29,13 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/leases", tags=["leases"])
 
 
-class LeaseGenerateRequest(BaseModel):
+class LeaseCreateRequest(BaseModel):
     application_id: UUID
-    lease_type: str = "meuble"  # meuble, colocation, code_civil, simple
-    start_date: str  # YYYY-MM-DD
-    duration_months: int = 12
+    lease_type: str = "meuble"
+    start_date: date
     rent_override: Optional[float] = None
     charges_override: Optional[float] = None
     deposit_override: Optional[float] = None
-    guarantor_name: Optional[str] = None
-    landlord_signature: Optional[str] = None  # Base64 PNG
 
 
 class LeaseResponse(BaseModel):
@@ -86,92 +79,15 @@ def _refuse_furnished_lease_with_missing_items(lease_type: str, property_obj) ->
         )
 
 
-@router.post("/generate", response_class=HTMLResponse)
-async def generate_lease(
-    request: LeaseGenerateRequest,
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
-):
-    """
-    Generate a lease document for an approved application.
-    Returns HTML that can be previewed or converted to PDF.
-    """
-    # Get application
-    result = await db.execute(
-        select(Application).where(Application.id == request.application_id)
-    )
-    application = result.scalar_one_or_none()
-
-    if not application:
-        raise HTTPException(status_code=404, detail="Application not found")
-
-    if application.status != "approved":
-        raise HTTPException(
-            status_code=400, detail="Can only generate lease for approved applications"
-        )
-
-    # Get property
-    result = await db.execute(
-        select(Property).where(Property.id == application.property_id)
-    )
-    property_obj = result.scalar_one_or_none()
-
-    if not property_obj:
-        raise HTTPException(status_code=404, detail="Property not found")
-
-    # Verify current user is landlord
-    if property_obj.landlord_id != current_user.id:
-        raise HTTPException(status_code=403, detail="Not authorized")
-
-    # Identity verification required for legal documents
-    if not current_user.identity_verified:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Identity verification required to generate leases",
-        )
-
-    # Get tenant
-    result = await db.execute(select(User).where(User.id == application.tenant_id))
-    tenant = result.scalar_one_or_none()
-
-    if not tenant:
-        raise HTTPException(status_code=404, detail="Tenant not found")
-
-    _refuse_furnished_lease_with_missing_items(request.lease_type, property_obj)
-
-    # Generate HTML
-    rent = request.rent_override if request.rent_override is not None else float(property_obj.monthly_rent or 0)
-    charges = request.charges_override if request.charges_override is not None else float(property_obj.charges or 0)
-    deposit = request.deposit_override
-
-    try:
-        html = lease_generator.generate_html(
-            property=property_obj,
-            landlord=current_user,
-            tenant=tenant,
-            start_date=request.start_date,
-            rent=rent,
-            lease_type=request.lease_type,
-            deposit=deposit,
-            charges=charges,
-            duration_months=request.duration_months,
-            guarantor_name=request.guarantor_name,
-            landlord_signature=request.landlord_signature,
-        )
-    except ValueError as e:
-        raise HTTPException(status_code=422, detail=str(e))
-
-    return HTMLResponse(content=html)
-
-
 @router.post("/create")
 async def create_lease(
-    request: LeaseGenerateRequest,
+    request: LeaseCreateRequest,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """
-    Create a lease record in the database.
+    Open a lease for the landlord's own PDF, which they add next (`/esign`).
+    A lease written on the official model comes from `official_leases.py`.
     """
     # Get application
     result = await db.execute(
@@ -202,7 +118,7 @@ async def create_lease(
             detail="Identity verification required to create leases",
         )
 
-    # Same rule as /leases/generate: a lease comes from an approved application,
+    # A lease comes from an approved application,
     # never a withdrawn, rejected or still-pending one.
     if application.status != "approved":
         raise HTTPException(status_code=400, detail="Can only create a lease for an approved application")
@@ -237,13 +153,12 @@ async def create_lease(
         property_id=application.property_id,
         landlord_id=property_obj.landlord_id,
         tenant_id=application.tenant_id,
-        start_date=datetime.strptime(request.start_date, "%Y-%m-%d").date(),
+        start_date=request.start_date,
         rent_amount=rent,
         deposit_amount=deposit,
         charges_amount=charges,
         lease_type=request.lease_type,
         status="generated",
-        landlord_signature=request.landlord_signature,
     )
 
     db.add(lease)
@@ -254,14 +169,11 @@ async def create_lease(
     await db.commit()
     await db.refresh(lease)
 
-    response = {
+    return {
         "message": "Lease created successfully",
         "lease_id": str(lease.id),
         "status": lease.status,
     }
-    from app.routers.messages import post_lease_ready_message
-    await post_lease_ready_message(db, lease)
-    return response
 
 
 def _pdf_response(content: bytes, filename: str) -> Response:
@@ -316,52 +228,10 @@ async def download_lease_pdf(
 
     filename = f"Bail_{lease.start_date.strftime('%Y%m%d')}.pdf"
 
-    # Once a file is up for signature, that exact file is the lease: never rebuild one.
-    if lease.pdf_path and lease.document_hash:
-        return _pdf_response(await _stored_lease(lease), filename)
-
-    # Get landlord
-    landlord_result = await db.execute(
-        select(User).where(User.id == property_obj.landlord_id)
-    )
-    landlord = landlord_result.scalar_one()
-
-    tenant_result = await db.execute(select(User).where(User.id == lease.tenant_id))
-    tenant = tenant_result.scalar_one()
-
-    # Generate PDF
-    with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as tmp:
-        tmp_path = tmp.name
-
-    try:
-        lease_generator.generate_pdf(
-            property=property_obj,
-            landlord=landlord,
-            tenant=tenant,
-            start_date=lease.start_date.strftime("%Y-%m-%d"),
-            rent=float(lease.rent_amount or 0),
-            output_path=tmp_path,
-            lease_type=lease.lease_type or "meuble",
-            deposit=float(lease.deposit_amount or 0),
-            charges=float(lease.charges_amount or 0),
-        )
-
-        with open(tmp_path, "rb") as f:
-            pdf_content = f.read()
-
-        os.remove(tmp_path)
-
-        return _pdf_response(pdf_content, filename)
-    except ValueError as e:
-        # unsupported/blocked lease type (e.g. bail mobilité, art. 25-13) — client error
-        if os.path.exists(tmp_path):
-            os.remove(tmp_path)
-        raise HTTPException(status_code=400, detail=str(e))
-    except Exception:
-        if os.path.exists(tmp_path):
-            os.remove(tmp_path)
-        logger.exception("Lease PDF generation failed for lease %s", lease_id)
-        raise HTTPException(status_code=500, detail="Failed to generate PDF")
+    # The file up for signature is the lease: there is nothing to rebuild without it.
+    if not lease.pdf_path or not lease.document_hash:
+        raise HTTPException(status_code=409, detail="Ce bail n'a pas encore de document.")
+    return _pdf_response(await _stored_lease(lease), filename)
 
 
 @router.get("/{lease_id}", response_model=LeaseResponse)

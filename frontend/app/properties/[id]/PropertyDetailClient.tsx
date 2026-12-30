@@ -17,7 +17,6 @@ import { useToast } from '@/lib/ToastContext';
 import { usePublishListing } from '@/lib/usePublishListing';
 import VisitScheduler from '@/components/VisitScheduler';
 import VisitBookingWizard from '@/components/VisitBookingWizard';
-import LeaseManager from '@/components/LeaseManager';
 import { useLanguage } from '@/lib/LanguageContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import NeighborhoodMap from '@/components/NeighborhoodMap';
@@ -1115,9 +1114,6 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                                 index: i,
                                             }))}
                                         />
-                                        <div className="pt-10 border-t border-zinc-100">
-                                            <LeaseManager propertyId={property.id} monthlyRent={property.monthly_rent} />
-                                        </div>
                                     </div>
                                 ) : (
                                     <div 
