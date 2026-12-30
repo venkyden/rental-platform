@@ -254,6 +254,7 @@ export const translations = {
                 submit: "Send for checking",
                 uploading: "Sending…",
                 refusals: {
+                    address_changed_during_check: "The address of this home changed while we were reading your document. Send it again so we check the new address.",
                     unknown_type: "Pick a document type from the list.",
                     guarantee: "A guarantee certificate goes in the Guarantor step.",
                     unavailable: "We can't read documents right now. Try again in a few minutes.",
@@ -4426,6 +4427,7 @@ export const translations = {
                 submit: "Envoyer pour contrôle",
                 uploading: "Envoi…",
                 refusals: {
+                    address_changed_during_check: "L'adresse du logement a changé pendant la lecture de votre document. Renvoyez-le pour que nous contrôlions la nouvelle adresse.",
                     unknown_type: "Choisissez un type de document dans la liste.",
                     guarantee: "Un certificat de garantie s'ajoute à l'étape Garant.",
                     unavailable: "La lecture des documents est indisponible pour le moment. Réessayez dans quelques minutes.",
