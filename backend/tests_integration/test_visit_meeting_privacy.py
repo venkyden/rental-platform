@@ -7,6 +7,7 @@ Only the visitor and the landlord read it, from their own visits.
 """
 import pytest
 
+from app.models.user import User
 from app.models.visits_and_leases import VisitSlot
 from tests_integration.conftest import make_user, make_property, make_slot, auth
 
@@ -18,6 +19,7 @@ async def _by_video(client, sm):
     slot = await make_slot(sm, prop, landlord)
     async with sm() as s:
         (await s.get(VisitSlot, slot.id)).is_video = True
+        (await s.get(User, landlord.id)).identity_verified = True
         await s.commit()
     assert (await client.post(f"/visits/book/{slot.id}", headers=auth(tenant))).status_code == 200
     r = await client.post(f"/visits/slots/{slot.id}/confirm", headers=auth(landlord))

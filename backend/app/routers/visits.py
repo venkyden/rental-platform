@@ -67,7 +67,7 @@ class VisitResponse(PublicVisitSlotResponse):
     is_host: bool
     is_booked: bool
     confirmed: bool
-    visitor_name: Optional[str] = None  # the given name, for the landlord
+    visitor_name: Optional[str] = None  # the given name, for a landlord whose identity is checked
     address: Optional[str] = None  # for the student, once confirmed on site
     meeting_link: Optional[str] = None  # for both, once confirmed by video
 
@@ -80,7 +80,7 @@ def _as_seen_by(slot: VisitSlot, user: User) -> VisitResponse:
         is_host=is_host,
         is_booked=slot.is_booked,
         confirmed=confirmed,
-        visitor_name=given_name(slot.tenant) if is_host and slot.tenant else None,
+        visitor_name=given_name(slot.tenant) if is_host and slot.tenant and user.identity_verified else None,
         address=f"{home.address_line1}, {home.postal_code} {home.city}" if confirmed and not slot.is_video else None,
         meeting_link=slot.meeting_link if confirmed else None,
     )
@@ -183,9 +183,11 @@ async def book_visit(
         raise HTTPException(status_code=409, detail="visit_already_asked")
 
     slot.is_booked, slot.tenant = True, current_user
+    landlord = await db.get(User, home.landlord_id)
+    visitor = current_user if landlord.identity_verified else None
     seen = _as_seen_by(slot, current_user)
     await db.commit()
-    await tell_about_visit(db, seen, "visit_asked", home.landlord_id, "/visits", visitor=current_user)
+    await tell_about_visit(db, seen, "visit_asked", home.landlord_id, "/visits", visitor=visitor)
     return seen
 
 
@@ -195,8 +197,10 @@ async def confirm_visit(
 ):
     """The landlord agrees: the student now sees the street, or both get the video link."""
     slot = await _slot(db, VisitSlot.id == slot_id, VisitSlot.landlord_id == current_user.id)
-    if not slot.is_booked:
-        raise HTTPException(status_code=409, detail="Nobody asked for this time")
+    if not current_user.identity_verified:  # as for accepting an application
+        raise HTTPException(status_code=403, detail="Identity verification required to confirm a visit")
+    if not slot.is_booked or slot.property.status not in ("active", "rented"):
+        raise HTTPException(status_code=409, detail="This visit can't be confirmed")
     already, tenant_id = slot.confirmed_at is not None, slot.tenant_id
     if not already:
         slot.confirmed_at = utcnow()

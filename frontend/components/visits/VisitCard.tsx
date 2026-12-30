@@ -5,9 +5,10 @@ import toast from 'react-hot-toast';
 import { Video } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 import { apiErrorMessage } from '@/lib/apiError';
+import { useAuth } from '@/lib/useAuth';
 import { useLanguage } from '@/lib/LanguageContext';
 import { visitClock, visitDay, type Visit } from '@/lib/visits';
-import { Button, buttonClasses } from '@/components/ui/Button';
+import { Button, ButtonLink, buttonClasses } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Chip } from '@/components/ui/Chip';
 import { TallLink } from '@/components/tenant/TallLink';
@@ -17,7 +18,9 @@ export function VisitCard({ visit, onChange }: { visit: Visit; onChange: () => v
     const { t, language } = useLanguage();
     const [asking, setAsking] = useState(false); // "are you sure?"
     const [working, setWorking] = useState(false);
+    const { user } = useAuth();
     const { is_host: host, confirmed } = visit;
+    const checkFirst = host && !confirmed && !user?.identity_verified;
     const side = host ? 'host' : 'visitor';
 
     const act = async (call: () => Promise<unknown>, done: string) => {
@@ -55,7 +58,7 @@ export function VisitCard({ visit, onChange }: { visit: Visit; onChange: () => v
             {host && <p className="text-[15px] text-zinc-700">{t('visits.with', { name: visit.visitor_name || t('applicants.anApplicant') })}</p>}
             {!host && visit.address && <p className="break-words text-[15px] font-semibold text-zinc-950">{visit.address}</p>}
             {!confirmed && (
-                <p className="mt-2 text-[14px] text-zinc-600">{t(host && visit.is_video ? 'visits.waiting.hostVideo' : `visits.waiting.${side}`)}</p>
+                <p className="mt-2 text-[14px] text-zinc-600">{t(checkFirst ? 'visits.waiting.checkFirst' : host && visit.is_video ? 'visits.waiting.hostVideo' : `visits.waiting.${side}`)}</p>
             )}
             {!host && <p className="mt-2 text-[14px] text-zinc-600">{t('visits.payNothing')}</p>}
 
@@ -66,7 +69,8 @@ export function VisitCard({ visit, onChange }: { visit: Visit; onChange: () => v
                         {t('visits.join')}
                     </a>
                 )}
-                {host && !confirmed && <Button disabled={working} onClick={confirm}>{t('visits.confirm')}</Button>}
+                {checkFirst && <ButtonLink href="/verification">{t('visits.checkIdentity')}</ButtonLink>}
+                {host && !confirmed && !checkFirst && <Button disabled={working} onClick={confirm}>{t('visits.confirm')}</Button>}
                 {asking ? (
                     <>
                         <Button variant="dark" disabled={working} onClick={cancel}>{t(host && !confirmed ? 'visits.sureDecline' : 'visits.sureCancel')}</Button>

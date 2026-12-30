@@ -6,10 +6,13 @@ import pytest
 from sqlalchemy import select
 
 from app.core.timeutils import utcnow
+from app.models.content_report import ContentReport
 from app.models.notification import Notification
 from app.models.property import Property
+from app.models.user import User
 from app.models.visits_and_leases import VisitSlot
 from app.services.listing_closure import cancel_visits
+from app.services.listing_privacy import landlords_known_to, streets_open_to
 from tests_integration.conftest import auth, make_property, make_slot, make_user
 
 
@@ -35,6 +38,7 @@ async def _told(sm, user):
 async def _home(client, **slot):
     sm = client._sessionmaker
     landlord, student = await make_user(sm, "landlord"), await make_user(sm, "tenant")
+    await _set(sm, User, landlord.id, identity_verified=True)
     prop = await make_property(sm, landlord)
     await _set(sm, Property, prop.id, status="active", property_type="apartment")
     s = await make_slot(sm, prop, landlord)
@@ -260,3 +264,45 @@ async def test_a_home_that_is_let_keeps_only_the_new_tenants_visits(client):
         await s.commit()
     assert [v.tenant_id for v in visits] == [student.id]
     assert await _get(sm, VisitSlot, kept.id) and await _get(sm, VisitSlot, free.id) is None
+
+
+async def test_an_unchecked_landlord_neither_confirms_nor_sees_who_asked(client):
+    sm, landlord, student, _, slot = await _home(client)
+    await _set(sm, User, landlord.id, identity_verified=False)
+    await client.post(f"/visits/book/{slot.id}", headers=auth(student))
+    assert (await _mine(client, landlord))[0]["visitor_name"] is None
+    assert (await _told(sm, landlord))[0][1].startswith("Quelqu'un")
+    assert (await client.post(f"/visits/slots/{slot.id}/confirm", headers=auth(landlord))).status_code == 403
+
+
+async def test_a_listing_taken_offline_has_no_visits_confirmed(client):
+    sm, landlord, student, prop, slot = await _home(client)
+    await client.post(f"/visits/book/{slot.id}", headers=auth(student))
+    await _set(sm, Property, prop.id, status="inactive")
+    assert (await client.post(f"/visits/slots/{slot.id}/confirm", headers=auth(landlord))).status_code == 409
+
+
+async def test_a_visit_opens_the_street_until_it_ends_and_never_the_surname(client):
+    sm, landlord, student, prop, slot = await _home(client)
+    await _set(sm, VisitSlot, slot.id, tenant_id=student.id, is_booked=True, confirmed_at=utcnow())
+    async with sm() as s:
+        assert await streets_open_to(s, student.id, [prop.id]) == {prop.id}
+        assert await landlords_known_to(s, student.id, [prop.id]) == set()
+    await _set(sm, VisitSlot, slot.id, start_time=utcnow() - timedelta(hours=2), end_time=utcnow() - timedelta(hours=1))
+    async with sm() as s:
+        assert await streets_open_to(s, student.id, [prop.id]) == set()
+
+
+async def test_an_upheld_report_cancels_the_visits(client):
+    sm, landlord, student, prop, slot = await _home(client)
+    await client.post(f"/visits/book/{slot.id}", headers=auth(student))
+    admin = await make_user(sm, "admin")
+    async with sm() as s:
+        report = ContentReport(property_id=prop.id, reason="scam", explanation="x" * 30, good_faith=True)
+        s.add(report)
+        await s.commit()
+    r = await client.post(f"/reports/admin/{report.id}/decision", headers=auth(admin),
+                          json={"decision": "upheld", "reason": "Asks for money first.", "ground": "terms"})
+    assert r.status_code == 200, r.text
+    assert await _get(sm, VisitSlot, slot.id) is None
+    assert [t for t, _, _ in await _told(sm, student)] == ["Visite annulée"]

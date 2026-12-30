@@ -3,7 +3,7 @@ Who may see where a home is, and who is behind a message.
 
 A listing shows its city, postcode and an approximate position to everyone. The
 street is for the owner, and for a student the landlord has accepted, whose visit
-they have confirmed, or who has a lease on it. Asking for a visit doesn't open it.
+they have confirmed (until it ends), or who has a lease on it. Asking for a visit doesn't open it.
 """
 
 import re
@@ -13,6 +13,7 @@ from uuid import UUID
 from sqlalchemy import select, union
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.timeutils import utcnow
 from app.models.application import Application, ApplicationStatus
 from app.models.user import User
 from app.models.visits_and_leases import Lease, VisitSlot
@@ -22,8 +23,8 @@ ERASED = "[Deleted]"
 ERASED_USER = "[Deleted User]"
 
 
-async def streets_open_to(db: AsyncSession, user_id: UUID, property_ids: list[UUID]) -> set[UUID]:
-    """Which of these homes' street addresses this student may see."""
+async def landlords_known_to(db: AsyncSession, user_id: UUID, property_ids: list[UUID]) -> set[UUID]:
+    """The homes whose landlord accepted this student or has a lease with them: they are named in full."""
     if not property_ids:
         return set()
     rows = await db.execute(union(
@@ -32,11 +33,16 @@ async def streets_open_to(db: AsyncSession, user_id: UUID, property_ids: list[UU
             Application.status == ApplicationStatus.APPROVED),
         select(Lease.property_id).where(
             Lease.tenant_id == user_id, Lease.property_id.in_(property_ids), Lease.status != "cancelled"),
-        select(VisitSlot.property_id).where(
-            VisitSlot.tenant_id == user_id, VisitSlot.property_id.in_(property_ids),
-            VisitSlot.confirmed_at.is_not(None)),
     ))
     return {row[0] for row in rows}
+
+
+async def streets_open_to(db: AsyncSession, user_id: UUID, property_ids: list[UUID]) -> set[UUID]:
+    """Which of these homes' street addresses this student may see."""
+    known = await landlords_known_to(db, user_id, property_ids)
+    return known | set(await db.scalars(select(VisitSlot.property_id).where(
+        VisitSlot.tenant_id == user_id, VisitSlot.property_id.in_(property_ids),
+        VisitSlot.confirmed_at.is_not(None), VisitSlot.end_time > utcnow())))
 
 
 async def position_for(db: AsyncSession, user_id: UUID, home) -> dict | None:

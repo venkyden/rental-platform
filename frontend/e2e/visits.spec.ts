@@ -16,11 +16,11 @@ const LISTING = {
     photos: [], room_details: [], amenities: [], custom_amenities: [], public_transport: [], nearby_landmarks: [], created_at: '2026-12-01T00:00:00',
 };
 
-async function open(page: Page, path: string, mine: unknown[], role = 'tenant') {
+async function open(page: Page, path: string, mine: unknown[], role = 'tenant', checked = true) {
     const calls: { method: string; path: string; body: unknown }[] = [];
     let visits = mine;
     await page.addInitScript(() => localStorage.setItem('app-language', 'fr'));
-    await mockAuthSession(page, { role, available_roles: [role] });
+    await mockAuthSession(page, { role, available_roles: [role], identity_verified: checked });
     await page.route(/\/api\/v1\/applications\/me/, r => r.fulfill({ json: [] }));
     await page.route(new RegExp(`/api/v1/properties/${HOME}$`), r => r.fulfill({ json: { ...LISTING, landlord_id: role === 'landlord' ? 'test-user-id' : 'someone-else' } }));
     await page.route(/\/api\/v1\/visits\//, async r => {
@@ -105,4 +105,12 @@ test('a conversation warns about payments and helps ask for a video visit', asyn
     await expect(page.getByText('Ne payez rien avant d\'avoir vu le logement, au moins en vidéo')).toBeVisible({ timeout: 45_000 });
     await page.getByRole('button', { name: 'Demander une visite vidéo' }).click();
     await expect(page.getByPlaceholder('Écrire un message…')).toHaveValue(/visiter le logement en vidéo/);
+});
+
+test('a landlord whose identity is not checked is asked to do that first', async ({ page }) => {
+    await open(page, '/visits', [{ ...VISIT, is_host: true }], 'landlord', false);
+    const card = page.getByRole('article');
+    await expect(card).toContainText('Votre identité doit être contrôlée', { timeout: 45_000 });
+    await expect(card.getByRole('link', { name: 'Faire contrôler mon identité' })).toHaveAttribute('href', '/verification');
+    await expect(card.getByRole('button', { name: 'Confirmer la visite' })).toHaveCount(0);
 });
