@@ -3,9 +3,10 @@ Between a listing and the official lease: what the form starts from, what the li
 already says, and the finished file.
 """
 
-from typing import Iterable, Mapping
+from typing import Iterable, Mapping, Optional
 
 from app.models.property import Property
+from app.services.lease_agency import AgencyParty
 from app.services.lease_document import LeaseFile, blocking_reasons, build_lease_pdf
 from app.services.lease_rules import FURNISHED_REQUIRED_ITEMS, max_deposit
 from app.services.lease_terms import LeaseTerms, Parties, euros
@@ -70,13 +71,14 @@ def against_listing(terms: LeaseTerms, home: Property) -> list[str]:
     return found
 
 
-def reasons_against(terms: LeaseTerms, home: Property, annexes: Iterable[str]) -> list[str]:
-    return blocking_reasons(terms, annexes) + against_listing(terms, home)
+def reasons_against(terms: LeaseTerms, home: Property, annexes: Iterable[str],
+                    agency: Optional[AgencyParty] = None) -> list[str]:
+    return blocking_reasons(terms, annexes, agency) + against_listing(terms, home)
 
 
 def write(terms: LeaseTerms, home: Property, landlord: str, tenant: str,
-          annexes: Mapping[str, bytes], *, draft: bool) -> LeaseFile:
+          annexes: Mapping[str, bytes], *, draft: bool, agency: Optional[AgencyParty] = None) -> LeaseFile:
     against = against_listing(terms, home)
     if against and not draft:
-        return LeaseFile(None, blocking_reasons(terms, annexes) + against)
-    return build_lease_pdf(terms, Parties(landlord, tenant, address_of(home)), annexes, draft=draft)
+        return LeaseFile(None, blocking_reasons(terms, annexes, agency) + against)
+    return build_lease_pdf(terms, Parties(landlord, tenant, address_of(home)), annexes, draft=draft, agency=agency)

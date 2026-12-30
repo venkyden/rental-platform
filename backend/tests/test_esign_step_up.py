@@ -64,6 +64,7 @@ def client(tenant, lease, monkeypatch, sent_codes):
     async def db_with_lease():
         session = MagicMock()
         session.execute = AsyncMock(return_value=MagicMock(scalar_one_or_none=MagicMock(return_value=lease)))
+        session.scalar = AsyncMock(return_value=False)  # not an agency's home
         session.commit = AsyncMock()
         yield session
 

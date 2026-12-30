@@ -13,6 +13,7 @@ import fitz
 
 from app.models.inventory import Inventory, InventoryType, ItemCondition
 from app.services.inventory_catalogue import word
+from app.services.lease_agency import owner_name
 from app.services.lease_document import _laid_out as laid_out
 from app.services.official_lease import address_of
 
@@ -68,11 +69,13 @@ def _rooms_html(report: Inventory, before: Mapping, numbers: Mapping) -> str:
 def _report_html(report: Inventory, entry: Optional[Inventory], numbers: Mapping) -> str:
     lease, details, leaving = report.lease, report.details or {}, report.type == InventoryType.MOVE_OUT
     known = (entry.details or {}) if entry else {}
+    owner = owner_name((lease.terms or {}).get("answers") or {}) if lease.property.by_agency else ""
     facts = [("Établi le", _day(details.get("visit_date"))), ("Logement", address_of(lease.property)),
-             ("Bailleur", lease.landlord.full_name), ("Domicile du bailleur", details.get("landlord_address")),
+             ("Bailleur", owner or lease.landlord.full_name), ("Domicile du bailleur", details.get("landlord_address")),
              ("Locataire", lease.tenant.full_name)]
-    if details.get("representative"):
-        facts.append(("Personne mandatée", details["representative"]))
+    representative = details.get("representative") or (owner and lease.landlord.full_name)
+    if representative:
+        facts.append(("Personne mandatée", representative))
     if leaving:
         facts += [("Nouvelle adresse du locataire", details.get("tenant_new_address")),
                   ("État des lieux d'entrée établi le", _day(details.get("entry_date")))]

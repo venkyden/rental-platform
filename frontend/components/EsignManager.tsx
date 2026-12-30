@@ -13,6 +13,7 @@ interface EsignStatus {
     lease_id: string;
     status: string;
     your_party: 'landlord' | 'tenant';
+    for_owner?: boolean;
     you_signed: boolean;
     document_present: boolean;
     document_source: string | null;
@@ -39,6 +40,7 @@ export default function EsignManager({ leaseId }: EsignManagerProps) {
     const sigPadRef = useRef<SignatureCanvas | null>(null);
     const [typedName, setTypedName] = useState('');
     const [consent, setConsent] = useState(false);
+    const [mandate, setMandate] = useState(false);
     // step-up: a one-time code emailed to the signer, required by /sign
     const [code, setCode] = useState('');
     const [codeSent, setCodeSent] = useState(false);
@@ -128,6 +130,10 @@ export default function EsignManager({ leaseId }: EsignManagerProps) {
             setError(t('esign.error.noConsent', undefined, 'You must consent to sign electronically'));
             return;
         }
+        if (status?.for_owner && !mandate) {
+            setError(t('agency.lease.mandateMissing'));
+            return;
+        }
         if (!/^\d{6}$/.test(code.trim())) {
             setError(t('esign.code.missing', undefined, fr ? 'Saisissez le code à 6 chiffres reçu par e-mail' : 'Enter the 6-digit code from your email'));
             return;
@@ -139,6 +145,7 @@ export default function EsignManager({ leaseId }: EsignManagerProps) {
                 signature_image: drawn,
                 typed_name: drawn ? null : typedName.trim(),
                 consent: true,
+                mandate: Boolean(status?.for_owner) && mandate,
                 code: code.trim(),
                 document_hash: readHash,
             });
@@ -328,6 +335,13 @@ export default function EsignManager({ leaseId }: EsignManagerProps) {
                         />
                         <span>{t('esign.sign.consent', undefined, 'I consent to signing this lease electronically (eIDAS simple signature). I confirm my identity has been verified by Roomivo.')}</span>
                     </label>
+
+                    {status.for_owner && (
+                        <label className="mb-6 flex cursor-pointer items-start gap-3 text-sm text-zinc-600">
+                            <input type="checkbox" checked={mandate} onChange={(e) => setMandate(e.target.checked)} className="mt-1" />
+                            <span>{t('agency.lease.mandate')}</span>
+                        </label>
+                    )}
 
                     <div className="text-xs font-black uppercase tracking-widest text-zinc-400 mb-2">
                         {t('esign.code.label', undefined, fr ? 'Code de confirmation' : 'Confirmation code')}

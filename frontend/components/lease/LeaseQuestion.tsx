@@ -8,8 +8,8 @@ export function LeaseQuestion({ field, value, wrong, onChange, idPrefix = 'lease
     idPrefix?: string; field: LeaseField; value: Answer; wrong: boolean; onChange: (value: Answer) => void;
 }) {
     const { t } = useLanguage();
-    const label = t(`leaseForm.fields.${field.name}`);
-    const hint = t(`leaseForm.hints.${field.name}`, undefined, ' ').trim();
+    const label = t(`leaseForm.fields.${field.label ?? field.name}`);
+    const hint = t(`leaseForm.hints.${field.label ?? field.name}`, undefined, ' ').trim();
     const id = `${idPrefix}-${field.name}`;
     const shared = {
         id, 'aria-invalid': wrong, 'aria-describedby': hint ? `${id}-hint` : undefined,

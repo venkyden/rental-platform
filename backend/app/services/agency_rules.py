@@ -13,6 +13,15 @@ from typing import Optional
 FEE_CAPS = {"tres_tendue": Decimal("12.10"), "tendue": Decimal("10.09"), "autre": Decimal("8.07")}
 INVENTORY_CAP = Decimal("3.03")
 
+# Said on the lease pages.
+PROBLEMS_FR = {
+    "agency_not_approved": "Votre agence doit être validée avant de préparer ou de signer un bail.",
+    "agency_card_expired": "La carte professionnelle de l'agence a expiré : envoyez la nouvelle sur "
+                           "la page Vérifications.",
+    "agency_fees_missing": "Indiquez d'abord les honoraires du locataire dans l'annonce.",
+    "agency_fees_over_cap": "Les honoraires de l'annonce dépassent le plafond légal : corrigez l'annonce.",
+}
+
 
 def is_agency(user) -> bool:
     """Switching to another role doesn't lift the rules: the account stays an agency's."""
@@ -29,10 +38,14 @@ def fee_problem(listing) -> Optional[str]:
     return None
 
 
-def publish_problem(listing, agency) -> Optional[str]:
-    """The reason this agency listing can't go online, as a code, or None."""
+def card_problem(agency) -> Optional[str]:
     if agency is None or agency.status != "approved":
         return "agency_not_approved"
     if agency.card_expires_on < date.today():
         return "agency_card_expired"
-    return fee_problem(listing)
+    return None
+
+
+def publish_problem(listing, agency) -> Optional[str]:
+    """The reason this agency listing can't go online, as a code, or None."""
+    return card_problem(agency) or fee_problem(listing)

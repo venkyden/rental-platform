@@ -87,6 +87,7 @@ def build_audit_entry(
     consent: str,
     credential_id: str | None = None,
     step_up: str | None = None,
+    for_owner: bool = False,
 ) -> dict:
     """
     One signer's record for the audit trail. Carries no PII source data — only the
@@ -102,6 +103,8 @@ def build_audit_entry(
         "signed_at": utcnow().replace(microsecond=0).isoformat(),
         "ip": ip,
         "user_agent": user_agent,
+        # An agency signs for the owner; absent from records made before agencies existed.
+        **({"for_owner": True} if for_owner else {}),
         "step_up": step_up,  # how the signer re-confirmed at signing time
     }
 
@@ -280,7 +283,8 @@ def export_signature_evidence_pdf(manifest: dict) -> bytes:
         # reportlab's XML-like Paragraph markup, or a name with '<'/'&' corrupts/crashes
         # the dispute artifact.
         sig_rows.append([
-            Paragraph(role_fr.get(entry.get("party", ""), entry.get("party", "")), body),
+            Paragraph("Mandataire du bailleur" if entry.get("for_owner")
+                      else role_fr.get(entry.get("party", ""), entry.get("party", "")), body),
             Paragraph(_xml_escape(str(entry.get("display_name", "—"))), body),
             Paragraph(entry.get("signed_at", "—"), small),
             Paragraph("Oui ✓" if entry.get("consent") else "Non", body),

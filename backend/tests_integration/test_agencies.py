@@ -224,16 +224,6 @@ async def test_who_may_do_what(client, sessionmaker_):
     assert (r.status_code, r.json()["detail"]) == (409, "agency_identity_needed")
 
 
-async def test_the_official_form_is_not_offered_for_a_managed_home(client, sessionmaker_):
-    agent, student = await _agent(client, sessionmaker_), await make_user(sessionmaker_)
-    home = await _home(sessionmaker_, agent, status="active", **FEES)
-    application = await make_application(sessionmaker_, student, home, status="approved")
-    r = await client.get(f"/leases/official/form?application_id={application.id}", headers=auth(agent))
-    assert (r.status_code, r.json()["by_agency"]) == (200, True)
-    r = await client.post("/leases/official/preview", headers=auth(agent), json={"application_id": str(application.id), "terms": {}})
-    assert r.status_code == 409
-
-
 async def test_fees_stay_within_the_law_once_online(client, sessionmaker_):
     agent = await _agent(client, sessionmaker_)
     home = await _home(sessionmaker_, agent, status="active", **FEES)
