@@ -56,6 +56,7 @@ async def delete_user_data(
     from app.models.property import Property
     from app.models.document import Document
     from app.models.visits_and_leases import Lease
+    from app.services.inventory_erasure import erase_person
     from app.services.listing_privacy import ERASED, ERASED_USER
 
     # Delete verification documents (using new folder structure)
@@ -115,7 +116,7 @@ async def delete_user_data(
     await db.execute(delete(Document).where(Document.user_id == current_user.id))
 
     # 1b. The person's data in other tables. Kept on purpose (Art. 17(3)(b)/(e)):
-    # leases and disputes (legal claims), and biometric consent records (proof
+    # leases, their inventories and disputes (legal claims), and biometric consent records (proof
     # that consent was given).
     from app.models.application import Application
     from app.models.credential import Credential
@@ -146,6 +147,7 @@ async def delete_user_data(
         .values(content="[Message supprimé : compte effacé]", extra_data={})
     )
     await db.execute(delete(Application).where(Application.tenant_id == current_user.id))
+    unsigned_inventories = await erase_person(db, current_user.id)
     given_back = await listing_closure.give_back_visits(db, current_user.id)
     for model, column in (
         (OnboardingResponse, OnboardingResponse.user_id),
@@ -205,6 +207,8 @@ async def delete_user_data(
         )
     )
     await db.commit()
+    for key in unsigned_inventories:
+        await storage.purge_object(key, "gdpr_erasure_inventory")
     for applicants, title in closed:
         await listing_closure.tell_applicants(db, applicants, title)
     await listing_closure.tell_visitors(db, visits)

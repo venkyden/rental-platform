@@ -48,7 +48,7 @@ def _state(item) -> str:
 
 
 def _rooms_html(report: Inventory, before: Mapping, numbers: Mapping) -> str:
-    leaving = report.type == InventoryType.MOVE_OUT
+    leaving = bool(before)  # next to the move-in report, when there is one
     html, rooms = [], list(dict.fromkeys(item.category or "" for item in report.items))
     for room in rooms:
         rows = []
@@ -81,6 +81,10 @@ def _report_html(report: Inventory, entry: Optional[Inventory], numbers: Mapping
             "<p>Établi entre les parties, dans les conditions de l'article 3-2 de la loi n° 89-462 du 6 juillet 1989 "
             "et du décret n° 2016-382 du 30 mars 2016.</p>",
             *(f"<p><b>{label} :</b> {escape(str(value or ''))}</p>" for label, value in facts)]
+
+    if leaving and not entry:
+        html.append("<p>Aucun état des lieux d'entrée signé sur Roomivo n'a servi de comparaison : l'état du logement à "
+                    "l'entrée n'est pas repris ici.</p>")
 
     def then(items, same, show) -> list[str]:
         """What the move-in report said, for the column next to today's."""

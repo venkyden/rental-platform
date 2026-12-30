@@ -15,7 +15,7 @@ const REPORT = {
 const PHOTO = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 
 type Answer = { status?: number; json?: unknown; body?: Buffer; contentType?: string };
-async function open(page: Page, report: object, answers: Record<string, (body: never) => Answer> = {}, lang = 'fr') {
+async function open(page: Page, report: object, answers: Record<string, (body: never) => Answer> = {}, lang = 'fr', path = '/inventory/inv-1') {
     const calls: { what: string; body: never }[] = [];
     await page.addInitScript((l) => localStorage.setItem('app-language', l), lang);
     await mockAuthSession(page);
@@ -27,7 +27,7 @@ async function open(page: Page, report: object, answers: Record<string, (body: n
         if (request.method() !== 'GET') calls.push({ what, body });
         return r.fulfill(answers[what]?.(body) ?? (what === 'GET /inv-1' ? { json: report } : { json: { version: 2 } }));
     });
-    await page.goto('/inventory/inv-1');
+    await page.goto(path);
     return calls;
 }
 
@@ -97,6 +97,21 @@ test('once signed, the tenant can still ask to add a fault', async ({ page }) =>
     await page.getByRole('button', { name: "Demander l'ajout" }).click();
     await expect(page.getByText('Refusé par le propriétaire')).toBeVisible();
     await expect(page.getByText('commission départementale de conciliation')).toBeVisible();
+});
+
+test('leaving while the move-in is unsigned says so, and leaves a way forward', async ({ page }) => {
+    const moveIn = { id: 'inv-1', type: 'move_in', status: 'draft', ready: false, signed_parties: [], completed_at: null };
+    const calls = await open(page, { ...REPORT, id: 'inv-2', type: 'move_out' }, {
+        'GET /lease/bail-1': () => ({ json: { address: REPORT.address, lease_signed: true, inventories: [moveIn] } }),
+        'POST /': (body: { without_move_in: boolean }) => body.without_move_in
+            ? { status: 201, json: { id: 'inv-1' } } : { status: 409, json: { detail: 'inventory_move_in_open' } },
+    }, 'fr', '/leases/bail-1/inventory');
+    await page.getByRole('button', { name: "Commencer l'état des lieux de sortie" }).click({ timeout: 45_000 });
+    const notice = page.getByRole('alert').filter({ hasText: "n'est pas encore signé" });
+    await expect(notice.getByRole('link', { name: "Ouvrir l'état des lieux d'entrée" })).toHaveAttribute('href', '/inventory/inv-1');
+    await notice.getByRole('button', { name: 'Continuer sans lui' }).click();
+    await expect(page.getByRole('heading', { name: 'État des lieux de sortie' })).toBeVisible();
+    expect(calls.map(c => (c.body as { without_move_in: boolean }).without_move_in)).toEqual([false, true]);
 });
 
 test('the help page answers and gives a real address, with no promised advisor', async ({ page }) => {

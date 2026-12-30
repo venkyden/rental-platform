@@ -28,6 +28,12 @@ export const translations = {
                 done: "Without new damage compared with move-in, the deposit is due back within one month. Otherwise the landlord has two months.",
                 file: "Move-out-inventory",
             },
+            moveInOpen: {
+                title: "The move-in inventory is not signed yet",
+                why: "The move-out inventory is compared with it. Sign it first if you can. Without it, the document will not show what state the home was in at the start.",
+                go: "Open the move-in inventory",
+                without: "Continue without it",
+            },
             step: { draft: "Being filled in", toSign: "To sign", done: "Signed by you both" },
             open: { draft: "Continue", toSign: "Read and sign", done: "See the inventory" },
             facts: {
@@ -152,7 +158,7 @@ export const translations = {
                 inventory_identity_needed: "Your identity must be checked before you sign.",
                 inventory_signed: "This inventory is already signed.",
                 photo_too_heavy: "This photo is over 20 MB. Choose a smaller one.",
-                unreadable_photo: "We cannot read this file. Send a JPEG, PNG or WebP photo.",
+                unreadable_photo: "We cannot read this file, or the photo is too large. Send a JPEG, PNG or WebP photo of up to 60 megapixels.",
                 photo_not_saved: "The photo could not be saved. Try again in a moment.",
                 too_many_photos: "An inventory can hold 40 photos. Delete one to add another.",
                 file_unavailable: "The file is unavailable right now. Try again in a moment.",
@@ -4062,7 +4068,7 @@ export const translations = {
                     },
                     retention: {
                         title: "6. How long we keep it",
-                        content: "Identity document and selfie: deleted as soon as the check ends. If a check is interrupted before it ends, the file is deleted automatically within two hours.\n\nTax notices, payslips and bank statements sent for a solvency check: read, not stored; only the result is kept.\n\nCheck results: while your account is open. A shareable proof expires on the date shown on it (30 days by default).\n\nGuarantor papers: read, not stored. What we read is kept encrypted until all the papers are in, for 30 days at most. After that we keep only the guarantor's monthly income, encrypted, until you remove the guarantor or your account.\n\nDocuments you add to your rental file: until you delete them or your account.\n\nListings, photos, applications, messages, visits and leases: while your account is open. Applications that were rejected or withdrawn are deleted 30 days after their last change.\n\nReports of illegal content: the reporter's name and email are erased once the decision has been sent; the report itself is kept.\n\nWhen you delete your account, we erase your profile, your documents and your check results. What you sent to someone else (messages, applications, signed leases) stays with them, no longer linked to your name.",
+                        content: "Identity document and selfie: deleted as soon as the check ends. If a check is interrupted before it ends, the file is deleted automatically within two hours.\n\nTax notices, payslips and bank statements sent for a solvency check: read, not stored; only the result is kept.\n\nCheck results: while your account is open. A shareable proof expires on the date shown on it (30 days by default).\n\nGuarantor papers: read, not stored. What we read is kept encrypted until all the papers are in, for 30 days at most. After that we keep only the guarantor's monthly income, encrypted, until you remove the guarantor or your account.\n\nDocuments you add to your rental file: until you delete them or your account.\n\nListings, photos, applications, messages, visits and leases: while your account is open. Applications that were rejected or withdrawn are deleted 30 days after their last change.\n\nMove-in and move-out inventories, with their photos: kept with the lease. If you delete your account, a signed inventory stays with the other person, like the lease. If it is not signed, your address is erased from it and the notes and photos about the home stay.\n\nReports of illegal content: the reporter's name and email are erased once the decision has been sent; the report itself is kept.\n\nWhen you delete your account, we erase your profile, your documents and your check results. What you sent to someone else (messages, applications, signed leases) stays with them, no longer linked to your name.",
                     },
                     automated: {
                         title: "7. Automated checks",
@@ -4554,6 +4560,12 @@ export const translations = {
                 done: "Sans nouvelle dégradation par rapport à l'entrée, le dépôt de garantie doit être rendu sous un mois. Sinon, le propriétaire a deux mois.",
                 file: "Etat-des-lieux-sortie",
             },
+            moveInOpen: {
+                title: "L'état des lieux d'entrée n'est pas encore signé",
+                why: "Celui de sortie se compare avec lui. Si vous le pouvez, signez-le d'abord. Sans lui, le document ne dira pas dans quel état était le logement au départ.",
+                go: "Ouvrir l'état des lieux d'entrée",
+                without: "Continuer sans lui",
+            },
             step: { draft: "En cours", toSign: "À signer", done: "Signé par vous deux" },
             open: { draft: "Continuer", toSign: "Relire et signer", done: "Voir l'état des lieux" },
             facts: {
@@ -4678,7 +4690,7 @@ export const translations = {
                 inventory_identity_needed: "Votre identité doit être contrôlée avant de signer.",
                 inventory_signed: "Cet état des lieux est déjà signé.",
                 photo_too_heavy: "Cette photo dépasse 20 Mo. Choisissez-en une plus légère.",
-                unreadable_photo: "Nous n'arrivons pas à lire ce fichier. Envoyez une photo JPEG, PNG ou WebP.",
+                unreadable_photo: "Nous n'arrivons pas à lire ce fichier, ou la photo est trop grande. Envoyez une photo JPEG, PNG ou WebP de 60 mégapixels au plus.",
                 photo_not_saved: "La photo n'a pas pu être enregistrée. Réessayez dans un instant.",
                 too_many_photos: "Un état des lieux peut contenir 40 photos. Supprimez-en une pour en ajouter une autre.",
                 file_unavailable: "Le fichier est momentanément indisponible. Réessayez dans un instant.",
@@ -8615,7 +8627,7 @@ export const translations = {
                     },
                     retention: {
                         title: "6. Durées de conservation",
-                        content: "Pièce d'identité et selfie : supprimés dès la fin de la vérification. Si une vérification est interrompue avant sa fin, le fichier est supprimé automatiquement dans un délai de deux heures.\n\nAvis d'imposition, bulletins de salaire et relevés bancaires envoyés pour une vérification de solvabilité : lus, non stockés ; seul le résultat est conservé.\n\nRésultats des vérifications : tant que votre compte est ouvert. Une preuve partageable expire à la date qu'elle indique (30 jours par défaut).\n\nPapiers du garant : lus, non stockés. Ce que nous avons lu est conservé chiffré jusqu'à ce que tous les papiers soient là, 30 jours au maximum. Ensuite, nous ne conservons que le revenu mensuel du garant, chiffré, jusqu'à ce que vous supprimiez le garant ou votre compte.\n\nDocuments que vous ajoutez à votre dossier locatif : jusqu'à ce que vous les supprimiez, ou supprimiez votre compte.\n\nAnnonces, photos, candidatures, messages, visites et baux : tant que votre compte est ouvert. Les candidatures refusées ou retirées sont supprimées 30 jours après leur dernière modification.\n\nSignalements de contenus illicites : le nom et l'e-mail de l'auteur du signalement sont effacés dès que la décision lui a été envoyée ; le signalement lui-même est conservé.\n\nLorsque vous supprimez votre compte, nous effaçons votre profil, vos documents et les résultats de vos vérifications. Ce que vous avez envoyé à d'autres personnes (messages, candidatures, baux signés) reste chez elles, sans lien avec votre nom.",
+                        content: "Pièce d'identité et selfie : supprimés dès la fin de la vérification. Si une vérification est interrompue avant sa fin, le fichier est supprimé automatiquement dans un délai de deux heures.\n\nAvis d'imposition, bulletins de salaire et relevés bancaires envoyés pour une vérification de solvabilité : lus, non stockés ; seul le résultat est conservé.\n\nRésultats des vérifications : tant que votre compte est ouvert. Une preuve partageable expire à la date qu'elle indique (30 jours par défaut).\n\nPapiers du garant : lus, non stockés. Ce que nous avons lu est conservé chiffré jusqu'à ce que tous les papiers soient là, 30 jours au maximum. Ensuite, nous ne conservons que le revenu mensuel du garant, chiffré, jusqu'à ce que vous supprimiez le garant ou votre compte.\n\nDocuments que vous ajoutez à votre dossier locatif : jusqu'à ce que vous les supprimiez, ou supprimiez votre compte.\n\nAnnonces, photos, candidatures, messages, visites et baux : tant que votre compte est ouvert. Les candidatures refusées ou retirées sont supprimées 30 jours après leur dernière modification.\n\nÉtats des lieux d'entrée et de sortie, avec leurs photos : conservés avec le bail. Si vous supprimez votre compte, un état des lieux signé reste chez l'autre personne, comme le bail. S'il n'est pas signé, votre adresse en est effacée ; les remarques et les photos du logement restent.\n\nSignalements de contenus illicites : le nom et l'e-mail de l'auteur du signalement sont effacés dès que la décision lui a été envoyée ; le signalement lui-même est conservé.\n\nLorsque vous supprimez votre compte, nous effaçons votre profil, vos documents et les résultats de vos vérifications. Ce que vous avez envoyé à d'autres personnes (messages, candidatures, baux signés) reste chez elles, sans lien avec votre nom.",
                     },
                     automated: {
                         title: "7. Vérifications automatisées",

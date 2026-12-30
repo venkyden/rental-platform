@@ -11,7 +11,7 @@ import { Card } from '@/components/ui/Card';
 import { Chip } from '@/components/ui/Chip';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { apiClient } from '@/lib/api';
-import { inventoryError, type InventorySummary } from '@/lib/inventory';
+import { errorCode, inventoryError, type InventorySummary } from '@/lib/inventory';
 import { useLanguage } from '@/lib/LanguageContext';
 
 interface LeaseReports {
@@ -28,6 +28,7 @@ function LeaseInventories() {
     const [failed, setFailed] = useState(false);
     const [starting, setStarting] = useState('');
     const [error, setError] = useState('');
+    const [moveInOpen, setMoveInOpen] = useState(false);
 
     const load = useCallback(async () => {
         try {
@@ -39,14 +40,15 @@ function LeaseInventories() {
     }, [id]);
     useEffect(() => { load(); }, [load]);
 
-    const start = async (type: string) => {
+    const start = async (type: string, withoutMoveIn = false) => {
         setStarting(type);
         setError('');
         try {
-            const { data } = await apiClient.client.post<{ id: string }>('/inventory/', { lease_id: id, type });
+            const { data } = await apiClient.client.post<{ id: string }>('/inventory/', { lease_id: id, type, without_move_in: withoutMoveIn });
             router.push(`/inventory/${data.id}`);
         } catch (err) {
-            setError(inventoryError(err, t));
+            if (errorCode(err) === 'inventory_move_in_open') setMoveInOpen(true);
+            else setError(inventoryError(err, t));
             setStarting('');
         }
     };
@@ -77,6 +79,15 @@ function LeaseInventories() {
                         <p className="mt-2 max-w-[36rem] text-[15px] text-zinc-600">{t(`inventory.${type}.why`)}</p>
                         {report ? (
                             <ButtonLink href={`/inventory/${report.id}`} arrow className="mt-5">{t(`inventory.open.${step}`)}</ButtonLink>
+                        ) : type === 'move_out' && moveInOpen ? (
+                            <div role="alert" className="mt-5 border-t border-zinc-200 pt-5">
+                                <h3 className="text-lg font-bold text-zinc-950">{t('inventory.moveInOpen.title')}</h3>
+                                <p className="mt-1 max-w-[36rem] text-[15px] text-zinc-600">{t('inventory.moveInOpen.why')}</p>
+                                <div className="mt-4 flex flex-wrap gap-3">
+                                    <ButtonLink href={`/inventory/${reports.inventories.find((r) => r.type === 'move_in')?.id}`}>{t('inventory.moveInOpen.go')}</ButtonLink>
+                                    <Button variant="secondary" disabled={Boolean(starting)} onClick={() => start(type, true)}>{t('inventory.moveInOpen.without')}</Button>
+                                </div>
+                            </div>
                         ) : (
                             <Button
                                 variant={type === 'move_in' ? 'primary' : 'secondary'} className="mt-5"

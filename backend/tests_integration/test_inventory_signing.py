@@ -4,6 +4,7 @@ import hashlib
 import uuid
 from datetime import date, timedelta
 
+import pytest
 from sqlalchemy import select
 
 from app.core.timeutils import naive_utcnow
@@ -160,3 +161,67 @@ async def test_each_exports_the_findings_and_only_their_own_address(client, file
         assert mine[role]["items"][0]["condition"] == "good" and mine[role]["signature"]["party"] == role
     assert mine["landlord"]["landlord_address"] and "landlord_address" not in mine["tenant"]
     assert date.fromisoformat(mine["tenant"]["visit_date"])
+
+
+async def _start_leaving(client, user, lease_id, **more):
+    return await client.post("/inventory/", headers=auth(user),
+                             json={"lease_id": str(lease_id), "type": "move_out", **more})
+
+
+async def test_moving_out_waits_for_the_move_in_unless_told_otherwise(client, files, codes):  # noqa: F811
+    landlord, tenant, lease_id = await _signed_lease(client)
+    entry = await _start(client, landlord, lease_id)
+    await _fill(client, landlord, entry)
+    r = await _start_leaving(client, tenant, lease_id)
+    assert (r.status_code, r.json()["detail"]) == (409, "inventory_move_in_open")
+    r = await _start_leaving(client, tenant, lease_id, without_move_in=True)
+    assert r.status_code == 201, r.text
+    key = r.json()["id"]
+
+    # The move-in is signed after all: this report was not written against it, and must not pretend so.
+    await _finished(client, landlord, entry)
+    for user in (landlord, tenant):
+        assert (await _sign(client, user, entry, codes)).status_code == 200
+    report = await _read(client, tenant, key)
+    assert report["entry_details"] is None and {item["entry"] for item in report["items"]} == {None}
+    await _fill(client, tenant, key, tenant_new_address="8 rue Neuve, 69001 Lyon", entry_date=TODAY)
+    await _finished(client, tenant, key)
+    text = await _pdf_text(client, landlord, key)
+    assert "Aucun état des lieux d'entrée signé sur Roomivo" in text and "Non décrit" not in text
+
+
+async def test_a_compared_move_out_does_not_say_there_was_nothing_to_compare(client, files, codes):  # noqa: F811
+    landlord, tenant, lease_id = await _signed_lease(client)
+    await _completed(client, landlord, tenant, lease_id, codes)
+    key = await _start(client, tenant, lease_id, "move_out")
+    await _fill(client, tenant, key, tenant_new_address="8 rue Neuve, 69001 Lyon")
+    await _finished(client, tenant, key)
+    assert "Aucun état des lieux d'entrée" not in await _pdf_text(client, tenant, key)
+
+
+@pytest.mark.parametrize("leaver", ["landlord", "tenant"])
+@pytest.mark.parametrize("signatures", [None, 0, 1, 2])
+async def test_deleting_an_account_erases_its_address_and_keeps_the_evidence(
+        client, files, codes, leaver, signatures):  # noqa: F811
+    landlord, tenant, lease_id = await _signed_lease(client)
+    key = await _start(client, landlord, lease_id)
+    item = (await _read(client, landlord, key))["items"][0]["id"]
+    assert (await _add_photo(client, landlord, key, item)).status_code == 201
+    await _fill(client, landlord, key, tenant_new_address="8 rue Neuve, 69001 Lyon", remarks="Une rayure")
+    if signatures is not None:
+        await _finished(client, landlord, key)
+        for user in (landlord, tenant)[:signatures]:
+            assert (await _sign(client, user, key, codes)).status_code == 200
+    people = {"landlord": landlord, "tenant": tenant}
+    r = await client.delete("/gdpr/delete", headers=auth(people.pop(leaver)))
+    assert r.status_code == 200, r.text
+
+    [other] = people.values()
+    report = await _read(client, other, key)
+    theirs, others = ("landlord_address", "tenant_new_address")[::1 if leaver == "landlord" else -1]
+    assert report["details"][theirs] == "" and report["details"][others]
+    assert report["details"]["remarks"] == "Une rayure" and report["items"][0]["photos"]
+    signed = bool(signatures)
+    assert report["ready"] is signed and len(report["signed_parties"]) == (signatures or 0)
+    assert len([name for name in files if name.endswith(".pdf")]) == int(signed)
+    assert len([name for name in files if name.endswith(".jpg")]) == 1

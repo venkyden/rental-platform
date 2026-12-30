@@ -32,6 +32,7 @@ router = APIRouter(prefix="/inventory", tags=["Inventory"])
 
 MAX_PHOTOS = 40
 MAX_PHOTO_BYTES = 20 * 1024 * 1024
+_one_photo_at_a_time = asyncio.Semaphore(1)  # each one decoded takes a good share of the memory
 SIGNED_LEASE = ("signed", "active")
 
 
@@ -63,12 +64,16 @@ async def shown_again(db: AsyncSession, inventory_id: UUID, user: User) -> dict:
 
 
 async def move_in_of(db: AsyncSession, report: Inventory) -> Inventory | None:
-    """The signed move-in report a move-out one is compared with."""
-    if report.type != InventoryType.MOVE_OUT:
+    """The move-in report this one was started from. One signed later isn't what it was written against."""
+    if not any(item.entry_item_id for item in report.items):
         return None
+    return await _signed_move_in(db, report.lease_id)
+
+
+async def _signed_move_in(db: AsyncSession, lease_id: UUID) -> Inventory | None:
     return await db.scalar(
         select(Inventory).options(selectinload(Inventory.items)).where(
-            Inventory.lease_id == report.lease_id, Inventory.type == InventoryType.MOVE_IN,
+            Inventory.lease_id == lease_id, Inventory.type == InventoryType.MOVE_IN,
             Inventory.status == InventoryStatus.COMPLETED).order_by(Inventory.completed_at.desc()).limit(1))
 
 
@@ -130,7 +135,10 @@ async def start(body: Start, user: User = Depends(get_current_user), db: AsyncSe
 
     await db.refresh(lease, ["property"])
     report = Inventory(id=uuid4(), lease_id=lease.id, type=body.type, status=InventoryStatus.DRAFT)
-    entry = await move_in_of(db, report)
+    entry = await _signed_move_in(db, lease.id) if body.type == InventoryType.MOVE_OUT else None
+    if body.type == InventoryType.MOVE_OUT and entry is None and not body.without_move_in and await db.scalar(
+            select(Inventory.id).where(Inventory.lease_id == lease.id, Inventory.type == InventoryType.MOVE_IN).limit(1)):
+        raise HTTPException(status_code=409, detail="inventory_move_in_open")
     if entry:
         known = Details(**(entry.details or {}))
         details = Details(
@@ -214,7 +222,8 @@ async def add_photo(inventory_id: UUID, item_id: UUID, request: Request,  # noqa
     _line(await _load_open(db, inventory_id, user), item_id)
     await db.commit()  # don't hold the report while the picture is read and stored
     try:
-        picture = await asyncio.to_thread(small_jpeg, await file.read())
+        async with _one_photo_at_a_time:
+            picture = await asyncio.to_thread(small_jpeg, await file.read())
     except ValueError as error:
         raise HTTPException(status_code=400, detail="unreadable_photo") from error
     try:

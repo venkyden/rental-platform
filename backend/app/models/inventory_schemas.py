@@ -52,6 +52,7 @@ class Item(_Strict):
 class Start(_Strict):
     lease_id: UUID
     type: Literal[InventoryType.MOVE_IN, InventoryType.MOVE_OUT]
+    without_move_in: bool = False  # leave although the move-in report isn't signed
 
 
 class Save(_Strict):
