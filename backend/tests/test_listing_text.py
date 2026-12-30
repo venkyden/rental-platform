@@ -83,3 +83,22 @@ async def test_plain_text_when_the_model_fails():
         assert await suggest_description(home()) == plain_description(home())
     with patch.object(settings, "GEMINI_API_KEY", None):
         assert await suggest_description(home()) == plain_description(home())
+
+
+def test_a_long_run_of_spaces_in_a_place_is_handled_at_once():
+    from time import perf_counter
+
+    from app.services.listing_privacy import names_only
+
+    start = perf_counter()
+    assert names_only(["Gare" + " " * 40_000 + "Sud", "Tram 1  -  350 m"]) == ["Gare Sud", "Tram 1"]
+    assert perf_counter() - start < 1
+
+
+@pytest.mark.parametrize("field, value", [
+    ("city", "x" * 2001), ("property_type", "x" * 2001), ("nearby_landmarks", ["x" * 2001]),
+    ("public_transport", ["Tram"] * 51), ("custom_amenities", ["x" * 2001]), ("amenities", ["x"] * 51),
+])
+def test_a_description_is_asked_for_with_short_facts_only(field, value):
+    with pytest.raises(ValueError):
+        DescriptionGenerationRequest(**{"property_type": "studio", field: value})
