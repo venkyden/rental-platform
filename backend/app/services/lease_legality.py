@@ -52,10 +52,11 @@ class LegalityResult:
 
 
 def _normalise(text: str) -> str:
-    """Lowercase + strip accents so patterns match regardless of accentuation."""
-    stripped = unicodedata.normalize("NFKD", text)
-    stripped = "".join(c for c in stripped if not unicodedata.combining(c))
-    return stripped.lower()
+    """The words as a reader sees them: lowercase, no accents, no invisible characters,
+    apostrophes as spaces and one space at a time (which also keeps the patterns fast)."""
+    stripped = "".join(c for c in unicodedata.normalize("NFKD", text)
+                       if not unicodedata.combining(c) and unicodedata.category(c) != "Cf")
+    return re.sub(r"[\s\x00-\x1f\x7f'’‘ʼ]+", " ", stripped).lower()
 
 
 def extract_pdf_text(pdf_bytes: bytes) -> str:
@@ -221,10 +222,13 @@ def screen_lease_text(text: str, lease_type: str | None = None, in_zone_tendue: 
             notes=["Document scanné sans couche de texte — vérification de légalité impossible."],
         )
 
-    text = text[:_MAX_TEXT_CHARS]
-    norm = _normalise(text)
     flags: list[str] = []
     notes: list[str] = []
+    if len(text) > _MAX_TEXT_CHARS:
+        flags.append("LU1_text_too_long")
+        notes.append("Document trop long : seul le début a été analysé.")
+    text = text[:_MAX_TEXT_CHARS]
+    norm = _normalise(text)
 
     # LU-5 — French-law lease?
     if not any(anchor in norm for anchor in _FR_ANCHORS):
