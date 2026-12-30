@@ -177,3 +177,7 @@ def test_a_clause_the_law_forbids_can_not_hide_in_an_answer():
     assert result.pdf is None
     assert any("art. 4" in reason for reason in result.blocking)
 
+
+
+def test_an_answer_in_disguised_letters_is_refused():
+    assert any("inhabituels" in p for p in terms(energy_cost="p\u0435nalité").problems())

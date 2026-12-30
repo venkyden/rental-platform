@@ -5,6 +5,8 @@ Deterministic rule-set, so fully testable offline. Asserts the VALIDATED vs ATTA
 tier and the specific flags raised.
 """
 
+import pytest
+
 from app.services import lease_legality as ll
 
 # A compliant-looking French lease body: FR-law anchors, all 3 mandatory annexes,
@@ -137,3 +139,44 @@ def test_a_hostile_text_is_read_quickly():
     for unit in ("resili", "resilie de plein droit ", "clause resolutoire six (", "assurance "):
         ll.screen_lease_text(unit * (3_000_000 // len(unit)))
     assert time.monotonic() - start < 8
+
+
+@pytest.mark.parametrize("typed", [
+    "Une pénalité en cas d’infraction au règlement",
+    "Une pénalité en cas d'infraction au règlement",
+    "Une péna\u200blité en cas d'infraction",
+    "Une péna\u00adlité en cas d'infraction",
+    "Une pénalité\x00en  cas\td'infraction",
+])
+def test_a_forbidden_clause_is_found_however_it_is_typed(typed):
+    assert [code for code, _ in ll.forbidden_clauses(typed)] == ["art4_penalite"]
+
+
+def test_a_text_too_long_to_read_whole_is_never_validated():
+    clean = ll.screen_lease_text(COMPLIANT)
+    assert clean.status == ll.VALIDATED
+    long = ll.screen_lease_text(COMPLIANT + " mot" * 150_000 + " Le locataire renonce a tous ses droits.")
+    assert long.status == ll.ATTACHED
+    assert "LU1_text_too_long" in long.flags
+
+
+def test_long_runs_of_spaces_are_read_quickly():
+    import time
+    start = time.monotonic()
+    ll.screen_lease_text(COMPLIANT + ("loi applicable" + " \n" * 40_000) * 4)
+    assert time.monotonic() - start < 8
+
+
+@pytest.mark.parametrize("word", ["pén\u0430lité", "péna\u3164lité", "péna\x01lité", "péna\x81lité", "péna\ue000lité", "сас", "\u0430", "pɑr"])
+def test_a_disguised_word_is_never_validated(word):
+    res = ll.screen_lease_text(COMPLIANT + f" Une {word} en cas d'infraction.")
+    assert (res.status, res.flags) == (ll.ATTACHED, ["LU1_disguised_text"])
+
+
+@pytest.mark.parametrize("text", ["Cœur, façade, ﬁn, 21,5 m², 150 kWh/m²/an, n° 3, l’été, 540 €", "e\u0301te\u0301", "", "Ω et 5 µg", "Rue Işık, Łódź, Søren, cœur, Straße"])
+def test_ordinary_french_is_not_disguised(text):
+    assert not ll.has_disguised_word(text)
+
+
+def test_a_variation_selector_does_not_hide_a_clause():
+    assert ll.forbidden_clauses("Une péna\ufe0flité en cas d'infraction")

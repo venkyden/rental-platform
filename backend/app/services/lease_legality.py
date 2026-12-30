@@ -36,6 +36,15 @@ _MIN_TEXT_CHARS = 200
 _MAX_TEXT_CHARS = 400_000
 
 
+CONTROLS_RE = re.compile(r"[\x00-\x1f\x7f-\x9f]+")  # printed as a space in a lease written by Roomivo
+# A PDF viewer shows nothing, or a box, for these: "péna\x01lité" reads "pénalité".
+_HIDDEN_IN_WORD_RE = re.compile(
+    r"[^\W\d_][\x00-\x08\x0e-\x1f\x7f-\x9f\ue000-\uf8ff\U000f0000-\U0010ffff]+[^\W\d_]")
+# Letters of French and of European names that don't break down into a-z and an accent.
+_PLAIN = str.maketrans({"œ": "oe", "æ": "ae", "ß": "ss", "ø": "o", "ł": "l", "đ": "d", "ð": "d", "ı": "i"})
+_UNITS = "μω"  # µg, Ω
+
+
 class LegalityExtractError(Exception):
     """The PDF text could not be extracted (missing extractor or unreadable file).
     Distinct from a genuine 'no text layer' so we don't record a false 'scanned' verdict."""
@@ -52,10 +61,18 @@ class LegalityResult:
 
 
 def _normalise(text: str) -> str:
-    """Lowercase + strip accents so patterns match regardless of accentuation."""
-    stripped = unicodedata.normalize("NFKD", text)
-    stripped = "".join(c for c in stripped if not unicodedata.combining(c))
-    return stripped.lower()
+    """The words as a reader sees them: lowercase a-z, no accents, no invisible characters,
+    apostrophes as spaces and one space at a time (which also keeps the patterns fast)."""
+    stripped = "".join(c for c in unicodedata.normalize("NFKD", text)
+                       if c.isascii() or not unicodedata.category(c).startswith(("M", "Cf")))
+    return re.sub(r"[\s\x00-\x1f\x7f-\x9f'’‘ʼ]+", " ", stripped).lower().translate(_PLAIN)
+
+
+def has_disguised_word(text: str) -> bool:
+    """Whether some letters aren't from the Latin alphabet, or something hides inside a word:
+    it may read as French but wouldn't match any wording screened below."""
+    return bool(_HIDDEN_IN_WORD_RE.search(text)) or any(
+        c.isalpha() and not c.isascii() and c not in _UNITS for c in _normalise(text))
 
 
 def extract_pdf_text(pdf_bytes: bytes) -> str:
@@ -221,10 +238,16 @@ def screen_lease_text(text: str, lease_type: str | None = None, in_zone_tendue: 
             notes=["Document scanné sans couche de texte — vérification de légalité impossible."],
         )
 
-    text = text[:_MAX_TEXT_CHARS]
-    norm = _normalise(text)
     flags: list[str] = []
     notes: list[str] = []
+    if len(text) > _MAX_TEXT_CHARS:
+        flags.append("LU1_text_too_long")
+        notes.append("Document trop long : seul le début a été analysé.")
+    text = text[:_MAX_TEXT_CHARS]
+    if has_disguised_word(text):
+        flags.append("LU1_disguised_text")
+        notes.append("Des caractères inhabituels empêchent de contrôler tout le texte.")
+    norm = _normalise(text)
 
     # LU-5 — French-law lease?
     if not any(anchor in norm for anchor in _FR_ANCHORS):
