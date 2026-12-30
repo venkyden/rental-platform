@@ -208,15 +208,15 @@ test('an agency adds homes from a file, and sees which lines to correct', async 
     let tries = 0;
     await page.route('**/api/v1/agencies/homes', route => (tries++ === 0
         ? route.fulfill({ status: 422, json: { detail: { code: 'lines', problems: [{ line: 3, column: 'ville', problem: 'missing' }] } } })
-        : route.fulfill({ status: 201, json: { added: 2 } })));
+        : route.fulfill({ json: { added: 2, updated: 3 } })));
     await page.goto('/properties');
-    await page.getByRole('link', { name: 'Ajouter plusieurs logements avec un fichier' }).click({ timeout: 45_000 });
-    await expect(page.getByRole('heading', { name: 'Ajouter plusieurs logements' })).toBeVisible({ timeout: 45_000 });
+    await page.getByRole('link', { name: 'Ajouter ou modifier des logements avec un fichier' }).click({ timeout: 45_000 });
+    await expect(page.getByRole('heading', { name: 'Ajouter ou modifier plusieurs logements' })).toBeVisible({ timeout: 45_000 });
     const download = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Télécharger le modèle' }).click();
     expect((await download).suggestedFilename()).toBe('roomivo-logements.csv');
 
-    const send = page.getByRole('button', { name: 'Ajouter ces logements' });
+    const send = page.getByRole('button', { name: 'Envoyer le fichier' });
     await expect(send).toBeDisabled();
     const file = { name: 'logements.csv', mimeType: 'text/csv', buffer: Buffer.from('titre;ville') };
     await page.getByLabel('Choisir un fichier CSV').setInputFiles(file);
@@ -226,4 +226,5 @@ test('an agency adds homes from a file, and sees which lines to correct', async 
     await expect(page.getByText(/Ligne 3/)).toHaveCount(0);
     await send.click();
     await expect(page.getByText(/Logements ajoutés en brouillon\s: 2/)).toBeVisible();
+    await expect(page.getByText(/Logements mis à jour\s: 3/)).toBeVisible();
 });

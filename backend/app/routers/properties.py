@@ -103,6 +103,20 @@ def _refuse_unrentable_class(assessment) -> None:
                 "code": "dpe_class_not_rentable", "en": warning.en, "fr": warning.fr})
 
 
+def refuse_if_not_lawful_online(listing: Property) -> None:
+    """A listing changed while online must remain compliant with French law."""
+    from app.services.french_compliance import validate_property_compliance
+    if listing.by_agency and (problem := advert_problem(listing)):
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=problem)
+    compliance_errors = validate_property_compliance(listing)
+    if compliance_errors:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=" ".join(compliance_errors),
+        )
+    _refuse_unrentable_class(_assess_energy(listing))
+
+
 def _plain(text: Optional[str]) -> str:
     return " ".join((text or "").split()).casefold()
 
@@ -828,18 +842,8 @@ async def update_property(
         property_obj.flatmates = None
     _refresh_furnished(property_obj)
 
-    # If the property is active, it must remain compliant with French law.
     if property_obj.status == "active":
-        from app.services.french_compliance import validate_property_compliance
-        if property_obj.by_agency and (problem := advert_problem(property_obj)):
-            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=problem)
-        compliance_errors = validate_property_compliance(property_obj)
-        if compliance_errors:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail=" ".join(compliance_errors),
-            )
-        _refuse_unrentable_class(_assess_energy(property_obj))
+        refuse_if_not_lawful_online(property_obj)
 
     property_obj.updated_at = naive_utcnow()  # type: ignore
 

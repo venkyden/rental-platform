@@ -15,18 +15,18 @@ const SHOWN = 50;
 const FILE_ERRORS = ['unreadable', 'columns', 'empty', 'too_many', 'too_heavy'];
 interface Refusal { code: string; columns?: string[]; problems?: { line: number; column: string; problem: string }[] }
 
-/** An agency adds many homes at once, as drafts, from a spreadsheet. */
+/** An agency adds or updates many homes at once from a spreadsheet. New ones are drafts. */
 export default function ImportHomesPage() {
     const { t } = useLanguage();
     const [file, setFile] = useState<File | null>(null);
     const [busy, setBusy] = useState(false);
-    const [added, setAdded] = useState(0);
+    const [done, setDone] = useState<{ added: number; updated: number } | null>(null);
     const [refusal, setRefusal] = useState<Refusal | null>(null);
 
     const run = async (request: () => Promise<void>) => {
         setBusy(true);
         setRefusal(null);
-        setAdded(0);
+        setDone(null);
         try {
             await request();
         } catch (err: any) {
@@ -44,7 +44,7 @@ export default function ImportHomesPage() {
             const body = new FormData();
             body.append('file', file!);
             const { data } = await apiClient.client.post('/agencies/homes', body);
-            setAdded(data.added);
+            setDone(data);
         });
     };
 
@@ -68,14 +68,16 @@ export default function ImportHomesPage() {
                             {/* Emptied on click, so the same file can be chosen again once corrected. */}
                             <input id="homes-file" type="file" accept=".csv,text/csv" required aria-describedby="file-help"
                                 onClick={(e) => { e.currentTarget.value = ''; setFile(null); }}
-                                onChange={(e) => { setFile(e.target.files?.[0] ?? null); setRefusal(null); setAdded(0); }}
+                                onChange={(e) => { setFile(e.target.files?.[0] ?? null); setRefusal(null); setDone(null); }}
                                 className="mt-2 block w-full file:mr-4 file:min-h-11 file:cursor-pointer file:rounded-full file:border file:border-solid file:border-zinc-300 file:bg-white file:px-5 file:font-semibold" />
                             <Button type="submit" arrow className="mt-5" disabled={busy || !file}>{t(busy ? 'agency.import.sending' : 'agency.import.send')}</Button>
                         </form>
                     </Card>
-                    {added > 0 && (
+                    {done && (
                         <Card tone="wash" role="status">
-                            <p className="font-semibold text-zinc-950">{t('agency.import.added', { count: added })}</p>
+                            {done.added > 0 && <p className="font-semibold text-zinc-950">{t('agency.import.added', { count: done.added })}</p>}
+                            {done.updated > 0 && <p className="font-semibold text-zinc-950">{t('agency.import.updated', { count: done.updated })}</p>}
+                            {!done.added && !done.updated && <p className="font-semibold text-zinc-950">{t('agency.import.nothingNew')}</p>}
                             <ButtonLink href="/properties" className="mt-4" arrow>{t('agency.import.see')}</ButtonLink>
                         </Card>
                     )}

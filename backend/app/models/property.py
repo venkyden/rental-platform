@@ -138,6 +138,7 @@ class Property(Base):
     # Listed by an estate agency for its owner. Set when the listing is created and kept,
     # so that changing role doesn't lift the agency rules (services/agency_rules.py).
     by_agency = Column(Boolean, default=False, nullable=False, server_default="false")
+    agency_reference = Column(String(50))  # the agency's own, by which its file finds the home again
     # "provisions", "forfait" or "reel" (services/lease_terms.py): an agency's advert must say it.
     charges_mode = Column(String(20))
     agency_fee_zone = Column(String(20))  # a key of agency_rules.FEE_CAPS
