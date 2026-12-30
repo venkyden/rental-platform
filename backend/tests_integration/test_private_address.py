@@ -27,6 +27,8 @@ async def _home(sm, **landlord_fields):
         row.property_type, row.country = "studio", "France"
         row.description = f"Studio au {STREET}"
         row.title = f"Studio {STREET}"
+        row.ownership_verified = True
+        row.ownership_data = {"extracted_data": {"owner_name": "Anil Sharma"}, "dpe_class": "C"}
         row.room_details, row.custom_amenities = [{"description": STREET}], [STREET]
         row.charges_description = row.complement_de_loyer_justification = STREET
         row.latitude, row.longitude = 47.218371, -1.553621
@@ -190,6 +192,7 @@ async def test_deleting_the_account_erases_the_address(client, sessionmaker_):
         assert (row.address_line2, row.latitude, row.longitude) == (None, None, None)
         assert (row.description, row.public_transport, row.nearby_landmarks) == (None, None, None)
         assert STREET not in row.title
+        assert (row.ownership_verified, row.ownership_data) == (False, None)
         assert (row.room_details, row.charges_description, row.custom_amenities, row.flatmates,
                 row.walkthrough_answers, row.complement_de_loyer_justification) == (None,) * 6
     [conv] = (await client.get("/inbox", headers=auth(student))).json()

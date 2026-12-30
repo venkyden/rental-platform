@@ -77,6 +77,10 @@ def calculate_distance(
     return c * r
 
 
+def _plain(text: Optional[str]) -> str:
+    return " ".join((text or "").split()).casefold()
+
+
 async def _place_on_map(listing: Property) -> None:
     """Look the address up here rather than trust the page: photos are marked as
     taken at the home by comparing them with this position."""
@@ -876,14 +880,21 @@ async def update_property(
     flatmates_sent = "flatmates" in update_data
     answers_in = update_data.pop("walkthrough_answers", None)
     flatmates_in = update_data.pop("flatmates", None)
-    moved = property_obj.latitude is None or any(
-        field in update_data and update_data[field] != getattr(property_obj, field)
+    moved = any(
+        _plain(update_data.get(field, getattr(property_obj, field))) != _plain(getattr(property_obj, field))
         for field in ("address_line1", "city", "postal_code"))
+    unplaced = property_obj.latitude is None
     for field, value in update_data.items():
         setattr(property_obj, field, value)
-    if moved:
+    if moved or unplaced:
         await _place_on_map(property_obj)
         await _forget_where_photos_were_taken(db, property_obj)
+    if moved:
+        # The property check was for the previous address. An old stored paper's key
+        # stays, so that account deletion can still erase the file.
+        key = (property_obj.ownership_data or {}).get("storage_key")
+        property_obj.ownership_verified = False
+        property_obj.ownership_data = {"storage_key": key} if key else None
     if answers_sent or flatmates_sent:
         _apply_walkthrough(
             property_obj, answers_in if answers_sent else None, flatmates_in, flatmates_sent=flatmates_sent

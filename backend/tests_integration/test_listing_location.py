@@ -124,3 +124,25 @@ async def test_a_photo_taken_at_the_home_says_so_until_the_address_changes(
     # The phone link already open checks against the new address.
     await shoot(47.30, -1.60)
     assert await marks() == [False, False, True]
+
+
+@pytest.mark.asyncio
+async def test_the_property_check_does_not_move_to_another_address(client, sessionmaker_, geocoder):
+    landlord = await make_user(sessionmaker_, role="landlord")
+    prop_id = (await client.post("/properties", json=HOME, headers=auth(landlord))).json()["id"]
+    async with sessionmaker_() as s:
+        row = await s.get(Property, prop_id)
+        row.ownership_verified = True
+        row.ownership_data = {"address_match": True, "dpe_class": "C", "storage_key": "old/key.pdf"}
+        await s.commit()
+
+    async def change(**fields):
+        assert (await client.put(f"/properties/{prop_id}", json=fields, headers=auth(landlord))).status_code == 200
+        async with sessionmaker_() as s:
+            row = await s.get(Property, prop_id)
+            return row.ownership_verified, row.ownership_data
+
+    checked, record = await change(address_line1=" 12 Rue des Essais", title="Studio calme près du canal")
+    assert checked is True and record["address_match"] is True
+    # The key of an old stored paper is kept: account deletion erases the file by it.
+    assert await change(address_line1="3 quai Neuf") == (False, {"storage_key": "old/key.pdf"})
