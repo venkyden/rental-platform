@@ -23,7 +23,7 @@ async def _get(client, model, id_):
 async def _told(client, user):
     async with client._sessionmaker() as s:
         rows = await s.execute(select(Notification.message).where(Notification.user_id == user.id))
-        return [m for m in rows.scalars() if "no longer available" in m]
+        return [m for m in rows.scalars() if "n'est plus disponible" in m]
 
 
 async def _signed(client, codes, **listing):  # noqa: F811

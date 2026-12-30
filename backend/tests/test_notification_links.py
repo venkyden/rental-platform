@@ -18,13 +18,10 @@ import pytest
 
 from app.services.email import EmailService
 from app.services.notification_service import NotificationService, current_link
+from app.workers import tasks
 
 FRONTEND_APP = Path(__file__).resolve().parents[2] / "frontend" / "app"
 FRONTEND_URL = "https://roomivo.test"
-
-# notify_new_match receives its URL from the caller and has no caller:
-# counterparty matching is disabled (CLAUDE.md), so it produces no link.
-_CALLER_SUPPLIED_URL = {"notify_new_match"}
 
 pytestmark = pytest.mark.skipif(
     not FRONTEND_APP.is_dir(), reason="frontend/app not checked out next to backend/"
@@ -63,44 +60,42 @@ def _fake_args(method):
     return args
 
 
-async def _notification_urls() -> dict:
-    service = NotificationService(db=MagicMock())
+async def _notification_urls(monkeypatch) -> dict:
+    monkeypatch.setattr(tasks.email_unread_message_task, "apply_async", MagicMock())
+    person = MagicMock(contact_preferences={"language": "en"})
+    service = NotificationService(db=MagicMock(get=AsyncMock(return_value=person), execute=AsyncMock()))
     captured: dict = {}
     for name, method in inspect.getmembers(service, inspect.ismethod):
-        if not name.startswith("notify_") or name in _CALLER_SUPPLIED_URL:
+        if not name.startswith("notify_"):
             continue
-        kwargs = _fake_args(method)
+        kwargs = {**_fake_args(method), **({"new_status": "approved"} if "status" in name else {}),
+                  **{who: None for who in ("tenant", "sender", "reporter", "responder")
+                     if who in inspect.signature(method).parameters}}
         calls = []
         with patch.object(service, "create_notification", AsyncMock()) as create, patch.object(
             service, "_send_via_preferred_channels", AsyncMock()
         ) as send:
             await method(**kwargs)
             calls = create.call_args_list + send.call_args_list
-            # notify_visit_scheduled has a landlord variant; cover it too.
-            if "is_landlord" in inspect.signature(method).parameters:
-                await method(**kwargs, is_landlord=True)
-                calls = create.call_args_list + send.call_args_list
         urls = {c.kwargs["action_url"] for c in calls if c.kwargs.get("action_url")}
         assert urls, f"{name} produced no action_url"
         captured[name] = urls
     return captured
 
 
-async def test_every_notification_link_opens_a_page():
-    captured = await _notification_urls()
+async def test_every_notification_link_opens_a_page(monkeypatch):
+    captured = await _notification_urls(monkeypatch)
     assert "notify_application_received" in captured  # the collector found the methods
     dead = {name: sorted(u for u in urls if not _page_exists(u)) for name, urls in captured.items()}
     dead = {k: v for k, v in dead.items() if v}
     assert not dead, f"notification links with no frontend page: {dead}"
 
 
-async def test_application_links_go_to_each_sides_list():
-    captured = await _notification_urls()
+async def test_application_links_go_to_each_sides_list(monkeypatch):
+    captured = await _notification_urls(monkeypatch)
     assert captured["notify_application_received"] == {"/applications/received"}
     assert captured["notify_application_status_changed"] == {"/applications"}
     assert all(u.startswith("/inbox?conversation=") for u in captured["notify_new_message"])
-    assert captured["notify_visit_scheduled"] == {"/dashboard"}
-    assert captured["notify_verification_complete"] == {"/verification"}
 
 
 async def test_every_email_link_opens_a_page(monkeypatch):

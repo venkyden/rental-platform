@@ -31,6 +31,10 @@ export async function mockAuthSession(page: Page, overrides: Record<string, unkn
             }),
         }),
     );
+    // The app saves the language on screen to the account.
+    await page.route('**/auth/me/preferences', route =>
+        route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'ok' }) }),
+    );
     await page.route('**/auth/me/segment-config', route =>
         route.fulfill({
             status: 200,

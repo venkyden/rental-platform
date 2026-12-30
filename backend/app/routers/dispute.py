@@ -150,7 +150,7 @@ async def create_dispute(
     
     await notifier.notify_dispute_created(
         recipient_id=recipient_id,
-        reporter_name=current_user.full_name or "A user",
+        reporter=current_user,
         title=new_dispute.title,
         dispute_id=new_dispute.id,
     )
@@ -307,7 +307,7 @@ async def respond_to_dispute(
     notifier = NotificationService(db)
     await notifier.notify_dispute_responded(
         recipient_id=dispute.raised_by_id,
-        responder_name=current_user.full_name or "A user",
+        responder=current_user,
         title=dispute.title,
         dispute_id=dispute.id,
     )

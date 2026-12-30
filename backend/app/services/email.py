@@ -10,6 +10,7 @@ Every outbound email:
 import asyncio
 import logging
 import os
+from html import escape
 from typing import Optional
 
 import resend
@@ -22,10 +23,12 @@ _REPLY_TO = "contact@roomivo.eu"
 
 
 # ─── Shared branded template ───────────────────────────────────────────────────
-def _render(body_html: str, preview_text: str = "") -> str:
+def _render(body_html: str, preview_text: str = "", language: str = "en") -> str:
     """Wrap body_html in the Roomivo branded email shell."""
+    questions = ("Une question ? Répondez à cet email ou écrivez à" if language == "fr"
+                 else "Questions? Reply to this email or write to")
     return f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="{language}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -36,7 +39,7 @@ def _render(body_html: str, preview_text: str = "") -> str:
     body,html{{margin:0;padding:0;background:#f4f4f4;font-family:'Inter','Helvetica Neue',Arial,sans-serif;color:#111;-webkit-font-smoothing:antialiased}}
     .wrapper{{background:#f4f4f4;padding:40px 16px}}
     .card{{background:#ffffff;border-radius:16px;overflow:hidden;max-width:600px;margin:0 auto;box-shadow:0 2px 8px rgba(0,0,0,.06)}}
-    .header{{background-color:#000000;background-image:url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=');background-repeat:repeat;padding:28px 40px;text-align:left}}
+    .header{{background-color:#ffffff;border-bottom:1px solid #f0f0f0;padding:28px 40px;text-align:left}}
     .header img{{height:32px;width:auto;display:block}}
     .body{{padding:40px 40px 32px}}
     h1{{font-size:22px;font-weight:700;margin:0 0 16px;letter-spacing:-.4px;color:#111}}
@@ -66,7 +69,7 @@ def _render(body_html: str, preview_text: str = "") -> str:
       <hr class="divider" />
       <div class="footer">
         <p style="margin:0 0 6px">© {__import__('datetime').date.today().year} Roomivo Platform · <a href="https://roomivo.eu">roomivo.eu</a></p>
-        <p style="margin:0">Questions? Reply to this email or write to <a href="mailto:contact@roomivo.eu">contact@roomivo.eu</a></p>
+        <p style="margin:0">{questions} <a href="mailto:contact@roomivo.eu">contact@roomivo.eu</a></p>
       </div>
     </div>
   </div>
@@ -134,6 +137,23 @@ class EmailService:
         )
 
     # ── Email verification ────────────────────────────────────────────────────
+    async def send_notification(
+        self, to_email: str, subject: str, message: str, action_url: str, language: str
+    ) -> bool:
+        """One notification, in the reader's language. `message` holds what people typed."""
+        fr = language == "fr"
+        link = f"{self.frontend_url}{action_url}"
+        choose = f"{self.frontend_url}/settings/notifications"
+        body = f"""
+        <h1>{escape(subject)}</h1>
+        <p>{escape(message)}</p>
+        <a href="{link}" class="cta">{"Ouvrir Roomivo" if fr else "Open Roomivo"}</a>
+        <p style="font-size:13px"><a href="{choose}" style="color:#666">{
+            "Choisir les emails que je reçois" if fr else "Choose which emails I get"}</a></p>
+        """
+        return await self.send_email(
+            to_email, subject, _render(body, escape(message), language), f"{message}\n\n{link}")
+
     async def send_verification_email(
         self, to_email: str, token: str, full_name: str
     ) -> bool:

@@ -6,6 +6,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Bell, Mail, FileText, Calendar, Zap, ShieldCheck, Check, Clock, X } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 import { useAuth } from '@/lib/useAuth';
+import { useLanguage } from '@/lib/LanguageContext';
+import { timeAgo } from '@/lib/format';
 
 interface Notification {
     id: string;
@@ -20,6 +22,7 @@ interface Notification {
 export default function NotificationBell() {
     const router = useRouter();
     const { user, isAuthenticated } = useAuth();
+    const { t, language } = useLanguage();
     const [notifications, setNotifications] = useState<Notification[]>([]);
     const [unreadCount, setUnreadCount] = useState(0);
     const [isOpen, setIsOpen] = useState(false);
@@ -64,7 +67,7 @@ export default function NotificationBell() {
         if (!apiClient.getToken()) return;
         setLoading(true);
         try {
-            const response = await apiClient.client.get('/notifications?limit=10');
+            const response = await apiClient.client.get(`/notifications?limit=10&language=${language}`);
             setNotifications(response.data);
         } catch (error) {
             console.error('Failed to load notifications', error);
@@ -122,21 +125,6 @@ export default function NotificationBell() {
         }
     };
 
-    const formatTime = (dateStr: string) => {
-        const date = new Date(dateStr);
-        const now = new Date();
-        const diff = now.getTime() - date.getTime();
-        const minutes = Math.floor(diff / 60000);
-        const hours = Math.floor(diff / 3600000);
-        const days = Math.floor(diff / 86400000);
-
-        if (minutes < 1) return 'Just now';
-        if (minutes < 60) return `${minutes}m ago`;
-        if (hours < 24) return `${hours}h ago`;
-        if (days < 7) return `${days}d ago`;
-        return date.toLocaleDateString();
-    };
-
     return (
         <div className="relative" ref={dropdownRef}>
             {/* Bell Button */}
@@ -145,7 +133,7 @@ export default function NotificationBell() {
                 whileTap={{ scale: 0.95 }}
                 onClick={handleBellClick}
                 className={`relative p-2 rounded-full transition-colors ${isOpen ? 'bg-zinc-100 text-zinc-900' : 'text-zinc-500 hover:bg-zinc-100'}`}
-                aria-label="Notifications"
+                aria-label={unreadCount > 0 ? t(unreadCount > 1 ? 'notifications.bellMany' : 'notifications.bellOne', { count: unreadCount }) : t('notifications.title')}
             >
                 <Bell className="w-6 h-6" />
 
@@ -176,15 +164,14 @@ export default function NotificationBell() {
                         {/* Header */}
                         <div className="px-5 py-4 border-b border-zinc-100 flex items-center justify-between bg-zinc-50/50">
                             <div>
-                                <h3 className="font-bold text-zinc-900">Notifications</h3>
-                                <p className="text-xs text-zinc-500">Stay updated with your activities</p>
+                                <h3 className="font-bold text-zinc-900">{t('notifications.title')}</h3>
                             </div>
                             {unreadCount > 0 && (
                                 <button
                                     onClick={handleMarkAllRead}
                                     className="text-xs font-semibold text-zinc-900 hover:text-zinc-600 transition-colors px-2 py-1 rounded-lg hover:bg-zinc-100"
                                 >
-                                    Mark all as read
+                                    {t('notifications.markAllRead')}
                                 </button>
                             )}
                         </div>
@@ -194,15 +181,15 @@ export default function NotificationBell() {
                             {loading ? (
                                 <div className="p-12 text-center">
                                     <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-zinc-900"></div>
-                                    <p className="mt-2 text-sm text-zinc-500">Loading your updates...</p>
+                                    <p className="mt-2 text-sm text-zinc-500">{t('notifications.loading')}</p>
                                 </div>
                             ) : notifications.length === 0 ? (
                                 <div className="p-12 text-center">
                                     <div className="w-16 h-16 bg-zinc-50 rounded-full flex items-center justify-center mx-auto mb-4">
                                         <Bell className="w-8 h-8 text-zinc-300" />
                                     </div>
-                                    <p className="font-medium text-zinc-900">All caught up!</p>
-                                    <p className="text-sm text-zinc-500 mt-1">No new notifications at the moment.</p>
+                                    <p className="font-medium text-zinc-900">{t('notifications.empty')}</p>
+                                    <p className="text-sm text-zinc-500 mt-1">{t('notifications.emptyDesc')}</p>
                                 </div>
                             ) : (
                                 <div className="divide-y divide-zinc-100">
@@ -233,7 +220,7 @@ export default function NotificationBell() {
                                                 <div className="flex items-center gap-2 mt-2">
                                                     <Clock className="w-3 h-3 text-zinc-400" />
                                                     <p className="text-xs font-medium text-zinc-400 uppercase tracking-wider">
-                                                        {formatTime(notification.created_at)}
+                                                        {timeAgo(notification.created_at, language)}
                                                     </p>
                                                 </div>
                                             </div>
@@ -253,7 +240,7 @@ export default function NotificationBell() {
                                     }}
                                     className="w-full py-2 text-center text-sm font-semibold text-zinc-600 hover:text-zinc-900 transition-colors"
                                 >
-                                    View all notifications
+                                    {t('notifications.viewAll')}
                                 </button>
                             </div>
                         )}

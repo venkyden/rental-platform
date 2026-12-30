@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import { useRouter } from 'next/navigation';
 import { apiClient, SESSION_ENDED_EVENT } from './api';
 import { safeRedirectPath } from './safeRedirect';
+import { useLanguageSync } from './useLanguageSync';
 
 interface User {
     id: string;
@@ -22,6 +23,7 @@ interface User {
     available_roles?: string[];
     onboarding_status?: Record<string, boolean>;
     preferences?: Record<string, any>;
+    contact_preferences?: Record<string, unknown> | null;
     bio?: string;
     profile_picture_url?: string;
 }
@@ -48,6 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const [user, setUser] = useState<User | null>(null);
     const [loading, setLoading] = useState(true);
     const router = useRouter();
+    useLanguageSync(user);
 
     const checkAuth = async () => {
         if (!apiClient.getToken()) {

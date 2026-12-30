@@ -721,6 +721,18 @@ export const translations = {
                 close: "Close"
             }
         },
+        notifications: {
+            title: "Notifications",
+            bellOne: "Notifications, {{count}} unread",
+            bellMany: "Notifications, {{count}} unread",
+            markAllRead: "Mark all as read",
+            viewAll: "See all notifications",
+            loading: "Loading…",
+            empty: "No notifications",
+            emptyDesc: "You are up to date.",
+            error: "Your notifications could not be loaded",
+            markAllError: "Your notifications could not be marked as read"
+        },
         common: {
             confirm: "Confirm",
             confirm_area: "Confirm search area",
@@ -4559,6 +4571,18 @@ export const translations = {
             time: {
                 yesterday: "Hier"
             }
+        },
+        notifications: {
+            title: "Notifications",
+            bellOne: "Notifications, {{count}} non lue",
+            bellMany: "Notifications, {{count}} non lues",
+            markAllRead: "Tout marquer comme lu",
+            viewAll: "Voir toutes les notifications",
+            loading: "Chargement…",
+            empty: "Aucune notification",
+            emptyDesc: "Vous êtes à jour.",
+            error: "Impossible de charger vos notifications",
+            markAllError: "Impossible de marquer vos notifications comme lues"
         },
         common: {
             confirm: "Confirmer",

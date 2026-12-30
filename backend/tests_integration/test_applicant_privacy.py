@@ -84,7 +84,7 @@ async def test_new_application_notice_names_the_applicant_only_to_a_checked_land
     prop = await make_property(sm, landlord, status="active")
     r = await client.post("/applications", json={"property_id": str(prop.id)}, headers=auth(tenant))
     assert r.status_code == 201, r.text
-    bell = (await client.get("/notifications", headers=auth(landlord))).text
+    bell = (await client.get("/notifications?language=en", headers=auth(landlord))).text
     assert f"{name if checked and name else 'Someone'} applied" in bell
     assert tenant.email not in bell
 

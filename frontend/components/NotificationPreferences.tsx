@@ -27,15 +27,17 @@ import { Mail, MessageSquare, Phone, Bell, ShieldCheck, Clock, Check } from 'luc
 
 export default function NotificationPreferences() {
     const { t } = useLanguage();
-    const { user } = useAuth();
+    const { user, checkAuth } = useAuth();
     const toast = useToast();
     const [preferences, setPreferences] = useState<ContactPreferences>(DEFAULT_PREFERENCES);
     const [saving, setSaving] = useState(false);
     const [hasChanges, setHasChanges] = useState(false);
 
     useEffect(() => {
-        if (user && (user as any).contact_preferences) {
-            setPreferences((user as any).contact_preferences);
+        if (user?.contact_preferences) {
+            // The language is kept there too, but useLanguageSync looks after it.
+            const { language: _, ...chosen } = user.contact_preferences;
+            setPreferences({ ...DEFAULT_PREFERENCES, ...chosen });
         }
     }, [user]);
 
@@ -52,6 +54,7 @@ export default function NotificationPreferences() {
             });
             toast.success(t('settings.notifications.saved', undefined, 'Preferences saved!'));
             setHasChanges(false);
+            await checkAuth(); // so this page shows the choice when opened again
         } catch (error) {
             toast.error(t('settings.notifications.error', undefined, 'Failed to save preferences'));
         } finally {
