@@ -41,23 +41,23 @@ def test_upload_media_success(tenant_client):
     with patch.object(storage, "upload_file", new_callable=AsyncMock) as mock_upload:
         mock_upload.return_value = {
             "url": "https://fake-r2.com/test.jpg",
-            "key": "inventory/test.jpg",
+            "key": "incidents/test.jpg",
             "storage": "cloud",
         }
 
         # Create a fake file
         files = {"file": ("test.jpg", JPEG, "image/jpeg")}
 
-        response = tenant_client.post("/media/upload?folder=inventory", files=files)
+        response = tenant_client.post("/media/upload?folder=incidents", files=files)
 
         assert response.status_code == 200
         data = response.json()
         assert data["url"] == "https://fake-r2.com/test.jpg"
-        assert data["key"] == "inventory/test.jpg"
+        assert data["key"] == "incidents/test.jpg"
 
         # Verify storage called with correct params
         mock_upload.assert_called_once()
-        assert mock_upload.call_args[1]["folder"] == "inventory"
+        assert mock_upload.call_args[1]["folder"] == "incidents"
 
 
 def test_upload_media_invalid_type(tenant_client):

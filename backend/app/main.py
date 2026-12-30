@@ -310,8 +310,9 @@ api_v1_router.include_router(official_leases.router)
 from app.routers import esign
 api_v1_router.include_router(esign.router)
 
-from app.routers import inventory
+from app.routers import inventory, inventory_signing
 api_v1_router.include_router(inventory.router)
+api_v1_router.include_router(inventory_signing.router)
 
 from app.routers import dispute
 api_v1_router.include_router(dispute.router)

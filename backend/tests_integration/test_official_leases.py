@@ -254,28 +254,21 @@ async def test_a_cancelled_lease_no_longer_shows_the_street(client, files):  # n
 
 
 async def test_a_cancelled_lease_no_longer_gives_the_position(client, files):  # noqa: F811
-    from app.models.inventory import Inventory, InventoryStatus, InventoryType
     landlord, tenant, _, application = await _setup(client, latitude=47.2, longitude=-1.55)
     lease_id = (await _create(client, landlord, application)).json()["lease_id"]
-    async with client._sessionmaker() as s:
-        inventory = Inventory(id=uuid.uuid4(), lease_id=uuid.UUID(lease_id), type=InventoryType.MOVE_IN,
-                              status=InventoryStatus.DRAFT)
-        s.add(inventory)
-        await s.commit()
 
     async def positions(user):
         one = (await client.get(f"/leases/{lease_id}", headers=auth(user))).json()
         many = (await client.get("/leases/", headers=auth(user))).json()
-        checked = (await client.get(f"/inventory/{inventory.id}", headers=auth(user))).json()
-        return [bool(answer["property_location"]) for answer in (one, many[0], checked)]
+        return [bool(answer["property_location"]) for answer in (one, many[0])]
 
-    assert await positions(tenant) == [True] * 3
+    assert await positions(tenant) == [True] * 2
     await client.post(f"/leases/{lease_id}/cancel", headers=auth(landlord))
     async with client._sessionmaker() as s:
         (await s.get(Application, application.id)).status = "withdrawn"
         await s.commit()
-    assert await positions(tenant) == [False] * 3
-    assert await positions(landlord) == [True] * 3
+    assert await positions(tenant) == [False] * 2
+    assert await positions(landlord) == [True] * 2
 
 
 async def test_reports_kept_from_before_count_towards_the_limit(client, files, monkeypatch):  # noqa: F811

@@ -1,70 +1,80 @@
-from datetime import datetime
-from enum import Enum
-from typing import Any, Dict, List, Optional
+from datetime import date
+from typing import Annotated, Literal, Optional
 from uuid import UUID
 
-from pydantic import BaseModel, Field, SerializeAsAny
+from pydantic import BaseModel, ConfigDict, Field
 
-from app.models.inventory import InventoryStatus, InventoryType, ItemCondition
-
-# --- Item Schemas ---
+from app.models.inventory import InventoryType, ItemCondition
 
 
-class InventoryItemBase(BaseModel):
-    name: str = Field(..., example="Living Room Walls")
-    category: Optional[str] = Field(None, example="Living Room")
-    condition: ItemCondition = Field(..., example="good")
-    photos: List[str] = Field(
-        default_factory=list, example=["https://bucket.r2.dev/img1.jpg"]
-    )
-    notes: Optional[str] = Field(None, example="Scuff mark on left side")
+class _Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
 
-class InventoryItemCreate(InventoryItemBase):
-    pass
+Short = Annotated[str, Field(max_length=120)]
+Address = Annotated[str, Field(max_length=300)]
 
 
-class InventoryItemResponse(InventoryItemBase):
-    id: UUID
-    inventory_id: UUID
-
-    class Config:
-        from_attributes = True
+class Meter(_Strict):
+    kind: Literal["cold_water", "hot_water", "electricity", "gas", "heat"]
+    number: Short = ""
+    reading: Short = ""
 
 
-# --- Inventory Schemas ---
+class Key(_Strict):
+    what: Short = ""
+    count: Optional[Annotated[int, Field(ge=0, le=99)]] = None
 
 
-class InventoryBase(BaseModel):
+class Details(_Strict):
+    """What the report says besides the rooms (décret 2016-382)."""
+    visit_date: Optional[date] = None
+    landlord_address: Address = ""
+    representative: Address = ""  # someone sent in a party's place
+    meters: Annotated[list[Meter], Field(max_length=10)] = []
+    no_meters: bool = False
+    keys: Annotated[list[Key], Field(max_length=20)] = []
+    remarks: Annotated[str, Field(max_length=3000)] = ""
+    # On the way out only
+    tenant_new_address: Address = ""
+    entry_date: Optional[date] = None
+
+
+class Item(_Strict):
+    id: UUID  # chosen by the page, so a photo can follow at once
+    room: Annotated[str, Field(min_length=1, max_length=60)]
+    name: Annotated[str, Field(min_length=1, max_length=120)]
+    condition: Optional[ItemCondition] = None
+    quantity: Optional[Annotated[int, Field(ge=0, le=999)]] = None
+    notes: Annotated[str, Field(max_length=1000)] = ""
+
+
+class Start(_Strict):
     lease_id: UUID
-    type: InventoryType
-    general_notes: Optional[str] = None
+    type: Literal[InventoryType.MOVE_IN, InventoryType.MOVE_OUT]
+    without_move_in: bool = False  # leave although the move-in report isn't signed
 
 
-class InventoryCreate(InventoryBase):
-    # Initial items can be passed optionally
-    items: List[InventoryItemCreate] = []
+class Save(_Strict):
+    version: int  # the one that was read
+    details: Details
+    items: Annotated[list[Item], Field(max_length=300)]
 
 
-class InventoryUpdate(BaseModel):
-    general_notes: Optional[str] = None
-    items: Optional[List[InventoryItemCreate]] = None
+class CodeRequest(_Strict):
+    document_hash: str  # of the file the signer opened
 
 
-class InventorySignRequest(BaseModel):
-    signature_tenant: Optional[Dict[str, Any]] = None
-    signature_landlord: Optional[Dict[str, Any]] = None
-    # Optional: IP/Timestamp metadata can be embedded in the Dicts or added here
+class SignRequest(CodeRequest):
+    code: Annotated[str, Field(max_length=12)]
+    consent: bool
 
 
-class InventoryResponse(InventoryBase):
-    id: UUID
-    status: InventoryStatus
-    date: datetime
-    signature_tenant: Optional[Dict[str, Any]]
-    signature_landlord: Optional[Dict[str, Any]]
-    items: List[InventoryItemResponse]
-    property_location: Optional[Dict[str, float]] = None  # {lat, lng} for geofencing
+class AdditionRequest(_Strict):
+    text: Annotated[str, Field(min_length=5, max_length=1000)]
+    heating: bool = False
 
-    class Config:
-        from_attributes = True
+
+class AdditionAnswer(_Strict):
+    accepted: bool
+    reason: Annotated[str, Field(max_length=1000)] = ""

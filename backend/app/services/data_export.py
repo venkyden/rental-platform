@@ -10,6 +10,7 @@ would look complete.
 from fastapi.encoders import jsonable_encoder
 from sqlalchemy import func, inspect, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.core.timeutils import utcnow
 from app.models.application import Application
@@ -71,6 +72,17 @@ def _account(user: User) -> dict:
     }
 
 
+def _inventory(report: Inventory, role: str) -> dict:
+    """The findings are both parties'; each one's address and signature are their own."""
+    details, theirs = report.details or {}, {"tenant": "tenant_new_address", "landlord": "landlord_address"}[role]
+    return {
+        **_some(report, ("id", "lease_id", "type", "status", "date", "general_notes", "additions")),
+        **{name: details.get(name) for name in ("visit_date", "meters", "keys", "remarks", "entry_date", theirs)},
+        "items": [_some(item, ("category", "name", "condition", "quantity", "notes")) for item in report.items],
+        "signature": getattr(report, f"signature_{role}"),
+    }
+
+
 async def export_of(db: AsyncSession, user: User) -> dict:
     async def rows(model, *conditions):
         return (await db.scalars(select(model).where(*conditions))).all()
@@ -90,10 +102,10 @@ async def export_of(db: AsyncSession, user: User) -> dict:
                                            else {"role": "landlord", "signature": x.landlord_signature})}
                    for x in await rows(Lease, or_(Lease.tenant_id == mine, Lease.landlord_id == mine))],
         "inventories": [
-            {**_some(i, ("id", "lease_id", "type", "status", "date", "general_notes")),
-             "signature": i.signature_tenant if tenant_id == mine else i.signature_landlord}
+            _inventory(i, "tenant" if tenant_id == mine else "landlord")
             for i, tenant_id in await db.execute(
                 select(Inventory, Lease.tenant_id).join(Lease, Inventory.lease_id == Lease.id)
+                .options(selectinload(Inventory.items))
                 .where(or_(Lease.tenant_id == mine, Lease.landlord_id == mine)))],
         "disputes": [
             {**_some(d, _DISPUTE), **(

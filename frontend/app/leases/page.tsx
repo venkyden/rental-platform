@@ -67,8 +67,8 @@ export default function LeasesListPage() {
                                 const badge = statusBadge(lease.status);
                                 const Icon = badge.icon;
                                 return (
+                                    <div key={lease.id}>
                                     <button
-                                        key={lease.id}
                                         type="button"
                                         onClick={() => router.push(`/leases/${lease.id}/sign`)}
                                         className="w-full flex items-center justify-between gap-4 border border-zinc-200 hover:border-zinc-900 rounded-2xl p-5 text-left transition-colors"
@@ -90,6 +90,10 @@ export default function LeasesListPage() {
                                             <ArrowRight className="w-4 h-4 text-zinc-300" />
                                         </div>
                                     </button>
+                                    {(lease.status === 'signed' || lease.status === 'active') && (
+                                        <TallLink href={`/leases/${lease.id}/inventory`} className="px-5">{t('inventory.link')}</TallLink>
+                                    )}
+                                    </div>
                                 );
                             })}
                             <TallLink href="/disputes">{t('esign.list.problem', undefined, 'Report a problem in a home, or follow one')}</TallLink>

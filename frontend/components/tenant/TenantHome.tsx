@@ -259,6 +259,7 @@ function Journey({ data, userId, askGuaranteeFirst }: { data: HomeData; userId: 
             title: t('tenantHome.stops.move.title'),
             body: t('tenantHome.stops.move.body'),
             state: stateOf(3),
+            extra: signedLease ? <TallLink href={`/leases/${signedLease.id}/inventory`}>{t('inventory.link')}</TallLink> : undefined,
         },
     ];
 

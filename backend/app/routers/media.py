@@ -23,10 +23,10 @@ async def upload_media(
     """
     Generic media upload for authenticated users.
     Returns the public URL of the uploaded file.
-    Target folders: 'inventory', 'disputes', 'properties', 'incidents'
+    Target folders: 'disputes', 'properties', 'incidents'
     """
     target_folder = folder or folder_form or "general"
-    allowed_folders = {"inventory", "disputes", "properties", "avatars", "incidents", "general"}
+    allowed_folders = {"disputes", "properties", "avatars", "incidents", "general"}
     if target_folder not in allowed_folders:
         target_folder = "general"
 

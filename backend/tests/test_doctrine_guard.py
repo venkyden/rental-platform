@@ -75,6 +75,8 @@ class TestRouteSurfaceManifest:
 STORAGE_WRITE_ALLOWLIST = {
     "app/routers/auth.py",          # avatar — replace + erasure purge via users.avatar_storage_key
     "app/routers/esign.py",         # signed lease PDF; lifecycle tied to lease (legal-gate module)
+    "app/routers/inventory.py",     # inventory photos; kept with the lease, deleted with their line or photo
+    "app/routers/inventory_signing.py",  # the inventory both sign; kept with the lease, deleted when reopened
     "app/routers/media.py",         # generic upload — ⚠ no reference tracking (feature-audit program)
     "app/routers/official_leases.py",  # official lease + diagnostics; kept with the lease, deleted when replaced or cancelled
     "app/routers/properties.py",    # property media; erased via properties/{id} prefix (gdpr.py)

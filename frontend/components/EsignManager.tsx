@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import SignatureCanvas from 'react-signature-canvas';
 import { apiClient } from '@/lib/api';
-import { downloadPdf } from '@/lib/downloadPdf';
+import { downloadPdf, sha256Hex } from '@/lib/downloadPdf';
 import { useLanguage } from '@/lib/LanguageContext';
+import { TallLink } from '@/components/tenant/TallLink';
 import { LeaseChanges } from '@/components/lease/LeaseChanges';
 import { Loader2, FileText, ShieldCheck, UploadCloud, PenLine, Clock, Download, AlertTriangle, BadgeCheck } from 'lucide-react';
 
@@ -48,8 +49,7 @@ export default function EsignManager({ leaseId }: EsignManagerProps) {
 
     const readLease = () => handleDownload(async () => {
         const bytes = await downloadPdf(`/leases/${leaseId}/download`, `Bail_${leaseId}.pdf`);
-        const digest = await crypto.subtle.digest('SHA-256', bytes);
-        setReadHash(Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join(''));
+        setReadHash(await sha256Hex(bytes));
     }, t('esign.error.document'));
 
     /** The lease was replaced or its state moved on: start again from the current one. */
@@ -405,6 +405,7 @@ export default function EsignManager({ leaseId }: EsignManagerProps) {
                         {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
                         {t('esign.done.download', undefined, 'Download proof of signature')}
                     </button>
+                    <TallLink href={`/leases/${leaseId}/inventory`} className="ml-0 mt-3 sm:ml-5 sm:mt-0">{t('inventory.link')}</TallLink>
                 </div>
             )}
         </div>
