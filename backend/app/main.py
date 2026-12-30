@@ -282,10 +282,7 @@ api_v1_router.include_router(visits.router)
 from app.routers import messages
 api_v1_router.include_router(messages.router)
 
-from app.routers import bulk, stats
-
-if settings.ENABLE_AGENCY_TOOLING:  # FREEZE 2026-07-04: agency tooling
-    api_v1_router.include_router(bulk.router)
+from app.routers import stats
 api_v1_router.include_router(stats.router)
 
 from app.routers import erp_webhooks
@@ -295,6 +292,9 @@ if settings.ENABLE_AGENCY_TOOLING:  # FREEZE 2026-07-04: agency tooling
 
 from app.routers import agencies
 api_v1_router.include_router(agencies.router)
+
+from app.routers import listing_import
+api_v1_router.include_router(listing_import.router)
 
 from app.routers import documents
 api_v1_router.include_router(documents.router)

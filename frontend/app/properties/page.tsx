@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { listsHomes } from '@/lib/roles';
+import Link from 'next/link';
+import { isAgencyAccount, listsHomes } from '@/lib/roles';
 import { useAuth } from '@/lib/useAuth';
 import { useRouter } from 'next/navigation';
 import ProtectedRoute from '@/components/ProtectedRoute';
@@ -163,12 +164,15 @@ export default function PropertiesPage() {
                             </p>
                         </div>
                         
-                        <button
-                            onClick={() => router.push('/properties/new')}
-                            className="group flex items-center gap-4 px-12 py-5 bg-zinc-900 text-white text-xs font-black uppercase tracking-[0.4em] rounded-[2rem] shadow-2xl shadow-zinc-900/30 hover:scale-105 active:scale-95 transition-all self-start lg:self-end"
-                        >
-                            + {t('properties.addProperty', undefined, 'Add Property')}
-                        </button>
+                        <div className="flex flex-col items-start gap-4 lg:items-end">
+                            <button
+                                onClick={() => router.push('/properties/new')}
+                                className="group flex items-center gap-4 px-12 py-5 bg-zinc-900 text-white text-xs font-black uppercase tracking-[0.4em] rounded-[2rem] shadow-2xl shadow-zinc-900/30 hover:scale-105 active:scale-95 transition-all self-start lg:self-end"
+                            >
+                                + {t('properties.addProperty', undefined, 'Add Property')}
+                            </button>
+                            {isAgencyAccount(user) && <Link href="/properties/import" className="font-semibold underline underline-offset-4">{t('agency.import.link')}</Link>}
+                        </div>
                     </div>
 
                     {/* Filters - High Fidelity */}

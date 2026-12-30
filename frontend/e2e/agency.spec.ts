@@ -194,3 +194,30 @@ test('an agency confirms the owner’s mandate before signing', async ({ page })
     await sign.click();
     await expect.poll(() => sent).toMatchObject({ mandate: true, consent: true });
 });
+
+test('an agency adds homes from a file, and sees which lines to correct', async ({ page }) => {
+    await signIn(page);
+    await page.route(/\/api\/v1\/properties(\?|$)/, route => route.fulfill({ json: [] }));
+    await page.route('**/api/v1/agencies/homes/model', route => route.fulfill({ body: 'titre;ville', contentType: 'text/csv' }));
+    let tries = 0;
+    await page.route('**/api/v1/agencies/homes', route => (tries++ === 0
+        ? route.fulfill({ status: 422, json: { detail: { code: 'lines', problems: [{ line: 3, column: 'ville', problem: 'missing' }] } } })
+        : route.fulfill({ status: 201, json: { added: 2 } })));
+    await page.goto('/properties');
+    await page.getByRole('link', { name: 'Ajouter plusieurs logements avec un fichier' }).click({ timeout: 45_000 });
+    await expect(page.getByRole('heading', { name: 'Ajouter plusieurs logements' })).toBeVisible({ timeout: 45_000 });
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Télécharger le modèle' }).click();
+    expect((await download).suggestedFilename()).toBe('roomivo-logements.csv');
+
+    const send = page.getByRole('button', { name: 'Ajouter ces logements' });
+    await expect(send).toBeDisabled();
+    const file = { name: 'logements.csv', mimeType: 'text/csv', buffer: Buffer.from('titre;ville') };
+    await page.getByLabel('Choisir un fichier CSV').setInputFiles(file);
+    await send.click();
+    await expect(page.getByText(/Ligne 3, ville\s: à remplir/)).toBeVisible();
+    await page.getByLabel('Choisir un fichier CSV').setInputFiles(file);
+    await expect(page.getByText(/Ligne 3/)).toHaveCount(0);
+    await send.click();
+    await expect(page.getByText(/Logements ajoutés en brouillon\s: 2/)).toBeVisible();
+});

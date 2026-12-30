@@ -1,7 +1,7 @@
 """
 Agency-tooling FREEZE tests (feature-audit verdict 2026-07-04).
 
-ENABLE_AGENCY_TOOLING=False (default): property_manager/bulk/erp_webhooks
+ENABLE_AGENCY_TOOLING=False (default): property_manager/erp_webhooks
 routers unmounted; bulk/webhooks features + nav stripped from served
 segment configs. Code retained — flag flips it back at B2B demand.
 """
