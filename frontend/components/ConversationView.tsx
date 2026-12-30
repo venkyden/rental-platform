@@ -297,7 +297,7 @@ export default function ConversationView({ conversationId, onClose, onArchive }:
                                             <div className="flex items-start gap-4">
                                                 {icon && <span className="text-2xl">{icon}</span>}
                                                 <div className="space-y-4 w-full">
-                                                    <p className="text-[16px] leading-relaxed whitespace-pre-wrap break-words font-medium">
+                                                    <p className={`text-[16px] leading-relaxed whitespace-pre-wrap break-words font-medium ${isOwn && !isSystemType ? 'text-white' : 'text-zinc-900'}`}>
                                                         {msg.content}
                                                     </p>
 
@@ -308,7 +308,7 @@ export default function ConversationView({ conversationId, onClose, onArchive }:
                                                             onClick={() => downloadLease(msg.id, msg.metadata.lease_id)}
                                                             disabled={downloadingLease === msg.id}
                                                             className={`flex items-center gap-3 w-fit px-6 py-3 rounded-2xl text-xs font-black uppercase tracking-widest transition-all disabled:opacity-50 ${
-                                                                isOwn 
+                                                                isOwn && !isSystemType
                                                                 ? 'bg-white/10 hover:bg-white/20 text-white' 
                                                                 : 'bg-zinc-900 text-white shadow-lg shadow-zinc-900/20 hover:scale-105'
                                                             }`}
@@ -321,10 +321,10 @@ export default function ConversationView({ conversationId, onClose, onArchive }:
                                             </div>
 
                                             {/* Timestamp */}
-                                            <div className={`text-xs mt-4 font-black uppercase tracking-widest flex items-center gap-2 ${isOwn ? 'text-zinc-400 justify-end' : 'text-zinc-400'}`}>
+                                            <div className={`text-xs mt-4 font-black uppercase tracking-widest flex items-center gap-2 ${isOwn ? 'justify-end' : ''} ${isOwn && !isSystemType ? 'text-zinc-300' : 'text-zinc-500'}`}>
                                                 {formatTime(msg.created_at)}
                                                 {isOwn && msg.is_read && (
-                                                    <CheckCheck className="w-3 h-3 text-zinc-900" />
+                                                    <CheckCheck className="w-3 h-3" />
                                                 )}
                                             </div>
                                         </div>

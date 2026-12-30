@@ -74,10 +74,14 @@ if not hasattr(fastapi.routing.APIRouter, "on_startup"):
 if not hasattr(fastapi.routing.APIRouter, "on_shutdown"):
     setattr(fastapi.routing.APIRouter, "on_shutdown", [])
 
+_API_PAGES = settings.ENVIRONMENT != "production"  # the list of every route is for developers
 fastapi_app = FastAPI(
     title="Roomivo API",
     description="Roomivo API",
     version="1.0.0",
+    docs_url="/docs" if _API_PAGES else None,
+    redoc_url="/redoc" if _API_PAGES else None,
+    openapi_url="/openapi.json" if _API_PAGES else None,
 )
 
 if RATE_LIMITING_ENABLED:
@@ -402,7 +406,7 @@ async def health_check():
 @fastapi_app.get("/")
 async def root():
     """Root endpoint"""
-    return {"message": "Roomivo API", "docs": "/docs", "health": "/health"}
+    return {"message": "Roomivo API", "health": "/health"}
 
 
 # Static file serving for local development

@@ -333,7 +333,7 @@ function WithdrawDialog({ property, working, onCancel, onConfirm }: { property: 
     }, []);
 
     return (
-        <div className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center">
+        <div className="fixed inset-0 z-[100] flex items-end justify-center p-4 sm:items-center">
             <div className="absolute inset-0 bg-ink/50" aria-hidden="true" onClick={onCancel} />
             <div
                 role="alertdialog"

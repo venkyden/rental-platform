@@ -356,9 +356,15 @@ export default function VerificationUpload({ verificationType, propertyId, onSuc
                 formData.append('document_type', documentType);
                 formData.append('side', i === 0 ? 'front' : 'back');
                 const endpoint = verificationType === 'property' ? '/verification/property/upload' : '/verification/income/upload';
-                await apiClient.client.post(endpoint, formData, {
+                const { data } = await apiClient.client.post(endpoint, formData, {
                     params: { document_type: documentType, ...(verificationType === 'property' && { property_id: selectedPropertyId }) }
                 });
+                // Read, but it doesn't tie the owner to this home: the server answers without an error.
+                if (verificationType === 'property' && !data.property_control) {
+                    setFailures((n) => n + 1);
+                    setError(t('verification.upload.refusals.property_not_matched'));
+                    return;
+                }
             }
             onSuccessAction();
         } catch (err: any) {

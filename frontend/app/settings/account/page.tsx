@@ -6,6 +6,7 @@ import { User, Shield, Key, Mail, Camera, Loader2, CheckCircle2, Bell, Settings,
 import { useAuth } from '@/lib/useAuth';
 import { useRouter } from 'next/navigation';
 import { apiClient } from '@/lib/api';
+import { apiErrorMessage } from '@/lib/apiError';
 import { useLanguage } from '@/lib/LanguageContext';
 import { joinName, splitName } from '@/lib/names';
 import { useToast } from '@/lib/ToastContext';
@@ -93,8 +94,7 @@ function AccountSettingsContent() {
             window.location.reload();
         } catch (error: any) {
             console.error("Avatar upload failed:", error);
-            const msg = error?.response?.data?.detail || t('settings.account.messages.avatarError', undefined, 'Failed to upload avatar. Please try again.');
-            toast.error(typeof msg === 'string' ? msg : 'Failed to upload avatar.');
+            toast.error(apiErrorMessage(error, t, t('settings.account.messages.avatarError')));
         } finally {
             setIsUploadingAvatar(false);
         }
@@ -250,6 +250,20 @@ function AccountSettingsContent() {
                                 </button>
                             </motion.div>
                         )}
+
+                        <div className="mb-8 grid grid-cols-2 gap-2 md:hidden">
+                            {(['profile', 'security'] as const).map((tab) => (
+                                <button
+                                    key={tab}
+                                    type="button"
+                                    aria-pressed={activeTab === tab}
+                                    onClick={() => setActiveTab(tab)}
+                                    className={`min-h-12 rounded-full border px-4 text-sm font-bold ${activeTab === tab ? 'border-zinc-900 bg-zinc-900 text-white' : 'border-zinc-300 bg-white text-zinc-700'}`}
+                                >
+                                    {t(tab === 'profile' ? 'settings.account.general' : 'settings.account.security')}
+                                </button>
+                            ))}
+                        </div>
 
                         <AnimatePresence mode="wait">
                             {activeTab === 'profile' && (

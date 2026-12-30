@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect, use } from 'react';
 import { apiClient } from '@/lib/api';
+import { apiErrorMessage } from '@/lib/apiError';
 import { useToast } from '@/lib/ToastContext';
 import { useLanguage } from '@/lib/LanguageContext';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -393,6 +394,10 @@ export default function CapturePage({ params }: { params: Promise<{ code: string
                 successCount++;
             } catch (err: any) {
                 const detail = err?.response?.data?.detail;
+                if (detail === 'unreadable_media') { // sending it again would not help
+                    showToast(apiErrorMessage(err, t, ''), 'error');
+                    continue;
+                }
                 let userMsg = '';
                 if (Array.isArray(detail)) {
                     userMsg = detail

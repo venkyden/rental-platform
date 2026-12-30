@@ -255,6 +255,7 @@ export const translations = {
                 uploading: "Sending…",
                 refusals: {
                     address_changed_during_check: "The address of this home changed while we were reading your document. Send it again so we check the new address.",
+                    property_not_matched: "This document doesn't link you to this home. Check that it shows your name and the address of the listing, then send a sharp copy of the whole page.",
                     unknown_type: "Pick a document type from the list.",
                     guarantee: "A guarantee certificate goes in the Guarantor step.",
                     unavailable: "We can't read documents right now. Try again in a few minutes.",
@@ -2478,6 +2479,8 @@ export const translations = {
                 stepStatus: "Step {{current}} of 8: {{status}}",
                 exit: "×",
                 leave: "Leave the form",
+                resumed: "We kept what you had filled in.",
+                startOver: "Start over",
                 example: "e.g. {{value}}",
                 less: "Less: {{label}}",
                 more: "More: {{label}}",
@@ -2662,6 +2665,7 @@ export const translations = {
                 phoneInvalid: "Enter a shorter phone number.",
                 checkFields: "Some details look wrong. Check the form and try again.",
                 network: "We can't reach Roomivo right now. Check your connection and try again.",
+                notAPhoto: "This file is not a photo or video we can read. Pick another one.",
                 server: "Something went wrong on our side. Try again in a moment."
             },
             shell: {
@@ -4570,6 +4574,7 @@ export const translations = {
                 uploading: "Envoi…",
                 refusals: {
                     address_changed_during_check: "L'adresse du logement a changé pendant la lecture de votre document. Renvoyez-le pour que nous contrôlions la nouvelle adresse.",
+                    property_not_matched: "Ce document ne permet pas de vous relier à ce logement. Vérifiez qu'il indique votre nom et l'adresse de l'annonce, puis envoyez une copie nette de la page entière.",
                     unknown_type: "Choisissez un type de document dans la liste.",
                     guarantee: "Un certificat de garantie s'ajoute à l'étape Garant.",
                     unavailable: "La lecture des documents est indisponible pour le moment. Réessayez dans quelques minutes.",
@@ -6812,6 +6817,8 @@ export const translations = {
                 stepStatus: "Étape {{current}} sur 8 : {{status}}",
                 exit: "×",
                 leave: "Quitter le formulaire",
+                resumed: "Nous avons gardé ce que vous aviez rempli.",
+                startOver: "Recommencer à zéro",
                 example: "ex. : {{value}}",
                 less: "Diminuer : {{label}}",
                 more: "Augmenter : {{label}}",
@@ -6996,6 +7003,7 @@ export const translations = {
                 phoneInvalid: "Saisissez un numéro de téléphone plus court.",
                 checkFields: "Certaines informations semblent incorrectes. Vérifiez le formulaire et réessayez.",
                 network: "Impossible de joindre Roomivo pour le moment. Vérifiez votre connexion et réessayez.",
+                notAPhoto: "Ce fichier n'est pas une photo ou une vidéo lisible. Choisissez-en un autre.",
                 server: "Un problème est survenu de notre côté. Réessayez dans un instant."
             },
             shell: {

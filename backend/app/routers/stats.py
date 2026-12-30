@@ -11,14 +11,14 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Header
 from pydantic import BaseModel
-from sqlalchemy import Float, String, and_, case, cast, extract, func, or_, select
+from sqlalchemy import Float, and_, case, extract, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 logger = logging.getLogger(__name__)
 
 from app.core.database import get_db
 from app.models.application import Application
-from app.models.dispute import Dispute
+from app.models.dispute import Dispute, DisputeStatus
 from app.models.messages import Conversation
 from app.models.property import Property
 from app.models.user import User, UserRole
@@ -235,14 +235,11 @@ async def get_tenant_stats(
         scheduled_visits = result_visits.scalar_one_or_none() or 0
 
         # 3. Active Disputes (all non-closed disputes raised by this tenant).
-        # Compared as text: the database enum (migration a3da0984d64a) has no
-        # CLOSED label, so binding DisputeStatus.CLOSED failed the whole query
-        # and this endpoint fell back to zeros for every tenant.
         result_disputes = await db.execute(
             select(func.count(Dispute.id)).where(
                 and_(
                     Dispute.raised_by_id == current_user.id,
-                    cast(Dispute.status, String).notin_(("CLOSED", "RESOLVED", "DISMISSED")),
+                    Dispute.status != DisputeStatus.CLOSED,
                 )
             )
         )

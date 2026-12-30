@@ -8,6 +8,7 @@ import PremiumLayout from '@/components/PremiumLayout';
 import { useLanguage } from '@/lib/LanguageContext';
 import { useToast } from '@/lib/ToastContext';
 import { useDescriptionDraft } from '@/lib/useDescriptionDraft';
+import { useListingDraft } from '@/lib/useListingDraft';
 import { usePublishListing } from '@/lib/usePublishListing';
 import { apiClient } from '@/lib/api';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
@@ -103,6 +104,20 @@ export default function NewPropertyPage() {
 
     const updateFormData = (updates: Partial<PropertyFormData>) =>
         setFormData((prev) => ({ ...prev, ...updates }));
+
+    // From step 9 the listing is saved on the server, under "My listings".
+    const { resumed, startOver } = useListingDraft(
+        user?.id,
+        currentStep < 9 ? { currentStep, formData, descriptionEn, descriptionFr, propertyId, mediaSession } : null,
+        (saved) => {
+            setCurrentStep(saved.currentStep);
+            setFormData(saved.formData);
+            setDescriptionEn(saved.descriptionEn);
+            setDescriptionFr(saved.descriptionFr);
+            setPropertyId(saved.propertyId);
+            setMediaSession(saved.mediaSession);
+        },
+    );
 
     // ── API helpers ────────────────────────────────────────────────────
     // The address last looked up, so moving on doesn't look it up again.
@@ -223,7 +238,6 @@ export default function NewPropertyPage() {
         if (!propertyId) return;
         setPublishing(true);
         if (await publishListing(propertyId)) {
-            localStorage.removeItem('roomivo_property_draft_v2');
             router.push('/properties');
         }
         setPublishing(false);
@@ -338,6 +352,15 @@ export default function NewPropertyPage() {
                             {t('properties.new.exit')}
                         </button>
                     </div>
+
+                    {resumed && currentStep < 9 && (
+                        <p role="status" className="mb-8 text-[15px] text-zinc-600">
+                            {t('properties.new.resumed')}{' '}
+                            <button type="button" onClick={startOver} className="min-h-11 font-semibold text-gold-text underline underline-offset-4 hover:text-zinc-950">
+                                {t('properties.new.startOver')}
+                            </button>
+                        </p>
+                    )}
 
                     {/* Progress bar */}
                     {currentStep < 9 && (

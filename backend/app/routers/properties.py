@@ -30,6 +30,7 @@ from app.models.property_schemas import (MediaSessionCreate,
 from app.models.user import User
 from app.models.visits_and_leases import Lease
 from app.services import listing_closure
+from app.services.file_kind import kind_of
 from app.services.storage import storage
 from app.services.walkthrough_catalogue import (bedroom_count, clean_flatmates,
                                                clean_space_answers, furnished_gaps,
@@ -533,7 +534,7 @@ async def get_recommendations(
 
 
 @router.get("", response_model=List[PropertyResponse])
-@limiter.limit("60/minute")
+@limiter.limit("300/minute")  # a student residence shares one address
 async def list_properties(
     request: Request,
     db: AsyncSession = Depends(get_db),
@@ -1477,27 +1478,16 @@ async def upload_media(
     from app.services.storage import storage
 
     content = await file.read()
-    file_extension = os.path.splitext(file.filename)[1] if file.filename else ""
-    if not file_extension:
-        # Infer extension from MIME type (common for mobile camera captures)
-        _mime_to_ext = {
-            "image/jpeg": ".jpg",
-            "image/png": ".png",
-            "image/webp": ".webp",
-            "image/heic": ".heic",
-            "image/heif": ".heif",
-            "video/mp4": ".mp4",
-            "video/quicktime": ".mov",
-            "video/webm": ".webm",
-        }
-        file_extension = _mime_to_ext.get((file.content_type or "").lower(), ".jpg")
-    safe_filename = f"{secrets.token_urlsafe(16)}{file_extension}"
+    kind = kind_of(content)
+    if kind is None or kind.is_video != is_video or not (kind.is_video or kind.is_image):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="unreadable_media")
+    safe_filename = f"{secrets.token_urlsafe(16)}{kind.extension}"
 
     try:
         upload_result = await storage.upload_file(
             file_data=BytesIO(content),
             filename=safe_filename,
-            content_type=file.content_type or "application/octet-stream",
+            content_type=kind.mime,
             folder=f"properties/{session.property_id}",
         )
         file_url = upload_result["url"]

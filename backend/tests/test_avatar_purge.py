@@ -10,7 +10,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 from conftest import make_mock_user
 
-FAKE_PNG = b"\x89PNG fake image bytes"
+FAKE_PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 64
 
 
 def _override(app_obj, user):
