@@ -15,3 +15,9 @@ export async function downloadFile(path: string, filename: string, type: string)
 }
 
 export const downloadPdf = (path: string, filename: string) => downloadFile(path, filename, 'application/pdf');
+
+/** The fingerprint a signer sends back, to show which file they opened. */
+export async function sha256Hex(bytes: ArrayBuffer): Promise<string> {
+    const digest = await crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+}

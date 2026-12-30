@@ -103,6 +103,32 @@ _TEXTS = {
         "fr": ("Le bail est signé", "Les deux parties ont signé le bail. La preuve de signature est disponible."),
         "en": ("The lease is signed", "Both parties signed the lease. The proof of signature is available."),
     },
+    "inventory_ready": {
+        "fr": ("Un état des lieux à signer",
+               "L'état des lieux est rempli et attend votre signature. Relisez-le bien : vous pouvez encore le corriger."),
+        "en": ("A home inventory to sign",
+               "The inventory is filled in and waits for your signature. Read it carefully: you can still correct it."),
+    },
+    "inventory_reopened": {
+        "fr": ("L'état des lieux est à revoir",
+               "L'autre personne veut le corriger. Les signatures sont annulées : il faudra le relire et le signer à nouveau."),
+        "en": ("The home inventory is being corrected",
+               "The other person wants to correct it. Signatures are cancelled: read it and sign it again."),
+    },
+    "inventory_signed": {
+        "fr": ("L'état des lieux est signé", "Vous l'avez signé tous les deux. Téléchargez votre exemplaire et gardez-le."),
+        "en": ("The home inventory is signed", "You have both signed it. Download your copy and keep it."),
+    },
+    "inventory_addition": {
+        "fr": ("Un ajout demandé à l'état des lieux",
+               "Votre locataire demande de compléter l'état des lieux. Acceptez ou refusez dans Roomivo."),
+        "en": ("An addition to the home inventory",
+               "Your tenant asks to complete the inventory. Accept or refuse in Roomivo."),
+    },
+    "inventory_answer": {
+        "fr": ("Réponse à votre demande d'ajout", "Le propriétaire a répondu à votre demande sur l'état des lieux."),
+        "en": ("Answer to your addition request", "The landlord answered your request about the inventory."),
+    },
 }
 
 KINDS = frozenset(_TEXTS)

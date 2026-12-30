@@ -249,6 +249,7 @@ function PlaceThread({ place, t }: { place: Place | null; t: Translate }) {
             title: t('landlordHome.thread.moveIn'),
             body: place?.move_in_done ? t('landlordHome.thread.moveInDone') : t('landlordHome.thread.moveInLater'),
             state: state(3),
+            extra: place?.lease_stage === 'signed' ? <Link href="/leases" className={rowLink}>{t('inventory.link')}</Link> : undefined,
         },
     ];
 

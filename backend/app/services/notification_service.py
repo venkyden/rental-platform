@@ -317,6 +317,17 @@ async def tell_quietly(db: AsyncSession, method_name: str, recipient_id: UUID, l
         await db.rollback()  # clear a half-written notification, so the session stays usable
 
 
+async def tell_about_inventory(db: AsyncSession, kind: str, recipient_id: Optional[UUID], inventory_id: UUID) -> None:
+    """Best effort, after the commit."""
+    if recipient_id is None:
+        return
+    try:
+        await NotificationService(db)._tell(recipient_id, kind, f"/inventory/{inventory_id}", NotificationType.LEASE)
+    except Exception:
+        logger.warning("inventory notification %s failed", kind, exc_info=True)
+        await db.rollback()
+
+
 async def tell_about_visit(db: AsyncSession, visit, kind: str, recipient_id: UUID, action_url: str,
                            visitor: Optional[User] = None) -> None:
     """Best effort, after the commit. `visit` has a property_title and a start_time;
