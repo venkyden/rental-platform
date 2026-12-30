@@ -65,7 +65,7 @@ interface Property {
     title: string;
     description: string;
     property_type: string;
-    address_line1: string;
+    address_line1: string | null; // null: the street is not open to this visitor
     address_line2?: string;
     city: string;
     postal_code: string;
@@ -156,6 +156,13 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
             setShowAuthModal(true);
         }
     }, [user]);
+
+    // The question box starts, or continues, the conversation with the landlord.
+    const askLandlord = () => {
+        const box = document.getElementById('question-box-input');
+        box?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        box?.focus({ preventScroll: true });
+    };
 
     const loadProperty = async () => {
         try {
@@ -679,6 +686,12 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                                 </p>
                                             )}
                                             <p className="text-sm text-zinc-600 leading-relaxed">{property.landlord_bio}</p>
+                                            {!property.landlord_identity_verified && (
+                                                <p className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+                                                    <strong>{t('bio.landlordCard.identityNotChecked')}</strong>{' '}
+                                                    {t('bio.landlordCard.payNothing')}
+                                                </p>
+                                            )}
                                         </div>
                                     </div>
                                 </motion.div>
@@ -1021,6 +1034,9 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                         <MapPin className="w-6 h-6 text-zinc-900" />
                                         {t('property.locationTitle', undefined, 'Location')}
                                     </h2>
+                                    {!property.address_line1 && (
+                                        <p className="text-sm text-zinc-600">{t('property.locationApproximate')}</p>
+                                    )}
                                     <NeighborhoodMap
                                         lat={property.latitude}
                                         lng={property.longitude}
@@ -1078,7 +1094,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                             <span className="relative z-10">{t('property.actions.apply', undefined, 'Initialize Application')}</span>
                                         </button>
                                         <button 
-                                            onClick={() => executeWithAuth(() => router.push('/inbox'))}
+                                            onClick={() => executeWithAuth(askLandlord)}
                                             className="w-full py-4 bg-zinc-100 text-zinc-900 text-xs font-black uppercase tracking-[0.3em] rounded-2xl hover:bg-zinc-200 transition-all"
                                         >
                                             {t('property.actions.message', undefined, 'Open Channel')}

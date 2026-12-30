@@ -39,6 +39,15 @@ def _for_landlord(application: Application, landlord: User) -> ApplicationRespon
     return response
 
 
+def _for_tenant(application: Application) -> ApplicationResponse:
+    """The student's own application; the street only once they are accepted."""
+    response = ApplicationResponse.model_validate(application)
+    if response.property is not None and application.status != ApplicationStatus.APPROVED:
+        home = response.property.model_copy(update={"address_line1": None})
+        response = response.model_copy(update={"property": home})
+    return response
+
+
 def _bands_for_listing(summary, application: Application):
     """A band only means something against the rent it was measured on. The
     tenant types that rent when checking; show the band for this listing only if
@@ -162,7 +171,7 @@ async def create_application(
         application_id=new_app.id,
     )
 
-    return new_app
+    return _for_tenant(new_app)
 
 
 @router.get("/me", response_model=List[ApplicationResponse])
@@ -179,7 +188,7 @@ async def list_my_applications(
         .where(Application.tenant_id == current_user.id)
         .order_by(Application.created_at.desc())
     )
-    return result.scalars().all()
+    return [_for_tenant(a) for a in result.scalars().all()]
 
 
 @router.get("/received", response_model=List[ApplicationResponse])
@@ -232,7 +241,7 @@ async def get_application(
         )
 
     if application.tenant_id == current_user.id:
-        return application
+        return _for_tenant(application)
     return _for_landlord(application, current_user)
 
 
@@ -365,4 +374,4 @@ async def withdraw_application(
         action_url=f"/applications/received"
     )
 
-    return application
+    return _for_tenant(application)

@@ -242,6 +242,8 @@ async def delete_user_data(
     from app.services.storage import storage
     from app.models.property import Property
     from app.models.document import Document
+    from app.models.visits_and_leases import Lease
+    from app.services.listing_privacy import ERASED, ERASED_USER
 
     # Delete verification documents (using new folder structure)
     await storage.delete_files_by_prefix(f"verification/identity/{current_user.id}")
@@ -282,6 +284,12 @@ async def delete_user_data(
             key = prop.ownership_data.get("storage_key")
             if key: await storage.delete_file(key)
         prop.status = "inactive"
+        # A home that was let keeps its address: the lease refers to it.
+        if await db.scalar(select(Lease.id).where(Lease.property_id == prop.id).limit(1)) is None:
+            prop.address_line1 = ERASED
+            prop.address_line2 = prop.latitude = prop.longitude = None
+            # These can name the street or place it on a map.
+            prop.description = prop.public_transport = prop.nearby_landmarks = None
 
     # Source documents from the retired /documents vault. Every object lived
     # under documents/{user_id}/, including uploads whose row was never written
@@ -349,7 +357,7 @@ async def delete_user_data(
             email=anonymised_email,
             google_id=None,
             hashed_password=None,
-            full_name="[Deleted User]",
+            full_name=ERASED_USER,
             first_name=None,
             phone=None,
             bio=None,

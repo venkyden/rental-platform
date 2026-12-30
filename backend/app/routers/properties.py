@@ -34,7 +34,8 @@ from app.services.storage import storage
 from app.services.walkthrough_catalogue import (bedroom_count, clean_flatmates,
                                                clean_space_answers, furnished_gaps,
                                                merge_space)
-from app.routers.auth import _is_part_of_name, get_current_user, get_current_user_optional
+from app.routers.auth import get_current_user, get_current_user_optional
+from app.services.listing_privacy import given_name, streets_open_to, without_street
 
 # Rate limiting
 from app.core.rate_limit import limiter
@@ -305,26 +306,11 @@ def _refresh_furnished(property_obj) -> None:
 
 
 def _landlord_trust_fields(landlord) -> dict:
-    """First name + identity flag for the listing trust line. Never exposes full name.
-
-    full_name is free text: a single token may be a bare surname, and casing can't
-    disambiguate "DUPONT Marc" (NOM Prénom) from "MARC Dupont" (caps given name) —
-    same shape, opposite meaning. Any all-caps token therefore makes the name
-    ambiguous: degrade to None rather than guess and leak a surname. Only the plain
-    "Prénom Nom" shape emits its first token. The dedicated first_name column is
-    authoritative when set; the heuristic is the fallback for legacy profiles.
-    """
+    """First name + identity flag for the listing trust line. Never exposes full name."""
     if landlord is None:
         return {"landlord_first_name": None, "landlord_identity_verified": False}
-    first = (getattr(landlord, "first_name", None) or "").strip() or None
-    if first and landlord.full_name and not _is_part_of_name(first, landlord.full_name):
-        first = None  # typed before the name was checked: never next to the badge
-    if first is None:
-        tokens = (landlord.full_name or "").split()
-        if len(tokens) >= 2 and not any(t.isupper() and len(t) > 1 for t in tokens):
-            first = tokens[0]
     return {
-        "landlord_first_name": first or None,
+        "landlord_first_name": given_name(landlord),
         "landlord_identity_verified": bool(landlord.identity_verified),
     }
 
@@ -391,11 +377,11 @@ def _apply_property_filters(
     if city and city.strip():
         city_term = city.strip()
         from sqlalchemy import or_
+        # Not the street: a match would confirm an address the listing keeps private.
         query = query.where(
             or_(
                 Property.city.ilike(f"%{city_term}%"),
                 Property.postal_code.ilike(f"%{city_term}%"),
-                Property.address_line1.ilike(f"%{city_term}%")
             )
         )
     
@@ -583,7 +569,7 @@ async def list_saved_properties(
     
     response = []
     for prop in properties:
-        prop_dict = PropertyResponse.model_validate(prop).model_dump()
+        prop_dict = without_street(PropertyResponse.model_validate(prop).model_dump())
         prop_dict["is_saved"] = True
         response.append(prop_dict)
         
@@ -649,6 +635,8 @@ async def list_properties(
 
     for prop in properties:
         prop_dict = PropertyResponse.model_validate(prop).model_dump()
+        if not current_user or prop.landlord_id != current_user.id:
+            prop_dict = without_street(prop_dict)
         prop_dict["is_saved"] = prop.id in saved_property_ids
         prop_dict.update(_landlord_trust_fields(prop.landlord))
         response.append(prop_dict)
@@ -801,6 +789,9 @@ async def get_property(
         await ref_res
 
     prop_dict = PropertyResponse.model_validate(property_obj).model_dump()
+    if not is_owner and not (current_user and (
+            current_user.role == "admin" or await streets_open_to(db, current_user.id, [prop_uuid]))):
+        prop_dict = without_street(prop_dict)
     prop_dict.update(_landlord_trust_fields(property_obj.landlord))
     if property_obj.landlord:
         prop_dict["landlord_bio"] = property_obj.landlord.bio

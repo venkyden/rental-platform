@@ -105,9 +105,6 @@ export default function InboxPage() {
                                     <p className="text-xl text-zinc-500 font-medium max-w-sm mx-auto leading-relaxed">
                                         {t('dashboard.inbox.selectDesc', undefined, 'Choose a message from the left to engage in professional communication and manage your rental journey.')}
                                     </p>
-                                    <div className="mt-12 flex gap-4">
-                                        <div className="px-6 py-2 bg-zinc-100 rounded-full text-xs font-black text-zinc-400 uppercase tracking-widest">End-to-End Encrypted</div>
-                                    </div>
                                 </motion.div>
                             )}
                         </div>

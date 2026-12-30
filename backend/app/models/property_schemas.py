@@ -202,7 +202,8 @@ class PropertyResponse(BaseModel):
     description: Optional[str]
     property_type: str
 
-    address_line1: str
+    # None for anyone who may not see the street (services/listing_privacy.py)
+    address_line1: Optional[str]
     address_line2: Optional[str]
     city: str
     postal_code: str

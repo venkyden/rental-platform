@@ -19,6 +19,7 @@ from app.models.messages import Conversation, Message
 from app.models.property import Property
 from app.models.user import User
 from app.routers.auth import get_current_user
+from app.services.listing_privacy import name_shown, place_of, streets_open_to
 from app.services.message_safety import scan_message
 
 from app.core.emails import LowercaseEmailText
@@ -72,7 +73,8 @@ class ConversationSummary(BaseModel):
     property_id: UUID
     property_title: Optional[str] = None
     property_address: Optional[str] = None
-    other_party_name: str
+    # None when the name may not be shown and has no clear given name.
+    other_party_name: Optional[str] = None
     subject: Optional[str] = None
     status: str
     last_message_preview: Optional[str] = None
@@ -88,8 +90,8 @@ class ConversationDetail(BaseModel):
     id: UUID
     property_id: UUID
     property_title: Optional[str] = None
-    landlord_name: str
-    tenant_name: str
+    landlord_name: Optional[str] = None
+    tenant_name: Optional[str] = None
     subject: Optional[str] = None
     status: str
     messages: List[MessageResponse]
@@ -154,6 +156,9 @@ async def get_inbox(
     result = await db.execute(query)
     conversations = result.scalars().all()
 
+    open_streets = await streets_open_to(
+        db, current_user.id, [c.property_id for c in conversations if c.tenant_id == current_user.id])
+
     # Build response
     summaries = []
     for conv in conversations:
@@ -162,6 +167,10 @@ async def get_inbox(
         
         prop = conv.property
         other_user = conv.tenant if is_landlord else conv.landlord
+        # Applicants are named only to a landlord whose identity is checked
+        # (applications._for_landlord); a landlord, to a student they accepted.
+        street_open = is_landlord or conv.property_id in open_streets
+        in_full = current_user.identity_verified if is_landlord else street_open
         
         # Get last message from the preloaded messages list
         last_msg = conv.messages[-1] if conv.messages else None
@@ -171,8 +180,8 @@ async def get_inbox(
                 id=conv.id,
                 property_id=conv.property_id,
                 property_title=prop.title if prop else "Unknown Property",
-                property_address=f"{prop.address_line1}, {prop.city}" if prop else None,
-                other_party_name=(other_user.full_name or "Unknown") if other_user else "Unknown",
+                property_address=place_of(prop, street_open) if prop else None,
+                other_party_name=name_shown(other_user, in_full),
                 subject=conv.subject,
                 status=conv.status,
                 last_message_preview=last_msg.content[:100] if last_msg else None,
@@ -254,6 +263,13 @@ async def get_conversation(
         await db.execute(select(User).where(User.id == conv.tenant_id))
     ).scalar_one_or_none()
 
+    if current_user.id == conv.landlord_id:
+        in_full = bool(current_user.identity_verified)
+    else:
+        in_full = bool(await streets_open_to(db, current_user.id, [conv.property_id]))
+    landlord_name = name_shown(landlord, in_full or current_user.id == conv.landlord_id)
+    tenant_name = name_shown(tenant, in_full or current_user.id == conv.tenant_id)
+
     # Get messages with sender names
     msg_query = (
         select(Message)
@@ -265,15 +281,12 @@ async def get_conversation(
 
     message_responses = []
     for msg in messages:
-        sender = (
-            await db.execute(select(User).where(User.id == msg.sender_id))
-        ).scalar_one_or_none()
         message_responses.append(
             MessageResponse(
                 id=msg.id,
                 conversation_id=msg.conversation_id,
                 sender_id=msg.sender_id,
-                sender_name=(sender.full_name or "Unknown") if sender else "Unknown",
+                sender_name=landlord_name if msg.sender_id == conv.landlord_id else tenant_name,
                 content=msg.content,
                 message_type=msg.message_type,
                 metadata=msg.extra_data or {},
@@ -287,8 +300,8 @@ async def get_conversation(
         id=conv.id,
         property_id=conv.property_id,
         property_title=prop.title if prop else None,
-        landlord_name=(landlord.full_name or "Unknown") if landlord else "Unknown",
-        tenant_name=(tenant.full_name or "Unknown") if tenant else "Unknown",
+        landlord_name=landlord_name,
+        tenant_name=tenant_name,
         subject=conv.subject,
         status=conv.status,
         messages=message_responses,

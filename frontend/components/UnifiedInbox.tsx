@@ -5,6 +5,8 @@ import EmptyState from '@/components/EmptyState';
 import { apiClient } from '@/lib/api';
 import { motion, Variants } from 'framer-motion';
 import { useLanguage } from '@/lib/LanguageContext';
+import { useAuth } from '@/lib/useAuth';
+import { shownName } from '@/lib/names';
 
 import { ListSkeleton } from '@/components/SkeletonLoaders';
 import { Search } from 'lucide-react';
@@ -29,7 +31,7 @@ interface ConversationSummary {
     property_id: string;
     property_title: string | null;
     property_address: string | null;
-    other_party_name: string;
+    other_party_name: string | null;
     subject: string | null;
     status: string;
     last_message_preview: string | null;
@@ -50,6 +52,7 @@ export default function UnifiedInbox({ onSelectConversation, selectedConversatio
     const [searchQuery, setSearchQuery] = useState('');
     const [totalUnread, setTotalUnread] = useState(0);
     const { t } = useLanguage();
+    const { user } = useAuth();
 
     useEffect(() => {
         loadConversations();
@@ -95,11 +98,14 @@ export default function UnifiedInbox({ onSelectConversation, selectedConversatio
         }
     };
 
+    const nameOf = (conv: ConversationSummary) =>
+        shownName(conv.other_party_name, user?.role === 'landlord' ? 'tenant' : 'landlord', t);
+
     const filteredConversations = conversations.filter(conv => {
         if (!searchQuery) return true;
         const query = searchQuery.toLowerCase();
         return (
-            conv.other_party_name?.toLowerCase().includes(query) ||
+            nameOf(conv).toLowerCase().includes(query) ||
             conv.property_title?.toLowerCase().includes(query) ||
             conv.subject?.toLowerCase().includes(query)
         );
@@ -230,13 +236,13 @@ export default function UnifiedInbox({ onSelectConversation, selectedConversatio
                                                 ? 'bg-zinc-900 text-white scale-105' 
                                                 : 'bg-zinc-100 text-zinc-400 scale-100'
                                             }`}>
-                                                {conv.other_party_name?.charAt(0).toUpperCase() || '?'}
+                                                {nameOf(conv).charAt(0).toUpperCase()}
                                             </div>
 
                                             <div className="flex-1 min-w-0">
                                                 <div className="flex items-center justify-between gap-4 mb-1">
                                                     <span className={`text-lg tracking-tight truncate ${conv.unread_count > 0 ? 'font-black text-zinc-900' : 'font-bold text-zinc-700'}`}>
-                                                        {conv.other_party_name}
+                                                        {nameOf(conv)}
                                                     </span>
                                                     <span className="text-xs font-black text-zinc-400 uppercase tracking-widest whitespace-nowrap">
                                                         {formatDate(conv.last_message_at)}

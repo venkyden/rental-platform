@@ -111,7 +111,6 @@ export default async function PropertyDetailPage({ params }: PageProps) {
         },
         'address': {
             '@type': 'PostalAddress',
-            'streetAddress': [property.address_line1, property.address_line2].filter(Boolean).join(', '),
             'addressLocality': property.city,
             'postalCode': property.postal_code,
             'addressCountry': property.country
