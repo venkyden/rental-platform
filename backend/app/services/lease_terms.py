@@ -11,6 +11,7 @@ from typing import Annotated, List, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.services.lease_legality import forbidden_clauses
 from app.services.lease_rules import FURNISHED_REQUIRED_ITEMS
 
 NONE = "Sans objet"
@@ -114,7 +115,8 @@ class LeaseTerms(BaseModel):
     def problems(self) -> list[str]:
         """What these answers may not say together. Deposit, furniture, class G and
         annexes are checked in `lease_rules`."""
-        found = []
+        typed = "\n".join(value for value in self.model_dump().values() if isinstance(value, str))
+        found = [f"Une de vos réponses contient une clause interdite : {note}." for _, note in forbidden_clauses(typed)]
         if self.lease_type == "vide" and self.charges_mode == "forfait":
             found.append("Un forfait de charges n'est possible en location nue que pour une colocation (loi 89, art. 23).")
         if self.dpe_class in "FG":

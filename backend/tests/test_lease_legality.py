@@ -129,3 +129,11 @@ def test_figures_that_differ_from_what_was_agreed_are_flagged():
     res = ll.screen_lease_text(text, amounts={"Le loyer": 1100, "Les charges": 4.5})
     assert res.flags == ["LU8_amount_differs"] * 2
     assert "1100.00 €" in res.notes[0]
+
+
+def test_a_hostile_text_is_read_quickly():
+    import time
+    start = time.monotonic()
+    for unit in ("resili", "resilie de plein droit ", "clause resolutoire six (", "assurance "):
+        ll.screen_lease_text(unit * (3_000_000 // len(unit)))
+    assert time.monotonic() - start < 8

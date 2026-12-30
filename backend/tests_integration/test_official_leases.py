@@ -218,7 +218,7 @@ async def test_a_correction_replaces_the_file_and_asks_for_new_signatures(client
     proof = await client.get(f"/esign/leases/{lease_id}/evidence.pdf", headers=auth(tenant))
     with fitz.open(stream=proof.content) as doc:
         text = " ".join(" ".join(page.get_text().split()) for page in doc)
-    assert "Contrat type officiel" in text and "non rédigé par Roomivo" not in text
+    assert "Contrat type officiel" in text and "réponses et annexes du bailleur non contrôlées" in text and "non rédigé par Roomivo" not in text
 
 
 async def test_cancelling_deletes_the_files_and_reopens_the_application(client, files):  # noqa: F811
@@ -251,6 +251,42 @@ async def test_a_cancelled_lease_no_longer_shows_the_street(client, files):  # n
         (await s.get(Application, application.id)).status = "withdrawn"
         await s.commit()
         assert await streets_open_to(s, tenant.id, [prop.id]) == set()
+
+
+async def test_a_cancelled_lease_no_longer_gives_the_position(client, files):  # noqa: F811
+    from app.models.inventory import Inventory, InventoryStatus, InventoryType
+    landlord, tenant, _, application = await _setup(client, latitude=47.2, longitude=-1.55)
+    lease_id = (await _create(client, landlord, application)).json()["lease_id"]
+    async with client._sessionmaker() as s:
+        inventory = Inventory(id=uuid.uuid4(), lease_id=uuid.UUID(lease_id), type=InventoryType.MOVE_IN,
+                              status=InventoryStatus.DRAFT)
+        s.add(inventory)
+        await s.commit()
+
+    async def positions(user):
+        one = (await client.get(f"/leases/{lease_id}", headers=auth(user))).json()
+        many = (await client.get("/leases/", headers=auth(user))).json()
+        checked = (await client.get(f"/inventory/{inventory.id}", headers=auth(user))).json()
+        return [bool(answer["property_location"]) for answer in (one, many[0], checked)]
+
+    assert await positions(tenant) == [True] * 3
+    await client.post(f"/leases/{lease_id}/cancel", headers=auth(landlord))
+    async with client._sessionmaker() as s:
+        (await s.get(Application, application.id)).status = "withdrawn"
+        await s.commit()
+    assert await positions(tenant) == [False] * 3
+    assert await positions(landlord) == [True] * 3
+
+
+async def test_reports_kept_from_before_count_towards_the_limit(client, files, monkeypatch):  # noqa: F811
+    landlord, _, _, application = await _setup(client)
+    lease_id = (await _create(client, landlord, application)).json()["lease_id"]
+    before = dict(files)
+    monkeypatch.setattr("app.routers.official_leases.MAX_ANNEXES_MB", (len(DPE) + len(ERP) + 10) / 1024 / 1024)
+    r = await client.put(f"/leases/official/{lease_id}", headers=auth(landlord),
+                         **_form(_terms(), {"amiante": _pdf("Amiante")}, keep=["dpe", "erp"]))
+    assert r.status_code == 422 and "au total" in r.json()["detail"]["reasons"][0]
+    assert files == before
 
 
 async def test_a_token_in_the_address_does_not_open_a_lease(client):

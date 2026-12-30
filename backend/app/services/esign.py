@@ -236,7 +236,8 @@ def export_signature_evidence_pdf(manifest: dict) -> bytes:
     if legality_status == "VALIDATED":
         conformity = "Contrôle automatique : aucun point signalé (ce n'est pas un avis juridique)"
     elif official:
-        conformity = "Contrat type du décret n° 2015-587, sans clause ajoutée (ce n'est pas un avis juridique)"
+        conformity = ("Contrat type du décret n° 2015-587 ; réponses et annexes du bailleur non contrôlées "
+                      "(ce n'est pas un avis juridique)")
     else:
         conformity = "Joint — non vérifié juridiquement"
         if legality_flags:

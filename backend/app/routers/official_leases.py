@@ -123,12 +123,15 @@ async def preview_lease(body: PreviewRequest, request: Request,  # noqa: ARG001 
             "missing": official_lease.reasons_against(terms, home, body.annexes)}
 
 
+def _refuse_if_too_heavy(size: int) -> None:
+    if size > MAX_ANNEXES_MB * 1024 * 1024:
+        raise _refuse([f"Les annexes dépassent {MAX_ANNEXES_MB} Mo au total."])
+
+
 async def _read_annexes(kinds: List[str], files: List[UploadFile]) -> dict[str, bytes]:
     if len(kinds) != len(files) or len(set(kinds)) != len(kinds) or set(kinds) - ANNEXES.keys():
         raise _refuse(["La liste des annexes est incorrecte."])
-    limit = MAX_ANNEXES_MB * 1024 * 1024
-    if sum(file.size or 0 for file in files) > limit:
-        raise _refuse([f"Les annexes dépassent {MAX_ANNEXES_MB} Mo au total."])
+    _refuse_if_too_heavy(sum(file.size or 0 for file in files))
     read = {}
     for kind, file in zip(kinds, files):
         read[kind] = await file.read()
@@ -167,6 +170,7 @@ async def _pin(lease: Lease, terms: LeaseTerms, home: Property, landlord: User, 
     except StorageUnavailableError as error:
         raise HTTPException(status_code=503, detail="Les annexes sont momentanément indisponibles. Réessayez.") from error
     annexes = {kind: content for kind, content in annexes.items() if content}
+    _refuse_if_too_heavy(sum(map(len, annexes.values())))  # those kept from before count too
     written = official_lease.write(terms, home, landlord.full_name, tenant.full_name, annexes, draft=False)
     if written.pdf is None:
         raise _refuse(written.blocking)

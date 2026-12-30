@@ -21,6 +21,7 @@ from app.models.visits_and_leases import Lease
 from app.routers.auth import get_current_user
 from app.services import esign
 from app.services.lease_rules import FURNISHED_REQUIRED_ITEMS, LEASE_TYPES, max_deposit, validate_deposit
+from app.services.listing_privacy import position_for
 from app.services.storage import storage, StorageUnavailableError
 from app.services.walkthrough_catalogue import bedroom_count, furnished_gaps
 
@@ -262,11 +263,7 @@ async def get_lease(
 
     response = LeaseResponse.model_validate(lease)
 
-    if prop and prop.latitude and prop.longitude:
-        response.property_location = {
-            "lat": float(prop.latitude),
-            "lng": float(prop.longitude),
-        }
+    response.property_location = await position_for(db, current_user.id, prop)
 
     return response
 
@@ -313,11 +310,7 @@ async def list_leases(
     for lease in leases:
         res = LeaseResponse.model_validate(lease)
         prop = lease.property
-        if prop and prop.latitude and prop.longitude:
-            res.property_location = {
-                "lat": float(prop.latitude),
-                "lng": float(prop.longitude),
-            }
+        res.property_location = await position_for(db, current_user.id, prop)
         response_list.append(res)
 
     return response_list
