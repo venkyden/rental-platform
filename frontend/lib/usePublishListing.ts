@@ -32,7 +32,7 @@ export function usePublishListing() {
                 toast.error(t('properties.new.steps.success.mediaRequired'));
             } else if (/^agency_/.test(detail)) {
                 toast.error(t(`agency.errors.${detail}`));
-                router.push(/fees/.test(detail) ? `/properties/${id}/edit` : '/verification');
+                router.push(/fees|charges/.test(detail) ? `/properties/${id}/edit` : '/verification');
             } else if (detail === 'listing_taken_down_after_report') {
                 toast.error(t('properties.takenDown'));
             } else {

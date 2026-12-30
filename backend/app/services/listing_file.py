@@ -10,13 +10,12 @@ import re
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
-from types import SimpleNamespace
 from typing import Callable, Optional
 
 from pydantic import ValidationError
 
 from app.models.property_schemas import PropertyCreate
-from app.services.agency_rules import fee_problem
+from app.services.agency_rules import charges_problem, fee_problem
 
 MAX_LINES = 200
 
@@ -66,7 +65,7 @@ def _date(value: str):
 def _one_of(problem: str, **choices) -> Callable[[str], object]:
     def read(value: str):
         try:
-            return choices[value.lower().replace(" ", "_").replace("è", "e")]
+            return choices[value.lower().replace(" ", "_").replace("è", "e").replace("é", "e")]
         except KeyError as error:
             raise ValueError(problem) from error
     return read
@@ -98,6 +97,8 @@ COLUMNS = (
     Column("meuble", "furnished", _one_of("yes_no", oui=True, non=False), "oui", True),
     Column("loyer_hors_charges", "monthly_rent", _number, "540", True),
     Column("charges", "charges", _number, "40"),
+    Column("reglement_des_charges", "charges_mode",
+           _one_of("charges_mode", provisions="provisions", forfait="forfait", reel="reel"), "provisions"),
     Column("depot_de_garantie", "deposit", _number, "1080"),
     Column("classe_dpe", "dpe_rating", str.upper, "C"),
     Column("consommation_kwh", "dpe_value", _whole, "150"),
@@ -171,9 +172,10 @@ def _home(cells: dict[str, str]) -> tuple[Optional[PropertyCreate], list[tuple[s
     except ValidationError as error:
         return None, [(_BY_FIELD.get(str(p["loc"][0]) if p["loc"] else "", ""), "refused") for p in error.errors()]
     if any(field in values for field in _FEES):  # a draft may leave them for later, but not half filled in
-        problem = fee_problem(SimpleNamespace(**home.model_dump()))
-        if problem:
+        if problem := fee_problem(home):
             return None, [("honoraires_locataire", problem)]
+    if home.charges_mode and (problem := charges_problem(home)):
+        return None, [("reglement_des_charges", problem)]
     return home, []
 
 

@@ -38,7 +38,7 @@ from app.services.walkthrough_catalogue import (bedroom_count, clean_flatmates,
 from app.routers.auth import get_current_user, get_current_user_optional
 from app.services.listing_privacy import given_name, streets_open_to, without_street
 from app.models.agency import Agency
-from app.services.agency_rules import fee_problem, is_agency, publish_problem
+from app.services.agency_rules import advert_problem, is_agency, publish_problem
 from app.utils.location import geocode_address
 
 # Rate limiting
@@ -831,7 +831,7 @@ async def update_property(
     # If the property is active, it must remain compliant with French law.
     if property_obj.status == "active":
         from app.services.french_compliance import validate_property_compliance
-        if property_obj.by_agency and (problem := fee_problem(property_obj)):
+        if property_obj.by_agency and (problem := advert_problem(property_obj)):
             raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=problem)
         compliance_errors = validate_property_compliance(property_obj)
         if compliance_errors:

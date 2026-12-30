@@ -3772,6 +3772,9 @@ export const translations = {
                 agency_card_expired: "This professional card is out of date. Enter the details of your new card.",
                 agency_fees_missing: "Add the fees charged to the tenant: the law makes the listing show them.",
                 agency_fees_over_cap: "These fees are above the legal limit. Lower them, then try again.",
+                agency_charges_missing: "Say how the tenant pays the charges: the law makes the listing show it.",
+                agency_charges_not_monthly: "Charges paid at actual cost have no monthly amount. Remove the amount, or choose a monthly advance.",
+                agency_charges_fixed_unfurnished: "A fixed amount is only allowed for a furnished or shared home.",
                 agency_company_unknown: "This company number isn't in the national register. Check the 9 digits.",
                 agency_company_closed: "The national register says this company has closed.",
                 agency_register_unavailable: "The national company register isn't answering. Try again in a few minutes.",
@@ -3782,8 +3785,9 @@ export const translations = {
                 failed: "We couldn't save this. Try again.",
             },
             fees: {
-                title: "Fees charged to the tenant",
-                intro: "Tax included. The tenant never pays more than the owner does for the same services. Enter 0 if you charge nothing.",
+                title: "Charges and fees",
+                charges: "How the tenant pays the charges",
+                intro: "The law makes an agency's listing show these. Fees include tax. The tenant never pays more than the owner does for the same services. Enter 0 if you charge nothing.",
                 zone: "Area the home is in",
                 choose: "Choose",
                 zones: {
@@ -3802,8 +3806,12 @@ export const translations = {
             listing: {
                 by: "Listed by the agency {{name}}, for the owner",
                 byUnnamed: "Listed by an agency, for the owner",
-                fee: "Agency fees",
-                inventoryFee: "Move-in inventory fee",
+                furnished: "Furnished",
+                rent: "Rent without charges",
+                supplement: "Including rent supplement",
+                chargesMode: "How charges are paid",
+                fee: "Fees paid by the tenant, tax included",
+                inventoryFee: "Including move-in inventory",
             },
             import: {
                 link: "Add several homes from a file",
@@ -3836,6 +3844,9 @@ export const translations = {
                     duplicate: "this home is already in your listings, or twice in the file",
                     agency_fees_over_cap: "above the legal limit for this area and size",
                     agency_fees_missing: "give the zone and both fees, or leave all three empty",
+                    charges_mode: "write provisions, forfait or reel",
+                    agency_charges_not_monthly: "charges paid at actual cost have no monthly amount",
+                    agency_charges_fixed_unfurnished: "forfait is only allowed for a furnished home",
                 },
                 errors: {
                     unreadable: "This file can't be read. In your spreadsheet, save it as CSV.",
@@ -8410,6 +8421,9 @@ export const translations = {
                 agency_card_expired: "Cette carte professionnelle n'est plus valable. Indiquez les informations de la nouvelle.",
                 agency_fees_missing: "Ajoutez les honoraires à la charge du locataire : la loi impose de les afficher dans l'annonce.",
                 agency_fees_over_cap: "Ces honoraires dépassent le plafond légal. Baissez-les, puis réessayez.",
+                agency_charges_missing: "Indiquez comment le locataire règle les charges : la loi impose de l'afficher dans l'annonce.",
+                agency_charges_not_monthly: "Des charges au réel n'ont pas de montant mensuel. Retirez le montant ou choisissez une provision.",
+                agency_charges_fixed_unfurnished: "Le forfait n'est possible que pour un logement meublé ou une colocation.",
                 agency_company_unknown: "Ce numéro SIREN est introuvable dans le registre national. Vérifiez les 9 chiffres.",
                 agency_company_closed: "D'après le registre national, cette entreprise est fermée.",
                 agency_register_unavailable: "Le registre national des entreprises ne répond pas. Réessayez dans quelques minutes.",
@@ -8420,8 +8434,9 @@ export const translations = {
                 failed: "L'enregistrement n'a pas fonctionné. Réessayez.",
             },
             fees: {
-                title: "Honoraires à la charge du locataire",
-                intro: "Montants TTC. Le locataire ne paie jamais plus que le propriétaire pour les mêmes prestations. Indiquez 0 si vous ne facturez rien.",
+                title: "Charges et honoraires",
+                charges: "Règlement des charges par le locataire",
+                intro: "La loi impose de les afficher dans l'annonce d'une agence. Honoraires TTC. Le locataire ne paie jamais plus que le propriétaire pour les mêmes prestations. Indiquez 0 si vous ne facturez rien.",
                 zone: "Zone du logement",
                 choose: "Choisir",
                 zones: {
@@ -8440,8 +8455,12 @@ export const translations = {
             listing: {
                 by: "Proposé par l'agence {{name}}, pour le propriétaire",
                 byUnnamed: "Proposé par une agence, pour le propriétaire",
-                fee: "Honoraires d'agence",
-                inventoryFee: "Honoraires d'état des lieux",
+                furnished: "Logement meublé",
+                rent: "Loyer hors charges",
+                supplement: "Dont complément de loyer",
+                chargesMode: "Règlement des charges",
+                fee: "Honoraires charge locataire TTC",
+                inventoryFee: "Dont état des lieux",
             },
             import: {
                 link: "Ajouter plusieurs logements avec un fichier",
@@ -8474,6 +8493,9 @@ export const translations = {
                     duplicate: "ce logement est déjà dans vos annonces, ou deux fois dans le fichier",
                     agency_fees_over_cap: "au-dessus du plafond légal pour cette zone et cette surface",
                     agency_fees_missing: "indiquez la zone et les deux montants, ou laissez les trois vides",
+                    charges_mode: "écrivez provisions, forfait ou réel",
+                    agency_charges_not_monthly: "des charges au réel n'ont pas de montant mensuel",
+                    agency_charges_fixed_unfurnished: "le forfait n'est possible qu'en meublé",
                 },
                 errors: {
                     unreadable: "Ce fichier est illisible. Dans votre tableur, enregistrez-le au format CSV.",

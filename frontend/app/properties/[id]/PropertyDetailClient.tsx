@@ -12,7 +12,9 @@ import QuestionBox from '@/components/walkthrough/QuestionBox';
 import FurnishedNotice from '@/components/walkthrough/FurnishedNotice';
 import { bedroomCount, type Flatmates } from '@/lib/walkthrough';
 import { decodeHtmlEntities, descriptionIn } from '@/lib/textUtils';
-import { getAvailability } from '@/lib/listingDisplay';
+import { cityWithDistrict, getAvailability, getDisplayPrice } from '@/lib/listingDisplay';
+import type { ChargesMode } from '@/lib/agencyFees';
+import { agencyPriceRows } from '@/lib/agencyAdvert';
 import { useToast } from '@/lib/ToastContext';
 import { usePublishListing } from '@/lib/usePublishListing';
 import VisitScheduler from '@/components/VisitScheduler';
@@ -101,6 +103,7 @@ interface Property {
     agency_name?: string | null;
     agency_fee?: string | null;
     agency_inventory_fee?: string | null;
+    charges_mode?: ChargesMode | null;
     landlord_first_name?: string | null;
     landlord_identity_verified?: boolean;
     landlord_bio?: string | null;
@@ -319,6 +322,9 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
     const walkthroughVideo = photos.find((p) => getMediaType(p) === 'video' || /\.(mp4|mov|webm|avi|m4v)$/i.test(getMediaRawUrl(p)));
 
     const availableOn = getAvailability(property.available_from).date;
+    // A professional's advert must give the rent with its charges.
+    const price = property.by_agency ? getDisplayPrice(property)
+        : { amount: property.monthly_rent, suffix: property.charges_included ? 'cc' : 'hc' };
     const activePhoto = galleryPhotos[activePhotoIdx] || galleryPhotos[0];
 
     return (
@@ -549,7 +555,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                     {decodeHtmlEntities(property.title)}
                                 </h1>
                                 <div className="flex items-center gap-6 text-zinc-400 font-black text-xs uppercase tracking-[0.4em]">
-                                    <span>{property.city}</span>
+                                    <span>{cityWithDistrict(property.city, property.postal_code)}</span>
                                     <span className="w-1 h-1 rounded-full bg-zinc-200" />
                                     <span>{squareMetres(property.size_sqm, language)}</span>
                                     {property.bedrooms > 0 && (
@@ -1051,13 +1057,13 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                 
                                 <div className="text-center mb-8 pt-2">
                                     <div className="flex items-baseline justify-center gap-1.5 flex-wrap">
-                                        <span className="text-4xl sm:text-5xl font-black text-zinc-900 tracking-tighter">{euros(property.monthly_rent, language)}</span>
-                                        <span className="text-xs font-black text-zinc-400 uppercase tracking-widest">{t('search.property.mo', undefined, '/ Month')}</span>
+                                        <span className="text-4xl sm:text-5xl font-black text-zinc-900 tracking-tighter">{euros(price.amount, language)}</span>
+                                        <span className="text-xs font-black text-zinc-400 uppercase tracking-widest">{t(property.by_agency ? 'property.price.perMonth' : 'search.property.mo')}</span>
                                     </div>
                                     <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-zinc-100 rounded-full mt-2">
                                         <div className="w-2 h-2 rounded-full bg-zinc-900" />
                                         <span className="text-[11px] font-black text-zinc-600 uppercase tracking-wider">
-                                            {property.charges_included ? t('property.price.included', undefined, 'All-Inclusive') : t('property.price.excluded', undefined, 'Rent + Charges')}
+                                            {t(price.suffix === 'cc' ? 'property.price.included' : 'property.price.excluded')}
                                         </span>
                                     </div>
                                 </div>
@@ -1065,11 +1071,9 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                 <div className="space-y-4 mb-8">
                                     {[
                                         { label: t('property.price.deposit', undefined, 'Security Deposit'), value: property.deposit == null ? t('property.price.notGiven') : euros(property.deposit, language) },
-                                        { label: t('property.price.charges', undefined, 'Monthly Charges'), value: property.charges == null ? t('property.price.notGiven') : euros(property.charges, language) },
-                                        ...(property.by_agency ? [
-                                            { label: t('agency.listing.fee'), value: property.agency_fee == null ? t('property.price.notGiven') : euros(property.agency_fee, language) },
-                                            { label: t('agency.listing.inventoryFee'), value: property.agency_inventory_fee == null ? t('property.price.notGiven') : euros(property.agency_inventory_fee, language) },
-                                        ] : []),
+                                        ...(property.by_agency ? agencyPriceRows(property, t, language) : [
+                                            { label: t('property.price.charges', undefined, 'Monthly Charges'), value: property.charges == null ? t('property.price.notGiven') : euros(property.charges, language) },
+                                        ]),
                                         { label: t('property.guarantor.title', undefined, 'Guarantor Protocol'), value: property.guarantor_required ? t('property.guarantor.required', undefined, 'Required') : t('property.guarantor.notRequired', undefined, 'Flexible') },
                                         { label: t(availableOn ? 'property.status.available' : 'property.available'), value: availableOn ? longDate(availableOn, language) : t('property.now') }
                                     ].map((item, i) => (

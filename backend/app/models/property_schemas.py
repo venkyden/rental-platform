@@ -91,6 +91,7 @@ class PropertyCreate(BaseModel):
     natural_risks_compliant: bool = False  # ERP/ERNMT report provided
     # An agency's fees charged to the tenant (services/agency_rules.py)
     agency_fee_zone: Optional[Literal["tres_tendue", "tendue", "autre"]] = None
+    charges_mode: Optional[Literal["provisions", "forfait", "reel"]] = None
     agency_fee: Optional[Decimal] = Field(None, ge=Decimal("0"), le=Decimal("99999"))
     agency_inventory_fee: Optional[Decimal] = Field(None, ge=Decimal("0"), le=Decimal("99999"))
 
@@ -175,6 +176,7 @@ class PropertyUpdate(BaseModel):
     is_overseas_dom: Optional[bool] = None
     # An agency's fees charged to the tenant (services/agency_rules.py)
     agency_fee_zone: Optional[Literal["tres_tendue", "tendue", "autre"]] = None
+    charges_mode: Optional[Literal["provisions", "forfait", "reel"]] = None
     agency_fee: Optional[Decimal] = Field(None, ge=Decimal("0"), le=Decimal("99999"))
     agency_inventory_fee: Optional[Decimal] = Field(None, ge=Decimal("0"), le=Decimal("99999"))
     # Walk-through answers as {space: {item: state}}; checked against the catalogue
@@ -296,6 +298,7 @@ class PropertyResponse(BaseModel):
     by_agency: bool = False
     agency_name: Optional[str] = None  # on the detail endpoint only, once the agency is approved
     agency_fee_zone: Optional[str] = None
+    charges_mode: Optional[str] = None
     agency_fee: Optional[Decimal] = None
     agency_inventory_fee: Optional[Decimal] = None
 
