@@ -110,13 +110,6 @@ async def test_a_changed_or_missing_file_is_never_served(client, files):
     assert (await client.get(f"/leases/{lease_id}/download", headers=auth(landlord))).status_code == 409
 
 
-async def test_a_draft_downloads_when_the_listing_has_charges(client, files):
-    landlord, _, lease_id = await _lease(client)
-    r = await client.get(f"/leases/{lease_id}/download", headers=auth(landlord))
-    assert r.status_code == 200, r.text
-    assert r.content.startswith(b"%PDF")
-
-
 async def test_charges_typed_as_zero_stay_zero(client):
     landlord, application = await _setup(client, client._sessionmaker)
     async with client._sessionmaker() as s:

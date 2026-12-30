@@ -14,6 +14,7 @@ from app.models.inventory_schemas import (InventoryCreate, InventoryItemCreate,
 from app.models.user import User
 from app.models.visits_and_leases import Lease
 from app.routers.auth import get_current_user
+from app.services.listing_privacy import position_for
 
 router = APIRouter(prefix="/inventory", tags=["Inventory"])
 
@@ -102,15 +103,7 @@ async def get_inventory(
 
     response = InventoryResponse.model_validate(inventory)
 
-    if inventory.lease and inventory.lease.property:
-        prop = inventory.lease.property
-        # Ensure decimals are converted to float
-        if prop.latitude and prop.longitude:
-            response.property_location = {
-                "lat": float(prop.latitude),
-                "lng": float(prop.longitude),
-            }
-
+    response.property_location = await position_for(db, current_user.id, lease.property)
     return response
 
 

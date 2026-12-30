@@ -32,9 +32,18 @@ async def streets_open_to(db: AsyncSession, user_id: UUID, property_ids: list[UU
             Application.tenant_id == user_id, Application.property_id.in_(property_ids),
             Application.status == ApplicationStatus.APPROVED),
         select(Lease.property_id).where(
-            Lease.tenant_id == user_id, Lease.property_id.in_(property_ids)),
+            Lease.tenant_id == user_id, Lease.property_id.in_(property_ids), Lease.status != "cancelled"),
     ))
     return {row[0] for row in rows}
+
+
+async def position_for(db: AsyncSession, user_id: UUID, home) -> dict | None:
+    """The exact position of a home, for its owner and the students its street is open to."""
+    if not home or not home.latitude or not home.longitude:
+        return None
+    if home.landlord_id != user_id and home.id not in await streets_open_to(db, user_id, [home.id]):
+        return None
+    return {"lat": float(home.latitude), "lng": float(home.longitude)}
 
 
 def names_only(places) -> list:

@@ -5,6 +5,7 @@ import SignatureCanvas from 'react-signature-canvas';
 import { apiClient } from '@/lib/api';
 import { downloadPdf } from '@/lib/downloadPdf';
 import { useLanguage } from '@/lib/LanguageContext';
+import { LeaseChanges } from '@/components/lease/LeaseChanges';
 import { Loader2, FileText, ShieldCheck, UploadCloud, PenLine, Clock, Download, AlertTriangle, BadgeCheck } from 'lucide-react';
 
 interface EsignStatus {
@@ -180,6 +181,8 @@ export default function EsignManager({ leaseId }: EsignManagerProps) {
     }
 
     const isLandlord = status.your_party === 'landlord';
+    if (status.status === 'cancelled') return <p className="py-8">{t('esign.cancelled')}</p>;
+
     const needsUpload = !status.document_present;
     const canSignNow = status.document_present && !status.you_signed && !status.fully_signed;
     const waitingForOther = status.you_signed && !status.fully_signed;
@@ -191,7 +194,7 @@ export default function EsignManager({ leaseId }: EsignManagerProps) {
                 {t('esign.title', undefined, 'Electronic signature')}
             </h3>
             <p className="text-sm text-zinc-500 mb-8 max-w-2xl">
-                {t('esign.subtitle', undefined, 'Both verified parties sign the landlord-provided lease. Roomivo did not draft the wording and does not certify its legal compliance; it attests verified identities, document integrity, and timestamps.')}
+                {t(status.document_source === 'generated' ? 'esign.subtitleOfficial' : 'esign.subtitle')}
             </p>
 
             {error && (
@@ -375,6 +378,10 @@ export default function EsignManager({ leaseId }: EsignManagerProps) {
                     <Clock className="w-5 h-5" />
                     {t('esign.sign.waitingOther', undefined, 'You have signed. Waiting for the other party to sign.')}
                 </div>
+            )}
+
+            {isLandlord && !status.fully_signed && (
+                <LeaseChanges leaseId={leaseId} written={status.document_source === 'generated'} signed={status.signed_parties.length > 0} />
             )}
 
             {/* Fully signed */}

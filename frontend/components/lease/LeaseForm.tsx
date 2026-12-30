@@ -1,0 +1,189 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import useSWR from 'swr';
+import { apiClient } from '@/lib/api';
+import { apiErrorMessage } from '@/lib/apiError';
+import { useLanguage } from '@/lib/LanguageContext';
+import { Button, ButtonLink } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { LeaseAnnexes } from './LeaseAnnexes';
+import { LeaseQuestion } from './LeaseQuestion';
+import { OwnLease } from './OwnLease';
+import { FURNISHED_ITEMS, LEASE_DEFAULTS, LEASE_SECTIONS, toSend, withAnswer, type Answer, type Answers } from './leaseFields';
+
+interface FormStart {
+    application_id: string; lease_id: string | null; tenant_name: string; tenant_checked: boolean;
+    landlord_name: string; home_title: string; address: string; answers: Answers; annexes: string[];
+}
+
+/** The landlord's page for the official lease: a new one from an accepted application, or a correction. */
+export default function LeaseForm({ applicationId, leaseId }: { applicationId?: string; leaseId?: string }) {
+    const { t } = useLanguage();
+    const url = leaseId ? `/leases/official/form?lease_id=${leaseId}` : `/leases/official/form?application_id=${applicationId}`;
+    const { data, error, isLoading } = useSWR<FormStart>(url, (u: string) => apiClient.client.get(u).then((r) => r.data),
+        { revalidateOnFocus: false, revalidateOnReconnect: false });
+
+    useEffect(() => { document.title = `${t('leaseForm.title')} | Roomivo`; }, [t]);
+
+    if (isLoading) return <p role="status" className="py-12">{t('leaseForm.loading')}</p>;
+    if (error || !data) {
+        const notChecked = error?.response?.status === 403;
+        return (
+            <Card tone="dashed">
+                <h1 className="text-3xl text-zinc-950">{t(notChecked ? 'leaseForm.checkFirst' : 'leaseForm.unavailable')}</h1>
+                <p className="mt-2">{t(notChecked ? 'leaseForm.checkFirstBody' : 'leaseForm.unavailableBody')}</p>
+                <ButtonLink href={notChecked ? '/verification' : '/applications/received'} className="mt-4" arrow>
+                    {t(notChecked ? 'leaseForm.checkFirstAction' : 'leaseForm.unavailableAction')}
+                </ButtonLink>
+            </Card>
+        );
+    }
+    return <Filling key={url} start={data} />;
+}
+
+function Filling({ start }: { start: FormStart }) {
+    const { t } = useLanguage();
+    const router = useRouter();
+    const correcting = !!start.lease_id;
+    // A refresh or a trip to another page keeps what was typed, in this tab only.
+    const draftKey = `lease-draft-${start.lease_id ?? start.application_id}`;
+    const [answers, setAnswers] = useState<Answers>(() => ({ ...LEASE_DEFAULTS, ...start.answers, ...readDraft(draftKey) }));
+    const [files, setFiles] = useState<Record<string, File>>({});
+    const [wrong, setWrong] = useState<string[]>([]);
+    const [reasons, setReasons] = useState<string[]>([]);
+    const [preview, setPreview] = useState<{ url: string; missing: string[] } | null>(null);
+    const [busy, setBusy] = useState(false);
+    const problems = useRef<HTMLDivElement>(null);
+
+    useEffect(() => { try { sessionStorage.setItem(draftKey, JSON.stringify(answers)); } catch { /* full or blocked */ } }, [answers, draftKey]);
+    useEffect(() => () => { if (preview) URL.revokeObjectURL(preview.url); }, [preview]);
+    useEffect(() => { if (reasons.length) problems.current?.focus(); }, [reasons]);
+
+    const answer = (name: string, value: Answer) => {
+        setPreview(null);
+        setWrong((w) => w.filter((f) => f !== name));
+        setAnswers((a) => withAnswer(a, name, value));
+    };
+
+    const send = async (request: () => Promise<void>) => {
+        setBusy(true);
+        setWrong([]);
+        setReasons([]);
+        try {
+            await request();
+        } catch (err: any) {
+            const detail = err.response?.status < 500 && err.response?.data?.detail;
+            const fields: string[] = detail?.fields ?? [];
+            setWrong(fields);
+            const named = fields.filter((f) => f in LABELLED).map((f) => t('leaseForm.checkField', { field: t(`leaseForm.fields.${f}`) }));
+            const told = [...(detail?.reasons ?? []), ...named, ...(typeof detail === 'string' ? [detail] : [])];
+            setReasons(told.length ? told : [apiErrorMessage(err, t, t('leaseForm.failed'))]);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const look = () => send(async () => {
+        const { data } = await apiClient.client.post('/leases/official/preview', {
+            ...(correcting ? { lease_id: start.lease_id } : { application_id: start.application_id }),
+            terms: toSend(answers), annexes: [...Object.keys(files), ...start.annexes],
+        });
+        const bytes = Uint8Array.from(atob(data.pdf), (c) => c.charCodeAt(0));
+        setPreview({ url: URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })), missing: data.missing });
+    });
+
+    const save = () => send(async () => {
+        const body = new FormData();
+        body.append('terms', JSON.stringify(toSend(answers)));
+        for (const [kind, file] of Object.entries(files)) {
+            body.append('kinds', kind);
+            body.append('files', file);
+        }
+        if (correcting) start.annexes.forEach((kind) => body.append('keep', kind));
+        else body.append('application_id', start.application_id);
+        const { data } = correcting
+            ? await apiClient.client.put(`/leases/official/${start.lease_id}`, body)
+            : await apiClient.client.post('/leases/official', body);
+        try { sessionStorage.removeItem(draftKey); } catch { /* blocked */ }
+        router.push(`/leases/${data.lease_id}/sign`);
+    });
+
+    const items = (answers.furnished_items ?? []) as string[];
+    return (
+        <div className="mx-auto max-w-3xl space-y-8">
+            <PageHeader
+                eyebrow={start.home_title}
+                title={t(correcting ? 'leaseForm.correctTitle' : 'leaseForm.title')}
+                subtitle={t(correcting ? 'leaseForm.correctIntro' : 'leaseForm.intro')}
+            />
+            <Card tone="wash">
+                <dl className="grid gap-3 sm:grid-cols-3">
+                    {(['landlord_name', 'tenant_name', 'address'] as const).map((k) => (
+                        <div key={k}><dt className="text-sm">{t(`leaseForm.parties.${k}`)}</dt><dd className="break-words font-semibold text-zinc-950">{start[k]}</dd></div>
+                    ))}
+                </dl>
+                {!start.tenant_checked && <p className="mt-3 font-semibold text-zinc-950">{t('leaseForm.parties.notChecked')}</p>}
+            </Card>
+
+            <form onSubmit={(e) => { e.preventDefault(); save(); }} className="space-y-8">
+                {LEASE_SECTIONS.map(({ key, fields }) => (
+                    <Card key={key}>
+                        <h2 className="text-2xl text-zinc-950">{t(`leaseForm.sections.${key}`)}</h2>
+                        <div className="mt-5 grid gap-5 sm:grid-cols-2">
+                            {fields.filter((f) => !f.when || f.when(answers)).map((f) => (
+                                <LeaseQuestion key={f.name} field={f} value={answers[f.name]} wrong={wrong.includes(f.name)} onChange={(v) => answer(f.name, v)} />
+                            ))}
+                        </div>
+                    </Card>
+                ))}
+                {answers.lease_type !== 'vide' && (
+                    <Card>
+                        <fieldset>
+                            <legend className="font-display text-2xl text-zinc-950">{t('leaseForm.sections.furniture')}</legend>
+                            <p className="mt-1.5">{t('leaseForm.furnitureIntro')}</p>
+                            <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                                {FURNISHED_ITEMS.map((item) => (
+                                    <label key={item} className="flex min-h-11 cursor-pointer items-start gap-3">
+                                        <input type="checkbox" checked={items.includes(item)} className="mt-1 h-5 w-5 flex-none accent-gold-ink"
+                                            onChange={(e) => answer('furnished_items', e.target.checked ? [...items, item] : items.filter((i) => i !== item))} />
+                                        <span>{t(`walkthrough.legal.${item}`)}</span>
+                                    </label>
+                                ))}
+                            </div>
+                        </fieldset>
+                    </Card>
+                )}
+                <LeaseAnnexes answers={answers} files={files} kept={start.annexes}
+                    onFile={(kind, file) => { setPreview(null); setFiles((f) => ({ ...f, [kind]: file })); }} />
+
+                {reasons.length > 0 && (
+                    <div ref={problems} tabIndex={-1} role="alert" className="rounded-[1.75rem] border border-rose-300 bg-rose-50 p-6 text-rose-900 focus:outline-none">
+                        <p className="font-semibold">{t('leaseForm.toFix')}</p>
+                        <ul className="mt-2 list-disc space-y-1 pl-5">{reasons.map((r) => <li key={r}>{r}</li>)}</ul>
+                    </div>
+                )}
+                {preview && (
+                    <Card tone="wash" role="status">
+                        <a href={preview.url} target="_blank" rel="noopener" className="font-semibold text-gold-text underline underline-offset-4">{t('leaseForm.openPreview')}</a>
+                        <p className="mt-2">{t(preview.missing.length ? 'leaseForm.stillMissing' : 'leaseForm.nothingMissing')}</p>
+                        {preview.missing.length > 0 && <ul className="mt-2 list-disc space-y-1 pl-5">{preview.missing.map((m) => <li key={m}>{m}</li>)}</ul>}
+                    </Card>
+                )}
+                <div className="flex flex-col gap-3 sm:flex-row">
+                    <Button variant="secondary" onClick={look} disabled={busy}>{t('leaseForm.preview')}</Button>
+                    <Button type="submit" arrow disabled={busy}>{t(busy ? 'leaseForm.working' : correcting ? 'leaseForm.saveCorrection' : 'leaseForm.create')}</Button>
+                </div>
+            </form>
+            {!correcting && <OwnLease applicationId={start.application_id} answers={{ ...LEASE_DEFAULTS, ...start.answers }} />}
+        </div>
+    );
+}
+
+const LABELLED = Object.fromEntries(LEASE_SECTIONS.flatMap((s) => s.fields).map((f) => [f.name, true]));
+
+function readDraft(key: string): Answers {
+    try { return JSON.parse(sessionStorage.getItem(key) ?? '{}'); } catch { return {}; }
+}

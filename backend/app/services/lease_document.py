@@ -9,7 +9,7 @@ import io
 import re
 from dataclasses import dataclass
 from html import escape
-from typing import Mapping, Optional
+from typing import Iterable, Mapping, Optional
 
 import fitz
 
@@ -68,7 +68,8 @@ def _open_annex(content: bytes) -> fitz.Document:
         raise AnnexError("Ce fichier n'est pas un PDF lisible.") from error
 
 
-def _blocking(terms: LeaseTerms, annexes) -> list[str]:
+def blocking_reasons(terms: LeaseTerms, annexes: Iterable[str]) -> list[str]:
+    """What stops this lease, given the names of the diagnostics at hand."""
     rules = validate_lease_finalisation(
         lease_type=terms.lease_type, deposit=terms.deposit, monthly_rent_hc=terms.rent,
         furnished_items=terms.furnished_items, present_annexes={*annexes, "notice_information"},
@@ -136,7 +137,7 @@ def _laid_out(html: str) -> fitz.Document:
 
 def build_lease_pdf(terms: LeaseTerms, parties: Parties, annexes: Mapping[str, bytes], *, draft: bool) -> LeaseFile:
     """A draft can be read at any time; the lease itself only once nothing blocks it."""
-    blocking = _blocking(terms, annexes)
+    blocking = blocking_reasons(terms, annexes)
     if blocking and not draft:
         return LeaseFile(None, blocking)
 

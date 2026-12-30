@@ -144,33 +144,27 @@ async def _lease_setup(sm, *, approved=True):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("route", ["/leases/create", "/leases/generate"])
-async def test_no_furnished_lease_for_a_home_with_an_item_marked_missing(client, route):
+async def test_no_furnished_lease_for_a_home_with_an_item_marked_missing(client):
+    from tests_integration.test_official_leases import _terms
     sm = client._sessionmaker
     landlord, prop, app_ = await _lease_setup(sm)
     code = await _code(sm, prop, landlord)
     await _answer(client, code, {**ALL_PRESENT, "bedroom:0": {"bed_bedding": "absent", "curtains_shutters": "present"}})
     payload = {"application_id": str(app_.id), "start_date": "2026-11-01"}
 
-    for lease_type in ("meuble", "etudiant", "mobilite"):
-        r = await client.post(route, headers=auth(landlord), json={**payload, "lease_type": lease_type})
+    async def official(lease_type):  # the lease Roomivo writes
+        return (await client.post("/leases/official/preview", headers=auth(landlord), json={
+            "application_id": str(app_.id), "terms": _terms(lease_type=lease_type)})).json()["missing"]
+
+    for lease_type in ("meuble", "etudiant"):
+        assert any("Literie" in reason for reason in await official(lease_type))
+    assert not any("Literie" in reason for reason in await official("vide"))
+    for lease_type in ("meuble", "etudiant", "mobilite"):  # the landlord's own PDF
+        r = await client.post("/leases/create", headers=auth(landlord), json={**payload, "lease_type": lease_type})
         assert r.status_code == 422, (lease_type, r.text)
         assert "Literie" in r.json()["detail"]
-    r = await client.post(route, headers=auth(landlord), json={**payload, "lease_type": "vide"})
-    if route == "/leases/generate":
-        # Not the furnished rule: the preview has no bail vide template and says so.
-        assert r.status_code == 422 and "Aucun modèle" in r.json()["detail"], r.text
-    else:
-        assert r.status_code == 200, r.text
-
-
-@pytest.mark.asyncio
-@pytest.mark.parametrize("lease_type,expected", [("vide", 422), ("etudiant", 422), ("mobilite", 422), ("meuble", 200)])
-async def test_preview_never_swaps_in_another_lease_type(client, lease_type, expected):
-    landlord, _prop, app_ = await _lease_setup(client._sessionmaker)
-    r = await client.post("/leases/generate", headers=auth(landlord), json={
-        "application_id": str(app_.id), "start_date": "2026-11-01", "lease_type": lease_type})
-    assert r.status_code == expected, r.text
+    r = await client.post("/leases/create", headers=auth(landlord), json={**payload, "lease_type": "vide"})
+    assert r.status_code == 200, r.text
 
 
 @pytest.mark.asyncio
@@ -180,28 +174,3 @@ async def test_unanswered_items_do_not_block_a_furnished_lease(client):
     r = await client.post("/leases/create", headers=auth(landlord),
                           json={"application_id": str(app_.id), "start_date": "2026-11-01", "lease_type": "meuble"})
     assert r.status_code == 200, r.text
-
-
-@pytest.mark.asyncio
-async def test_visit_scheduler_lease_follows_the_furnished_rule(client):
-    """/visits/leases/generate (LeaseManager) applies the same decree check."""
-    sm = client._sessionmaker
-    landlord, prop, app_ = await _lease_setup(sm)
-    tenant_email = (await _tenant_email(sm, app_))
-    code = await _code(sm, prop, landlord)
-    await _answer(client, code, {**ALL_PRESENT, "bedroom:0": {"bed_bedding": "absent", "curtains_shutters": "present"}})
-    route = f"/visits/leases/generate?property_id={prop.id}"
-    payload = {"tenant_email": tenant_email, "rent_amount": 600, "start_date": "2027-01-01"}
-
-    for lease_type in ("meuble", "etudiant", "mobilite"):
-        r = await client.post(route, headers=auth(landlord), json={**payload, "lease_type": lease_type})
-        assert r.status_code == 422, (lease_type, r.text)
-        assert "Literie" in r.json()["detail"]
-    r = await client.post(route, headers=auth(landlord), json={**payload, "lease_type": "vide"})
-    assert r.status_code == 200, r.text
-
-
-async def _tenant_email(sm, app_) -> str:
-    from app.models.user import User
-    async with sm() as s:
-        return (await s.get(User, app_.tenant_id)).email

@@ -31,6 +31,8 @@ from app.services.credential import credential_service
 
 # Honest provenance label until the LU-* legality red-line check ships (DOSSIER §5.6).
 LEGALITY_STATUS_ATTACHED = "ATTACHED_NOT_LEGALITY_VERIFIED"
+# Written by Roomivo on the official model (decree 2015-587) from the landlord's answers.
+LEGALITY_STATUS_OFFICIAL_MODEL = "OFFICIAL_MODEL"
 
 ESIGN_DISCLAIMER = (
     "Signatures électroniques simples (eIDAS) recueillies par Roomivo. Le document a été "
@@ -39,6 +41,11 @@ ESIGN_DISCLAIMER = (
     "l'intégrité du document (empreinte SHA-256) et l'horodatage de chaque signature. "
     "Ne constitue pas une signature électronique qualifiée (QTSP)."
 )
+ESIGN_DISCLAIMER_OFFICIAL_MODEL = ESIGN_DISCLAIMER.replace(
+    "Le document a été fourni par le bailleur : Roomivo n'en a pas rédigé les clauses et n'atteste pas de sa "
+    "conformité légale.",
+    "Le document reprend le contrat type officiel (décret n° 2015-587), complété par les réponses du bailleur : "
+    "Roomivo n'en a pas contrôlé l'exactitude.")
 
 
 def compute_document_hash(pdf_bytes: bytes) -> str:
@@ -133,7 +140,8 @@ def build_manifest(
         "legality_notes": legality.get("notes", []),
         "finalised_at": utcnow().replace(microsecond=0).isoformat(),
         "signatures": audit_entries,
-        "disclaimer": ESIGN_DISCLAIMER,
+        "disclaimer": (ESIGN_DISCLAIMER_OFFICIAL_MODEL if legality.get("status") == LEGALITY_STATUS_OFFICIAL_MODEL
+                       else ESIGN_DISCLAIMER),
     }
 
 
@@ -222,15 +230,21 @@ def export_signature_evidence_pdf(manifest: dict) -> bytes:
     story.append(Paragraph("Document signé", h2))
     legality_status = manifest.get("legality_status", LEGALITY_STATUS_ATTACHED)
     legality_flags = manifest.get("legality_flags", [])
+    official = legality_status == LEGALITY_STATUS_OFFICIAL_MODEL
+    origin = ("Contrat type officiel, complété par le bailleur sur Roomivo" if official
+              else "Fourni par le bailleur (non rédigé par Roomivo)")
     if legality_status == "VALIDATED":
         conformity = "Contrôle automatique : aucun point signalé (ce n'est pas un avis juridique)"
+    elif official:
+        conformity = ("Contrat type du décret n° 2015-587 ; réponses et annexes du bailleur non contrôlées "
+                      "(ce n'est pas un avis juridique)")
     else:
         conformity = "Joint — non vérifié juridiquement"
         if legality_flags:
             conformity += f" ; {len(legality_flags)} signalement(s) présenté(s) et passé(s) outre"
     doc_rows = [
         [Paragraph("Empreinte SHA-256", label_style), Paragraph(manifest.get("document_hash", "—"), small)],
-        [Paragraph("Origine", label_style), Paragraph("Fourni par le bailleur (non rédigé par Roomivo)", body)],
+        [Paragraph("Origine", label_style), Paragraph(origin, body)],
         [Paragraph("Statut de conformité", label_style), Paragraph(conformity, body)],
         [Paragraph("Finalisé le", label_style), Paragraph(manifest.get("finalised_at", "—"), body)],
     ]
@@ -299,7 +313,7 @@ def export_signature_evidence_pdf(manifest: dict) -> bytes:
     story.append(Spacer(1, 0.3 * cm))
 
     story.append(HRFlowable(width="100%", thickness=0.5, color=mid_gray, spaceAfter=6))
-    story.append(Paragraph(ESIGN_DISCLAIMER, small))
+    story.append(Paragraph(manifest.get("disclaimer") or ESIGN_DISCLAIMER, small))
 
     doc.build(story)
     return buf.getvalue()

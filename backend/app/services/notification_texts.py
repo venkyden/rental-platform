@@ -54,6 +54,17 @@ _TEXTS = {
         "fr": ("Votre bail est prêt à signer", "Un bail attend votre signature électronique. Relisez-le avant de signer."),
         "en": ("Your lease is ready to sign", "A lease is waiting for your electronic signature. Read it before you sign."),
     },
+    "lease_corrected": {
+        "fr": ("Votre bail a été modifié",
+               "Le propriétaire a modifié le bail. Relisez-le : si vous l'aviez signé, il faut le signer à nouveau."),
+        "en": ("Your lease was changed",
+               "The landlord changed the lease. Read it again: if you had signed it, you need to sign it again."),
+    },
+    "lease_cancelled": {
+        "fr": ("Le bail est annulé", "Le propriétaire a annulé le bail avant la signature. Votre candidature reste acceptée."),
+        "en": ("The lease is cancelled",
+               "The landlord cancelled the lease before it was signed. Your application is still accepted."),
+    },
     "lease_signed": {
         "fr": ("Le bail est signé", "Les deux parties ont signé le bail. La preuve de signature est disponible."),
         "en": ("The lease is signed", "Both parties signed the lease. The proof of signature is available."),

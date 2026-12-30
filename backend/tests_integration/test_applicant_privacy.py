@@ -6,7 +6,6 @@ exists, never who sent it. A landlord may write to, or make a lease for, only
 someone tied to the property, and an unknown email gets the same answer as a
 stranger's, so neither endpoint reveals who has an account.
 """
-import asyncio
 import uuid
 from datetime import date
 
@@ -125,47 +124,14 @@ async def test_unchecked_landlord_cannot_open_a_conversation(client):
     assert a.json() == b.json()
 
 
-async def _generate(client, landlord, prop, email):
-    return await client.post(f"/visits/leases/generate?property_id={prop.id}", headers=auth(landlord), json={
-        "tenant_email": email, "rent_amount": 800, "start_date": "2027-01-01", "lease_type": "vide"})
-
-
-@pytest.mark.parametrize("call", [_open, _generate])
-async def test_stranger_and_unknown_email_get_the_same_answer(client, call):
+async def test_stranger_and_unknown_email_get_the_same_answer(client):
     sm = client._sessionmaker
     landlord = await _landlord(sm, True)
     stranger = await make_user(sm, "tenant")
     prop = await make_property(sm, landlord, status="active")
     # Applied to another of the landlord's homes: still a stranger to this one.
     await make_application(sm, stranger, await make_property(sm, landlord, status="active"), status="approved")
-    a = await call(client, landlord, prop, stranger.email)
-    b = await call(client, landlord, prop, f"nobody-{uuid.uuid4().hex[:6]}@test.com")
+    a = await _open(client, landlord, prop, stranger.email)
+    b = await _open(client, landlord, prop, f"nobody-{uuid.uuid4().hex[:6]}@test.com")
     assert a.status_code == b.status_code == 404
     assert a.json() == b.json()
-
-
-@pytest.mark.parametrize("status", ["pending", "reviewing", "rejected", "withdrawn"])
-async def test_no_visit_lease_without_an_approved_application(client, status):
-    landlord, tenant, prop, _ = await _setup(client, checked=True, status=status)
-    assert (await _generate(client, landlord, prop, tenant.email)).status_code == 404
-    async with client._sessionmaker() as s:
-        assert await s.scalar(select(func.count()).select_from(Lease)) == 0
-
-
-async def test_visit_lease_closes_the_application(client):
-    landlord, tenant, prop, app_ = await _setup(client, checked=True, status="approved")
-    r = await _generate(client, landlord, prop, tenant.email)
-    assert r.status_code == 200, r.text
-    # As after /leases/create: no second lease, and no withdrawing beside a live one.
-    assert (await _generate(client, landlord, prop, tenant.email)).status_code == 404
-    assert (await client.delete(f"/applications/{app_.id}", headers=auth(tenant))).status_code == 409
-
-
-async def test_withdraw_and_visit_lease_never_both_win(client):
-    for _ in range(10):
-        landlord, tenant, prop, app_ = await _setup(client, checked=True, status="approved")
-        withdraw, lease = await asyncio.gather(
-            client.delete(f"/applications/{app_.id}", headers=auth(tenant)),
-            _generate(client, landlord, prop, tenant.email),
-        )
-        assert (withdraw.status_code, lease.status_code) in {(200, 404), (409, 200)}

@@ -93,3 +93,12 @@ def test_body_and_footnote_markers_match_bidirectionally(lease_type):
         f"body-only {sorted(body_markers - note_markers, key=int)}, "
         f"orphan notes {sorted(note_markers - body_markers, key=int)}"
     )
+
+
+def test_official_model_assets_free_of_transcription_typo():
+    """'pou le compte' → 'pour le compte' (recurring transcription error)."""
+    from pathlib import Path
+
+    assets = Path("app/services/lease_models/2025-01-01")
+    for f in assets.glob("annexe*.md"):
+        assert "pou le compte" not in f.read_text(), f.name

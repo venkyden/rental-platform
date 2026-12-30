@@ -76,6 +76,7 @@ STORAGE_WRITE_ALLOWLIST = {
     "app/routers/auth.py",          # avatar — replace + erasure purge via users.avatar_storage_key
     "app/routers/esign.py",         # signed lease PDF; lifecycle tied to lease (legal-gate module)
     "app/routers/media.py",         # generic upload — ⚠ no reference tracking (feature-audit program)
+    "app/routers/official_leases.py",  # official lease + diagnostics; kept with the lease, deleted when replaced or cancelled
     "app/routers/properties.py",    # property media; erased via properties/{id} prefix (gdpr.py)
     "app/routers/verification.py",  # identity/guarantor docs; purge_identity_doc + purge_object (WS-1)
 }

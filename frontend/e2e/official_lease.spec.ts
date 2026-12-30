@@ -1,0 +1,113 @@
+import { test, expect, Page } from '@playwright/test';
+import { mockAuthSession } from './fixtures/auth';
+
+/** The landlord's form for the official lease: what it asks, sends, and says when something is wrong. */
+
+const json = (body: unknown, status = 200) => ({ status, contentType: 'application/json', body: JSON.stringify(body) });
+const PDF = { name: 'dpe.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 test') };
+
+const START = {
+    application_id: 'app-1', lease_id: null, tenant_name: 'Arjun Mehta', tenant_checked: true, landlord_name: 'Priya Sharma',
+    home_title: 'Studio Bouffay', address: '1 rue de Test, 44000 Nantes', annexes: [],
+    answers: { lease_type: 'meuble', rent: 540, charges: 40, charges_mode: 'provisions', deposit: 1080, surface: 21, rooms: 1, dpe_class: 'D' },
+};
+
+async function open(page: Page, start: Record<string, unknown> = {}, path = '/applications/app-1/lease') {
+    await mockAuthSession(page, { role: 'landlord', available_roles: ['landlord'], full_name: 'Priya Sharma' });
+    await page.route('**/api/v1/leases/official/form**', (route) => route.fulfill(json({ ...START, ...start })));
+    await page.goto(path);
+    await expect(page.locator('#lease-rent')).toBeVisible({ timeout: 15_000 });
+}
+
+test('starts from the listing and asks only what applies', async ({ page }) => {
+    await open(page);
+    await expect(page.getByText('Arjun Mehta')).toBeVisible();
+    await expect(page.locator('#lease-rent')).toHaveValue('540');
+    await expect(page.locator('#lease-heating_split')).toHaveCount(0);
+    await page.locator('#lease-heating').selectOption('collectif');
+    await expect(page.locator('#lease-heating_split')).toBeVisible();
+
+    // The deposit follows the legal limit of the type and the rent.
+    await page.locator('#lease-lease_type').selectOption('vide');
+    await expect(page.locator('#lease-deposit')).toHaveValue('540');
+    await page.locator('#lease-rent').fill('600');
+    await expect(page.locator('#lease-deposit')).toHaveValue('600');
+    await expect(page.getByRole('group', { name: /Furniture|Le mobilier/ })).toHaveCount(0);
+
+    // A refresh loses nothing.
+    await page.reload();
+    await expect(page.locator('#lease-rent')).toHaveValue('600');
+});
+
+test('a draft says what is missing', async ({ page }) => {
+    await open(page);
+    let sent: any;
+    await page.route('**/api/v1/leases/official/preview', (route) => {
+        sent = route.request().postDataJSON();
+        return route.fulfill(json({ pdf: Buffer.from('%PDF-1.4').toString('base64'), missing: ['Annexe obligatoire manquante : ERP'] }));
+    });
+    await page.locator('input[name="annex-dpe"]').setInputFiles(PDF);
+    await page.getByRole('button', { name: /See a draft|Voir un projet/ }).click();
+    await expect(page.getByText('Annexe obligatoire manquante : ERP')).toBeVisible();
+    await expect(page.getByRole('link', { name: /Open the draft|Ouvrir le projet/ })).toHaveAttribute('href', /^blob:/);
+    expect(sent.annexes).toEqual(['dpe']);
+    // Empty answers and questions that don't apply stay out.
+    expect(sent.terms).not.toHaveProperty('heating_split');
+    expect(sent.terms).not.toHaveProperty('previous_rent');
+});
+
+test('wrong answers are named next to the button and marked', async ({ page }) => {
+    await open(page);
+    await page.route('**/api/v1/leases/official/preview', (route) =>
+        route.fulfill(json({ detail: { fields: ['fiscal_id'], reasons: ['Chauffage collectif : indiquez la répartition.'] } }, 422)));
+    await page.getByRole('button', { name: /See a draft|Voir un projet/ }).click();
+    const alert = page.getByRole('alert').filter({ hasText: 'Chauffage collectif' });
+    await expect(alert).toContainText(/Tax number|Identifiant fiscal/);
+    await expect(alert).toBeFocused();
+    await expect(page.locator('#lease-fiscal_id')).toHaveAttribute('aria-invalid', 'true');
+});
+
+test('a correction keeps the reports already joined', async ({ page }) => {
+    const full = {
+        ...START.answers, start_date: '2027-02-01', landlord_kind: 'personne_physique', landlord_address: '3 quai de la Fosse',
+        fiscal_id: '441090123456', building: 'collectif', ownership: 'copropriete', built: 'depuis 2005', heating: 'individuel',
+        hot_water: 'individuelle', energy_cost: '500 €', energy_year: '2023', furnished_items: ['literie'],
+    };
+    await open(page, { lease_id: 'lease-1', annexes: ['dpe', 'erp'], answers: full }, '/leases/lease-1/edit');
+    let body = '';
+    await page.route('**/api/v1/leases/official/lease-1', (route) => {
+        body = `${route.request().method()} ${route.request().postDataBuffer()?.toString('latin1')}`;
+        return route.fulfill(json({ lease_id: 'lease-1' }));
+    });
+    await page.getByRole('button', { name: /Replace the lease|Remplacer le bail/ }).click();
+    await page.waitForURL('**/leases/lease-1/sign');
+    expect(body.startsWith('PUT')).toBe(true);
+    expect(body.match(/name="keep"/g)).toHaveLength(2);
+    expect(body).toContain('"fiscal_id":"441090123456"');
+});
+
+test('a landlord whose identity is not checked is sent to the check', async ({ page }) => {
+    await mockAuthSession(page, { role: 'landlord', available_roles: ['landlord'] });
+    await page.route('**/api/v1/leases/official/form**', (route) => route.fulfill(json({ detail: 'x' }, 403)));
+    await page.goto('/applications/app-1/lease');
+    await expect(page.getByRole('link', { name: /Check my identity|Contrôler mon identité/ })).toHaveAttribute('href', '/verification', { timeout: 15_000 });
+});
+
+test('the landlord cancels a lease after confirming', async ({ page }) => {
+    await mockAuthSession(page, { role: 'landlord', available_roles: ['landlord'] });
+    await page.route('**/api/v1/esign/leases/lease-1/status', (route) => route.fulfill(json({
+        lease_id: 'lease-1', status: 'awaiting_signatures', your_party: 'landlord', you_signed: false, document_present: true,
+        document_source: 'generated', legality_status: 'OFFICIAL_MODEL', legality_flags: [], legality_notes: [],
+        signed_parties: ['tenant'], fully_signed: false })));
+    await page.route('**/api/v1/leases/official/form**', (route) => route.fulfill(json(START)));
+    let cancelled = 0;
+    await page.route('**/api/v1/leases/lease-1/cancel', (route) => { cancelled += 1; return route.fulfill(json({ application_id: 'app-1' })); });
+    await page.goto('/leases/lease-1/sign');
+    await expect(page.getByText(/One of you has signed|L'un de vous a déjà signé/)).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('link', { name: /Correct the lease|Corriger le bail/ })).toHaveAttribute('href', '/leases/lease-1/edit');
+    await page.getByRole('button', { name: /^(Cancel the lease|Annuler le bail)$/ }).click();
+    expect(cancelled).toBe(0);
+    await page.getByRole('button', { name: /Yes, cancel it|Oui, l'annuler/ }).click();
+    await page.waitForURL('**/applications/app-1/lease');
+    expect(cancelled).toBe(1);
+});
