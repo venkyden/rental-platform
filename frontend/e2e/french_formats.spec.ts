@@ -35,7 +35,7 @@ test('the French profile and search are written in French', async ({ page }) => 
     await expect(page.getByText('Choisi sur la carte')).toBeVisible();
     await expect(page.getByText('Locataire', { exact: true }).first()).toBeVisible();
     await expect(page.getByText(/^1\s200\s€$/)).toBeVisible();
-    await page.goto('/search');
+    await page.goto('/search?max_rent=1200');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Arjun');
-    await expect(page.getByText(/^\d[\d\s]*\s€$/).first()).toBeVisible();
+    await expect(page.getByText(/^1\s200\s€$/)).toBeVisible();
 });
