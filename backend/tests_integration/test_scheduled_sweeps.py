@@ -120,11 +120,12 @@ async def test_application_purge_deletes_only_old_rejected_or_withdrawn(sessionm
         assert await s.get(Application, old_pending.id) is not None
 
 
-def test_both_clean_ups_are_scheduled():
+def test_the_clean_ups_and_summaries_are_scheduled():
     from app.workers.celery_app import celery_app
 
     tasks = {entry["task"] for entry in celery_app.conf.beat_schedule.values()}
     assert tasks == {
         "app.workers.tasks.purge_stale_identity_docs_task",
         "app.workers.tasks.purge_stale_applications_task",
+        "app.workers.tasks.send_notification_summaries_task",
     }

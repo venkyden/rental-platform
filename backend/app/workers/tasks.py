@@ -78,6 +78,19 @@ def email_unread_message_task(message_id: str) -> bool:
     return _run_async(_email)
 
 
+@celery_app.task(name="app.workers.tasks.send_notification_summaries_task")
+def send_notification_summaries_task() -> int:
+    from app.core.database import AsyncSessionLocal
+    from app.core.timeutils import naive_utcnow
+    from app.services.notification_summary import send_summaries
+
+    async def _send():
+        async with AsyncSessionLocal() as db:
+            return await send_summaries(db, naive_utcnow())
+
+    return _run_async(_send)
+
+
 @celery_app.task(
     name="app.workers.tasks.purge_stale_applications_task",
     bind=True,

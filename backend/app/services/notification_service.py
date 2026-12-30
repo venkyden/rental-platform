@@ -20,6 +20,7 @@ from app.models.user import User
 from app.services.email import email_service
 from app.services.notification_delivery import NotificationDelivery
 from app.services.listing_privacy import ERASED_USER, name_shown
+from app.services.notification_summary import waits
 from app.services.notification_texts import DEFAULT_LANGUAGE, KINDS, language_of, text_of
 
 UNREAD_MESSAGE_EMAIL_DELAY = 600  # seconds: time to read a message before an email about it
@@ -109,7 +110,7 @@ class NotificationService:
         if user is None:
             return
         title, message = text_of(kind, language_of(user), facts)  # no name
-        await self.create_notification(
+        note = await self.create_notification(
             user_id=user_id,
             notification_type=notification_type.value,
             title=title,
@@ -118,11 +119,17 @@ class NotificationService:
             extra_data=json.dumps({
                 "kind": kind, **facts, **({"person": str(person.id), "in_full": in_full} if person else {})}),
         )
-        if email:
+        if email and waits(user, kind):
+            await self._keep_for_summary(note)
+        elif email:
             title, message = text_of(kind, language_of(user), {**facts, "name": _name(person, in_full)})
             message = f"{message}\n\n{quote}" if quote else message
             await self._send_via_preferred_channels(
                 user_id=user_id, subject=title, message=message, action_url=action_url)
+
+    async def _keep_for_summary(self, note: Notification) -> None:
+        note.waits_for_summary = True
+        await self.db.commit()
 
     async def texts_in(self, notifications: List[Notification], language: Optional[str]) -> List[tuple[str, str]]:
         """(title, message) of each; an older one, stored as text only, keeps its text."""
@@ -218,6 +225,9 @@ class NotificationService:
         if note is None:
             return False
         recipient = await self.db.get(User, recipient_id)
+        if waits(recipient, "message"):
+            await self._keep_for_summary(note)
+            return False
         [(title, text)] = await self.texts_in([note], language_of(recipient))
         await self._send_via_preferred_channels(
             user_id=recipient_id, subject=title, message=text, action_url=action_url)

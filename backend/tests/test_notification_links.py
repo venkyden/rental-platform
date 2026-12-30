@@ -112,7 +112,8 @@ async def test_every_email_link_opens_a_page(monkeypatch):
     for name, method in inspect.getmembers(service, inspect.ismethod):
         if not name.startswith("send_") or name == "send_email":
             continue
-        kwargs = {k: ("Ada Lovelace" if "name" in k else "x") for k in _fake_args(method)}
+        kwargs = {k: ("Ada Lovelace" if "name" in k else [("x", "x")] if k == "items" else "x")
+                  for k in _fake_args(method)}
         await method(**kwargs)
 
     links = set()

@@ -69,4 +69,9 @@ celery_app.conf.beat_schedule = {
         "task": "app.workers.tasks.purge_stale_applications_task",
         "schedule": crontab(hour=3, minute=0),
     },
+    # Every morning, 8:00 or 9:00 in Paris; weekly ones go out on Mondays.
+    "send-notification-summaries": {
+        "task": "app.workers.tasks.send_notification_summaries_task",
+        "schedule": crontab(hour=7, minute=0),
+    },
 }
