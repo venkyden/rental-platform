@@ -170,7 +170,7 @@ test.describe('Landlord Listing Wizard', () => {
 
         // Go to new property creation page
         await page.goto('/properties/new');
-        const acceptCookies = page.locator('button:has-text("Accept All"), button:has-text("Essential Only")').first();
+        const acceptCookies = page.getByRole('button', { name: 'OK', exact: true });
         if (await acceptCookies.isVisible({ timeout: 3000 }).catch(() => false)) {
             await acceptCookies.click();
         }

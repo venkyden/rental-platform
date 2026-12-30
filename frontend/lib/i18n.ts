@@ -808,7 +808,7 @@ export const translations = {
                         title2: "Your place speaks for itself.",
                         sub: "Add the basics, photograph each room and film one walk-through on your phone, and hear from students who have already seen the place.",
                         button: "List my place",
-                        hint: "Listing is free. One small flat fee, once."
+                        hint: "Roomivo is free for landlords."
                     },
                     search: {
                         examples: {
@@ -834,12 +834,14 @@ export const translations = {
                         film: "One walk-through on your phone",
                         energy: "Energy rating looked up for you",
                         deposit: "Deposit limit worked out",
-                        free: "Free to list"
+                        free: "Free for landlords"
                     }
                 },
                 stamp: {
                     line1: "One small fee.",
-                    line2: "Pay for nothing more"
+                    line2: "Pay for nothing more",
+                    landlord1: "Free for landlords.",
+                    landlord2: "Nothing to pay Roomivo"
                 },
                 switch: {
                     tenant: "Moving to France",
@@ -876,12 +878,13 @@ export const translations = {
                         }
                     },
                     fee: {
-                        title: "One small fee. That's all.",
                         tenant: {
+                            title: "One small fee. That's all.",
                             body: "Looking around and applying cost nothing. You pay Roomivo one small fee, once, and nothing after that."
                         },
                         landlord: {
-                            body: "Listing your place is free. You pay Roomivo one small flat fee, once, and nothing after that."
+                            title: "Free for you.",
+                            body: "List your place, receive applications and prepare the lease: you pay Roomivo nothing."
                         }
                     }
                 },
@@ -1038,7 +1041,7 @@ export const translations = {
                 platform: "Platform",
                 legal: "Legal",
                 support: "Support",
-                terms: "Terms of Sale",
+                terms: "Terms of Use",
                 privacy: "Privacy Policy",
                 notices: "Legal Notices",
                 help: "Help",
@@ -1061,47 +1064,21 @@ export const translations = {
         },
         cookies: {
             badge: "Your privacy",
-            categories: {
-                analytics: {
-                    content: "Anonymised, privacy-friendly statistics that help us find problems and improve the product.",
-                    title: "Performance",
-                },
-                necessary: {
-                    content: "Needed for sign-in, security (CSRF) and load balancing. They cannot be turned off.",
-                    title: "Strictly necessary",
-                },
-            },
+            title: "Cookies on Roomivo",
+            description: "Roomivo only uses what the site needs to work. No statistics, no advertising. {{more}}",
+            more: "Read more",
+            ok: "OK",
+            open: "Cookies",
             sections: {
-                categories: {
-                    title: "Essential vs. optional",
+                used: {
+                    title: "What we keep on your device",
+                    content: "A cookie that keeps you signed in, your language, the listing you are writing, and the fact that you closed the cookie notice. The site needs them to work, so the law does not require us to ask your permission. If you sign in with Google, Google sets its own cookies.",
                 },
                 management: {
-                    content: "You stay in control. Most browsers let you block cookies, but blocking essential ones will end your Roomivo session.",
-                    title: "Managing your preferences",
+                    title: "Blocking cookies",
+                    content: "Most browsers let you block or delete cookies. If you block Roomivo's, you will not be able to stay signed in.",
                 },
             },
-            title: "Cookie preferences",
-            description: "We use cookies to make the site work and, if you agree, to measure how it is used. See our {{privacyLink}}.",
-            privacyPolicy: "privacy policy",
-            essential: {
-                title: "Essential",
-                description: "Authentication, security, core features"
-            },
-            analytics: {
-                title: "Analytics",
-                description: "Usage statistics, page performance"
-            },
-            preferences: {
-                title: "Preferences",
-                description: "Language, display settings"
-            },
-            actions: {
-                acceptAll: "Accept all",
-                essentialOnly: "Only what's needed",
-                savePreferences: "Save my choices",
-                customize: "Choose",
-                close: "Close"
-            }
         },
         notifications: {
             title: "Notifications",
@@ -4081,7 +4058,7 @@ export const translations = {
                     },
                     recipients: {
                         title: "4. Who receives it",
-                        content: "The other party sees what you share with them: a landlord sees the applications sent to them and the results of the applicant's checks; an applicant sees the listing.\n\nService providers process data for us, only on our instructions: Render (application hosting, Frankfurt), Upstash (temporary cache, EU), Cloudflare R2 (file storage), Google (document analysis with Gemini, and Google sign-in if you use it), Resend (emails), Sentry (error reports) and OpenRouteService (travel times, from the listing's location only).",
+                        content: "The other party sees what you share with them: a landlord sees the applications sent to them and the results of the applicant's checks; an applicant sees the listing.\n\nService providers process data for us, only on our instructions: Render (application hosting, Frankfurt), Upstash (temporary cache, EU), Cloudflare R2 (file storage), Google (document analysis with Gemini, and Google sign-in if you use it), Resend (emails), Sentry (error reports) and OpenRouteService (travel times, from the listing's location and the starting point you choose).\n\nSome functions call public services, which receive only what they need and apply their own rules: Photon by komoot (the address you type in an address box), OpenStreetMap with Nominatim and Overpass (a listing's address and position, to place it and find nearby transport), OpenStreetMap and CARTO (your IP address and the area shown, when a map is displayed), ADEME (the energy certificate number a landlord enters) and Jitsi Meet (your connection, image and voice, if you join a video visit).",
                     },
                     transfers: {
                         title: "5. Transfers outside the EU",
@@ -4089,7 +4066,7 @@ export const translations = {
                     },
                     retention: {
                         title: "6. How long we keep it",
-                        content: "Identity document and selfie: deleted as soon as the check ends. If a check is interrupted before it ends, the file is deleted automatically within two hours.\n\nTax notices, payslips and bank statements sent for a solvency check: read, not stored; only the result is kept.\n\nCheck results: while your account is open. A shareable proof expires on the date shown on it (30 days by default).\n\nGuarantor papers: read, not stored. What we read is kept encrypted until all the papers are in, for 30 days at most. After that we keep only the guarantor's monthly income, encrypted, until you remove the guarantor or your account.\n\nDocuments you add to your rental file: until you delete them or your account.\n\nListings, photos, applications, messages, visits and leases: while your account is open. Applications that were rejected or withdrawn are deleted 30 days after their last change.\n\nMove-in and move-out inventories, with their photos: kept with the lease. If you delete your account, a signed inventory stays with the other person, like the lease. If it is not signed, your address is erased from it and the notes and photos about the home stay.\n\nReports of illegal content: the reporter's name and email are erased once the decision has been sent; the report itself is kept.\n\nWhen you delete your account, we erase your profile, your documents and your check results. What you sent to someone else (messages, applications, signed leases) stays with them, no longer linked to your name.",
+                        content: "Identity document and selfie: deleted as soon as the check ends. If a check is interrupted before it ends, the file is deleted automatically within two hours.\n\nTax notices, payslips and bank statements sent for a solvency check: read, not stored; only the result is kept.\n\nCheck results: while your account is open.\n\nGuarantor papers: read, not stored. What we read is kept encrypted until all the papers are in, for 30 days at most. After that we keep only the guarantor's monthly income, encrypted, until you remove the guarantor or your account.\n\nDocuments you add to your rental file: until you delete them or your account.\n\nListings, photos, applications, messages, visits and leases: while your account is open. Applications that were rejected or withdrawn are deleted 30 days after their last change.\n\nMove-in and move-out inventories, with their photos: kept with the lease. If you delete your account, a signed inventory stays with the other person, like the lease. If it is not signed, your address is erased from it and the notes and photos about the home stay.\n\nReports of illegal content: the reporter's name and email are erased once the decision has been sent; the report itself is kept.\n\nWhen you delete your account, we erase your profile, your documents and your check results. What you sent to someone else (messages, applications, signed leases) stays with them, no longer linked to your name.",
                     },
                     automated: {
                         title: "7. Automated checks",
@@ -5522,7 +5499,7 @@ export const translations = {
                         title2: "Votre logement parle de lui-même.",
                         sub: "Renseignez l'essentiel, photographiez chaque pièce et filmez une visite avec votre téléphone, et recevez des messages d'étudiants qui ont déjà vu le logement.",
                         button: "Publier mon logement",
-                        hint: "L'annonce est gratuite. Un seul petit tarif fixe, une seule fois."
+                        hint: "Roomivo est gratuit pour les propriétaires."
                     },
                     search: {
                         lead: "Je cherche",
@@ -5548,12 +5525,14 @@ export const translations = {
                         film: "Un seul tour, avec votre téléphone",
                         energy: "Classe énergie retrouvée pour vous",
                         deposit: "Plafond du dépôt calculé",
-                        free: "Annonce gratuite"
+                        free: "Gratuit pour les propriétaires"
                     }
                 },
                 stamp: {
                     line1: "Un seul petit tarif.",
-                    line2: "Rien d'autre à payer"
+                    line2: "Rien d'autre à payer",
+                    landlord1: "Gratuit pour les propriétaires.",
+                    landlord2: "Rien à payer à Roomivo"
                 },
                 switch: {
                     tenant: "J'arrive en France",
@@ -5590,12 +5569,13 @@ export const translations = {
                         }
                     },
                     fee: {
-                        title: "Un seul petit tarif. C'est tout.",
                         tenant: {
+                            title: "Un seul petit tarif. C'est tout.",
                             body: "Regarder et candidater ne coûtent rien. Vous payez à Roomivo un seul petit tarif, une seule fois, et rien ensuite."
                         },
                         landlord: {
-                            body: "Publier votre logement est gratuit. Vous payez à Roomivo un seul petit tarif fixe, une seule fois, et rien ensuite."
+                            title: "Gratuit pour vous.",
+                            body: "Publiez votre logement, recevez des candidatures et préparez le bail : vous ne payez rien à Roomivo."
                         }
                     }
                 },
@@ -5752,7 +5732,7 @@ export const translations = {
                 platform: "Plateforme",
                 legal: "Juridique",
                 support: "Support",
-                terms: "CGV",
+                terms: "Conditions d'utilisation",
                 privacy: "Confidentialité",
                 notices: "Mentions légales",
                 help: "Aide",
@@ -5775,47 +5755,21 @@ export const translations = {
         },
         cookies: {
             badge: "Votre vie privée",
-            categories: {
-                analytics: {
-                    content: "Statistiques anonymisées et respectueuses de la vie privée, pour repérer les problèmes et améliorer le produit.",
-                    title: "Performance",
-                },
-                necessary: {
-                    content: "Nécessaires à la connexion, à la sécurité (CSRF) et à la répartition de charge. Ils ne peuvent pas être désactivés.",
-                    title: "Strictement nécessaires",
-                },
-            },
+            title: "Les cookies sur Roomivo",
+            description: "Roomivo n'utilise que ce qui est nécessaire au fonctionnement du site. Ni statistiques, ni publicité. {{more}}",
+            more: "En savoir plus",
+            ok: "OK",
+            open: "Cookies",
             sections: {
-                categories: {
-                    title: "Essentiels et optionnels",
+                used: {
+                    title: "Ce que nous gardons sur votre appareil",
+                    content: "Un cookie qui vous garde connecté, votre langue, l'annonce que vous rédigez et le fait que vous avez fermé le message sur les cookies. Le site en a besoin pour fonctionner : la loi ne nous impose donc pas de vous demander votre accord. Si vous vous connectez avec Google, Google dépose ses propres cookies.",
                 },
                 management: {
-                    content: "Vous gardez le contrôle. La plupart des navigateurs permettent de bloquer les cookies, mais bloquer les cookies essentiels mettra fin à votre session Roomivo.",
-                    title: "Gérer vos préférences",
+                    title: "Bloquer les cookies",
+                    content: "La plupart des navigateurs permettent de bloquer ou de supprimer les cookies. Si vous bloquez ceux de Roomivo, vous ne pourrez pas rester connecté.",
                 },
             },
-            title: "Préférences des cookies",
-            description: "Nous utilisons des cookies pour faire fonctionner le site et, si vous l'acceptez, pour mesurer son utilisation. Voir notre {{privacyLink}}.",
-            privacyPolicy: "politique de confidentialité",
-            essential: {
-                title: "Essentiels",
-                description: "Authentification, sécurité, fonctionnalités de base"
-            },
-            analytics: {
-                title: "Analyses",
-                description: "Statistiques d'utilisation, performance des pages"
-            },
-            preferences: {
-                title: "Préférences",
-                description: "Langue, paramètres d'affichage"
-            },
-            actions: {
-                acceptAll: "Tout accepter",
-                essentialOnly: "Le nécessaire",
-                savePreferences: "Enregistrer mes choix",
-                customize: "Personnaliser",
-                close: "Fermer"
-            }
         },
         verify: {
             identity: {
@@ -8661,7 +8615,7 @@ export const translations = {
                     },
                     recipients: {
                         title: "4. Qui les reçoit",
-                        content: "L'autre partie voit ce que vous partagez avec elle : un propriétaire voit les candidatures qui lui sont envoyées et les résultats des vérifications du candidat ; un candidat voit l'annonce.\n\nDes prestataires traitent des données pour nous, uniquement sur nos instructions : Render (hébergement de l'application, Francfort), Upstash (cache temporaire, UE), Cloudflare R2 (stockage des fichiers), Google (analyse des documents avec Gemini, et connexion Google si vous l'utilisez), Resend (e-mails), Sentry (rapports d'erreur) et OpenRouteService (temps de trajet, à partir de la seule localisation de l'annonce).",
+                        content: "L'autre partie voit ce que vous partagez avec elle : un propriétaire voit les candidatures qui lui sont envoyées et les résultats des vérifications du candidat ; un candidat voit l'annonce.\n\nDes prestataires traitent des données pour nous, uniquement sur nos instructions : Render (hébergement de l'application, Francfort), Upstash (cache temporaire, UE), Cloudflare R2 (stockage des fichiers), Google (analyse des documents avec Gemini, et connexion Google si vous l'utilisez), Resend (e-mails), Sentry (rapports d'erreur) et OpenRouteService (temps de trajet, à partir de la localisation de l'annonce et du point de départ que vous choisissez).\n\nCertaines fonctions font appel à des services publics en ligne, qui ne reçoivent que le nécessaire et appliquent leurs propres règles : Photon de komoot (l'adresse que vous saisissez dans un champ d'adresse), OpenStreetMap avec Nominatim et Overpass (l'adresse et la position d'une annonce, pour la situer et trouver les transports proches), OpenStreetMap et CARTO (votre adresse IP et la zone affichée, lorsqu'une carte apparaît), l'ADEME (le numéro de DPE saisi par un propriétaire) et Jitsi Meet (votre connexion, votre image et votre voix, si vous participez à une visite en vidéo).",
                     },
                     transfers: {
                         title: "5. Transferts hors de l'UE",
@@ -8669,7 +8623,7 @@ export const translations = {
                     },
                     retention: {
                         title: "6. Durées de conservation",
-                        content: "Pièce d'identité et selfie : supprimés dès la fin de la vérification. Si une vérification est interrompue avant sa fin, le fichier est supprimé automatiquement dans un délai de deux heures.\n\nAvis d'imposition, bulletins de salaire et relevés bancaires envoyés pour une vérification de solvabilité : lus, non stockés ; seul le résultat est conservé.\n\nRésultats des vérifications : tant que votre compte est ouvert. Une preuve partageable expire à la date qu'elle indique (30 jours par défaut).\n\nPapiers du garant : lus, non stockés. Ce que nous avons lu est conservé chiffré jusqu'à ce que tous les papiers soient là, 30 jours au maximum. Ensuite, nous ne conservons que le revenu mensuel du garant, chiffré, jusqu'à ce que vous supprimiez le garant ou votre compte.\n\nDocuments que vous ajoutez à votre dossier locatif : jusqu'à ce que vous les supprimiez, ou supprimiez votre compte.\n\nAnnonces, photos, candidatures, messages, visites et baux : tant que votre compte est ouvert. Les candidatures refusées ou retirées sont supprimées 30 jours après leur dernière modification.\n\nÉtats des lieux d'entrée et de sortie, avec leurs photos : conservés avec le bail. Si vous supprimez votre compte, un état des lieux signé reste chez l'autre personne, comme le bail. S'il n'est pas signé, votre adresse en est effacée ; les remarques et les photos du logement restent.\n\nSignalements de contenus illicites : le nom et l'e-mail de l'auteur du signalement sont effacés dès que la décision lui a été envoyée ; le signalement lui-même est conservé.\n\nLorsque vous supprimez votre compte, nous effaçons votre profil, vos documents et les résultats de vos vérifications. Ce que vous avez envoyé à d'autres personnes (messages, candidatures, baux signés) reste chez elles, sans lien avec votre nom.",
+                        content: "Pièce d'identité et selfie : supprimés dès la fin de la vérification. Si une vérification est interrompue avant sa fin, le fichier est supprimé automatiquement dans un délai de deux heures.\n\nAvis d'imposition, bulletins de salaire et relevés bancaires envoyés pour une vérification de solvabilité : lus, non stockés ; seul le résultat est conservé.\n\nRésultats des vérifications : tant que votre compte est ouvert.\n\nPapiers du garant : lus, non stockés. Ce que nous avons lu est conservé chiffré jusqu'à ce que tous les papiers soient là, 30 jours au maximum. Ensuite, nous ne conservons que le revenu mensuel du garant, chiffré, jusqu'à ce que vous supprimiez le garant ou votre compte.\n\nDocuments que vous ajoutez à votre dossier locatif : jusqu'à ce que vous les supprimiez, ou supprimiez votre compte.\n\nAnnonces, photos, candidatures, messages, visites et baux : tant que votre compte est ouvert. Les candidatures refusées ou retirées sont supprimées 30 jours après leur dernière modification.\n\nÉtats des lieux d'entrée et de sortie, avec leurs photos : conservés avec le bail. Si vous supprimez votre compte, un état des lieux signé reste chez l'autre personne, comme le bail. S'il n'est pas signé, votre adresse en est effacée ; les remarques et les photos du logement restent.\n\nSignalements de contenus illicites : le nom et l'e-mail de l'auteur du signalement sont effacés dès que la décision lui a été envoyée ; le signalement lui-même est conservé.\n\nLorsque vous supprimez votre compte, nous effaçons votre profil, vos documents et les résultats de vos vérifications. Ce que vous avez envoyé à d'autres personnes (messages, candidatures, baux signés) reste chez elles, sans lien avec votre nom.",
                     },
                     automated: {
                         title: "7. Vérifications automatisées",

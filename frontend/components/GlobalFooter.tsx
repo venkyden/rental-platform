@@ -64,7 +64,7 @@ export default function GlobalFooter() {
                                         onClick={() => window.dispatchEvent(new CustomEvent('open-cookie-settings'))}
                                         className={`${linkClass} cursor-pointer text-left`}
                                     >
-                                        {t('cookies.actions.customize')}
+                                        {t('cookies.open')}
                                     </button>
                                 </li>
                             </ul>
