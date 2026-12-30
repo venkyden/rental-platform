@@ -7,7 +7,7 @@ import uuid
 from datetime import datetime
 from app.core.timeutils import naive_utcnow
 
-from sqlalchemy import Boolean, Column, DateTime, ForeignKey, String, Text
+from sqlalchemy import Boolean, Column, DateTime, ForeignKey, String, Text, false
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 
@@ -51,6 +51,9 @@ class Notification(Base):
     # Status
     read = Column(Boolean, default=False, index=True)
     read_at = Column(DateTime, nullable=True)
+
+    # Not emailed yet: its reader gets a daily or weekly summary.
+    waits_for_summary = Column(Boolean, nullable=False, default=False, server_default=false())
 
     # Timestamps
     created_at = Column(DateTime, default=naive_utcnow)

@@ -135,7 +135,6 @@ class ContactPreferences(BaseModel):
     sms_notifications: bool = False
     push_notifications: bool = True
     email_frequency: Literal["instant", "daily", "weekly"] = "instant"
-    preferred_contact: Literal["email", "phone", "in_app"] = "email"
 
 
 class ContactPreferencesUpdate(BaseModel):

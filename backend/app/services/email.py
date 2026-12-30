@@ -23,6 +23,9 @@ _REPLY_TO = "contact@roomivo.eu"
 
 
 # ─── Shared branded template ───────────────────────────────────────────────────
+MAX_IN_SUMMARY = 20
+
+
 def _render(body_html: str, preview_text: str = "", language: str = "en") -> str:
     """Wrap body_html in the Roomivo branded email shell."""
     questions = ("Une question ? Répondez à cet email ou écrivez à" if language == "fr"
@@ -153,6 +156,25 @@ class EmailService:
         """
         return await self.send_email(
             to_email, subject, _render(body, escape(message), language), f"{message}\n\n{link}")
+
+    async def send_summary(self, to_email: str, items: list[tuple[str, str]], language: str) -> bool:
+        """The (title, message) of each notification that waited, in the reader's language."""
+        fr, count = language == "fr", len(items)
+        subject = (f"Votre résumé Roomivo : {count} nouveauté{'s' if count > 1 else ''}" if fr
+                   else f"Your Roomivo summary: {count} update{'s' if count > 1 else ''}")
+        shown = items[-MAX_IN_SUMMARY:]  # the page lists the others
+        rows = "".join(f"<p><strong>{escape(title)}</strong><br/>{escape(message)}</p>" for title, message in shown)
+        body = f"""
+        <h1>{escape(subject)}</h1>
+        {rows}
+        <a href="{self.frontend_url}/notifications" class="cta">{"Tout voir dans Roomivo" if fr else "See everything in Roomivo"}</a>
+        <p style="font-size:13px"><a href="{self.frontend_url}/settings/notifications" style="color:#666">{
+            "Choisir les emails que je reçois" if fr else "Choose which emails I get"}</a></p>
+        """
+        text = "\n\n".join(f"{title}\n{message}" for title, message in shown)
+        return await self.send_email(
+            to_email, subject, _render(body, escape(shown[-1][1]), language),
+            f"{text}\n\n{self.frontend_url}/notifications")
 
     async def send_verification_email(
         self, to_email: str, token: str, full_name: str
