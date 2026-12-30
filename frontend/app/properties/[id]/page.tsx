@@ -1,7 +1,9 @@
 import { Metadata } from 'next';
+import { euros } from '@/lib/format';
 import { notFound } from 'next/navigation';
 import OwnerPreview from './OwnerPreview';
 import PropertyDetailClient from './PropertyDetailClient';
+import { descriptionIn } from '@/lib/textUtils';
 
 // API_URL stays the bare origin because media paths below resolve against it
 // (/uploads/...). API calls go through API_V1, which carries the router mount.
@@ -45,7 +47,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     }
 
     const title = `${property.title} | Roomivo`;
-    const description = property.description || `Rent this beautiful ${property.property_type} in ${property.city} for €${property.monthly_rent}/month.`;
+    const description = descriptionIn(property.description, 'fr') || `${property.city}, ${euros(property.monthly_rent, 'fr')} / mois`;
     
     // Resolve cover photo
     let ogImage = '';
@@ -105,7 +107,7 @@ export default async function PropertyDetailPage({ params }: PageProps) {
         '@context': 'https://schema.org',
         '@type': schemaType,
         'name': property.title,
-        'description': property.description,
+        'description': descriptionIn(property.description, 'fr'),
         'image': jsonLdPhotos,
         'numberOfRooms': property.bedrooms,
         'floorSize': {

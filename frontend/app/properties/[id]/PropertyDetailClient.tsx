@@ -11,7 +11,8 @@ import GoodToKnowPanel from '@/components/walkthrough/GoodToKnowPanel';
 import QuestionBox from '@/components/walkthrough/QuestionBox';
 import FurnishedNotice from '@/components/walkthrough/FurnishedNotice';
 import { bedroomCount, type Flatmates } from '@/lib/walkthrough';
-import { decodeHtmlEntities } from '@/lib/textUtils';
+import { decodeHtmlEntities, descriptionIn } from '@/lib/textUtils';
+import { getAvailability } from '@/lib/listingDisplay';
 import { useToast } from '@/lib/ToastContext';
 import { usePublishListing } from '@/lib/usePublishListing';
 import VisitScheduler from '@/components/VisitScheduler';
@@ -22,7 +23,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import NeighborhoodMap from '@/components/NeighborhoodMap';
 import Image from 'next/image';
 import Link from 'next/link';
-import { euros } from '@/lib/format';
+import { euros, longDate, squareMetres } from '@/lib/format';
 import {
     MapPin, Share2, Shield, Zap, Wind, Check, LayoutGrid, Info,
     TrendingUp, Heart, Navigation, Building2, Flame, AlertTriangle, Calendar, BadgeCheck, Download, Video,
@@ -144,6 +145,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
     const [isApplying, setIsApplying] = useState(false);
     const [coverLetter, setCoverLetter] = useState('');
     const [submittingApp, setSubmittingApp] = useState(false);
+    const [applied, setApplied] = useState(false);
     const [activePhotoIdx, setActivePhotoIdx] = useState(0);
 
     // Contextual login state
@@ -184,6 +186,12 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
         if (user) {
             loadProperty();
         }
+        if (user?.role === 'tenant') {
+            apiClient.client.get('/applications/me').then(
+                (res) => setApplied(res.data.some((a: { property_id: string }) => a.property_id === propertyId)),
+                () => {}, // the button stays, and the server refuses a second application
+            );
+        }
     }, [user]);
 
     const handleDelete = async () => {
@@ -213,14 +221,19 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
             });
             toast.success(t('property.apply.success', undefined, 'Application submitted successfully'));
             setIsApplying(false);
+            setApplied(true);
             setCoverLetter('');
         } catch (error: any) {
             const detail = error.response?.data?.detail;
             if (detail === 'tenant_bio_required') {
                 toast.error(t('bio.tenantRequired', undefined, 'Add a short bio to your profile before applying — landlords need to know who they are dealing with.'));
-                router.push('/profile');
+                router.push(`/profile?returnTo=${encodeURIComponent(`/properties/${propertyId}`)}`);
+            } else if (error.response?.status === 409) {
+                setIsApplying(false);
+                setApplied(true);
+                toast.info(t('property.apply.already'));
             } else {
-                toast.error(detail || t('property.apply.error', undefined, 'Failed to submit application'));
+                toast.error(t('property.apply.error'));
             }
         } finally {
             setSubmittingApp(false);
@@ -232,7 +245,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
         if (navigator.share) {
             navigator.share({
                 title: property?.title,
-                text: property?.description,
+                text: descriptionIn(property?.description, language),
                 url: url,
             }).catch(() => {});
         } else {
@@ -291,6 +304,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
     const galleryPhotos = photos.filter((p) => getMediaType(p) !== 'video' && !/\.(mp4|mov|webm|avi|m4v)$/i.test(getMediaRawUrl(p)));
     const walkthroughVideo = photos.find((p) => getMediaType(p) === 'video' || /\.(mp4|mov|webm|avi|m4v)$/i.test(getMediaRawUrl(p)));
 
+    const availableOn = getAvailability(property.available_from).date;
     const activePhoto = galleryPhotos[activePhotoIdx] || galleryPhotos[0];
 
     return (
@@ -302,9 +316,9 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                     <motion.button
                         initial={{ x: -20, opacity: 0 }}
                         animate={{ x: 0, opacity: 1 }}
-                        onClick={() => router.push('/search')}
+                        onClick={() => router.push(isOwner ? '/properties' : '/search')}
                         className="w-16 h-16 rounded-2xl bg-white shadow-2xl border border-white/40 flex items-center justify-center hover:scale-110 active:scale-95 transition-all group overflow-hidden relative"
-                        aria-label="Back to search listings"
+                        aria-label={t('common.back')}
                     >
                         <div className="absolute inset-0 bg-gradient-to-br from-zinc-100 to-transparent opacity-50"></div>
                         <span className="text-2xl font-black relative z-10 group-hover:-translate-x-1 transition-transform">←</span>
@@ -318,7 +332,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                         <button
                             onClick={handleToggleWishlist}
                             className="w-16 h-16 rounded-2xl bg-white shadow-2xl border border-white/40 flex items-center justify-center hover:scale-110 active:scale-95 transition-all"
-                            aria-label={property.is_saved ? "Remove from wishlist" : "Save to wishlist"}
+                            aria-label={t(property.is_saved ? 'property.wishlist.remove' : 'property.wishlist.add')}
                         >
                             <Heart className={`w-6 h-6 transition-colors ${property.is_saved ? 'fill-rose-500 text-rose-500' : 'text-zinc-400 hover:text-rose-500'}`} />
                         </button>
@@ -326,7 +340,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                         <button
                             onClick={handleShare}
                             className="w-16 h-16 rounded-2xl bg-white shadow-2xl border border-white/40 flex items-center justify-center hover:scale-110 active:scale-95 transition-all text-zinc-400 hover:text-zinc-900"
-                            aria-label="Share property link"
+                            aria-label={t('property.share.label')}
                         >
                             <Share2 className="w-6 h-6" />
                         </button>
@@ -359,7 +373,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                         className="mb-10 flex flex-wrap items-center gap-4"
                     >
                         <div className={`px-6 py-2 rounded-full text-xs font-black uppercase tracking-[0.3em] backdrop-blur-3xl shadow-2xl border ${property.status === 'active' ? 'bg-zinc-900 border-zinc-900 text-white' : 'bg-zinc-100 border-zinc-200 text-zinc-600'}`}>
-                            {property.status === 'active' ? t('property.status.published', undefined, 'Market Active') : t('property.status.draft', undefined, 'Draft Protocol')}
+                            {t(property.status === 'draft' ? 'property.status.draft' : `properties.filters.${property.status}`)}
                         </div>
                         {property.caf_eligible && (
                             <div className="px-6 py-2 rounded-full text-xs font-black uppercase tracking-[0.3em] bg-zinc-100 border border-zinc-200 text-zinc-900 shadow-2xl">
@@ -368,7 +382,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                         )}
                         {property.natural_risks_compliant && (
                             <div className="px-6 py-2 rounded-full text-xs font-black uppercase tracking-[0.3em] bg-green-50 border border-green-200 text-green-800 shadow-2xl">
-                                ERP/ERNMT Compliant
+                                {t('property.riskReport')}
                             </div>
                         )}
                         <div className="px-6 py-2 rounded-full text-xs font-black uppercase tracking-[0.3em] bg-white/50 backdrop-blur-3xl border border-white/20 text-zinc-400">
@@ -391,7 +405,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                         <Image
                                             key={activePhotoIdx}
                                             src={resolveMediaUrl(activePhoto)}
-                                            alt={`${property.title} - ${getRoomLabel(activePhoto) || 'View'}`}
+                                            alt={[property.title, getRoomLabel(activePhoto)].filter(Boolean).join(' - ')}
                                             fill
                                             priority={activePhotoIdx === 0}
                                             unoptimized
@@ -418,14 +432,14 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                             <button
                                                 onClick={() => setActivePhotoIdx(i => i === 0 ? galleryPhotos.length - 1 : i - 1)}
                                                 className="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-3xl border border-white/20 text-white flex items-center justify-center hover:bg-white/20 transition-all font-bold"
-                                                aria-label="Previous photo"
+                                                aria-label={t('property.media.previous')}
                                             >
                                                 ←
                                             </button>
                                             <button
                                                 onClick={() => setActivePhotoIdx(i => i === galleryPhotos.length - 1 ? 0 : i + 1)}
                                                 className="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-3xl border border-white/20 text-white flex items-center justify-center hover:bg-white/20 transition-all font-bold"
-                                                aria-label="Next photo"
+                                                aria-label={t('property.media.next')}
                                             >
                                                 →
                                             </button>
@@ -465,7 +479,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                         >
                                             <Image
                                                 src={resolveMediaUrl(photo)}
-                                                alt={getRoomLabel(photo) || `${property.title} thumbnail ${i + 1}`}
+                                                alt={getRoomLabel(photo) || `Photo ${i + 1}`}
                                                 fill
                                                 unoptimized
                                                 className="object-cover"
@@ -523,31 +537,32 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                 <div className="flex items-center gap-6 text-zinc-400 font-black text-xs uppercase tracking-[0.4em]">
                                     <span>{property.city}</span>
                                     <span className="w-1 h-1 rounded-full bg-zinc-200" />
-                                    <span>{property.size_sqm}m²</span>
-                                    <span className="w-1 h-1 rounded-full bg-zinc-200" />
-                                    <span>{property.bedrooms} {t('property.bedrooms', undefined, 'Bedrooms')}</span>
+                                    <span>{squareMetres(property.size_sqm, language)}</span>
+                                    {property.bedrooms > 0 && (
+                                        <>
+                                            <span className="w-1 h-1 rounded-full bg-zinc-200" />
+                                            <span>{property.bedrooms} {t(property.bedrooms === 1 ? 'property.bedroom' : 'property.bedrooms')}</span>
+                                        </>
+                                    )}
                                 </div>
                                 <p className="text-xl text-zinc-500 font-medium leading-relaxed max-w-4xl whitespace-pre-line">
-                                    {decodeHtmlEntities(property.description)}
+                                    {descriptionIn(property.description, language)}
                                 </p>
                             </div>
 
                             {/* Detail Matrix */}
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
                                 {[
-                                    { label: t('search.detail.matrix.surface', undefined, 'Surface Area'), value: `${property.size_sqm}m²`, icon: <LayoutGrid className="w-5 h-5 text-zinc-900" /> },
-                                    { label: t('search.detail.matrix.bedrooms', undefined, 'Bedrooms'), value: property.bedrooms, icon: <Wind className="w-5 h-5 text-zinc-900" /> },
-                                    { label: t('search.detail.matrix.bathrooms', undefined, 'Bathrooms'), value: property.bathrooms ? (Number(property.bathrooms) % 1 === 0 ? Math.round(Number(property.bathrooms)) : property.bathrooms) : 1, icon: <Shield className="w-5 h-5 text-zinc-900" /> },
+                                    { label: t('search.detail.matrix.surface', undefined, 'Surface Area'), value: squareMetres(property.size_sqm, language), icon: <LayoutGrid className="w-5 h-5 text-zinc-900" /> },
+                                    { label: t('search.detail.matrix.bedrooms', undefined, 'Bedrooms'), value: property.bedrooms || null, icon: <Wind className="w-5 h-5 text-zinc-900" /> },
+                                    { label: t('search.detail.matrix.bathrooms', undefined, 'Bathrooms'), value: Number(property.bathrooms) || null, icon: <Shield className="w-5 h-5 text-zinc-900" /> },
                                     { 
                                         label: t('search.detail.matrix.floor', undefined, 'Floor Level'), 
-                                        value: (property.floor_number !== null && property.floor_number !== undefined && Number(property.floor_number) === 0)
-                                            ? (language === 'fr' ? 'Rez-de-chaussée (RDC)' : 'Ground Floor (RDC)') 
-                                            : (property.floor_number !== undefined && property.floor_number !== null && !isNaN(Number(property.floor_number)))
-                                            ? `${property.floor_number}` 
-                                            : (language === 'fr' ? 'Rez-de-chaussée (RDC)' : 'Ground Floor (RDC)'), 
+                                        value: property.floor_number == null ? null
+                                            : property.floor_number === 0 ? t('property.groundFloor') : property.floor_number,
                                         icon: <TrendingUp className="w-5 h-5 text-zinc-900" /> 
                                     }
-                                ].map((stat, i) => (
+                                ].filter((stat) => stat.value !== null).map((stat, i) => (
                                     <motion.div 
                                         key={i} 
                                         initial={{ opacity: 0, y: 20 }}
@@ -611,12 +626,12 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                                     <div className="min-w-0">
                                                         <p className="font-black text-zinc-900">
                                                             {room.label || t('property.create.layout.bedroomTitle', { number: idx + 1 }, `Chambre ${idx + 1}`)}
-                                                            {surface ? ` — ${surface}m²` : ''}
+                                                            {surface ? ` — ${squareMetres(surface, language)}` : ''}
                                                         </p>
                                                         {!occupied && room.available_from && (
                                                             <p className="text-xs text-zinc-500">
                                                                 {t('listing.availableFrom', undefined, 'Disponible à partir du')}{' '}
-                                                                {new Intl.DateTimeFormat(language === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(room.available_from))}
+                                                                {longDate(room.available_from, language)}
                                                             </p>
                                                         )}
                                                     </div>
@@ -696,15 +711,15 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                 >
                                     <h2 className="text-2xl font-black uppercase tracking-tighter mb-6 flex items-center gap-4">
                                         <TrendingUp className="w-6 h-6 text-zinc-900" />
-                                        Rent Control Compliance
+                                        {t('property.create.pricing.rentControl.title')}
                                     </h2>
                                     <p className="text-sm text-zinc-500 font-medium leading-relaxed mb-8">
-                                        This property complies with French rent control laws (Loi ALUR/ELAN) regulating rent amounts in high-demand rental zones (zones tendues).
+                                        {t('property.rentControl.intro')}
                                     </p>
                                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
                                         <div className="p-6 bg-zinc-50 rounded-2xl">
                                             <div className="text-xs font-black text-zinc-400 uppercase tracking-widest mb-1">
-                                                Reference Rent (Base)
+                                                {t('property.rentControl.reference')}
                                             </div>
                                             <div className="text-lg font-black text-zinc-900">
                                                 {euros(property.loyer_reference, language)}/m²
@@ -712,92 +727,63 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                         </div>
                                         <div className="p-6 bg-zinc-50 rounded-2xl">
                                             <div className="text-xs font-black text-zinc-400 uppercase tracking-widest mb-1">
-                                                Reference Rent (Capped Max)
+                                                {t('property.rentControl.ceiling')}
                                             </div>
                                             <div className="text-lg font-black text-zinc-900">
-                                                {euros(property.loyer_reference_majore ?? 0, language)}/m²
+                                                {property.loyer_reference_majore ? `${euros(property.loyer_reference_majore, language)}/m²` : '—'}
                                             </div>
                                         </div>
+                                        {Number(property.complement_de_loyer) > 0 && (
                                         <div className="p-6 bg-zinc-50 rounded-2xl">
                                             <div className="text-xs font-black text-zinc-400 uppercase tracking-widest mb-1">
-                                                Loi ALUR Rent Supplement
+                                                {t('property.rentControl.supplement')}
                                             </div>
                                             <div className="text-lg font-black text-zinc-900">
-                                                {euros(property.complement_de_loyer || 0, language)}/{t('properties.new.steps.review.perMonth', undefined, 'mo')}
+                                                {euros(property.complement_de_loyer!, language)} {t('search.property.mo')}
                                             </div>
                                         </div>
+                                        )}
                                     </div>
-                                    {property.complement_de_loyer && property.complement_de_loyer > 0 && (
+                                    {Number(property.complement_de_loyer) > 0 && property.complement_de_loyer_justification && (
                                         <div className="mt-6 p-6 bg-amber-50/50 border border-amber-200/50 rounded-2xl text-xs font-medium text-amber-800">
                                             <div className="font-black uppercase tracking-wider mb-1 flex items-center gap-2">
                                                 <AlertTriangle className="w-4 h-4 text-amber-600" />
-                                                Rent Supplement Justification
+                                                {t('property.rentControl.justification')}
                                             </div>
-                                            {property.complement_de_loyer_justification || 'No justification provided.'}
+                                            {property.complement_de_loyer_justification}
                                         </div>
                                     )}
                                 </motion.div>
                             )}
 
-                            {/* Room Details / Habitable Spaces */}
-                            {property.room_details && property.room_details.length > 0 && (
-                                <motion.div 
-                                    initial={{ opacity: 0, y: 20 }}
-                                    whileInView={{ opacity: 1, y: 0 }}
-                                    viewport={{ once: true }}
-                                    className="glass-card !p-12 rounded-[3rem] border-zinc-100"
-                                >
-                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-                                        <h2 className="text-2xl font-black uppercase tracking-tighter flex items-center gap-4">
-                                            <Building2 className="w-6 h-6 text-zinc-900" />
-                                            {t('property.roomsTitle', undefined, 'Habitable Configuration & Rooms')}
-                                        </h2>
-                                        <div className="px-4 py-2 bg-zinc-100 rounded-full text-xs font-black uppercase tracking-widest text-zinc-600 self-start sm:self-auto">
-                                            {property.room_details.filter((r) => r.status !== 'occupied').length} / {property.room_details.length} {t('property.roomsAvailable', undefined, 'Rooms Available')}
-                                        </div>
-                                    </div>
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                                        {property.room_details.map((room, index: number) => {
-                                            const isOccupied = room.status === 'occupied';
+                            {/* Bedrooms of a home let as a whole; a flatshare has its own table above */}
+                            {!property.is_colocation && property.room_details && property.room_details.length > 0 && (
+                                <div className="glass-card !p-12 rounded-[3rem] border-zinc-100">
+                                    <h2 className="text-2xl font-black uppercase tracking-tighter flex items-center gap-4 mb-8">
+                                        <Building2 className="w-6 h-6 text-zinc-900" />
+                                        {t('property.rooms.title')}
+                                    </h2>
+                                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                                        {property.room_details.map((room, index) => {
+                                            const surface = room.surface || room.surface_sqm || room.size_sqm;
                                             return (
-                                                <div key={index} className={`p-6 rounded-2xl border flex justify-between items-center transition-all ${isOccupied ? 'bg-zinc-100/60 border-zinc-200 opacity-60' : 'bg-zinc-50 border-zinc-100 shadow-sm'}`}>
+                                                <li key={index} className="p-6 rounded-2xl border bg-zinc-50 border-zinc-100 flex justify-between items-center gap-4">
                                                     <div>
-                                                        <div className="flex items-center gap-2 mb-1">
-                                                            <span className="text-xs font-black text-zinc-400 uppercase tracking-widest">
-                                                                {room.room_type || `Space ${index + 1}`}
-                                                            </span>
-                                                            {isOccupied ? (
-                                                                <span className="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-zinc-200 text-zinc-600">
-                                                                    {t('property.occupied', undefined, 'Occupied')}
-                                                                </span>
-                                                            ) : (
-                                                                <span className="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800">
-                                                                    {t('property.available', undefined, 'Available')}
-                                                                </span>
-                                                            )}
-                                                        </div>
-                                                        <div className="text-sm font-black text-zinc-900 uppercase">
-                                                            {room.label || `Bedroom ${index + 1}`}
-                                                        </div>
-                                                        {!isOccupied && (
-                                                            <div className="text-xs font-bold text-emerald-700 mt-1">
-                                                                Available from: {room.available_from || (property as any).available_from || 'Now'}
-                                                            </div>
+                                                        <p className="text-sm font-black text-zinc-900">
+                                                            {room.label || t('property.create.layout.bedroomTitle', { number: index + 1 })}
+                                                        </p>
+                                                        {room.bedding && (
+                                                            <p className="text-xs text-zinc-600 mt-1">
+                                                                {t(`property.create.layout.beddingOptions.${room.bedding}`, undefined, room.bedding)}
+                                                            </p>
                                                         )}
                                                     </div>
-                                                    <div className="text-right">
-                                                        <div className="text-sm font-black text-zinc-900">
-                                                            {(room.surface || room.surface_sqm || room.size_sqm) ? `${room.surface || room.surface_sqm || room.size_sqm} m²` : ''}
-                                                        </div>
-                                                        <div className="text-xs font-black text-zinc-400 uppercase tracking-widest">
-                                                            {room.furnished ? 'Furnished' : 'Unfurnished'}
-                                                        </div>
-                                                    </div>
-                                                </div>
+                                                    {!!surface && <p className="text-sm font-black text-zinc-900">{squareMetres(surface, language)}</p>}
+                                                </li>
                                             );
                                         })}
-                                    </div>
-                                </motion.div>
+                                    </ul>
+                                </div>
                             )}
 
                             {/* Energy & Compliance */}
@@ -821,32 +807,32 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                             property.dpe_rating === 'D' ? 'bg-yellow-500 shadow-zinc-900/20' :
                                             property.dpe_rating === 'E' ? 'bg-orange-500 shadow-zinc-900/20' :
                                             property.dpe_rating === 'F' ? 'bg-red-500 shadow-zinc-900/20' :
-                                            'bg-red-700 shadow-zinc-900/20'
+                                            property.dpe_rating === 'G' ? 'bg-red-700 shadow-zinc-900/20' : 'bg-zinc-400'
                                         }`}>
-                                            {property.dpe_rating || 'N/A'}
+                                            {property.dpe_rating || '?'}
                                             <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-white rounded-full border border-zinc-100 flex items-center justify-center shadow-lg">
                                                 <Shield className={`w-4 h-4 ${property.dpe_rating === 'A' || property.dpe_rating === 'B' ? 'text-green-600' : 'text-zinc-400'}`} />
                                             </div>
                                         </div>
                                         <div>
-                                            <div className="text-xs font-black text-zinc-400 uppercase tracking-widest mb-1">{t('properties.new.details.energyRatingTitle', undefined, 'Energy Performance (DPE)')}</div>
-                                            <div className="text-sm font-black text-zinc-900">{property.dpe_value || 0} kWh/m²/year</div>
+                                            <div className="text-xs font-black text-zinc-400 uppercase tracking-widest mb-1">{t('property.energyFigures.dpe')}</div>
+                                            <div className="text-sm font-black text-zinc-900">{property.dpe_value ? `${property.dpe_value} kWh/m²/${t('property.energyFigures.year')}` : t(property.dpe_rating ? 'property.energyFigures.noFigure' : 'property.energyFigures.noClass')}</div>
                                             {property.dpe_rating === 'G' && (
                                                 <div className="text-xs font-bold text-red-600 uppercase tracking-wider mt-1">
-                                                    Banned from publishing under French Energy Passoire laws
+                                                    {t('property.create.errors.dpeGBan')}
                                                 </div>
                                             )}
                                         </div>
                                     </div>
-                                    <div className="flex items-center gap-8">
+                                    {(property.ges_rating || property.ges_value) && <div className="flex items-center gap-8">
                                         <div className="w-24 h-24 rounded-3xl bg-zinc-900 flex items-center justify-center text-3xl font-black text-white shadow-2xl shadow-zinc-900/20">
-                                            {property.ges_rating || 'N/A'}
+                                            {property.ges_rating || '?'}
                                         </div>
                                         <div>
-                                            <div className="text-xs font-black text-zinc-400 uppercase tracking-widest mb-1">{t('properties.new.details.gesLabel', undefined, 'GHG Emissions (GES)')}</div>
-                                            <div className="text-sm font-black text-zinc-900">{property.ges_value || 0} kgCO₂/m²/year</div>
+                                            <div className="text-xs font-black text-zinc-400 uppercase tracking-widest mb-1">{t('property.energyFigures.ges')}</div>
+                                            <div className="text-sm font-black text-zinc-900">{property.ges_value ? `${property.ges_value} kg CO₂/m²/${t('property.energyFigures.year')}` : t('property.energyFigures.noFigure')}</div>
                                         </div>
-                                    </div>
+                                    </div>}
                                 </div>
                             </motion.div>
 
@@ -868,7 +854,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                                 <div className="w-6 h-6 rounded-lg bg-zinc-100 flex items-center justify-center">
                                                     <Check className="w-4 h-4 text-zinc-900" />
                                                 </div>
-                                                <span className="text-xs font-black text-zinc-600 uppercase tracking-widest">{t(`properties.amenity.${item}`, undefined, item)}</span>
+                                                <span className="text-xs font-black text-zinc-600 uppercase tracking-widest">{t(`property.amenity_labels.${item}`, undefined, item)}</span>
                                             </div>
                                         ))}
                                         {customAmenities.map((item: string, i: number) => (
@@ -893,7 +879,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                 >
                                     <h2 className="text-2xl font-black uppercase tracking-tighter mb-8 flex items-center gap-4">
                                         <Navigation className="w-6 h-6 text-zinc-900" />
-                                        Neighborhood Connectivity
+                                        {t('property.nearby')}
                                     </h2>
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-12">
                                         {publicTransport.length > 0 && (
@@ -903,7 +889,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                                     {publicTransport.map((item: any, i: number) => (
                                                         <div key={i} className="flex items-center justify-between py-2 border-b border-zinc-100">
                                                             <span className="text-xs font-black text-zinc-700 uppercase tracking-wider">{item.line || item}</span>
-                                                            <span className="text-xs text-zinc-500 font-medium">{item.distance || '5 min walk'}</span>
+                                                            <span className="text-xs text-zinc-500 font-medium">{item.distance}</span>
                                                         </div>
                                                     ))}
                                                 </div>
@@ -916,7 +902,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                                     {nearbyLandmarks.map((item: any, i: number) => (
                                                         <div key={i} className="flex items-center justify-between py-2 border-b border-zinc-100">
                                                             <span className="text-xs font-black text-zinc-700 uppercase tracking-wider">{item.name || item}</span>
-                                                            <span className="text-xs text-zinc-500 font-medium">{item.distance || '10 min walk'}</span>
+                                                            <span className="text-xs text-zinc-500 font-medium">{item.distance}</span>
                                                         </div>
                                                     ))}
                                                 </div>
@@ -1002,10 +988,10 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                         {t('property.criteria.howToProve', undefined, 'How you prove it')}
                                     </h3>
                                     <ul className="space-y-3 text-xs text-zinc-500 font-medium leading-relaxed">
-                                        <li>{t('property.criteria.identityMedium', undefined, "Identity verified via Roomivo — MEDIUM assurance (OCR + selfie liveness), FR and INTL rails both supported.")}</li>
-                                        <li>{t('property.criteria.solvencyMedium', undefined, "Solvency verified via avis d'imposition 2D-Doc (FR) or funds-coverage rail (INTL) — both MEDIUM.")}</li>
+                                        <li>{t('property.criteria.identityProof')}</li>
+                                        <li>{t('property.criteria.incomeProof')}</li>
                                         {property.guarantor_required && (
-                                            <li>{t('property.criteria.guarantorMedium', undefined, "Guarantor certificates (Visale/Garantme) verified — MEDIUM.")}</li>
+                                            <li>{t('property.criteria.guarantorProof')}</li>
                                         )}
                                     </ul>
                                 </div>
@@ -1061,27 +1047,29 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
 
                                 <div className="space-y-4 mb-8">
                                     {[
-                                        { label: t('property.price.deposit', undefined, 'Security Deposit'), value: euros(property.deposit || 0, language) },
-                                        { label: t('property.price.charges', undefined, 'Monthly Charges'), value: euros(property.charges || 0, language) },
+                                        { label: t('property.price.deposit', undefined, 'Security Deposit'), value: property.deposit == null ? t('property.price.notGiven') : euros(property.deposit, language) },
+                                        { label: t('property.price.charges', undefined, 'Monthly Charges'), value: property.charges == null ? t('property.price.notGiven') : euros(property.charges, language) },
                                         { label: t('property.guarantor.title', undefined, 'Guarantor Protocol'), value: property.guarantor_required ? t('property.guarantor.required', undefined, 'Required') : t('property.guarantor.notRequired', undefined, 'Flexible') },
-                                        { label: t('property.status.available', undefined, 'Available From'), value: property.available_from ? new Date(property.available_from).toLocaleDateString() : t('common.immediate', undefined, 'Immediate') }
+                                        { label: t(availableOn ? 'property.status.available' : 'property.available'), value: availableOn ? longDate(availableOn, language) : t('property.now') }
                                     ].map((item, i) => (
                                         <div key={i} className="flex justify-between items-center pb-3 border-b border-zinc-100 last:border-0 last:pb-0 gap-2">
                                             <span className="text-xs font-bold text-zinc-400 uppercase tracking-wider shrink-0">{item.label}</span>
-                                            <span className="text-xs sm:text-sm font-black text-zinc-900 uppercase tracking-tight text-right truncate">{item.value}</span>
+                                            <span className="text-xs sm:text-sm font-black text-zinc-900 uppercase tracking-tight text-right">{item.value}</span>
                                         </div>
                                     ))}
                                 </div>
 
                                 {!isOwner ? (
                                     <div className="space-y-3">
-                                        <button 
+                                        {applied ? (
+                                            <Link href="/applications" className="btn-primary w-full">{t('property.actions.seeApplication')}</Link>
+                                        ) : <button
                                             onClick={() => executeWithAuth(() => setIsApplying(true))}
                                             className="w-full py-4 bg-zinc-900 text-white text-xs font-black uppercase tracking-[0.3em] rounded-2xl shadow-xl hover:scale-[1.02] active:scale-95 transition-all group overflow-hidden relative"
                                         >
                                             <div className="absolute inset-0 bg-zinc-800 translate-y-full group-hover:translate-y-0 transition-transform duration-500" />
                                             <span className="relative z-10">{t('property.actions.apply', undefined, 'Initialize Application')}</span>
-                                        </button>
+                                        </button>}
                                         <button 
                                             onClick={() => executeWithAuth(askLandlord)}
                                             className="w-full py-4 bg-zinc-100 text-zinc-900 text-xs font-black uppercase tracking-[0.3em] rounded-2xl hover:bg-zinc-200 transition-all"
@@ -1118,7 +1106,6 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
 
                             {/* Integrated Tools */}
                             <div className="glass-card !p-6 sm:!p-8 rounded-[2.5rem] border border-zinc-200/80 bg-white/95 backdrop-blur-xl">
-                                <h3 className="text-lg font-black uppercase tracking-tighter mb-6 italic">{t('dashboard.landlord.sections.portfolio', undefined, 'Management Suite')}</h3>
                                 {isOwner ? (
                                     <div className="space-y-10">
                                         <VisitScheduler

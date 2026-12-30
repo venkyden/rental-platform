@@ -517,8 +517,8 @@ export default function CapturePage({ params }: { params: Promise<{ code: string
                                 </h1>
                                 <p className="text-xl text-zinc-500 font-medium leading-relaxed">
                                     {fr
-                                        ? "Prenez les photos et vidéos sur place, dans le logement. Votre position GPS montre qu'elles ont bien été prises là."
-                                        : 'Capture photos and video tours while you are at the property. Your GPS location certifies your listing.'}
+                                        ? "Prenez les photos et vidéos sur place, dans le logement. Si votre téléphone partage sa position, une photo prise à l'adresse porte la mention « Pris sur place »."
+                                        : 'Capture photos and video tours while you are at the property. If your phone shares its location, a photo taken at the address is marked “Taken on site”.'}
                                 </p>
                             </div>
 

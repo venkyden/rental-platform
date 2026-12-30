@@ -1,0 +1,59 @@
+import { test, expect, Page } from '@playwright/test';
+import { mockAuthSession } from './fixtures/auth';
+
+const ID = 'annonce-1'; // see listing_photos.spec.ts
+const HOME = {
+    id: ID, landlord_id: 'someone-else', title: 'Studio près du canal', property_type: 'studio', status: 'active',
+    description: '### English\nQuiet studio.\n\n### Français\nStudio au calme.',
+    address_line1: null, city: 'Nantes', postal_code: '44000', country: 'France', latitude: null, longitude: null,
+    bedrooms: 0, bathrooms: '1.0', size_sqm: '21.50', floor_number: null, monthly_rent: '540.00', deposit: '540.00', charges: '40.00',
+    charges_included: false, furnished: false, photos: [], room_details: [], amenities: ['balcony'], custom_amenities: [],
+    public_transport: ['🚊 Commerce'], nearby_landmarks: ['🥖 Boulangerie'], natural_risks_compliant: true, dpe_rating: 'C', dpe_value: 150,
+    loyer_reference: '15.20', loyer_reference_majore: '18.24', views_count: 0, created_at: '2026-12-01T00:00:00',
+};
+
+async function visit(page: Page, home: Record<string, unknown> = {}, session: Record<string, unknown> = {}, applications: unknown[] = []) {
+    await page.addInitScript(() => localStorage.setItem('app-language', 'fr'));
+    await mockAuthSession(page, { role: 'tenant', available_roles: ['tenant'], ...session });
+    await page.route(/\/api\/v1\/applications\/me/, route => route.fulfill({ json: applications }));
+    await page.route(/\/api\/v1\/visits\/slots/, route => route.fulfill({ json: [] }));
+    await page.route(new RegExp(`/api/v1/properties/${ID}$`), route => route.fulfill({ json: { ...HOME, ...home } }));
+    await page.goto(`/properties/${ID}`);
+    await expect(page.getByRole('heading', { name: HOME.title })).toBeVisible({ timeout: 45_000 });
+    return page.locator('main').last();
+}
+
+test('a French reader gets French, and only what the landlord gave', async ({ page }) => {
+    const main = await visit(page);
+    await expect(main).toContainText('Studio au calme.');
+    for (const text of ['21,5 m²', '540 €', 'Balcon', 'Charges en sus', 'Encadrement des loyers', '150 kWh/m²/an'])
+        await expect(main).toContainText(text);
+    // English, internal words, and figures nobody gave.
+    await expect(main).not.toContainText(/###|Quiet|MEDIUM|OCR|Rent Control|Compliant|Neighborhood|min walk|year|N\/A|0 kg|0 chambre|Rez-de-chaussée|Mon patrimoine|à partir du ?Imm/i);
+    await expect(page.getByRole('button', { name: "Partager l'annonce" })).toBeVisible();
+});
+
+test('rooms show what is known about them', async ({ page }) => {
+    const main = await visit(page, {
+        property_type: 'apartment', bedrooms: 1, floor_number: 0,
+        room_details: [{ surface: 11, capacity: 1, bedding: 'Double' }],
+    });
+    await expect(main).toContainText('Chambre 1');
+    await expect(main).toContainText('Lit double');
+    await expect(main).toContainText('Rez-de-chaussée');
+    await expect(main).not.toContainText(/Unfurnished|Space 1|Bedroom|Available from/i);
+});
+
+test('someone who has applied is sent to their application', async ({ page }) => {
+    const main = await visit(page, {}, {}, [{ id: 'a1', property_id: ID, status: 'pending' }]);
+    await expect(main.getByRole('link', { name: 'Voir ma candidature' })).toHaveAttribute('href', '/applications');
+    await expect(main.getByRole('button', { name: 'Candidater' })).toHaveCount(0);
+});
+
+test('the landlord adds visit times in French', async ({ page }) => {
+    const main = await visit(page, { landlord_id: 'test-user-id' }, { role: 'landlord', available_roles: ['landlord'] });
+    await expect(main.getByRole('heading', { name: 'Créneaux de visite' })).toBeVisible();
+    const box = await main.getByRole('button', { name: 'Ajouter ce créneau' }).boundingBox();
+    expect(box!.width).toBeGreaterThan(150); // it was squeezed to a few pixels
+    await expect(main).not.toContainText(/Protocol|Provision|Asset|No slots/i);
+});

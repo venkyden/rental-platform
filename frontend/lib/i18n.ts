@@ -1300,7 +1300,7 @@ export const translations = {
                 secureLink: "Secure link via Jitsi Meet"
             },
             selectRoomDesc: "Which room would you like to visit?",
-            slotsAvailable: "slot{{count}} available",
+            slotsAvailable: "Times available: {{count}}",
             backToRooms: "Back to rooms",
             noSlots: "No availability listed yet.",
             bookingInProgress: "Booking...",
@@ -2720,8 +2720,38 @@ export const translations = {
             privacy: "Privacy (GDPR)",
             logout: "Logout"
         },
+        visitSlots: {
+            title: "Visit times",
+            allRooms: "All rooms",
+            date: "Date",
+            time: "Time",
+            add: "Add this time",
+            added: "Visit time added",
+            addFailed: "This time could not be added. Try again.",
+            listed: "Times offered",
+            none: "No visit times yet.",
+            booked: "booked",
+        },
         property: {
             amenitiesTitle: "Amenities & features",
+            groundFloor: "Ground floor",
+            nearby: "Nearby",
+            now: "Now",
+            riskReport: "Risk report comes with the lease",
+            energyFigures: {
+                dpe: "Energy use (DPE)",
+                ges: "Greenhouse gases (GES)",
+                year: "year",
+                noFigure: "Figure not given",
+                noClass: "Energy class not given",
+            },
+            rentControl: {
+                intro: "Rents are capped in this area. These figures were given by the landlord.",
+                reference: "Reference rent",
+                ceiling: "Highest base rent allowed",
+                supplement: "Rent supplement",
+                justification: "Reason for the supplement",
+            },
             rooms: {
                 title: "Rooms",
                 status: {
@@ -2747,9 +2777,9 @@ export const translations = {
                 guarantorIncomeMultiple: "Income must be at least {{multiple}}x rent",
                 acceptedTenantTypes: "Accepted tenant types",
                 howToProve: "How you prove it",
-                identityMedium: "Identity checked via Roomivo — MEDIUM assurance (OCR + selfie liveness), FR and INTL rails both supported.",
-                solvencyMedium: "Solvency checked via avis d'imposition 2D-Doc (FR) or funds-coverage rail (INTL) — both MEDIUM.",
-                guarantorMedium: "Guarantor certificates (Visale/Garantme) checked — MEDIUM.",
+                identityProof: "Identity: your ID and a selfie, checked by Roomivo.",
+                incomeProof: "Income: the papers you add on your Verifications page. They are checked automatically, then deleted.",
+                guarantorProof: "Guarantor: a Visale or Garantme certificate, or your guarantor's papers.",
             },
             neighborhoodMap: {
                 loading: "Loading map…",
@@ -2765,10 +2795,13 @@ export const translations = {
                 noStopsFound: "No nearby stops on file for this property.",
             },
             media: {
+                previous: "Previous photo",
+                next: "Next photo",
                 noMedia: "No photos yet",
                 gpsVerified: "Taken on site",
             },
             share: {
+                label: "Share this listing",
                 copied: "Link copied to clipboard",
             },
             success: {
@@ -2776,6 +2809,8 @@ export const translations = {
                 unarchive: "Property restored",
             },
             wishlist: {
+                add: "Add to favourites",
+                remove: "Remove from favourites",
                 added: "Saved to favourites",
                 error: "Favourites could not be updated",
                 removed: "Removed from favourites",
@@ -2962,6 +2997,7 @@ export const translations = {
                 publishFail: "Failed to publish property"
             },
             actions: {
+                seeApplication: "See my application",
                 publishNow: "Publish listing",
                 archive: "Archive",
                 preview: "Preview",
@@ -2987,6 +3023,7 @@ export const translations = {
                 publishedAt: "Published On"
             },
             apply: {
+                already: "You have already applied for this home.",
                 title: "Apply for this Property",
                 desc: "Send an application to the landlord. Make sure your profile and dossier are complete for better chances.",
                 placeholder: "Tell the landlord about yourself and why you're interested...",
@@ -3030,8 +3067,9 @@ export const translations = {
                 total: "Total",
                 deposit: "Security Deposit",
                 charges: "Charges",
-                included: "Included",
-                excluded: "Excluded"
+                included: "Charges included",
+                excluded: "Plus charges",
+                notGiven: "Not given"
             },
             guarantor: {
                 title: "Guarantor",
@@ -5455,7 +5493,7 @@ export const translations = {
                 secureLink: "Lien sécurisé via Jitsi Meet"
             },
             selectRoomDesc: "Quelle chambre souhaitez-vous visiter ?",
-            slotsAvailable: "créneau{{count}} disponible",
+            slotsAvailable: "Créneaux disponibles : {{count}}",
             backToRooms: "Retour aux chambres",
             noSlots: "Aucun créneau disponible pour le moment.",
             bookingInProgress: "Réservation…",
@@ -6873,8 +6911,38 @@ export const translations = {
             privacy: "Confidentialité (RGPD)",
             logout: "Déconnexion"
         },
+        visitSlots: {
+            title: "Créneaux de visite",
+            allRooms: "Toutes les chambres",
+            date: "Date",
+            time: "Heure",
+            add: "Ajouter ce créneau",
+            added: "Créneau ajouté",
+            addFailed: "Ce créneau n'a pas pu être ajouté. Réessayez.",
+            listed: "Créneaux proposés",
+            none: "Pas encore de créneau de visite.",
+            booked: "réservé",
+        },
         property: {
             amenitiesTitle: "Équipements et prestations",
+            groundFloor: "Rez-de-chaussée",
+            nearby: "À proximité",
+            now: "Immédiatement",
+            riskReport: "État des risques fourni avec le bail",
+            energyFigures: {
+                dpe: "Consommation d'énergie (DPE)",
+                ges: "Gaz à effet de serre (GES)",
+                year: "an",
+                noFigure: "Valeur non précisée",
+                noClass: "Classe énergie non précisée",
+            },
+            rentControl: {
+                intro: "Les loyers sont plafonnés dans ce secteur. Ces chiffres ont été indiqués par le propriétaire.",
+                reference: "Loyer de référence",
+                ceiling: "Loyer de référence majoré",
+                supplement: "Complément de loyer",
+                justification: "Justification du complément",
+            },
             rooms: {
                 title: "Chambres",
                 status: {
@@ -6888,6 +6956,8 @@ export const translations = {
                 portfolio: "Gestion de vos biens",
             },
             media: {
+                previous: "Photo précédente",
+                next: "Photo suivante",
                 noMedia: "Pas encore de photos",
                 gpsVerified: "Pris sur place",
             },
@@ -6897,6 +6967,8 @@ export const translations = {
                 unarchive: "Bien désarchivé",
             },
             wishlist: {
+                add: "Ajouter aux favoris",
+                remove: "Retirer des favoris",
                 added: "Ajouté aux favoris",
                 error: "Impossible de mettre à jour les favoris",
                 removed: "Retiré des favoris",
@@ -7083,6 +7155,7 @@ export const translations = {
                 publishFail: "Impossible de publier le bien"
             },
             actions: {
+                seeApplication: "Voir ma candidature",
                 publishNow: "Publier l’annonce",
                 archive: "Archiver",
                 preview: "Aperçu",
@@ -7108,6 +7181,7 @@ export const translations = {
                 publishedAt: "Publié le"
             },
             apply: {
+                already: "Vous avez déjà candidaté pour ce logement.",
                 title: "Candidater pour ce logement",
                 desc: "Envoyez une candidature au propriétaire. Assurez-vous que votre profil et votre dossier sont complets pour augmenter vos chances.",
                 placeholder: "Présentez-vous au propriétaire et dites-lui ce qui vous plaît dans ce logement…",
@@ -7150,8 +7224,9 @@ export const translations = {
                 total: "Total",
                 deposit: "Dépôt de garantie",
                 charges: "Charges",
-                included: "Comprises",
-                excluded: "En sus"
+                included: "Charges comprises",
+                excluded: "Charges en sus",
+                notGiven: "Non précisé"
             },
             guarantor: {
                 title: "Garant",
@@ -7265,9 +7340,9 @@ export const translations = {
                 guarantorIncomeMultiple: "Revenus ≥ {{multiple}} fois le loyer",
                 acceptedTenantTypes: "Profils de locataires acceptés",
                 howToProve: "Comment le prouver",
-                identityMedium: "Identité contrôlée par Roomivo — niveau MEDIUM (lecture du document + selfie de vivacité), documents français et internationaux acceptés.",
-                solvencyMedium: "Solvabilité contrôlée par l'avis d'imposition 2D-Doc (France) ou par la couverture des fonds (international) — niveau MEDIUM.",
-                guarantorMedium: "Certificats de garantie (Visale/Garantme) contrôlés — niveau MEDIUM.",
+                identityProof: "Identité : votre pièce d'identité et un selfie, contrôlés par Roomivo.",
+                incomeProof: "Revenus : les justificatifs ajoutés dans vos vérifications. Ils sont contrôlés automatiquement, puis supprimés.",
+                guarantorProof: "Garant : un certificat Visale ou Garantme, ou les papiers de votre garant.",
             },
             neighborhoodMap: {
                 loading: "Chargement de la carte…",
@@ -7284,6 +7359,7 @@ export const translations = {
             },
 //             energyTitle: "Intelligence Énergétique",
             share: {
+                label: "Partager l'annonce",
                 copied: "Lien copié dans le presse-papiers"
             },
 //             actions: {
