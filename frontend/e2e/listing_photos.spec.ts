@@ -1,7 +1,8 @@
 import { test, expect, Page } from '@playwright/test';
 import { mockAuthSession } from './fixtures/auth';
 
-const ID = '11111111-2222-4333-8444-555555555555';
+// Not a real id: CI runs a server that would answer 404 to an unknown one, and that is final.
+const ID = 'brouillon-1';
 const PHOTO = (n: number) => `https://cdn.example/properties/${ID}/p${n}.jpg`;
 const HOME = {
     id: ID, landlord_id: 'test-user-id', title: 'Studio près du canal', description: 'Studio calme.', property_type: 'studio',
