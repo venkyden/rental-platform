@@ -23,6 +23,7 @@ from app.models.schemas import (ForgotPasswordRequest, ForgotEmailRequest, Googl
                                 SwitchRoleRequest)
 from app.models.user import User
 from app.services.email import email_service
+from app.services.file_kind import kind_of
 from app.services.name_lock import may_rename
 from app.core.cache import cache
 
@@ -619,13 +620,16 @@ async def upload_avatar(
     content = await file.read(_MAX_AVATAR_BYTES + 1)
     if len(content) > _MAX_AVATAR_BYTES:
         raise HTTPException(status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, detail="Avatar must be under 5 MB")
+    kind = kind_of(content)
+    if kind is None or kind.extension not in allowed_extensions:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid image type")
     file_obj = BytesIO(content)
-    safe_filename = f"avatar_{current_user.id}_{secrets.token_hex(4)}{file_ext}"
+    safe_filename = f"avatar_{current_user.id}_{secrets.token_hex(4)}{kind.extension}"
 
     result = await storage.upload_file(
         file_data=file_obj,
         filename=safe_filename,
-        content_type=file.content_type,
+        content_type=kind.mime,
         folder="avatars",
     )
 

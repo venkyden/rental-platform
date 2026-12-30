@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '@/lib/LanguageContext';
 import { X, Check } from 'lucide-react';
@@ -36,13 +37,17 @@ export default function CookieConsentBanner() {
     const [analytics, setAnalytics] = useState(false);
     const [preferences, setPreferences] = useState(true);
 
+    // Not over the sign-in and sign-up forms, whose fields it hid. Nothing optional
+    // runs without a choice, so the question can wait for the next page.
+    const onForm = usePathname()?.startsWith('/auth/') ?? false;
     useEffect(() => {
-        const stored = getStoredConsent();
-        if (!stored) {
+        if (onForm) {
+            setVisible(false);
+        } else if (!getStoredConsent()) {
             const timer = setTimeout(() => setVisible(true), 1500);
             return () => clearTimeout(timer);
         }
-    }, []);
+    }, [onForm]);
 
     // Listen for custom event to reopen settings
     useEffect(() => {
@@ -102,7 +107,7 @@ export default function CookieConsentBanner() {
                     animate={{ y: 0, opacity: 1 }}
                     exit={{ y: 40, opacity: 0 }}
                     transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-                    className="pointer-events-none fixed inset-x-3 bottom-3 z-[100] flex justify-center sm:inset-x-6 sm:bottom-6"
+                    className="pointer-events-none fixed inset-x-3 bottom-3 z-[90] flex justify-center sm:inset-x-6 sm:bottom-6"
                 >
                     <section
                         role="region"

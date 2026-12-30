@@ -560,7 +560,10 @@ async def admin_update_dispute(
 
     if update_in.close:
         dispute.status = DisputeStatus.CLOSED
-        dispute.closed_at = naive_utcnow()
+    if dispute.status == DisputeStatus.CLOSED:
+        dispute.closed_at = dispute.closed_at or naive_utcnow()
+    else:
+        dispute.closed_at = None
 
     await db.commit()
     await db.refresh(dispute)

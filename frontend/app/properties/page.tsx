@@ -284,7 +284,7 @@ export default function PropertiesPage() {
                                         </div>
 
                                         <div className="mt-auto flex flex-col gap-2">
-                                            {property.status === 'draft' && (
+                                            {['draft', 'inactive'].includes(property.status) && (
                                                 <button
                                                     onClick={() => handlePublishProperty(property.id)}
                                                     className="btn-primary w-full mb-1"
@@ -362,9 +362,9 @@ export default function PropertiesPage() {
                                 initial={{ opacity: 0, scale: 0.95, y: 40 }}
                                 animate={{ opacity: 1, scale: 1, y: 0 }}
                                 exit={{ opacity: 0, scale: 0.95, y: 40 }}
-                                className="relative bg-white rounded-[3rem] shadow-[0_60px_120px_-20px_rgba(0,0,0,0.5)] max-w-2xl w-full max-h-[90vh] overflow-hidden border border-white/20"
+                                className="relative bg-white rounded-[3rem] shadow-[0_60px_120px_-20px_rgba(0,0,0,0.5)] max-w-2xl w-full max-h-[90dvh] overflow-y-auto border border-white/20"
                             >
-                                <div className="p-16">
+                                <div className="p-6 sm:p-16">
                                     <div className="mt-8">
                                         <VerificationUpload 
                                             verificationType="property"

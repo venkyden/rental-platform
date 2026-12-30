@@ -34,6 +34,7 @@ const KNOWN_DETAILS: [RegExp, string, string][] = [
     [/^visit_time_taken$/, 'visits.errors.taken', 'This time is no longer available, or overlaps another one.'],
     [/^visit_already_asked$/, 'visits.errors.alreadyAsked', 'You have already asked to visit this home.'],
     [/^visit_over$/, 'visits.errors.over', 'This visit is over.'],
+    [/^unreadable_media$|^invalid image type$/i, 'auth.apiErrors.notAPhoto', 'This file is not a photo or video we can read. Pick another one.'],
     [/invalid or expired token/i, 'auth.apiErrors.linkExpired', 'This link has expired or was already used.'],
 ];
 

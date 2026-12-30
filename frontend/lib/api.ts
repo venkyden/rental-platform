@@ -5,6 +5,7 @@ const API_URL = API_BASE_URL.endsWith('/api/v1') ? API_BASE_URL : `${API_BASE_UR
 // Access token lives in module memory only — never in localStorage/sessionStorage.
 // XSS cannot read it; the httpOnly refresh cookie is the durable session credential.
 let _accessToken: string | null = null;
+const SIGN_IN_REQUEST = /\/auth\/(login|google|register)/;
 
 class ApiClient {
     public client: AxiosInstance;
@@ -56,7 +57,12 @@ class ApiClient {
 
         // Add request interceptor to attach token & handle FormData headers
         this.client.interceptors.request.use(
-            (config) => {
+            async (config) => {
+                // After a page refresh the session is being restored: a request sent
+                // before that would go out signed out, and the page would show nothing.
+                if (!this.getToken() && this.refreshPromise && !SIGN_IN_REQUEST.test(config.url ?? '')) {
+                    await this.refreshPromise;
+                }
                 const token = this.getToken();
                 if (token) {
                     config.headers.Authorization = `Bearer ${token}`;

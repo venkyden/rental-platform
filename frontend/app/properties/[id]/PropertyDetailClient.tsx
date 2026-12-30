@@ -129,6 +129,9 @@ interface PropertyDetailClientProps {
     initialProperty: Property;
 }
 
+/** The letter waits here while a student writes the presentation we ask for first. */
+const letterKey = (userId: string, propertyId: string) => `roomivo_letter:${userId}:${propertyId}`;
+
 export default function PropertyDetailClient({ initialProperty }: PropertyDetailClientProps) {
     const router = useRouter();
     const params = useParams();
@@ -186,6 +189,13 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
             loadProperty();
         }
         if (user?.role === 'tenant') {
+            // Back from writing the presentation: the letter is where it was left.
+            const letter = sessionStorage.getItem(letterKey(user.id, propertyId));
+            if (letter !== null) {
+                sessionStorage.removeItem(letterKey(user.id, propertyId));
+                setCoverLetter(letter);
+                setIsApplying(true);
+            }
             apiClient.client.get('/applications/me').then(
                 (res) => setApplied(res.data.some((a: { property_id: string }) => a.property_id === propertyId)),
                 () => {}, // the button stays, and the server refuses a second application
@@ -225,6 +235,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
         } catch (error: any) {
             const detail = error.response?.data?.detail;
             if (detail === 'tenant_bio_required') {
+                if (user) sessionStorage.setItem(letterKey(user.id, propertyId), coverLetter);
                 toast.error(t('bio.tenantRequired', undefined, 'Add a short bio to your profile before applying — landlords need to know who they are dealing with.'));
                 router.push(`/profile?returnTo=${encodeURIComponent(`/properties/${propertyId}`)}`);
             } else if (error.response?.status === 409) {
@@ -1088,7 +1099,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                             <div className="text-3xl font-black text-zinc-900 tracking-tighter mb-0.5">{property.views_count}</div>
                                             <div className="text-[10px] font-black text-zinc-400 uppercase tracking-widest">{t('property.status.views', undefined, 'Global Views')}</div>
                                         </div>
-                                        {property.status === 'draft' && (
+                                        {['draft', 'inactive'].includes(property.status) && (
                                             <button onClick={handlePublish} disabled={publishing} className="btn-primary w-full">
                                                 {t('property.actions.publishNow')}
                                             </button>
@@ -1140,55 +1151,55 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                         </div>
                     </div>
                 </main>
-
-                {/* Application Modal */}
-                {isApplying && (
-                    <div className="fixed inset-0 z-[100] flex items-center justify-center p-6">
-                        <motion.div 
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            onClick={() => setIsApplying(false)}
-                            className="absolute inset-0 bg-zinc-950/80 backdrop-blur-2xl"
-                        />
-                        <motion.div 
-                            initial={{ opacity: 0, scale: 0.9, y: 40 }}
-                            animate={{ opacity: 1, scale: 1, y: 0 }}
-                            className="max-w-2xl w-full glass-card !p-12 sm:!p-16 rounded-[4rem] border-white/20 relative z-10 shadow-2xl overflow-hidden"
-                        >
-                            <div className="absolute top-0 left-0 w-full h-2 bg-zinc-900" />
-                            <h2 className="text-4xl font-black tracking-tighter uppercase mb-6 leading-none">
-                                {t('property.apply.title', undefined, 'Application Protocol')}
-                            </h2>
-                            <p className="text-xl text-zinc-500 font-medium leading-relaxed mb-12">
-                                {t('property.apply.desc', undefined, 'Introduce yourself to the landlord. A personalized cover letter increases your chances by 60%.')}
-                            </p>
-                            
-                            <textarea
-                                value={coverLetter}
-                                onChange={(e) => setCoverLetter(e.target.value)}
-                                placeholder={t('property.apply.placeholder', undefined, 'Describe your profile, lifestyle, and rental duration...')}
-                                className="w-full h-48 px-8 py-6 rounded-[2.5rem] bg-zinc-100 border-none focus:ring-2 focus:ring-zinc-900/10 text-lg font-medium text-zinc-900 placeholder:text-zinc-400 transition-all resize-none mb-12 shadow-inner"
-                            />
-
-                            <div className="flex gap-6">
-                                <button 
-                                    onClick={() => setIsApplying(false)}
-                                    className="flex-1 py-6 text-xs font-black uppercase tracking-[0.4em] text-zinc-400 hover:text-zinc-900 transition-all"
-                                >
-                                    {t('property.apply.cancel', undefined, 'Abort')}
-                                </button>
-                                <button
-                                    onClick={handleApply}
-                                    disabled={submittingApp}
-                                    className="flex-[2] py-6 bg-zinc-900 text-white text-xs font-black uppercase tracking-[0.4em] rounded-[2rem] shadow-2xl hover:scale-105 active:scale-95 transition-all disabled:opacity-50"
-                                >
-                                    {submittingApp ? t('property.apply.sending', undefined, 'TRANSMITTING...') : t('property.apply.send', undefined, 'Submit Application')}
-                                </button>
-                            </div>
-                        </motion.div>
-                    </div>
-                )}
             </div>
+
+            {/* Application Modal: outside the page's own layer, or the menu and the cookie banner cover it */}
+            {isApplying && (
+                <div role="dialog" aria-modal="true" aria-labelledby="apply-title" className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6">
+                    <motion.div 
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        onClick={() => setIsApplying(false)}
+                        className="absolute inset-0 bg-zinc-950/80 backdrop-blur-2xl"
+                    />
+                    <motion.div 
+                        initial={{ opacity: 0, scale: 0.9, y: 40 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        className="max-w-2xl w-full glass-card !p-6 sm:!p-16 rounded-[2rem] sm:rounded-[4rem] border-white/20 relative z-10 shadow-2xl max-h-[92dvh] overflow-y-auto"
+                    >
+                        <div className="absolute top-0 left-0 w-full h-2 bg-zinc-900" />
+                        <h2 id="apply-title" className="text-2xl sm:text-4xl font-black tracking-tighter uppercase mb-3 sm:mb-6 leading-none">
+                            {t('property.apply.title', undefined, 'Application Protocol')}
+                        </h2>
+                        <p className="text-base sm:text-xl text-zinc-500 font-medium leading-relaxed mb-5 sm:mb-12">
+                            {t('property.apply.desc', undefined, 'Introduce yourself to the landlord. A personalized cover letter increases your chances by 60%.')}
+                        </p>
+                        
+                        <textarea
+                            value={coverLetter}
+                            onChange={(e) => setCoverLetter(e.target.value)}
+                            placeholder={t('property.apply.placeholder', undefined, 'Describe your profile, lifestyle, and rental duration...')}
+                            className="w-full h-36 sm:h-48 px-5 py-4 sm:px-8 sm:py-6 rounded-[1.5rem] sm:rounded-[2.5rem] bg-zinc-100 border-none focus:ring-2 focus:ring-zinc-900/10 text-lg font-medium text-zinc-900 placeholder:text-zinc-400 transition-all resize-none mb-5 sm:mb-12 shadow-inner"
+                        />
+
+                        <div className="flex gap-3 sm:gap-6">
+                            <button 
+                                onClick={() => setIsApplying(false)}
+                                className="flex-1 py-4 sm:py-6 text-xs font-black uppercase tracking-widest sm:tracking-[0.4em] text-zinc-600 hover:text-zinc-900 transition-all"
+                            >
+                                {t('property.apply.cancel', undefined, 'Abort')}
+                            </button>
+                            <button
+                                onClick={handleApply}
+                                disabled={submittingApp}
+                                className="flex-[2] py-4 sm:py-6 bg-zinc-900 text-white text-xs font-black uppercase tracking-widest sm:tracking-[0.4em] rounded-[2rem] shadow-2xl hover:scale-105 active:scale-95 transition-all disabled:opacity-50"
+                            >
+                                {submittingApp ? t('property.apply.sending', undefined, 'TRANSMITTING...') : t('property.apply.send', undefined, 'Submit Application')}
+                            </button>
+                        </div>
+                    </motion.div>
+                </div>
+            )}
 
             {/* Contextual Authentication Modal */}
             {showAuthModal && (
