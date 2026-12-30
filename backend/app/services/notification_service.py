@@ -315,3 +315,16 @@ async def tell_quietly(db: AsyncSession, method_name: str, recipient_id: UUID, l
     except Exception:
         logger.warning("lease notification %s failed", method_name, exc_info=True)
         await db.rollback()  # clear a half-written notification, so the session stays usable
+
+
+async def tell_about_visit(db: AsyncSession, visit, kind: str, recipient_id: UUID, action_url: str,
+                           visitor: Optional[User] = None) -> None:
+    """Best effort, after the commit. `visit` has a property_title and a start_time;
+    the visitor is shown by given name only."""
+    try:
+        await NotificationService(db)._tell(
+            recipient_id, kind, action_url, NotificationType.VISIT, person=visitor, in_full=False,
+            home=visit.property_title, start=visit.start_time.isoformat())
+    except Exception:
+        logger.warning("visit notification %s failed", kind, exc_info=True)
+        await db.rollback()

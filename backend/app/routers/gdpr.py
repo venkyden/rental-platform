@@ -19,6 +19,7 @@ from app.core.database import get_db
 from app.models.user import User
 from app.routers.auth import get_current_user
 from app.services import listing_closure
+from app.services.notification_service import tell_about_visit
 
 logger = logging.getLogger(__name__)
 
@@ -170,6 +171,8 @@ async def export_user_data(
             "role": "visitor" if getattr(v, "tenant_id", None) == user.id else "host",
             "start_time": str(getattr(v, "start_time", "")),
             "is_booked": getattr(v, "is_booked", None),
+            "is_video": getattr(v, "is_video", None),
+            "confirmed_at": str(getattr(v, "confirmed_at", "")),
             "room_label": getattr(v, "room_label", None),
         },
     )
@@ -273,10 +276,11 @@ async def delete_user_data(
     # Delete property media and mark properties as inactive
     props_result = await db.execute(select(Property).where(Property.landlord_id == current_user.id))
     properties = props_result.scalars().all()
-    closed = []  # (applicants, title) to tell once the erasure is committed
+    closed, visits = [], []  # who to tell once the erasure is committed
     for prop in properties:
         await listing_closure.lock_listing(db, prop.id)
         closed.append((await listing_closure.close_applications(db, prop.id), str(prop.title)))
+        visits += await listing_closure.cancel_visits(db, prop)
         await listing_closure.erase_media_rows(db, prop)
         await storage.delete_files_by_prefix(f"properties/{prop.id}")
         # Also check property-level ownership docs
@@ -332,6 +336,7 @@ async def delete_user_data(
         .values(content="[Message supprimé : compte effacé]", extra_data={})
     )
     await db.execute(delete(Application).where(Application.tenant_id == current_user.id))
+    given_back = await listing_closure.give_back_visits(db, current_user.id)
     for model, column in (
         (OnboardingResponse, OnboardingResponse.user_id),
         (Notification, Notification.user_id),
@@ -392,6 +397,9 @@ async def delete_user_data(
     await db.commit()
     for applicants, title in closed:
         await listing_closure.tell_applicants(db, applicants, title)
+    await listing_closure.tell_visitors(db, visits)
+    for visit, landlord_id in given_back:
+        await tell_about_visit(db, visit, "visit_cancelled", landlord_id, "/visits")
 
     return {
         "status": "deleted",

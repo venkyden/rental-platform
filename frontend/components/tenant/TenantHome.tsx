@@ -10,6 +10,7 @@ import { StopThread, type Stop } from '@/components/ui/StopThread';
 import type { StepState } from '@/components/ui/StepBar';
 import { ButtonLink, Button } from '@/components/ui/Button';
 import { TallLink } from './TallLink';
+import { VisitsNotice } from '@/components/visits/VisitsNotice';
 import { Card } from '@/components/ui/Card';
 import { Chip } from '@/components/ui/Chip';
 import { Stamp } from '@/components/ui/Stamp';
@@ -308,6 +309,8 @@ function Journey({ data, userId, askGuaranteeFirst }: { data: HomeData; userId: 
                         <Stamp className="mt-5" line1={t('tenantHome.sees.stampLine1')} line2={t('tenantHome.sees.stampLine2')} />
                     )}
                 </section>
+
+                <VisitsNotice />
 
                 {unread !== null && unread > 0 && (
                     <Card>

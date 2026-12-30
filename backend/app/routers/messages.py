@@ -18,7 +18,7 @@ from app.models.messages import Conversation, Message
 from app.models.property import Property
 from app.models.user import User
 from app.routers.auth import get_current_user
-from app.services.listing_privacy import name_shown, place_of, streets_open_to
+from app.services.listing_privacy import landlords_known_to, name_shown, place_of, streets_open_to
 from app.services.message_safety import scan_message
 from app.services.notification_service import NotificationService
 
@@ -158,6 +158,8 @@ async def get_inbox(
 
     open_streets = await streets_open_to(
         db, current_user.id, [c.property_id for c in conversations if c.tenant_id == current_user.id])
+    known = await landlords_known_to(
+        db, current_user.id, [c.property_id for c in conversations if c.tenant_id == current_user.id])
 
     # Build response
     summaries = []
@@ -170,7 +172,7 @@ async def get_inbox(
         # Applicants are named only to a landlord whose identity is checked
         # (applications._for_landlord); a landlord, to a student they accepted.
         street_open = is_landlord or conv.property_id in open_streets
-        in_full = current_user.identity_verified if is_landlord else street_open
+        in_full = current_user.identity_verified if is_landlord else conv.property_id in known
         
         # Get last message from the preloaded messages list
         last_msg = conv.messages[-1] if conv.messages else None
@@ -266,7 +268,7 @@ async def get_conversation(
     if current_user.id == conv.landlord_id:
         in_full = bool(current_user.identity_verified)
     else:
-        in_full = bool(await streets_open_to(db, current_user.id, [conv.property_id]))
+        in_full = bool(await landlords_known_to(db, current_user.id, [conv.property_id]))
     landlord_name = name_shown(landlord, in_full or current_user.id == conv.landlord_id)
     tenant_name = name_shown(tenant, in_full or current_user.id == conv.tenant_id)
 

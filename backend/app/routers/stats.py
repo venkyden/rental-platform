@@ -5,7 +5,7 @@ Aggregates data for dashboards — Overview, Alerts, Revenue Chart.
 
 import logging
 from datetime import date, datetime, timedelta
-from app.core.timeutils import naive_utcnow, utcnow
+from app.core.timeutils import utcnow
 from typing import List, Optional
 from uuid import UUID
 
@@ -605,7 +605,7 @@ async def get_landlord_visits(
     total_visits = res_total.scalar_one_or_none() or 0
     
     # Booked slots that are upcoming
-    now = naive_utcnow()
+    now = utcnow()
     stmt_upcoming = select(func.count(VisitSlot.id)).where(
         and_(
             VisitSlot.landlord_id == current_user.id,
@@ -616,12 +616,13 @@ async def get_landlord_visits(
     res_upcoming = await db.execute(stmt_upcoming)
     upcoming_visits = res_upcoming.scalar_one_or_none() or 0
     
-    # Pending requests (tenant set, but slot not yet confirmed/booked)
+    # Requests the landlord hasn't answered
     stmt_pending = select(func.count(VisitSlot.id)).where(
         and_(
             VisitSlot.landlord_id == current_user.id,
-            VisitSlot.tenant_id != None,
-            VisitSlot.is_booked == False
+            VisitSlot.is_booked == True,
+            VisitSlot.confirmed_at == None,
+            VisitSlot.start_time >= now
         )
     )
     res_pending = await db.execute(stmt_pending)

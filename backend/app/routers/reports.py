@@ -23,6 +23,7 @@ from app.models.content_report import GROUNDS, REASONS, ContentReport
 from app.models.property import Property
 from app.models.user import User
 from app.routers.admin import require_admin
+from app.services import listing_closure
 from app.services.email import _render, email_service
 
 logger = logging.getLogger(__name__)
@@ -157,6 +158,7 @@ async def decide_report(
     owner = await db.get(User, prop.landlord_id)
     notifier_email = report.notifier_email
 
+    visits = []
     report.status = body.decision
     report.decision_reason = body.reason.strip()
     report.decided_at = naive_utcnow()
@@ -165,6 +167,7 @@ async def decide_report(
         report.ground = body.ground
         if prop.status == "active":
             prop.status = "inactive"
+        visits = await listing_closure.cancel_visits(db, prop)
     # The reporter's details only serve to send the decision.
     report.notifier_name = None
     report.notifier_email = None
@@ -222,7 +225,9 @@ async def decide_report(
             f"Référence / Reference: {report.id}",
         )
 
-    return {"id": str(report.id), "status": report.status}
+    decided = {"id": str(report.id), "status": report.status}
+    await listing_closure.tell_visitors(db, visits)
+    return decided
 
 
 async def listing_is_taken_down(db: AsyncSession, property_id) -> bool:

@@ -13,6 +13,7 @@ import { NextStep } from '@/components/ui/NextStep';
 import { StopThread, type Stop } from '@/components/ui/StopThread';
 import type { StepState } from '@/components/ui/StepBar';
 import { Card } from '@/components/ui/Card';
+import { VisitsNotice } from '@/components/visits/VisitsNotice';
 import { Chip } from '@/components/ui/Chip';
 import { Button, ButtonLink, buttonClasses } from '@/components/ui/Button';
 import { TickList, TickMark, TickRow } from '@/components/ui/Tick';
@@ -372,6 +373,7 @@ function LandlordHomeContent() {
             <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,23rem)] lg:items-start">
                 <div className="min-w-0 space-y-10">
                     <NextStepPanel places={list} received={received.data} verified={!!user.identity_verified} t={t} />
+                    <VisitsNotice />
                     <PlaceThread place={focusPlace(list)} t={t} />
                 </div>
                 {list.length > 0 && (

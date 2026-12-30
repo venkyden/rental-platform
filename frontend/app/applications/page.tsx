@@ -208,14 +208,14 @@ function Applications() {
                                         <span className="italic text-gold-bright">{t('tenantHome.applied.accepted.accent')}</span>
                                     </>
                                 }
-                                body={body}
+                                body={signed ? body : `${body} ${t('conversation.payNothing')}`}
                                 action={actions}
                             />
                         ) : (
                             <article key={app.id} className="rounded-[1.5rem] border border-gold-line bg-gold-wash p-5 sm:p-6">
                                 <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-gold-text">{t('tenantHome.applied.accepted.also')}</p>
                                 <h2 className="mt-1 text-[1.3rem] text-zinc-950">{title(app)}</h2>
-                                <p className="mt-1 text-[15px] text-zinc-700">{body}</p>
+                                <p className="mt-1 text-[15px] text-zinc-700">{signed ? body : `${body} ${t('conversation.payNothing')}`}</p>
                                 <div className="mt-4 flex flex-wrap gap-2">{actions}</div>
                             </article>
                         );

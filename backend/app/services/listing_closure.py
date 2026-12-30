@@ -1,15 +1,18 @@
-"""What happens to a listing's applications and photos when the home is let or deleted."""
+"""What happens to a listing's applications, visits and photos when the home is let or deleted."""
 
 import logging
+from dataclasses import dataclass
+from datetime import datetime
 from uuid import UUID
 
 from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.timeutils import naive_utcnow
+from app.core.timeutils import naive_utcnow, utcnow
 from app.models.application import Application, ApplicationStatus
 from app.models.property import Property, PropertyMedia, PropertyMediaSession
-from app.services.notification_service import NotificationService
+from app.models.visits_and_leases import VisitSlot
+from app.services.notification_service import NotificationService, tell_about_visit
 
 logger = logging.getLogger(__name__)
 
@@ -34,6 +37,43 @@ async def close_applications(db: AsyncSession, property_id: UUID, keep_tenant_id
         query.values(status=ApplicationStatus.CLOSED.value, updated_at=naive_utcnow())
         .returning(Application.tenant_id).execution_options(synchronize_session=False))
     return list(result.scalars())
+
+
+@dataclass(frozen=True)
+class CancelledVisit:
+    tenant_id: UUID
+    start_time: datetime
+    property_title: str
+
+
+async def cancel_visits(db: AsyncSession, listing: Property, keep_tenant_id: UUID | None = None) -> list[CancelledVisit]:
+    """Take back every time still to come; returns the visits people expected. Doesn't commit."""
+    query = delete(VisitSlot).where(VisitSlot.property_id == listing.id, VisitSlot.end_time > utcnow())
+    if keep_tenant_id is not None:
+        query = query.where(VisitSlot.tenant_id.is_distinct_from(keep_tenant_id))
+    rows = await db.execute(query.returning(VisitSlot.tenant_id, VisitSlot.start_time)
+                            .execution_options(synchronize_session=False))
+    return [CancelledVisit(tenant_id, start, str(listing.title)) for tenant_id, start in rows if tenant_id]
+
+
+async def give_back_visits(db: AsyncSession, tenant_id: UUID) -> list[tuple[CancelledVisit, UUID]]:
+    """Free every time an erased student had asked for; returns the visits to come with
+    the landlord who expected them. Doesn't commit."""
+    theirs = VisitSlot.tenant_id == tenant_id
+    rows = await db.execute(
+        select(VisitSlot.start_time, Property.title, VisitSlot.landlord_id)
+        .join(Property, Property.id == VisitSlot.property_id).where(theirs, VisitSlot.end_time > utcnow()))
+    expected = [(CancelledVisit(tenant_id, start, str(title)), landlord_id) for start, title, landlord_id in rows]
+    await db.execute(
+        update(VisitSlot).where(theirs)
+        .values(tenant_id=None, is_booked=False, confirmed_at=None, meeting_link=None)
+        .execution_options(synchronize_session=False))
+    return expected
+
+
+async def tell_visitors(db: AsyncSession, visits: list[CancelledVisit]) -> None:
+    for visit in visits:
+        await tell_about_visit(db, visit, "visit_cancelled", visit.tenant_id, "/visits")
 
 
 async def erase_media_rows(db: AsyncSession, listing: Property) -> None:
