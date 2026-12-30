@@ -589,8 +589,9 @@ async def update_contact_preferences(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Update notification and contact preferences"""
-    current_user.contact_preferences = data.contact_preferences
+    """Update notification and contact preferences; those not named are kept."""
+    current_user.contact_preferences = {
+        **(current_user.contact_preferences or {}), **data.contact_preferences.model_dump(exclude_unset=True)}
     await db.commit()
     return {"status": "ok", "contact_preferences": current_user.contact_preferences}
 

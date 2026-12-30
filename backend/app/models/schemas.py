@@ -1,6 +1,6 @@
 import re
 from datetime import date, datetime
-from typing import Any, Dict, Optional
+from typing import Literal, Any, Dict, Optional
 from uuid import UUID
 
 from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
@@ -127,8 +127,19 @@ class UserUpdate(BaseModel):
         return v
 
 
+class ContactPreferences(BaseModel):
+    """What the notification settings hold; anything else sent is ignored."""
+
+    language: Literal["fr", "en"] = "fr"
+    email_notifications: bool = True
+    sms_notifications: bool = False
+    push_notifications: bool = True
+    email_frequency: Literal["instant", "daily", "weekly"] = "instant"
+    preferred_contact: Literal["email", "phone", "in_app"] = "email"
+
+
 class ContactPreferencesUpdate(BaseModel):
-    contact_preferences: Dict[str, Any]
+    contact_preferences: ContactPreferences
 
 class ChangePasswordRequest(BaseModel):
     old_password: str

@@ -43,22 +43,22 @@ export default function NotificationsPage() {
         document.title = 'Notifications | Roomivo';
         (async () => {
             try {
-                const res = await apiClient.client.get('/notifications?limit=50');
+                const res = await apiClient.client.get(`/notifications?limit=50&language=${language}`);
                 setNotifications(res.data);
             } catch {
-                toast.error(t('notifications.error', undefined, 'Could not load your notifications'));
+                toast.error(t('notifications.error'));
             } finally {
                 setLoading(false);
             }
         })();
-    }, [t, toast]);
+    }, [t, toast, language]);
 
     const markAllRead = async () => {
         try {
             await apiClient.client.post('/notifications/read-all');
             setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
         } catch {
-            toast.error(t('notifications.markAllError', undefined, 'Could not update notifications'));
+            toast.error(t('notifications.markAllError'));
         }
     };
 
@@ -83,7 +83,7 @@ export default function NotificationsPage() {
                     <div className="flex items-center justify-between mb-8">
                         <h1 className="text-3xl font-black text-zinc-900 uppercase tracking-tighter flex items-center gap-3">
                             <Bell className="w-7 h-7" />
-                            {t('notifications.title', undefined, 'Notifications')}
+                            {t('notifications.title')}
                         </h1>
                         {hasUnread && (
                             <button
@@ -92,7 +92,7 @@ export default function NotificationsPage() {
                                 className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-widest text-zinc-500 hover:text-zinc-900 transition-colors"
                             >
                                 <CheckCheck className="w-4 h-4" />
-                                {t('notifications.markAllRead', undefined, 'Mark all read')}
+                                {t('notifications.markAllRead')}
                             </button>
                         )}
                     </div>
@@ -102,8 +102,8 @@ export default function NotificationsPage() {
                     ) : notifications.length === 0 ? (
                         <PremiumEmptyState
                             icon={Bell}
-                            title={t('notifications.empty', undefined, 'No notifications')}
-                            description={t('notifications.emptyDesc', undefined, 'You are all caught up.')}
+                            title={t('notifications.empty')}
+                            description={t('notifications.emptyDesc')}
                         />
                     ) : (
                         <div className="space-y-2">

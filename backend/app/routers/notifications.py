@@ -2,8 +2,7 @@
 API endpoints for user notifications.
 """
 
-from datetime import datetime
-from typing import List, Optional
+from typing import List, Literal, Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -11,9 +10,11 @@ from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
+from app.core.timeutils import UtcDatetime
 from app.models.user import User
 from app.routers.auth import get_current_user
-from app.services.notification_service import NotificationService, current_link
+from app.services.notification_service import NotificationService, current_link, text_in
+from app.services.notification_texts import language_of
 
 router = APIRouter(prefix="/notifications", tags=["Notifications"])
 
@@ -25,7 +26,7 @@ class NotificationResponse(BaseModel):
     message: str
     action_url: Optional[str]
     read: bool
-    created_at: datetime
+    created_at: UtcDatetime
 
     class Config:
         from_attributes = True
@@ -39,6 +40,7 @@ class UnreadCountResponse(BaseModel):
 async def list_notifications(
     unread_only: bool = False,
     limit: int = 20,
+    language: Optional[Literal["fr", "en"]] = None,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -51,17 +53,18 @@ async def list_notifications(
     )
     role = getattr(current_user.role, "value", current_user.role)
     is_landlord = role in ("landlord", "property_manager")
+    texts = [text_in(n, language or language_of(current_user)) for n in notifications]
     return [
         NotificationResponse(
             id=str(n.id),
             type=n.type,
-            title=n.title,
-            message=n.message,
+            title=title,
+            message=message,
             action_url=current_link(n.action_url, is_landlord),
             read=n.read,
             created_at=n.created_at,
         )
-        for n in notifications
+        for n, (title, message) in zip(notifications, texts)
     ]
 
 

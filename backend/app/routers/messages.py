@@ -4,8 +4,7 @@ Handles conversations, messages, and read status.
 """
 
 import logging
-from datetime import datetime
-from app.core.timeutils import naive_utcnow
+from app.core.timeutils import UtcDatetime, naive_utcnow
 from typing import List, Optional
 from uuid import UUID
 
@@ -21,6 +20,7 @@ from app.models.user import User
 from app.routers.auth import get_current_user
 from app.services.listing_privacy import name_shown, place_of, streets_open_to
 from app.services.message_safety import scan_message
+from app.services.notification_service import NotificationService
 
 from app.core.emails import LowercaseEmailText
 
@@ -52,7 +52,7 @@ class MessageResponse(BaseModel):
     message_type: str
     metadata: dict
     is_read: bool
-    created_at: datetime
+    created_at: UtcDatetime
     # Non-blocking anti-scam advisories (deposit-theft patterns). Advisory only —
     # Roomivo states facts, the reader decides (never gates the message).
     safety_advisories: List[str] = []
@@ -78,9 +78,9 @@ class ConversationSummary(BaseModel):
     subject: Optional[str] = None
     status: str
     last_message_preview: Optional[str] = None
-    last_message_at: datetime
+    last_message_at: UtcDatetime
     unread_count: int
-    created_at: datetime
+    created_at: UtcDatetime
 
     class Config:
         from_attributes = True
@@ -95,7 +95,7 @@ class ConversationDetail(BaseModel):
     subject: Optional[str] = None
     status: str
     messages: List[MessageResponse]
-    created_at: datetime
+    created_at: UtcDatetime
 
     class Config:
         from_attributes = True
@@ -398,7 +398,7 @@ async def create_conversation(
     await db.commit()
     await db.refresh(conv)
 
-    return ConversationSummary(
+    answer = ConversationSummary(
         id=conv.id,
         property_id=conv.property_id,
         property_title=prop.title,
@@ -411,6 +411,25 @@ async def create_conversation(
         unread_count=0,  # Sender has 0 unread
         created_at=conv.created_at,
     )
+    await _tell_recipient(db, conv, msg, current_user)
+    return answer
+
+
+async def _tell_recipient(db: AsyncSession, conv: Conversation, msg: Message, sender: User) -> None:
+    """Best effort: the message is already saved."""
+    try:
+        title = await db.scalar(select(Property.title).where(Property.id == conv.property_id))
+        await NotificationService(db).notify_new_message(
+            recipient_id=conv.tenant_id if sender.id == conv.landlord_id else conv.landlord_id,
+            # The given name at most: either side may not know the other's surname yet.
+            sender_name=name_shown(sender, in_full=False),
+            property_title=title or "",
+            conversation_id=conv.id,
+            message_id=msg.id,
+        )
+    except Exception:
+        logger.warning("New-message notification failed", exc_info=True)
+        await db.rollback()
 
 
 @router.post(
@@ -451,7 +470,9 @@ async def send_message(
     conv.last_message_at = naive_utcnow()
 
     # Increment unread count for the OTHER party
-    if current_user.id == conv.landlord_id:
+    from_landlord = current_user.id == conv.landlord_id
+    all_read = not (conv.unread_count_tenant if from_landlord else conv.unread_count_landlord)
+    if from_landlord:
         conv.unread_count_tenant += 1
     else:
         conv.unread_count_landlord += 1
@@ -459,7 +480,7 @@ async def send_message(
     await db.commit()
     await db.refresh(msg)
 
-    return MessageResponse(
+    answer = MessageResponse(
         id=msg.id,
         conversation_id=msg.conversation_id,
         sender_id=msg.sender_id,
@@ -471,6 +492,9 @@ async def send_message(
         created_at=msg.created_at,
         safety_advisories=scan_message(msg.content),
     )
+    if all_read:  # the first one waiting: those that follow add nothing
+        await _tell_recipient(db, conv, msg, current_user)
+    return answer
 
 
 @router.post("/conversations/{conversation_id}/read")
@@ -507,6 +531,7 @@ async def mark_as_read(
         )
         .values(is_read=True, read_at=naive_utcnow())
     )
+    await NotificationService(db).mark_conversation_read(current_user.id, conversation_id)
 
     await db.commit()
 

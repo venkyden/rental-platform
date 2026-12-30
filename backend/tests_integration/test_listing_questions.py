@@ -8,7 +8,7 @@ stored or sent. Nothing is published.
 import pytest
 from sqlalchemy import select
 
-from app.services.notification_delivery import NotificationDelivery
+from app.services.email import email_service
 
 from app.models.messages import Conversation, Message
 from app.models.notification import Notification
@@ -20,11 +20,11 @@ def outbox(monkeypatch):
     """Emails the route sends to owners, as (to, subject, body)."""
     sent: list[tuple[str, str, str]] = []
 
-    async def _send_email(self, to, subject, body, html=None):
-        sent.append((to, subject, body))
+    async def _send_email(to_email, subject, html_content, text_content=None):
+        sent.append((to_email, subject, text_content))
         return True
 
-    monkeypatch.setattr(NotificationDelivery, "send_email", _send_email)
+    monkeypatch.setattr(email_service, "send_email", _send_email)
     return sent
 
 

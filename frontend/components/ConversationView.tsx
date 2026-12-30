@@ -5,6 +5,7 @@ import { apiClient } from '@/lib/api';
 import { downloadPdf } from '@/lib/downloadPdf';
 import { useAuth } from '@/lib/useAuth';
 import { useLanguage } from '@/lib/LanguageContext';
+import { localeOf } from '@/lib/format';
 import { shownName } from '@/lib/names';
 import { ArrowLeft, Building2, ArrowRight, Download, CheckCheck, Send, Loader2, Archive } from 'lucide-react';
 import Link from 'next/link';
@@ -43,7 +44,7 @@ interface ConversationViewProps {
 }
 
 export default function ConversationView({ conversationId, onClose, onArchive }: ConversationViewProps) {
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     const { user } = useAuth();
     const [conversation, setConversation] = useState<ConversationDetail | null>(null);
     const [loading, setLoading] = useState(true);
@@ -131,14 +132,14 @@ export default function ConversationView({ conversationId, onClose, onArchive }:
     };
 
     const formatTime = (dateString: string) => {
-        return new Date(dateString).toLocaleTimeString('en-GB', {
+        return new Date(dateString).toLocaleTimeString(localeOf(language), {
             hour: '2-digit',
             minute: '2-digit'
         });
     };
 
     const formatDate = (dateString: string) => {
-        return new Date(dateString).toLocaleDateString('en-GB', {
+        return new Date(dateString).toLocaleDateString(localeOf(language), {
             weekday: 'long',
             day: 'numeric',
             month: 'long'

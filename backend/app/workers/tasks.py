@@ -65,6 +65,19 @@ def send_email_task(
     return True
 
 
+@celery_app.task(name="app.workers.tasks.email_unread_message_task")
+def email_unread_message_task(message_id: str) -> bool:
+    """Tell someone by email that a message is waiting, unless they have read it since."""
+    from app.core.database import AsyncSessionLocal
+    from app.services.notification_service import NotificationService
+
+    async def _email():
+        async with AsyncSessionLocal() as db:
+            return await NotificationService(db).email_unread_message(message_id)
+
+    return _run_async(_email)
+
+
 @celery_app.task(
     name="app.workers.tasks.purge_stale_applications_task",
     bind=True,

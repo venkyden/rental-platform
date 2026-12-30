@@ -99,20 +99,5 @@ async def ask_question(
     conv.unread_count_landlord = (conv.unread_count_landlord or 0) + 1
     await db.commit()
 
-    # In the app, and by email or phone as the owner chose (create_notification commits on its own).
-    notifications = NotificationService(db)
-    action_url = f"/inbox?conversation={conv.id}"
-    await notifications.create_notification(
-        user_id=prop.landlord_id,
-        notification_type="message",
-        title=f"New question about {prop.title}"[:200],
-        message=question[:120],
-        action_url=action_url,
-    )
-    await notifications._send_via_preferred_channels(
-        user_id=prop.landlord_id,
-        subject=f"New question about {prop.title}"[:200],
-        message=f"A student asked about {prop.title}: \"{question}\" Reply in Roomivo.",
-        action_url=action_url,
-    )
+    await NotificationService(db).notify_question(prop.landlord_id, prop.title, question, conv.id)
     return {"conversation_id": str(conv.id)}

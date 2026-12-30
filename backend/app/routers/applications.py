@@ -168,7 +168,6 @@ async def create_application(
         landlord_id=new_app.property.landlord_id,
         tenant_name=current_user.full_name if landlord and landlord.identity_verified else None,
         property_title=new_app.property.title,
-        application_id=new_app.id,
     )
 
     return _for_tenant(new_app)
@@ -312,14 +311,12 @@ async def update_application_status(
     await db.commit()
     await db.refresh(application)
 
-    # Send notification
-    notification_service = NotificationService(db)
-    await notification_service.notify_application_status_changed(
-        tenant_id=application.tenant_id,
-        property_title=application.property.title,
-        new_status=update_data.status.value,
-        application_id=application.id,
-    )
+    if update_data.status.value != current:
+        await NotificationService(db).notify_application_status_changed(
+            tenant_id=application.tenant_id,
+            property_title=application.property.title,
+            new_status=update_data.status.value,
+        )
 
     return _for_landlord(application, current_user)
 
@@ -364,14 +361,7 @@ async def withdraw_application(
     await db.commit()
     await db.refresh(application)
 
-    # Notify Landlord
-    notification_service = NotificationService(db)
-    await notification_service.create_notification(
-        user_id=application.property.landlord_id,
-        notification_type="application",
-        title="Application Withdrawn",
-        message=f"The application for {application.property.title} was withdrawn by the applicant.",
-        action_url=f"/applications/received"
-    )
+    await NotificationService(db).notify_application_withdrawn(
+        landlord_id=application.property.landlord_id, property_title=application.property.title)
 
     return _for_tenant(application)

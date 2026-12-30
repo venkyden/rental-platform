@@ -3,18 +3,24 @@ Notification service for creating and sending notifications.
 Respects user contact preferences and verification status.
 """
 
+import json
 import re
-from datetime import datetime
+from app.core.config import settings
 from app.core.timeutils import naive_utcnow
 from typing import List, Optional
 from uuid import UUID
 
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.models.messages import Conversation, Message
 from app.models.notification import Notification, NotificationType
 from app.models.user import User
+from app.services.email import email_service
+from app.services.notification_delivery import NotificationDelivery
+from app.services.notification_texts import language_of, text_of
 
+UNREAD_MESSAGE_EMAIL_DELAY = 600  # seconds: time to read a message before an email about it
 
 _UUID = r"[0-9a-fA-F-]{36}"
 
@@ -37,6 +43,15 @@ def current_link(action_url: Optional[str], is_landlord: bool) -> Optional[str]:
     if re.fullmatch(rf"/applications/{_UUID}", action_url):
         return "/applications/received" if is_landlord else "/applications"
     return action_url
+
+
+def text_in(notification: Notification, language: str) -> tuple[str, str]:
+    """(title, message) in this language; one stored before 2027 keeps its English text."""
+    try:
+        facts = json.loads(notification.extra_data or "")
+        return text_of(facts.pop("kind"), language, facts)
+    except (ValueError, KeyError, AttributeError, TypeError):
+        return notification.title, notification.message
 
 
 class NotificationService:
@@ -75,253 +90,140 @@ class NotificationService:
         await self.db.refresh(notification)
         return notification
 
+    async def _tell(self, user_id: UUID, kind: str, action_url: str,
+                    notification_type: NotificationType, email: bool = True, **facts) -> None:
+        """Tell someone in the app and, unless `email` is False, by the channels they chose."""
+        user = await self.db.get(User, user_id)
+        if user is None:
+            return
+        title, message = text_of(kind, language_of(user), facts)
+        await self.create_notification(
+            user_id=user_id,
+            notification_type=notification_type.value,
+            title=title,
+            message=message,
+            action_url=action_url,
+            extra_data=json.dumps({"kind": kind, **facts}),
+        )
+        if email:
+            await self._send_via_preferred_channels(
+                user_id=user_id, subject=title, message=message, action_url=action_url)
+
+    async def _send_via_preferred_channels(
+        self, user_id: UUID, subject: str, message: str, action_url: str
+    ):
+        """Email, and WhatsApp or SMS, as the person chose. Nothing to a closed account."""
+        user = await self.db.get(User, user_id)
+        if user is None or not user.is_active:
+            return
+        prefs = user.contact_preferences or {}
+        if prefs.get("email_notifications", True):
+            await email_service.send_notification(
+                user.email, subject, message, action_url, language_of(user))
+        if user.phone and prefs.get("sms_notifications", False):
+            delivery = NotificationDelivery()
+            # WhatsApp first: cheaper and richer than SMS.
+            if not await delivery.send_whatsapp(
+                to=user.phone, message=f"{message}\n\n{settings.FRONTEND_URL}{action_url}"
+            ):
+                await delivery.send_sms(to=user.phone, message=message[:140])
+
     async def notify_application_received(
         self,
         landlord_id: UUID,
         tenant_name: Optional[str],
         property_title: str,
-        application_id: UUID,
     ):
-        """Notify landlord of new application. `tenant_name` is None when the
-        landlord may not see who applied yet: the message then says "Someone"."""
-        tenant_name = tenant_name or "Someone"
-        action_url = "/applications/received"
+        """`tenant_name` is None when the landlord may not see who applied yet."""
+        await self._tell(landlord_id, "application_received", "/applications/received",
+                         NotificationType.APPLICATION, name=tenant_name, home=property_title)
 
-        # 1. Always create in-app notification
-        await self.create_notification(
-            user_id=landlord_id,
-            notification_type=NotificationType.APPLICATION.value,
-            title="New Application Received",
-            message=f"{tenant_name} applied for {property_title}",
-            action_url=action_url,
-        )
+    async def notify_application_status_changed(self, tenant_id: UUID, property_title: str, new_status: str):
+        """The landlord's answer goes by email too; that they are looking stays in the app."""
+        await self._tell(tenant_id, f"application_{new_status}", "/applications", NotificationType.APPLICATION,
+                         email=new_status != "reviewing", home=property_title)
 
-        # 2. Send via preferred channels based on user preferences
-        await self._send_via_preferred_channels(
-            user_id=landlord_id,
-            subject=f"📋 New application from {tenant_name}",
-            message=f"{tenant_name} has applied for {property_title}. View in app to respond.",
-            action_url=action_url,
-        )
-
-    async def _send_via_preferred_channels(
-        self, user_id: UUID, subject: str, message: str, action_url: str
-    ):
-        """Send notification via user's preferred channels (email, SMS, WhatsApp)"""
-        from app.services.notification_delivery import NotificationDelivery
-
-        # Get user and their preferences
-        result = await self.db.execute(select(User).where(User.id == user_id))
-        user = result.scalar_one_or_none()
-        if not user:
-            return
-
-        prefs = user.contact_preferences or {}
-        delivery = NotificationDelivery()
-
-        # Full action URL
-        from app.core.config import settings
-
-        base_url = settings.FRONTEND_URL
-        full_url = f"{base_url}{action_url}"
-
-        # Email notification
-        if prefs.get("email_notifications", True):
-            await delivery.send_email(
-                to=user.email, subject=subject, body=f"{message}\n\nView: {full_url}"
-            )
-
-        # SMS/WhatsApp notification (only if phone provided and enabled)
-        if user.phone and prefs.get("sms_notifications", False):
-            # Prefer WhatsApp over SMS (cheaper and richer)
-            whatsapp_sent = await delivery.send_whatsapp(
-                to=user.phone, message=f"{message}\n\n{full_url}"
-            )
-            # Fallback to SMS if WhatsApp fails
-            if not whatsapp_sent:
-                await delivery.send_sms(
-                    to=user.phone, message=f"{message[:140]}"  # SMS limit
-                )
-
-    async def notify_application_status_changed(
-        self,
-        tenant_id: UUID,
-        property_title: str,
-        new_status: str,
-        application_id: UUID,
-    ):
-        """Notify tenant of application status change"""
-        status_emoji = (
-            "✅"
-            if new_status == "approved"
-            else "❌" if new_status == "rejected" else "📋"
-        )
-        status_text = {
-            "approved": "approved",
-            "rejected": "declined",
-            "pending": "pending review",
-        }.get(new_status, new_status)
-
-        await self.create_notification(
-            user_id=tenant_id,
-            notification_type=NotificationType.APPLICATION.value,
-            title=f"Application {status_text.title()}",
-            message=f"{status_emoji} Your application for {property_title} has been {status_text}",
-            action_url="/applications",
-        )
+    async def notify_application_withdrawn(self, landlord_id: UUID, property_title: str):
+        await self._tell(landlord_id, "application_withdrawn", "/applications/received",
+                         NotificationType.APPLICATION, home=property_title)
 
     async def notify_listing_closed(self, tenant_id: UUID, property_title: str):
         """Tell an applicant the home was let or its listing deleted."""
-        await self.create_notification(
-            user_id=tenant_id,
-            notification_type=NotificationType.APPLICATION.value,
-            title="Home No Longer Available",
-            message=f"{property_title} is no longer available. Your application is closed.",
-            action_url="/applications",
-        )
+        await self._tell(tenant_id, "listing_closed", "/applications",
+                         NotificationType.APPLICATION, home=property_title)
 
-    async def notify_visit_scheduled(
-        self,
-        user_id: UUID,
-        property_title: str,
-        visit_date: str,
-        visit_id: UUID,
-        is_landlord: bool = False,
-    ):
-        """Notify about scheduled visit"""
-        role = "tenant" if not is_landlord else "landlord"
-        await self.create_notification(
-            user_id=user_id,
-            notification_type=NotificationType.VISIT.value,
-            title="Visit Scheduled",
-            message=f"📅 Visit for {property_title} scheduled on {visit_date}",
-            action_url="/dashboard",
-        )
+    async def notify_question(self, landlord_id: UUID, property_title: str, question: str, conversation_id: UUID):
+        await self._tell(landlord_id, "question", f"/inbox?conversation={conversation_id}",
+                         NotificationType.MESSAGE, home=property_title, question=question)
 
     async def notify_new_message(
-        self, recipient_id: UUID, sender_name: str, preview: str, conversation_id: UUID
+        self, recipient_id: UUID, sender_name: Optional[str], property_title: str,
+        conversation_id: UUID, message_id: UUID,
     ):
-        """Notify about new message"""
-        await self.create_notification(
-            user_id=recipient_id,
-            notification_type=NotificationType.MESSAGE.value,
-            title=f"New message from {sender_name}",
-            message=preview[:100] + "..." if len(preview) > 100 else preview,
-            action_url=f"/inbox?conversation={conversation_id}",
-        )
+        """One notification per conversation, brought back by each new message. The email
+        waits: it goes only if the message is still unread by then."""
+        action_url = f"/inbox?conversation={conversation_id}"
+        await self.db.execute(delete(Notification).where(
+            Notification.user_id == recipient_id,
+            Notification.type == NotificationType.MESSAGE.value,
+            Notification.action_url == action_url,
+        ))
+        await self._tell(recipient_id, "message", action_url, NotificationType.MESSAGE,
+                         email=False, name=sender_name, home=property_title)
+        from app.workers.tasks import email_unread_message_task
 
-    async def notify_new_match(
-        self,
-        user_id: UUID,
-        match_type: str,  # "tenant" or "property"
-        match_name: str,
-        match_score: int,
-        match_url: str,
-    ):
-        """Notify about new high-quality match"""
-        if match_type == "tenant":
-            title = "New Matched Tenant"
-            message = f"🎯 {match_name} is a {match_score}% match for your property"
-        else:
-            title = "New Property Match"
-            message = f"🏠 {match_name} is a {match_score}% match for you"
+        email_unread_message_task.apply_async(
+            args=[str(message_id)], countdown=UNREAD_MESSAGE_EMAIL_DELAY, retry=False)
 
-        await self.create_notification(
-            user_id=user_id,
-            notification_type=NotificationType.MATCH.value,
-            title=title,
-            message=message,
-            action_url=match_url,
-        )
+    async def email_unread_message(self, message_id: str) -> bool:
+        message = await self.db.get(Message, UUID(message_id))
+        if message is None or message.is_read:
+            return False
+        conv = await self.db.get(Conversation, message.conversation_id)
+        recipient_id = conv.tenant_id if message.sender_id == conv.landlord_id else conv.landlord_id
+        action_url = f"/inbox?conversation={conv.id}"
+        note = await self.db.scalar(select(Notification).where(
+            Notification.user_id == recipient_id,
+            Notification.type == NotificationType.MESSAGE.value,
+            Notification.action_url == action_url,
+        ).order_by(Notification.created_at.desc()).limit(1))
+        if note is None:
+            return False
+        await self._send_via_preferred_channels(
+            user_id=recipient_id, subject=note.title, message=note.message, action_url=action_url)
+        return True
 
-    async def notify_verification_complete(
-        self, user_id: UUID, verification_type: str  # identity, employment, email
-    ):
-        """Notify user their verification is complete"""
-        type_names = {
-            "identity": "ID verification",
-            "employment": "Employment verification",
-            "email": "Email verification",
-        }
-        await self.create_notification(
-            user_id=user_id,
-            notification_type=NotificationType.VERIFICATION.value,
-            title="Verification Complete ✓",
-            message=f"Your {type_names.get(verification_type, verification_type)} has been approved.",
-            action_url="/verification",
+    async def mark_conversation_read(self, user_id: UUID, conversation_id: UUID) -> None:
+        """Reading a conversation reads its notification. The caller commits."""
+        await self.db.execute(
+            update(Notification)
+            .where(Notification.user_id == user_id)
+            .where(Notification.action_url == f"/inbox?conversation={conversation_id}")
+            .where(Notification.read == False)
+            .values(read=True, read_at=naive_utcnow())
         )
 
     async def notify_dispute_created(
-        self, recipient_id: UUID, reporter_name: str, title: str, dispute_id: UUID
+        self, recipient_id: UUID, reporter_name: Optional[str], title: str, dispute_id: UUID
     ):
         """Notify party about a new incident report/dispute"""
-        action_url = f"/disputes/{dispute_id}"
-        await self.create_notification(
-            user_id=recipient_id,
-            notification_type=NotificationType.DISPUTE.value,
-            title="New Incident Report",
-            message=f"⚠️ {reporter_name} reported an incident: {title}",
-            action_url=action_url,
-        )
-        await self._send_via_preferred_channels(
-            user_id=recipient_id,
-            subject=f"⚠️ New Incident Report: {title}",
-            message=f"{reporter_name} has filed an incident report regarding your lease. View in app to respond.",
-            action_url=action_url,
-        )
+        await self._tell(recipient_id, "dispute_created", f"/disputes/{dispute_id}",
+                         NotificationType.DISPUTE, name=reporter_name, subject=title)
 
     async def notify_dispute_responded(
-        self, recipient_id: UUID, responder_name: str, title: str, dispute_id: UUID
+        self, recipient_id: UUID, responder_name: Optional[str], title: str, dispute_id: UUID
     ):
         """Notify reporter that the other party has responded"""
-        action_url = f"/disputes/{dispute_id}"
-        await self.create_notification(
-            user_id=recipient_id,
-            notification_type=NotificationType.DISPUTE.value,
-            title="Response to Incident Report",
-            message=f"ℹ️ {responder_name} responded to your report: {title}",
-            action_url=action_url,
-        )
-        await self._send_via_preferred_channels(
-            user_id=recipient_id,
-            subject=f"ℹ️ Response received for: {title}",
-            message=f"{responder_name} has submitted a response to your incident report. View in app for details.",
-            action_url=action_url,
-        )
+        await self._tell(recipient_id, "dispute_responded", f"/disputes/{dispute_id}",
+                         NotificationType.DISPUTE, name=responder_name, subject=title)
 
     async def notify_lease_ready_to_sign(self, recipient_id: UUID, lease_id: UUID):
         """Notify a party that a lease is uploaded and awaiting their e-signature."""
-        action_url = f"/leases/{lease_id}/sign"
-        await self.create_notification(
-            user_id=recipient_id,
-            notification_type=NotificationType.LEASE.value,
-            title="Lease ready to sign",
-            message="✍️ A lease is ready for your electronic signature.",
-            action_url=action_url,
-        )
-        await self._send_via_preferred_channels(
-            user_id=recipient_id,
-            subject="✍️ A lease is ready for your signature",
-            message="A lease is ready for your electronic signature. Open Roomivo to review and sign.",
-            action_url=action_url,
-        )
+        await self._tell(recipient_id, "lease_ready", f"/leases/{lease_id}/sign", NotificationType.LEASE)
 
     async def notify_lease_fully_signed(self, recipient_id: UUID, lease_id: UUID):
         """Notify a party that the lease is signed by both sides and proof is available."""
-        action_url = f"/leases/{lease_id}/sign"
-        await self.create_notification(
-            user_id=recipient_id,
-            notification_type=NotificationType.LEASE.value,
-            title="Lease signed by both parties",
-            message="✅ The lease is signed by both parties. A proof of signature is available.",
-            action_url=action_url,
-        )
-        await self._send_via_preferred_channels(
-            user_id=recipient_id,
-            subject="✅ Your lease is fully signed",
-            message="The lease has been signed by both parties. Open Roomivo to download the proof of signature.",
-            action_url=action_url,
-        )
+        await self._tell(recipient_id, "lease_signed", f"/leases/{lease_id}/sign", NotificationType.LEASE)
 
     async def get_user_notifications(
         self, user_id: UUID, unread_only: bool = False, limit: int = 20
@@ -369,12 +271,3 @@ class NotificationService:
         await self.db.commit()
         return result.rowcount
 
-
-def can_share_contact_info(user1: User, user2: User) -> bool:
-    """
-    Privacy check: Contact info only shared when BOTH parties are verified.
-
-    This is used by the notification service and display components
-    to determine if phone/email should be shown.
-    """
-    return user1.identity_verified and user2.identity_verified
