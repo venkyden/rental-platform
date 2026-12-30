@@ -6,13 +6,13 @@ from app.services.lease_models import registry
 
 
 def test_current_version():
-    assert registry.CURRENT_TEMPLATE_VERSION == "2025.01"
+    assert registry.CURRENT_TEMPLATE_VERSION == "2026.10"
 
 
 def test_vide_model_resolves_into_dated_dir():
     p = registry.model_path("vide")
     assert p.name == "annexe1_vide.md"
-    assert "2025-01-01" in p.parts
+    assert "2026-10-01" in p.parts
     assert p.exists()
 
 
@@ -34,7 +34,7 @@ def test_supported_types_present_and_absent():
 def test_meuble_model_and_deposit_cap():
     p = registry.model_path("meuble")
     assert p.name == "annexe2_meuble.md"
-    assert "2025-01-01" in p.parts
+    assert "2026-10-01" in p.parts
     text = registry.load_model("meuble")
     # §VI meublé cap = two months (vs one for vide) — cross-checks LG-1.
     assert "inférieur ou égal à deux mois de loyers hors charges" in text
@@ -52,9 +52,9 @@ def test_mobilite_is_a_reference_not_a_fillable_model():
         registry.model_path("mobilite")
     assert "mobilite" not in registry.supported_types()
     # …but its legal-requirement reference resolves and carries the key rules.
-    p = registry.reference_path("mobilite")
+    p = registry.reference_path("mobilite", "2025.01")
     assert p.name == "bail_mobilite_requirements.md"
-    text = registry.load_reference("mobilite")
+    text = registry.load_reference("mobilite", "2025.01")
     assert "interdiction pour le bailleur d'exiger le versement d'un dépôt de garantie" in text
     assert "non renouvelable et non reconductible" in text
 
@@ -72,7 +72,7 @@ def test_unknown_version_raises():
 def test_footnotes_resolve_and_load_verbatim():
     p = registry.footnotes_path("vide")
     assert p.name == "annexe1_vide_footnotes.md"
-    assert "2025-01-01" in p.parts
+    assert "2026-10-01" in p.parts
     text = registry.load_footnotes("vide")
     # Note (1) — société civile familiale; note (8) — zones tendues definition.
     assert "société civile constituée exclusivement entre parents et alliés" in text
