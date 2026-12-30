@@ -1,11 +1,11 @@
 """
-GDPR domain audit (#8) — Art. 17 erasure completeness + Art. 15/20 export coverage.
+GDPR domain audit (#8) — Art. 17 erasure completeness. The export is tested against a
+real database in tests_integration/test_my_data.py.
 
-Findings fixed:
+Finding fixed:
 - erasure left income_data / guarantor_data / visale_id /
   garantme_ref in the DB (guarantor_data holds THIRD-PARTY PII) — encryption at
   rest is not erasure.
-- export omitted the user's income/guarantor verification summary and visits.
 """
 
 import uuid
@@ -70,36 +70,5 @@ def test_erasure_clears_all_pii_columns():
         cleared = set(updates[0].compile().params.keys())
         missing = ERASURE_MUST_CLEAR - cleared
         assert not missing, f"erasure does not clear: {sorted(missing)}"
-    finally:
-        target.dependency_overrides.clear()
-
-
-def test_export_includes_verification_summary_and_visits():
-    user = make_mock_user("tenant")
-    user.id = uuid.uuid4()
-    user.income_status = "verified"
-    user.guarantor_status = "verified"
-    user.visale_id = "VS-2026-1"
-    user.garantme_ref = None
-
-    res = MagicMock()
-    res.scalar_one_or_none = MagicMock(return_value=user)
-    res.scalars = MagicMock(return_value=MagicMock(all=MagicMock(return_value=[])))
-    mock_db = MagicMock()
-    mock_db.execute = AsyncMock(return_value=res)
-
-    def _override_db():
-        yield mock_db
-    client, target = _client(user)
-    target.dependency_overrides[get_db] = _override_db
-    try:
-        resp = client.get("/gdpr/export")
-        assert resp.status_code == 200
-        body = resp.json()
-        assert "visits" in body
-        v = body["user"]["verification"]
-        assert v["income_status"] == "verified"
-        assert v["guarantor_status"] == "verified"
-        assert v["visale_id"] == "VS-2026-1"
     finally:
         target.dependency_overrides.clear()

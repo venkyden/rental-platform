@@ -1,9 +1,9 @@
 import { apiClient } from '@/lib/api';
 
-/** Saves a PDF that needs the login header, which a plain link can't send. Returns its bytes. */
-export async function downloadPdf(path: string, filename: string): Promise<ArrayBuffer> {
+/** Saves a file that needs the login header, which a plain link can't send. Returns its bytes. */
+export async function downloadFile(path: string, filename: string, type: string): Promise<ArrayBuffer> {
     const response = await apiClient.client.get(path, { responseType: 'arraybuffer' });
-    const url = window.URL.createObjectURL(new Blob([response.data], { type: 'application/pdf' }));
+    const url = window.URL.createObjectURL(new Blob([response.data], { type }));
     const link = document.createElement('a');
     link.href = url;
     link.download = filename;
@@ -13,3 +13,5 @@ export async function downloadPdf(path: string, filename: string): Promise<Array
     window.URL.revokeObjectURL(url);
     return response.data;
 }
+
+export const downloadPdf = (path: string, filename: string) => downloadFile(path, filename, 'application/pdf');

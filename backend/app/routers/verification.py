@@ -48,6 +48,7 @@ async def _has_biometric_consent(user_id, db: AsyncSession) -> bool:
         .where(
             BiometricConsent.user_id == user_id,
             BiometricConsent.consent_version == BIOMETRIC_CONSENT_VERSION,
+            BiometricConsent.withdrawn_at.is_(None),
         )
         .limit(1)
     )
@@ -204,6 +205,22 @@ async def get_biometric_consent_status(
         "consented": await _has_biometric_consent(current_user.id, db),
         "consent_version": BIOMETRIC_CONSENT_VERSION,
     }
+
+
+@router.delete("/biometric-consent")
+async def withdraw_biometric_consent(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Withdraw the consent (GDPR Art. 7(3)): no face check from now on. The ones already
+    made stand, as the privacy page says, and the dates are kept as proof."""
+    await db.execute(
+        update(BiometricConsent)
+        .where(BiometricConsent.user_id == current_user.id, BiometricConsent.withdrawn_at.is_(None))
+        .values(withdrawn_at=naive_utcnow())
+    )
+    await db.commit()
+    return {"status": "withdrawn"}
 
 
 def _require_account_name(user: User) -> None:
