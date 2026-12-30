@@ -33,7 +33,9 @@ _VISIT = ("id", "property_id", "start_time", "end_time", "is_booked", "is_video"
 _DISPUTE = ("id", "category", "status", "title", "created_at", "closed_at")
 # Where a file is kept says nothing about the person, and may open it.
 _INTERNAL = ("storage_key", "redis_key", "file_url")
-_CHECKS = ("identity", "employment", "income", "ownership", "guarantor", "deposit_binding")
+_CHECKS = ("identity", "employment", "income", "ownership", "deposit_binding")
+# The guarantor is someone else: our conclusions only, never their income or papers.
+_GUARANTOR = ("status", "assurance", "consent_at", "verified_at", "guaranteed_amount", "rent_limits", "validity_date")
 
 
 def _without_internals(value):
@@ -61,7 +63,10 @@ def _account(user: User) -> dict:
             **_some(user, ("email_verified", "identity_verified", "identity_status", "employment_verified",
                            "employment_status", "income_verified", "income_status", "ownership_verified",
                            "ownership_status", "guarantor_type", "guarantor_status", "visale_id", "garantme_ref")),
-            "results": {check: _without_internals(getattr(user, f"{check}_data")) for check in _CHECKS},
+            "results": {
+                **{check: _without_internals(getattr(user, f"{check}_data")) for check in _CHECKS},
+                "guarantor": {k: v for k, v in (user.guarantor_data or {}).items() if k in _GUARANTOR},
+            },
         },
     }
 
@@ -112,6 +117,7 @@ async def export_of(db: AsyncSession, user: User) -> dict:
                      for w in await rows(WebhookSubscription, WebhookSubscription.landlord_id == mine)],
         "listing_reports": [_some(r, ("id", "property_id", "reason", "explanation", "status", "created_at"))
                             for r in await rows(ContentReport,
-                                                func.lower(ContentReport.notifier_email) == user.email.lower())],
+                                                func.lower(ContentReport.notifier_email) == user.email.lower())
+                            if user.email_verified],  # anyone can sign up with someone else's address
     }
     return jsonable_encoder(data)

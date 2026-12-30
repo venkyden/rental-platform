@@ -10,6 +10,7 @@ import pytest
 from sqlalchemy import select
 
 from app.models.biometric_consent import BiometricConsent
+from app.models.content_report import ContentReport
 from app.models.feedback import Feedback
 from app.models.messages import Conversation, Message
 from app.models.notification import Notification, NotificationType
@@ -37,6 +38,8 @@ async def test_the_copy_holds_everything_about_me_and_nobody_else(client, sessio
         me.identity_data = {"status": "verified", "storage_key": "verification/secret.jpg", "checks": {"mrz_valid": True}}
         me.income_data = {"files": [{"label": "payslip", "storage_key": "k", "file_url": "u"}]}
         me.income_status, me.guarantor_status, me.visale_id = "verified", "verified", "VS-2026-1"
+        me.guarantor_data = {"assurance": "MEDIUM", "papers": [{"name": "ANIL-SHARMA"}], "monthly_income": 987654,
+                             "several_incomes": True, "files": [{"name": "ANIL-SHARMA.pdf"}]}
         me.marketing_consent = True
         conv = Conversation(property_id=prop.id, landlord_id=landlord.id, tenant_id=tenant.id)
         s.add(conv)
@@ -66,14 +69,29 @@ async def test_the_copy_holds_everything_about_me_and_nobody_else(client, sessio
         "verified", "verified", "VS-2026-1")
     results = checks["results"]
     assert results["identity"] == {"status": "verified", "checks": {"mrz_valid": True}}
+    assert results["guarantor"] == {"assurance": "MEDIUM"}
     assert results["income"] == {"files": [{"label": "payslip"}]}
     assert copy["leases"][0]["signature"] == "MY-SIGNATURE"
-    for not_mine in ("06 00 00 00 00", "LANDLORD-SIGNATURE", landlord.email, "hashed_password", "storage_key"):
+    for not_mine in ("06 00 00 00 00", "LANDLORD-SIGNATURE", "ANIL-SHARMA", "987654", landlord.email, "hashed_password", "storage_key"):
         assert not_mine not in r.text
 
     theirs = (await client.get("/gdpr/export", headers=auth(landlord))).json()
     assert [p["id"] for p in theirs["properties"]] == [str(prop.id)]
     assert theirs["applications"] == [] and tenant.email not in json.dumps(theirs)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("confirmed", [True, False])
+async def test_reports_come_only_with_a_confirmed_address(client, sessionmaker_, confirmed):
+    user, landlord = await make_user(sessionmaker_), await make_user(sessionmaker_, role="landlord")
+    prop = await make_property(sessionmaker_, landlord)
+    async with sessionmaker_() as s:
+        (await s.get(User, user.id)).email_verified = confirmed
+        s.add(ContentReport(property_id=prop.id, reason="scam", explanation="Demande un virement",
+                            notifier_email=user.email.upper(), good_faith=True))
+        await s.commit()
+    copy = (await client.get("/gdpr/export", headers=auth(user))).json()
+    assert len(copy["listing_reports"]) == int(confirmed)
 
 
 @pytest.mark.asyncio
