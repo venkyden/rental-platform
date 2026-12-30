@@ -40,7 +40,6 @@ interface SegmentConfig {
         show_enterprise_features?: boolean;
         // v3 Settings
         verification_flow?: 'guarantor' | 'income' | 'identity';
-        default_filter_mode?: 'budget' | 'location' | 'term';
         analytics_enabled?: boolean;
         enterprise_mode?: boolean;
     };

@@ -88,7 +88,6 @@ SEGMENT_CONFIGS: Dict[str, SegmentConfig] = {
         ],
         settings={
             "verification_flow": "guarantor",  # Prompt for Guarantor
-            "default_filter_mode": "budget",
             "show_onboarding_tips": True,
         },
     ),
@@ -129,7 +128,6 @@ SEGMENT_CONFIGS: Dict[str, SegmentConfig] = {
         ],
         settings={
             "verification_flow": "income",  # Prompt for Tax/Pay-slips
-            "default_filter_mode": "location",
             "show_onboarding_tips": False,
         },
     ),
@@ -164,7 +162,6 @@ SEGMENT_CONFIGS: Dict[str, SegmentConfig] = {
         ],
         settings={
             "verification_flow": "identity",  # Prompt for Visa/Passport
-            "default_filter_mode": "term",
             "show_premium_badge": True,
         },
     ),
