@@ -380,6 +380,8 @@ export const translations = {
                 title: "Who offers this home",
                 identityVerified: "Checked identity",
                 memberSince: "Member since",
+                identityNotChecked: "Identity not checked yet.",
+                payNothing: "Pay nothing before you have visited the home and signed the lease.",
             },
         },
         // Listing cards (shared landing + search)
@@ -1772,7 +1774,8 @@ export const translations = {
                 },
                 status: {
                     noConversations: "No Conversations",
-                    noConversationsDesc: "You don't have any messages yet. Tenant inquiries will appear here."
+                    noConversationsDesc: "You don't have any messages yet. Questions about a home and their replies will appear here.",
+                    deletedUser: "Deleted account"
                 },
                 time: {
                     yesterday: "Yesterday"
@@ -2713,6 +2716,7 @@ export const translations = {
                 portfolio: "Property management",
             },
             locationTitle: "Location",
+            locationApproximate: "The map shows the area only. You see the exact address once the landlord accepts you or you book a visit.",
             videoDownloadHint: "Filmed by the owner",
             criteria: {
                 title: "Landlord criteria",
@@ -4650,6 +4654,8 @@ export const translations = {
                 title: "Qui propose ce logement",
                 identityVerified: "Identité contrôlée",
                 memberSince: "Membre depuis",
+                identityNotChecked: "Identité pas encore contrôlée.",
+                payNothing: "Ne versez rien avant d'avoir visité le logement et signé le bail.",
             },
         },
         // Listing cards (shared landing + search)
@@ -5890,7 +5896,8 @@ export const translations = {
                 },
                 status: {
                     noConversations: "Aucune conversation",
-                    noConversationsDesc: "Vous n'avez pas encore de messages. Les demandes des locataires apparaîtront ici."
+                    noConversationsDesc: "Vous n'avez pas encore de messages. Les questions sur un logement et leurs réponses apparaîtront ici.",
+                    deletedUser: "Compte supprimé"
                 },
                 time: {
                     yesterday: "Hier"
@@ -7185,6 +7192,7 @@ export const translations = {
             noGuarantor: "Sans garant",
             loginToView: "Connectez-vous pour voir les détails",
             locationTitle: "Emplacement",
+            locationApproximate: "La carte montre seulement le quartier. L'adresse exacte s'affiche quand le propriétaire vous accepte ou quand vous réservez une visite.",
             videoDownloadHint: "Filmée par le propriétaire",
             criteria: {
                 title: "Critères du bailleur",

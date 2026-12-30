@@ -5,6 +5,7 @@ import { apiClient } from '@/lib/api';
 import { downloadPdf } from '@/lib/downloadPdf';
 import { useAuth } from '@/lib/useAuth';
 import { useLanguage } from '@/lib/LanguageContext';
+import { shownName } from '@/lib/names';
 import { ArrowLeft, Building2, ArrowRight, Download, CheckCheck, Send, Loader2, Archive } from 'lucide-react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
@@ -27,8 +28,8 @@ interface ConversationDetail {
     id: string;
     property_id: string;
     property_title: string | null;
-    landlord_name: string;
-    tenant_name: string;
+    landlord_name: string | null;
+    tenant_name: string | null;
     subject: string | null;
     status: string;
     messages: Message[];
@@ -234,12 +235,12 @@ export default function ConversationView({ conversationId, onClose, onArchive }:
                     <div className="flex items-center gap-3">
                         <div className="w-2 h-2 rounded-full bg-zinc-900" />
                         <span className="text-xs font-black text-zinc-400 uppercase tracking-widest">{t('conversation.landlord', undefined, 'Landlord')}:</span>
-                        <span className="text-xs font-black text-zinc-900 uppercase tracking-tight">{conversation.landlord_name}</span>
+                        <span className="text-xs font-black text-zinc-900 uppercase tracking-tight">{shownName(conversation.landlord_name, 'landlord', t)}</span>
                     </div>
                     <div className="flex items-center gap-3">
                         <div className="w-2 h-2 rounded-full bg-zinc-400" />
                         <span className="text-xs font-black text-zinc-400 uppercase tracking-widest">{t('conversation.tenant', undefined, 'Tenant')}:</span>
-                        <span className="text-xs font-black text-zinc-900 uppercase tracking-tight">{conversation.tenant_name}</span>
+                        <span className="text-xs font-black text-zinc-900 uppercase tracking-tight">{shownName(conversation.tenant_name, 'tenant', t)}</span>
                     </div>
                 </div>
                 <Link
@@ -286,7 +287,7 @@ export default function ConversationView({ conversationId, onClose, onArchive }:
                                             {/* Sender name for received messages */}
                                             {!isOwn && !isSystemType && (
                                                 <div className="text-xs font-black text-zinc-400 uppercase tracking-widest mb-3">
-                                                    {msg.sender_name}
+                                                    {shownName(msg.sender_name, user?.role === 'landlord' ? 'tenant' : 'landlord', t)}
                                                 </div>
                                             )}
 

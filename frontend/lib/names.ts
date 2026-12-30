@@ -14,3 +14,9 @@ export function splitName(fullName?: string | null, firstName?: string | null): 
     const [given = '', ...rest] = full.split(' ');
     return { given, surname: rest.join(' ') };
 }
+
+/** A name in the messages. The server leaves it out when it may not be shown yet. */
+export function shownName(name: string | null | undefined, role: 'landlord' | 'tenant', t: (key: string) => string): string {
+    if (name === '[Deleted User]') return t('dashboard.inbox.status.deletedUser');
+    return name || t(`conversation.${role}`);
+}
