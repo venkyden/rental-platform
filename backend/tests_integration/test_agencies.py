@@ -1,12 +1,15 @@
 """Agency accounts: checked by a person before their listings go online, fees shown and capped."""
 
+import asyncio
 from datetime import date, timedelta
 
 import pytest
+from sqlalchemy import select
 
 from app.models.agency import Agency
 from app.models.property import Property
 from app.models.user import User
+from app.services.agency_closure import close_expired_agencies
 from tests_integration.conftest import auth, make_application, make_property, make_slot, make_user
 
 pytestmark = pytest.mark.asyncio
@@ -99,6 +102,57 @@ async def test_changing_role_does_not_lift_the_agency_rules(client, sessionmaker
     r = await client.put(f"/properties/{home}", headers=auth(agent), json={"by_agency": False})
     r = await client.post(f"/properties/{home}/publish", headers=auth(agent), json={})
     assert r.json()["detail"] == "agency_not_approved"
+
+
+async def test_an_agency_that_switches_role_still_lists_as_an_agency(client, sessionmaker_):
+    agent = await _agent(client, sessionmaker_)
+    await _set(sessionmaker_, User, agent.id, role="landlord", available_roles=["property_manager", "landlord"])
+    r = await client.post("/properties", headers=auth(agent), json={
+        "title": "Studio meublé Nantes", "property_type": "studio", "address_line1": "1 rue de Test", "city": "Nantes",
+        "postal_code": "44000", "country": "France", "bedrooms": 1, "size_sqm": 20, "monthly_rent": 500})
+    assert r.json()["by_agency"] is True
+    assert (await client.get("/agencies/mine", headers=auth(agent))).status_code == 200
+
+
+async def test_publishing_waits_for_a_decision_being_taken(client, sessionmaker_):
+    sm = sessionmaker_
+    agent, admin = await _agent(client, sm), await make_user(sm, role="admin")
+    await client.put("/agencies/mine", json=DETAILS, headers=auth(agent))
+    await _decide(client, admin, "approved")
+    home = await _home(sm, agent, **FEES)
+    async with sm() as deciding:
+        agency = await deciding.scalar(select(Agency).where(Agency.user_id == agent.id).with_for_update())
+        publishing = asyncio.create_task(client.post(f"/properties/{home.id}/publish", headers=auth(agent), json={}))
+        await asyncio.sleep(0.5)
+        assert not publishing.done()
+        agency.status = "refused"
+        await deciding.commit()
+    assert (await publishing).json()["detail"] == "agency_not_approved"
+    assert (await _row(sm, Property, home.id)).status != "active"
+
+
+async def test_listings_go_offline_the_day_after_the_card_expires(client, sessionmaker_, outside):
+    sm = sessionmaker_
+    late, fine, admin = await _agent(client, sm), await _agent(client, sm), await make_user(sm, role="admin")
+    homes = []
+    for agent in (late, fine):
+        await client.put("/agencies/mine", json=DETAILS, headers=auth(agent))
+        homes.append(await _home(sm, agent, status="active", **FEES))
+    own_home = await _home(sm, late, status="active", by_agency=False)
+    async with sm() as s:
+        for agency in await s.scalars(select(Agency)):
+            agency.status = "approved"
+            agency.card_expires_on = date.today() - timedelta(days=agency.user_id == late.id)
+        await s.commit()
+    outside["emails"].clear()
+
+    async def close():
+        async with sm() as s:
+            return await close_expired_agencies(s)
+    assert await close() == 1
+    assert [(await _row(sm, Property, h.id)).status for h in (*homes, own_home)] == ["inactive", "active", "active"]
+    assert [to for to, _ in outside["emails"]] == [late.email]
+    assert await close() == 0
 
 
 async def test_refusing_an_approved_agency_takes_its_listings_offline(client, sessionmaker_, outside):

@@ -14,12 +14,13 @@ from app.core.database import get_db
 from app.core.rate_limit import limiter
 from app.core.timeutils import naive_utcnow
 from app.models.agency import Agency
-from app.models.property import Property
 from app.models.user import User
 from app.routers.admin import require_admin
 from app.routers.auth import get_current_user
 from app.routers.reports import _send
 from app.services import listing_closure
+from app.services.agency_closure import take_offline
+from app.services.agency_rules import is_agency
 from app.services.fr_2ddoc import name_matches_any
 from app.services.french_government_api import french_gov_service
 
@@ -59,7 +60,7 @@ def _shown(agency: Agency) -> dict:
 
 
 def _agency_user(user: User = Depends(get_current_user)) -> User:
-    if user.role != "property_manager":
+    if not is_agency(user):
         raise HTTPException(403, "agency_account_needed")
     return user
 
@@ -142,10 +143,7 @@ async def decide(agency_id: UUID, body: AgencyDecision, admin: User = Depends(re
     agency.decided_at, agency.decided_by = naive_utcnow(), admin.id
     visits = []
     if not approved:
-        for home in await db.scalars(select(Property).where(
-                Property.landlord_id == user.id, Property.by_agency.is_(True), Property.status == "active")):
-            home.status = "inactive"
-            visits += await listing_closure.cancel_visits(db, home)
+        visits = await take_offline(db, user.id)
     await db.commit()
 
     if approved:

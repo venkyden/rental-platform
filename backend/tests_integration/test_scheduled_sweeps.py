@@ -128,4 +128,5 @@ def test_the_clean_ups_and_summaries_are_scheduled():
         "app.workers.tasks.purge_stale_identity_docs_task",
         "app.workers.tasks.purge_stale_applications_task",
         "app.workers.tasks.send_notification_summaries_task",
+        "app.workers.tasks.close_expired_agencies_task",
     }

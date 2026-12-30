@@ -6,6 +6,7 @@ import { useLanguage } from '@/lib/LanguageContext';
 import { euros } from '@/lib/format';
 import { useAuth } from '@/lib/useAuth';
 import { AgencyFees } from '@/components/agency/AgencyFees';
+import { isAgencyAccount } from '@/lib/roles';
 
 interface Props {
     formData: PropertyFormData;
@@ -169,7 +170,7 @@ export default function Step5Pricing({ formData, updateFormData, t, showRentCont
                 </div>
             </div>
 
-            {user?.role === 'property_manager' && <AgencyFees fees={formData} size={formData.size_sqm} onChange={updateFormData} />}
+            {isAgencyAccount(user) && <AgencyFees fees={formData} size={formData.size_sqm} onChange={updateFormData} />}
 
             {/* Charges-included / CAF */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">

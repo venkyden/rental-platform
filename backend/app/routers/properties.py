@@ -38,7 +38,7 @@ from app.services.walkthrough_catalogue import (bedroom_count, clean_flatmates,
 from app.routers.auth import get_current_user, get_current_user_optional
 from app.services.listing_privacy import given_name, streets_open_to, without_street
 from app.models.agency import Agency
-from app.services.agency_rules import fee_problem, publish_problem
+from app.services.agency_rules import fee_problem, is_agency, publish_problem
 from app.utils.location import geocode_address
 
 # Rate limiting
@@ -145,7 +145,7 @@ async def create_property(
         )
 
     # Create property
-    new_property = Property(landlord_id=current_user.id, by_agency=current_user.role == "property_manager",
+    new_property = Property(landlord_id=current_user.id, by_agency=is_agency(current_user),
                             **property_data.model_dump())
     await _place_on_map(new_property)
 
@@ -997,7 +997,8 @@ async def publish_property(
         )
 
     if property_obj.by_agency:
-        agency = await db.scalar(select(Agency).where(Agency.user_id == current_user.id))
+        # Held until the commit: an approval can't be withdrawn while this listing goes online.
+        agency = await db.scalar(select(Agency).where(Agency.user_id == current_user.id).with_for_update(read=True))
         if problem := publish_problem(property_obj, agency):
             raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=problem)
 

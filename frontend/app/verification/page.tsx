@@ -21,7 +21,7 @@ import { TickList, TickRow } from '@/components/ui/Tick';
 import { TallLink } from '@/components/tenant/TallLink';
 import { QuietSkeleton } from '@/components/tenant/TenantHome';
 import { AgencyCheck, type Agency } from '@/components/agency/AgencyCheck';
-import { listsHomes } from '@/lib/roles';
+import { isAgencyAccount, listsHomes } from '@/lib/roles';
 import { bandKey, fullDate, guaranteeFirst, guarantorState, type GuarantorState, type VerificationStatus } from '@/components/tenant/journey';
 
 type CheckId = 'identity' | 'income' | 'guarantor' | 'property' | 'agency';
@@ -47,7 +47,7 @@ function ChecksHub() {
     const [refreshKey, setRefreshKey] = useState(0);
     const [intlIncome, setIntlIncome] = useState(false);
     const [redoIncome, setRedoIncome] = useState(false);
-    const isAgency = user?.role === 'property_manager';
+    const isAgency = listsHomes(user?.role) && isAgencyAccount(user);
     const { data: agency, error: agencyError, mutate: reloadAgency } = useSWR<Agency | null>(isAgency ? '/agencies/mine' : null, (u: string) => apiClient.client.get(u).then((r) => r.data));
 
     const fetchStatus = useCallback(async (quiet = false) => {

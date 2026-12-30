@@ -14,6 +14,11 @@ FEE_CAPS = {"tres_tendue": Decimal("12.10"), "tendue": Decimal("10.09"), "autre"
 INVENTORY_CAP = Decimal("3.03")
 
 
+def is_agency(user) -> bool:
+    """Switching to another role doesn't lift the rules: the account stays an agency's."""
+    return user.role == "property_manager" or "property_manager" in (user.available_roles or [])
+
+
 def fee_problem(listing) -> Optional[str]:
     if listing.agency_fee_zone is None or listing.agency_fee is None or listing.agency_inventory_fee is None:
         return "agency_fees_missing"

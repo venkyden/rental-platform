@@ -40,7 +40,8 @@ def upgrade() -> None:
     op.add_column("properties", sa.Column("agency_inventory_fee", sa.Numeric(8, 2)))
     # Homes an agency account has already listed.
     op.execute("UPDATE properties SET by_agency = true FROM users "
-               "WHERE users.id = properties.landlord_id AND users.role::text = 'property_manager'")
+               "WHERE users.id = properties.landlord_id AND (users.role::text = 'property_manager' "
+               "OR users.available_roles::text LIKE '%property_manager%')")
 
 
 def downgrade() -> None:
