@@ -21,8 +21,8 @@ def problems(**changes):
 
 
 def test_the_model_can_be_sent_back_as_it_is():
-    [(line, home)], wrong = read_homes(model_file())
-    assert (line, wrong) == (2, [])
+    [(line, reference, home)], wrong = read_homes(model_file())
+    assert (line, reference, wrong) == (2, "A-102", [])
     assert (home.title, home.size_sqm, home.furnished) == ("Studio meublé près du tram", Decimal("20.5"), True)
     assert (home.available_from, home.agency_fee_zone, home.charges_mode) == (date(2027, 9, 1), "tendue", "provisions")
 
@@ -30,10 +30,11 @@ def test_the_model_can_be_sent_back_as_it_is():
 @pytest.mark.parametrize("delimiter,encoding", [(";", "cp1252"), (",", "utf-8-sig"), ("\t", "utf-8")])
 def test_files_from_a_spreadsheet(delimiter, encoding):
     homes, wrong = read_homes(file({}, delimiter=delimiter, encoding=encoding))
-    assert wrong == [] and homes[0][1].address_line2 == "Bâtiment B"
+    assert wrong == [] and homes[0].home.address_line2 == "Bâtiment B"
 
 
 @pytest.mark.parametrize("changes,expected", [
+    ({"reference": ""}, ("reference", "missing")),
     ({"titre": ""}, ("titre", "missing")),
     ({"titre": "Court"}, ("titre", "refused")),
     ({"ville": "x" * 101}, ("ville", "too_long")),
@@ -61,7 +62,7 @@ def test_fees_can_wait_but_money_and_words_are_read_as_written():
     homes, wrong = read_homes(file({"zone": "", "honoraires_locataire": "", "honoraires_etat_des_lieux": "",
                                     "loyer_hors_charges": "1 540,50 €", "type": "Appartement", "meuble": "NON"}))
     assert wrong == []
-    assert (homes[0][1].monthly_rent, homes[0][1].property_type, homes[0][1].furnished) == (Decimal("1540.50"), "apartment", False)
+    assert (homes[0].home.monthly_rent, homes[0].home.property_type, homes[0].home.furnished) == (Decimal("1540.50"), "apartment", False)
 
 
 def test_line_numbers_are_those_of_the_spreadsheet():
@@ -72,7 +73,7 @@ def test_line_numbers_are_those_of_the_spreadsheet():
 def test_a_file_cannot_choose_what_the_server_decides():
     names = (*HOME, "status", "by_agency", "ownership_verified")
     content = file({"status": "active", "by_agency": "non", "ownership_verified": "oui"}, names=names)
-    home = read_homes(content)[0][0][1].model_dump()
+    home = read_homes(content)[0][0].home.model_dump()
     assert not {"status", "by_agency", "ownership_verified"} & home.keys()
 
 

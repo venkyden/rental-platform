@@ -1,5 +1,5 @@
 """
-Reads the file an agency fills in to add many homes at once: one line per home, as Excel
+Reads the file an agency fills in to add or update many homes at once: one line per home, as Excel
 saves it (";" or ",", accents, "540,50", "31/01/2027"). Each line then passes the same
 rules as a home typed in the form.
 """
@@ -10,7 +10,7 @@ import re
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
-from typing import Callable, Optional
+from typing import Callable, NamedTuple, Optional
 
 from pydantic import ValidationError
 
@@ -80,7 +80,14 @@ class Column:
     required: bool = False
 
 
+class Line(NamedTuple):
+    number: int
+    reference: str
+    home: PropertyCreate
+
+
 COLUMNS = (
+    Column("reference", "agency_reference", _text(50), "A-102", True),
     Column("titre", "title", _text(200), "Studio meublé près du tram", True),
     Column("description", "description", _text(5000), "Studio au calme, refait en 2024."),
     Column("type", "property_type", _one_of("type", appartement="apartment", studio="studio", maison="house",
@@ -153,7 +160,7 @@ def _table(content: bytes) -> list[tuple[int, dict[str, str]]]:
     return lines
 
 
-def _home(cells: dict[str, str]) -> tuple[Optional[PropertyCreate], list[tuple[str, str]]]:
+def _home(cells: dict[str, str]) -> tuple[Optional[tuple[str, PropertyCreate]], list[tuple[str, str]]]:
     values, wrong = {}, []
     for column in COLUMNS:
         given = cells.get(column.name, "")
@@ -168,6 +175,7 @@ def _home(cells: dict[str, str]) -> tuple[Optional[PropertyCreate], list[tuple[s
     if wrong:
         return None, wrong
     try:
+        reference = values.pop("agency_reference")
         home = PropertyCreate(**values)
     except ValidationError as error:
         return None, [(_BY_FIELD.get(str(p["loc"][0]) if p["loc"] else "", ""), "refused") for p in error.errors()]
@@ -176,15 +184,15 @@ def _home(cells: dict[str, str]) -> tuple[Optional[PropertyCreate], list[tuple[s
             return None, [("honoraires_locataire", problem)]
     if home.charges_mode and (problem := charges_problem(home)):
         return None, [("reglement_des_charges", problem)]
-    return home, []
+    return (reference, home), []
 
 
-def read_homes(content: bytes) -> tuple[list[tuple[int, PropertyCreate]], list[dict]]:
-    """The homes with their line numbers, and everything to correct."""
+def read_homes(content: bytes) -> tuple[list[Line], list[dict]]:
+    """The homes, and everything to correct."""
     homes, problems = [], []
     for line, cells in _table(content):
-        home, wrong = _home(cells)
+        found, wrong = _home(cells)
         problems += [{"line": line, "column": column, "problem": problem} for column, problem in wrong]
-        if home:
-            homes.append((line, home))
+        if found:
+            homes.append(Line(line, *found))
     return homes, problems
