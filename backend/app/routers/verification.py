@@ -1782,7 +1782,9 @@ async def upload_property_document(
         .with_for_update().execution_options(populate_existing=True)
     )
     property_obj = result.scalar_one_or_none()
-    if not property_obj:
+    # Account deletion locks its listings too, so by now it is either done or waiting.
+    await db.refresh(current_user, ["is_active"])
+    if not property_obj or not current_user.is_active:
         raise HTTPException(status_code=404, detail="Property not found")
     if address() != checked_address:
         raise HTTPException(status_code=409, detail={"code": "address_changed_during_check"})

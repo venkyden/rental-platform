@@ -895,6 +895,9 @@ async def update_property(
         key = (property_obj.ownership_data or {}).get("storage_key")
         property_obj.ownership_verified = False
         property_obj.ownership_data = {"storage_key": key} if key else None
+        # Written even if they look unchanged: a check may have been saved since we read them.
+        flag_modified(property_obj, "ownership_verified")
+        flag_modified(property_obj, "ownership_data")
     if answers_sent or flatmates_sent:
         _apply_walkthrough(
             property_obj, answers_in if answers_sent else None, flatmates_in, flatmates_sent=flatmates_sent
