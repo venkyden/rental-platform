@@ -3,7 +3,6 @@
 import { useState, useEffect } from 'react';
 import { AMENITY_KEYS, MAX_MONTHS, MAX_RENT, MIN_RENT, formatMonth } from '@/lib/smartSearch';
 import { useRouter } from 'next/navigation';
-import { useSegment } from '@/lib/SegmentContext';
 import { useAuth } from '@/lib/useAuth';
 import { apiClient } from '@/lib/api';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
@@ -28,7 +27,6 @@ type Property = ListingSummary & {
 };
 
 function SearchContent() {
-    const { config, loading: segmentLoading } = useSegment();
     const { user, loading: authLoading } = useAuth();
     const givenNames = splitName(user?.full_name, user?.first_name).given;
     const { t, language } = useLanguage();
@@ -60,7 +58,8 @@ function SearchContent() {
     const [error, setError] = useState('');
 
     // Filter States
-    const [priceRange, setPriceRange] = useState<number>(initialMaxRent ?? 3000);
+    // null = no limit. Only the visitor sets a budget: a default one hides homes without saying so.
+    const [maxRent, setMaxRent] = useState<number | null>(initialMaxRent);
     const [minBedrooms, setMinBedrooms] = useState<number | null>(initialBedrooms);
     const [minBathrooms, setMinBathrooms] = useState<number | null>(initialBathrooms);
     const [amenities, setAmenities] = useState<string[]>(initialAmenities);
@@ -81,7 +80,7 @@ function SearchContent() {
 
     const resetFilters = () => {
         setLocation('');
-        setPriceRange(3000);
+        setMaxRent(null);
         setPropertyType('');
         setFurnishedMode('');
         setTypology('');
@@ -96,25 +95,6 @@ function SearchContent() {
     };
     const ITEMS_PER_PAGE = 12;
 
-    useEffect(() => {
-        if (!config) return;
-        // Any filter in the URL suppresses the segment defaults: the visitor asked for something specific.
-        if (
-            initialTypology || initialFurnishedParam || initialColocation || initialMaxRent ||
-            initialBedrooms || initialBathrooms || initialMonths || initialMoveIn || initialAmenities.length
-        ) return;
-        const mode = config.settings.default_filter_mode;
-        if (mode === 'budget') {
-            setPriceRange(800);
-        } else if (mode === 'location') {
-            setPriceRange(2500);
-        } else if (mode === 'term') {
-            setFurnishedMode('furnished');
-            setPriceRange(3000);
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [config]);
-
     const fetchProperties = async (isLoadMore = false, currentCount = 0) => {
         try {
             if (!isLoadMore) {
@@ -124,12 +104,12 @@ function SearchContent() {
             setError('');
             const params: any = { 
                 status: 'active', 
-                max_rent: priceRange,
                 skip: isLoadMore ? currentCount : 0,
                 limit: ITEMS_PER_PAGE,
                 sort_by: sortBy,
                 order_direction: orderDir
             };
+            if (maxRent !== null) params.max_rent = maxRent;
             if (location.length > 2) params.city = location;
             if (furnishedMode === 'furnished') params.furnished = true;
             if (furnishedMode === 'unfurnished') params.furnished = false;
@@ -173,9 +153,10 @@ function SearchContent() {
     useEffect(() => {
         const timeoutId = setTimeout(() => fetchProperties(false), 500);
         return () => clearTimeout(timeoutId);
-    }, [priceRange, location, furnishedMode, typology, colocation, cafOnly, propertyType, sortBy, orderDir, savedOnly, minBedrooms, minBathrooms, amenities, moveIn, stayMonths]);
+    }, [maxRent, location, furnishedMode, typology, colocation, cafOnly, propertyType, sortBy, orderDir, savedOnly, minBedrooms, minBathrooms, amenities, moveIn, stayMonths]);
 
 
+    const budgetText = maxRent === null ? t('search.filters.noLimit') : euros(maxRent, language);
     const smartFilters: { label: string; remove: () => void }[] = [
         ...(minBedrooms ? [{ label: t('search.smart.bedrooms', { count: minBedrooms }, `${minBedrooms}+ bedrooms`), remove: () => setMinBedrooms(null) }] : []),
         ...(minBathrooms ? [{ label: t('search.smart.bathrooms', { count: minBathrooms }, `${minBathrooms}+ bathrooms`), remove: () => setMinBathrooms(null) }] : []),
@@ -213,7 +194,7 @@ function SearchContent() {
         await fetchProperties(true, properties.length);
     };
 
-    if (segmentLoading || authLoading) return <div className="min-h-screen flex items-center justify-center text-sm text-zinc-600">{t('search.status.loading', undefined, undefined)}</div>;
+    if (authLoading) return <div className="min-h-screen flex items-center justify-center text-sm text-zinc-600">{t('search.status.loading', undefined, undefined)}</div>;
 
     return (
         <PremiumLayout withNavbar={true}>
@@ -312,15 +293,21 @@ function SearchContent() {
                         </div>
 
                         <div className="flex-1 min-w-[200px] px-8 py-4 bg-zinc-100/50 rounded-[2rem] shadow-inner">
-                            <div className="flex justify-between mb-2 px-1">
-                                <span className="text-xs font-semibold text-zinc-600">{t('search.filters.budget', undefined, 'Budget')}</span>
-                                <span className="text-sm font-semibold text-zinc-900">{euros(priceRange, language)}</span>
+                            <div className="flex justify-between items-baseline gap-2 mb-1 px-1">
+                                <span className="text-xs font-semibold text-zinc-600">{t('search.filters.budget')}</span>
+                                <span className="text-sm font-semibold text-zinc-900 whitespace-nowrap">{budgetText}</span>
                             </div>
                             <input
-                                type="range" min="300" max="5000" step="100" value={priceRange}
-                                onChange={(e) => setPriceRange(Number(e.target.value))}
+                                type="range" min={MIN_RENT} max={MAX_RENT} step="100" value={maxRent ?? MAX_RENT}
+                                aria-label={`${t('search.filters.budget')}, ${t('search.filters.budgetCharges')}`}
+                                aria-valuetext={budgetText}
+                                onChange={(e) => {
+                                    const amount = Number(e.target.value);
+                                    setMaxRent(amount === MAX_RENT ? null : amount);
+                                }}
                                 className="w-full h-1 bg-zinc-200 rounded-full appearance-none cursor-pointer accent-zinc-900"
                             />
+                            <p className="mt-1 px-1 text-xs text-zinc-500">{t('search.filters.budgetCharges')}</p>
                         </div>
 
                         <div className="flex flex-wrap items-center gap-3 p-1">
