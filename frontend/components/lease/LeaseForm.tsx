@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import useSWR from 'swr';
 import { apiClient } from '@/lib/api';
 import { apiErrorMessage } from '@/lib/apiError';
+import { euros } from '@/lib/format';
 import { useLanguage } from '@/lib/LanguageContext';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -16,7 +17,8 @@ import { FURNISHED_ITEMS, LEASE_DEFAULTS, LEASE_SECTIONS, toSend, withAnswer, ty
 
 interface FormStart {
     application_id: string; lease_id: string | null; tenant_name: string; tenant_checked: boolean;
-    landlord_name: string; home_title: string; by_agency?: boolean; address: string; answers: Answers; annexes: string[];
+    landlord_name: string; home_title: string; address: string; answers: Answers; annexes: string[];
+    agency?: { name: string; fee: string; inventory_fee: string } | null; agency_problem?: string | null;
 }
 
 /** The landlord's page for the official lease: a new one from an accepted application, or a correction. */
@@ -41,22 +43,26 @@ export default function LeaseForm({ applicationId, leaseId }: { applicationId?: 
             </Card>
         );
     }
-    if (data.by_agency) return (
+    if (data.agency_problem) return (
         <div className="mx-auto max-w-3xl space-y-8">
-            <PageHeader eyebrow={data.home_title} title={t('agency.lease.title')} subtitle={t('agency.lease.intro')} />
-            <OwnLease applicationId={data.application_id} answers={{ ...LEASE_DEFAULTS, ...data.answers }} />
+            <PageHeader eyebrow={data.home_title} title={t('leaseForm.title')} />
+            <Card tone="dashed">
+                <p className="font-semibold text-zinc-950">{data.agency_problem}</p>
+                <ButtonLink href="/verification" className="mt-4" arrow>{t('agency.lease.check')}</ButtonLink>
+            </Card>
+            {!data.lease_id && <OwnLease applicationId={data.application_id} answers={{ ...LEASE_DEFAULTS, ...data.answers }} />}
         </div>
     );
     return <Filling key={url} start={data} />;
 }
 
 function Filling({ start }: { start: FormStart }) {
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     const router = useRouter();
     const correcting = !!start.lease_id;
     // A refresh or a trip to another page keeps what was typed, in this tab only.
     const draftKey = `lease-draft-${start.lease_id ?? start.application_id}`;
-    const [answers, setAnswers] = useState<Answers>(() => ({ ...LEASE_DEFAULTS, ...start.answers, ...readDraft(draftKey) }));
+    const [answers, setAnswers] = useState<Answers>(() => ({ ...LEASE_DEFAULTS, ...start.answers, ...readDraft(draftKey), by_agency: !!start.agency }));
     const [files, setFiles] = useState<Record<string, File>>({});
     const [wrong, setWrong] = useState<string[]>([]);
     const [reasons, setReasons] = useState<string[]>([]);
@@ -127,17 +133,23 @@ function Filling({ start }: { start: FormStart }) {
             />
             <Card tone="wash">
                 <dl className="grid gap-3 sm:grid-cols-3">
-                    {(['landlord_name', 'tenant_name', 'address'] as const).map((k) => (
-                        <div key={k}><dt className="text-sm">{t(`leaseForm.parties.${k}`)}</dt><dd className="break-words font-semibold text-zinc-950">{start[k]}</dd></div>
+                    {([
+                        start.agency ? [t('agency.lease.name'), start.agency.name] : [t('leaseForm.parties.landlord_name'), start.landlord_name],
+                        [t('leaseForm.parties.tenant_name'), start.tenant_name], [t('leaseForm.parties.address'), start.address],
+                    ]).map(([label, value]) => (
+                        <div key={label}><dt className="text-sm">{label}</dt><dd className="break-words font-semibold text-zinc-950">{value}</dd></div>
                     ))}
                 </dl>
                 {!start.tenant_checked && <p className="mt-3 font-semibold text-zinc-950">{t('leaseForm.parties.notChecked')}</p>}
             </Card>
 
             <form onSubmit={(e) => { e.preventDefault(); save(); }} className="space-y-8">
-                {LEASE_SECTIONS.map(({ key, fields }) => (
+                {LEASE_SECTIONS.filter(({ key }) => key !== 'agency' || start.agency).map(({ key, fields }) => (
                     <Card key={key}>
-                        <h2 className="text-2xl text-zinc-950">{t(`leaseForm.sections.${key}`)}</h2>
+                        <h2 className="text-2xl text-zinc-950">{t(key === 'basics' && start.agency ? 'agency.lease.owner' : `leaseForm.sections.${key}`)}</h2>
+                        {key === 'agency' && start.agency && (
+                            <p className="mt-1.5">{t('agency.lease.fees', { fee: euros(start.agency.fee, language), inventory: euros(start.agency.inventory_fee, language) })}</p>
+                        )}
                         <div className="mt-5 grid gap-5 sm:grid-cols-2">
                             {fields.filter((f) => !f.when || f.when(answers)).map((f) => (
                                 <LeaseQuestion key={f.name} field={f} value={answers[f.name]} wrong={wrong.includes(f.name)} onChange={(v) => answer(f.name, v)} />

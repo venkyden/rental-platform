@@ -29,6 +29,7 @@ from app.core.config import settings
 from app.core.database import get_db
 from app.core.rate_limit import client_ip, limiter
 from app.core.timeutils import utcnow
+from app.models.property import Property
 from app.models.user import User
 from app.models.visits_and_leases import Lease
 from app.routers.auth import get_current_user
@@ -301,6 +302,8 @@ async def sign_lease(
         user_agent=request.headers.get("user-agent"),
         consent="Je consens à signer électroniquement ce bail (eIDAS).",
         step_up="email_code",
+        for_owner=party == "landlord" and bool(
+            await db.scalar(select(Property.by_agency).where(Property.id == lease.property_id))),
     ))
 
     # Persist the visible signature into the party's column.

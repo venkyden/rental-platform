@@ -13,6 +13,8 @@ from typing import Iterable, Mapping, Optional
 
 import fitz
 
+from app.services import lease_agency
+from app.services.lease_agency import AgencyParty
 from app.services.lease_legality import CONTROLS_RE
 from app.services.lease_models import registry
 from app.services.lease_rules import validate_lease_finalisation
@@ -69,7 +71,7 @@ def _open_annex(content: bytes) -> fitz.Document:
         raise AnnexError("Ce fichier n'est pas un PDF lisible.") from error
 
 
-def blocking_reasons(terms: LeaseTerms, annexes: Iterable[str]) -> list[str]:
+def blocking_reasons(terms: LeaseTerms, annexes: Iterable[str], agency: Optional[AgencyParty] = None) -> list[str]:
     """What stops this lease, given the names of the diagnostics at hand."""
     rules = validate_lease_finalisation(
         lease_type=terms.lease_type, deposit=terms.deposit, monthly_rent_hc=terms.rent,
@@ -82,15 +84,15 @@ def blocking_reasons(terms: LeaseTerms, annexes: Iterable[str]) -> list[str]:
     ]
     missing = [f"Annexe obligatoire manquante : {ANNEXES[key]} ({why})."
                for needed, key, why in also if needed and key not in annexes]
-    return rules.blocking + missing + terms.problems()
+    return rules.blocking + missing + terms.problems() + (lease_agency.problems(terms, agency) if agency else [])
 
 
-def _lines(terms: LeaseTerms) -> list[str]:
+def _lines(terms: LeaseTerms, by_agency: bool) -> list[str]:
     """The model's lines, without the two "le cas échéant" parts that don't apply."""
     kept, in_fees = [], False
     for line in registry.load_fill_model(terms.lease_type).split("\n\n"):
         if line.startswith("## "):
-            in_fees = line.startswith("## IX.")
+            in_fees = line.startswith("## IX.") and not by_agency
             kept += [line, f"{NONE}."] if in_fees else [line]
         elif in_fees:
             continue  # agency fees: no one was paid to find the tenant
@@ -101,8 +103,10 @@ def _lines(terms: LeaseTerms) -> list[str]:
     return kept
 
 
-def _lease_html(terms: LeaseTerms, parties: Parties) -> str:
-    words = terms.words(parties)
+def _lease_html(terms: LeaseTerms, parties: Parties, agency: Optional[AgencyParty]) -> str:
+    words = terms.words(parties, by_agency=agency is not None)
+    if agency:
+        words |= lease_agency.words(terms, agency)
 
     def value(match) -> str:
         text = words.get(match[1], "" if match[1] == "signature_mandataire" else NONE)
@@ -113,7 +117,7 @@ def _lease_html(terms: LeaseTerms, parties: Parties) -> str:
         return escape(text) if text == NONE else f"<b>{escape(text)}</b>"
 
     html = []
-    for line in _lines(terms):
+    for line in _lines(terms, agency is not None):
         marks, text = re.fullmatch(r"(#*) ?(.*)", line.strip(), re.S).groups()
         tag = f"h{len(marks)}" if marks else "p"
         html.append(f"<{tag}>{re.sub(r'{{(\w+)}}', value, escape(text))}</{tag}>")
@@ -136,13 +140,14 @@ def _laid_out(html: str) -> fitz.Document:
     return fitz.open("pdf", buffer.getvalue())
 
 
-def build_lease_pdf(terms: LeaseTerms, parties: Parties, annexes: Mapping[str, bytes], *, draft: bool) -> LeaseFile:
+def build_lease_pdf(terms: LeaseTerms, parties: Parties, annexes: Mapping[str, bytes], *, draft: bool,
+                    agency: Optional[AgencyParty] = None) -> LeaseFile:
     """A draft can be read at any time; the lease itself only once nothing blocks it."""
-    blocking = blocking_reasons(terms, annexes)
+    blocking = blocking_reasons(terms, annexes, agency)
     if blocking and not draft:
         return LeaseFile(None, blocking)
 
-    doc = _laid_out(_lease_html(terms, parties))
+    doc = _laid_out(_lease_html(terms, parties, agency))
     contents = [(1, "Contrat de location", 1), (1, _NOTICE, doc.page_count + 1)]
     doc.insert_pdf(_laid_out(re.sub(r"<!--.*?-->", "", registry.load_notice(), flags=re.S)))
     for key, label in ANNEXES.items():

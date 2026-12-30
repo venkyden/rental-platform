@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_db
 from app.core.rate_limit import limiter
 from app.core.timeutils import utcnow
+from app.models.agency import Agency
 from app.models.application import Application
 from app.models.property import Property
 from app.models.user import User
@@ -24,6 +25,8 @@ from app.models.visits_and_leases import Lease
 from app.routers.auth import get_current_user
 from app.routers.messages import post_lease_ready_message
 from app.services import esign, official_lease
+from app.services.agency_rules import publish_problem
+from app.services.lease_agency import AgencyParty
 from app.services.lease_document import ANNEXES, AnnexError, check_annex
 from app.services.lease_models.registry import CURRENT_TEMPLATE_VERSION
 from app.services.lease_terms import LeaseTerms
@@ -34,6 +37,12 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/leases", tags=["leases"])
 
 MAX_ANNEXES_MB = 20  # all diagnostics of one lease together
+_AGENCY_PROBLEMS = {
+    "agency_not_approved": "Votre agence doit être validée avant de préparer un bail.",
+    "agency_card_expired": "La carte professionnelle de l'agence a expiré : envoyez la nouvelle sur la page Vérifications.",
+    "agency_fees_missing": "Indiquez d'abord les honoraires du locataire dans l'annonce.",
+    "agency_fees_over_cap": "Les honoraires de l'annonce dépassent le plafond légal : corrigez l'annonce.",
+}
 _CLOSED = ("signed", "active", "terminated", "cancelled")
 
 
@@ -60,7 +69,7 @@ def _checked_landlord(user: User = Depends(get_current_user)) -> User:
 
 
 async def _deal(db: AsyncSession, landlord: User, application_id: Optional[UUID], lease_id: Optional[UUID],
-                lock: bool = False, writing: bool = False) -> tuple[Application, Property, User, Optional[Lease]]:
+                lock: bool = False) -> tuple[Application, Property, User, Optional[Lease]]:
     """The accepted application, the home, the tenant, and the lease if there is one."""
     def query(model, *where):
         found = select(model).where(*where)
@@ -78,8 +87,6 @@ async def _deal(db: AsyncSession, landlord: User, application_id: Optional[UUID]
     home = application and await db.get(Property, application.property_id)
     if not home or home.landlord_id != landlord.id:
         raise HTTPException(status_code=404, detail="Dossier introuvable.")
-    if writing and home.by_agency:  # the model must name the owner and the agency's fees; this form can't yet
-        raise HTTPException(status_code=409, detail="Pour un logement confié à une agence, importez votre propre bail.")
     if lease and lease.status in _CLOSED:
         raise HTTPException(status_code=409, detail="Ce bail est signé ou annulé : il ne peut plus changer.")
     if not lease and application.status != "approved":
@@ -87,11 +94,33 @@ async def _deal(db: AsyncSession, landlord: User, application_id: Optional[UUID]
     return application, home, await db.get(User, application.tenant_id), lease
 
 
+async def _agency_of(db: AsyncSession, home: Property, agent: User) -> tuple[Optional[AgencyParty], Optional[str]]:
+    """The agency the lease names, or why it can't write one: its card must be approved and current."""
+    if not home.by_agency:
+        return None, None
+    agency = await db.scalar(select(Agency).where(Agency.user_id == agent.id))
+    problem = publish_problem(home, agency)
+    if problem:
+        return None, _AGENCY_PROBLEMS[problem]
+    return AgencyParty(
+        name=agency.name, agent=agent.full_name, card_number=agency.card_number, card_issuer=agency.card_issuer,
+        guarantor=agency.guarantor, fee_zone=home.agency_fee_zone, fee=home.agency_fee,
+        inventory_fee=home.agency_inventory_fee), None
+
+
+async def _agency_for(db: AsyncSession, home: Property, agent: User) -> Optional[AgencyParty]:
+    agency, problem = await _agency_of(db, home, agent)
+    if problem:
+        raise HTTPException(status_code=409, detail=problem)
+    return agency
+
+
 @router.get("/official/form")
 async def lease_form(application_id: Optional[UUID] = None, lease_id: Optional[UUID] = None,
                      landlord: User = Depends(_checked_landlord), db: AsyncSession = Depends(get_db)):
     """The form, filled with the lease being corrected, or with what the listing says."""
     application, home, tenant, lease = await _deal(db, landlord, application_id, lease_id)
+    agency, agency_problem = await _agency_of(db, home, landlord)
     kept = (lease.terms if lease else None) or {}
     return {
         "application_id": application.id,
@@ -100,7 +129,8 @@ async def lease_form(application_id: Optional[UUID] = None, lease_id: Optional[U
         "tenant_checked": bool(tenant.identity_verified),
         "landlord_name": landlord.full_name,
         "home_title": home.title,
-        "by_agency": home.by_agency,
+        "agency": agency and {"name": agency.name, "fee": agency.fee, "inventory_fee": agency.inventory_fee},
+        "agency_problem": agency_problem,
         "address": official_lease.address_of(home),
         "answers": kept.get("answers") or official_lease.answers_from_listing(home),
         "annexes": list(kept.get("annexes", {})),
@@ -119,11 +149,12 @@ class PreviewRequest(BaseModel):
 async def preview_lease(body: PreviewRequest, request: Request,  # noqa: ARG001 (consumed by @limiter)
                         landlord: User = Depends(_checked_landlord), db: AsyncSession = Depends(get_db)):
     """A copy marked "PROJET", with what is still missing. Nothing is saved."""
-    _, home, tenant, _ = await _deal(db, landlord, body.application_id, body.lease_id, writing=True)
+    _, home, tenant, _ = await _deal(db, landlord, body.application_id, body.lease_id)
     terms = _read_terms(body.terms)
-    draft = official_lease.write(terms, home, landlord.full_name, tenant.full_name, {}, draft=True)
+    agency = await _agency_for(db, home, landlord)
+    draft = official_lease.write(terms, home, landlord.full_name, tenant.full_name, {}, draft=True, agency=agency)
     return {"pdf": base64.b64encode(draft.pdf).decode(),
-            "missing": official_lease.reasons_against(terms, home, body.annexes)}
+            "missing": official_lease.reasons_against(terms, home, body.annexes, agency)}
 
 
 def _refuse_if_too_heavy(size: int) -> None:
@@ -160,7 +191,7 @@ async def _drop(keys) -> None:
 
 
 async def _pin(lease: Lease, terms: LeaseTerms, home: Property, landlord: User, tenant: User,
-               new: dict[str, bytes], kept: dict[str, str]) -> list[str]:
+               new: dict[str, bytes], kept: dict[str, str], agency: Optional[AgencyParty]) -> list[str]:
     """Write the lease, make it the file to sign, and return the files it replaces."""
     if terms.start_date < utcnow().date():
         raise _refuse(["La date de début est déjà passée."], ["start_date"])
@@ -174,7 +205,8 @@ async def _pin(lease: Lease, terms: LeaseTerms, home: Property, landlord: User, 
         raise HTTPException(status_code=503, detail="Les annexes sont momentanément indisponibles. Réessayez.") from error
     annexes = {kind: content for kind, content in annexes.items() if content}
     _refuse_if_too_heavy(sum(map(len, annexes.values())))  # those kept from before count too
-    written = official_lease.write(terms, home, landlord.full_name, tenant.full_name, annexes, draft=False)
+    written = official_lease.write(terms, home, landlord.full_name, tenant.full_name, annexes, draft=False,
+                                   agency=agency)
     if written.pdf is None:
         raise _refuse(written.blocking)
 
@@ -211,13 +243,14 @@ async def create_official_lease(
 ):
     """Write the lease with its annexes and open it for signature."""
     answers, new = _read_terms(terms), await _read_annexes(kinds, files)
-    application, home, tenant, _ = await _deal(db, landlord, application_id, None, lock=True, writing=True)
+    application, home, tenant, _ = await _deal(db, landlord, application_id, None, lock=True)
+    agency = await _agency_for(db, home, landlord)
     lease = Lease(property_id=home.id, landlord_id=landlord.id, tenant_id=tenant.id, start_date=answers.start_date,
                   rent_amount=answers.rent, deposit_amount=answers.deposit, charges_amount=answers.charges,
                   lease_type=answers.lease_type)
     db.add(lease)
     await db.flush()
-    await _pin(lease, answers, home, landlord, tenant, new, {})
+    await _pin(lease, answers, home, landlord, tenant, new, {}, agency)
     application.status = "lease_created"
     await db.commit()
     lease_id, tenant_id = lease.id, tenant.id
@@ -237,10 +270,11 @@ async def correct_lease(
 ):
     """Replace the lease until both have signed it. A signature already given is cleared."""
     answers, new = _read_terms(terms), await _read_annexes(kinds, files)
-    _, home, tenant, lease = await _deal(db, landlord, None, lease_id, lock=True, writing=True)
+    _, home, tenant, lease = await _deal(db, landlord, None, lease_id, lock=True)
+    agency = await _agency_for(db, home, landlord)
     stored = (lease.terms or {}).get("annexes") or {}
     kept = {kind: key for kind, key in stored.items() if kind in keep and kind not in new}
-    replaced = await _pin(lease, answers, home, landlord, tenant, new, kept)
+    replaced = await _pin(lease, answers, home, landlord, tenant, new, kept, agency)
     tenant_id = tenant.id
     await db.commit()
     await _drop(replaced)

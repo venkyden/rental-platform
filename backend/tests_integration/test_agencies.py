@@ -1,16 +1,25 @@
 """Agency accounts: checked by a person before their listings go online, fees shown and capped."""
 
 import asyncio
+import uuid
 from datetime import date, timedelta
 
+import fitz
 import pytest
 from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 
 from app.models.agency import Agency
+from app.models.inventory import Inventory
 from app.models.property import Property
 from app.models.user import User
+from app.models.visits_and_leases import Lease
 from app.services.agency_closure import close_expired_agencies
+from app.services.esign import export_signature_evidence_pdf
+from app.services.inventory_document import _report_html
 from tests_integration.conftest import auth, make_application, make_property, make_slot, make_user
+from tests_integration.test_lease_file import codes, files  # noqa: F401 (fixtures)
+from tests_integration.test_official_leases import _create, _read, _sign, _terms
 
 pytestmark = pytest.mark.asyncio
 SIREN = "123 456 782"
@@ -224,14 +233,56 @@ async def test_who_may_do_what(client, sessionmaker_):
     assert (r.status_code, r.json()["detail"]) == (409, "agency_identity_needed")
 
 
-async def test_the_official_form_is_not_offered_for_a_managed_home(client, sessionmaker_):
+async def test_only_an_approved_agency_writes_the_official_lease(client, sessionmaker_):
     agent, student = await _agent(client, sessionmaker_), await make_user(sessionmaker_)
     home = await _home(sessionmaker_, agent, status="active", **FEES)
     application = await make_application(sessionmaker_, student, home, status="approved")
     r = await client.get(f"/leases/official/form?application_id={application.id}", headers=auth(agent))
-    assert (r.status_code, r.json()["by_agency"]) == (200, True)
-    r = await client.post("/leases/official/preview", headers=auth(agent), json={"application_id": str(application.id), "terms": {}})
+    assert (r.status_code, r.json()["agency"]) == (200, None) and "validée" in r.json()["agency_problem"]
+    r = await client.post("/leases/official/preview", headers=auth(agent),
+                          json={"application_id": str(application.id), "terms": _terms()})
     assert r.status_code == 409
+
+
+async def test_the_lease_names_the_owner_and_the_agency_signs_for_them(client, sessionmaker_, codes, files):  # noqa: F811
+    sm = sessionmaker_
+    agent, student, admin = await _agent(client, sm), await make_user(sm), await make_user(sm, role="admin")
+    await _set(sm, User, student.id, identity_verified=True)
+    await client.put("/agencies/mine", json=DETAILS, headers=auth(agent))
+    await _decide(client, admin, "approved")
+    home = await _home(sm, agent, status="active", **FEES)
+    application = await make_application(sm, student, home, status="approved")
+    form = (await client.get(f"/leases/official/form?application_id={application.id}", headers=auth(agent))).json()
+    assert (form["agency"]["name"], form["agency_problem"]) == ("AGENCE EXEMPLE", None)
+
+    owner = {"owner_name": "Anil Sharma", "agency_address": "2 rue de Test, 44000 Nantes", "mandate_held": True,
+             "owner_fee": 199, "owner_inventory_fee": 60, "surface": 20, "dpe_class": "C"}
+    r = await _create(client, agent, application, _terms(**owner))
+    assert r.status_code == 422 and any("plus que le propriétaire" in reason for reason in r.json()["detail"]["reasons"])
+    r = await _create(client, agent, application, _terms(**{**owner, "owner_fee": 300}))
+    assert r.status_code == 201, r.text
+    lease_id = r.json()["lease_id"]
+    _, text = await _read(client, student, lease_id)
+    for said in ("Anil Sharma, 3 quai de la Fosse", "AGENCE EXEMPLE, 2 rue de Test", agent.full_name, DETAILS["card_number"],
+                 DETAILS["guarantor"], "10,09 €/m2", "300,00 € TTC", "200,00 € TTC", "représenté par son mandataire"):
+        assert said in text, said
+
+    content, _ = await _read(client, student, lease_id)
+    await _sign(client, student, lease_id, codes, content)
+    assert (await _sign(client, agent, lease_id, codes, content))["fully_signed"] is True
+    manifest = (await _row(sm, Lease, uuid.UUID(lease_id))).esign_manifest
+    assert {e["party"]: e.get("for_owner", False) for e in manifest["signatures"]} == {"tenant": False, "landlord": True}
+    with fitz.open(stream=export_signature_evidence_pdf(manifest)) as proof:
+        assert "Mandataire du" in " ".join(page.get_text() for page in proof)
+
+    report = await client.post("/inventory/", headers=auth(agent), json={"lease_id": lease_id, "type": "move_in"})
+    assert report.status_code in (200, 201), report.text
+    async with sm() as s:
+        saved = await s.scalar(select(Inventory).options(
+            selectinload(Inventory.lease).options(selectinload(Lease.property), selectinload(Lease.landlord), selectinload(Lease.tenant)),
+            selectinload(Inventory.items)))
+        shown = _report_html(saved, None, {})
+    assert "Anil Sharma" in shown and "Personne mandatée" in shown
 
 
 async def test_fees_stay_within_the_law_once_online(client, sessionmaker_):

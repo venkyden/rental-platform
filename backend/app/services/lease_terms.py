@@ -39,6 +39,13 @@ class LeaseTerms(BaseModel):
     landlord_address: Annotated[str, Field(min_length=5, max_length=500)]
     landlord_kind: Literal["personne_physique", "sci_familiale", "personne_morale"] = "personne_physique"
     company_name: Text = ""
+    # Only when an agency lets the home for its owner; `lease_agency` says what must be filled in.
+    owner_name: Text = ""
+    agency_address: Text = ""
+    mandate_held: bool = False
+    owner_fee: Optional[Money] = None
+    owner_inventory_fee: Optional[Money] = None
+    owner_other_fees: Text = ""
     # The home
     address_details: Text = ""  # building, floor, door
     fiscal_id: Annotated[str, Field(pattern=r"^(\d{2}|2[AB])\d{10}$")]
@@ -133,13 +140,16 @@ class LeaseTerms(BaseModel):
                          "un complément de loyer, ou baissez le loyer.")
         return found
 
-    def words(self, parties: Parties) -> dict[str, str]:
+    def words(self, parties: Parties, by_agency: bool = False) -> dict[str, str]:
         """A value for each blank of the official model."""
         person = self.landlord_kind == "personne_physique"
         kind = {"personne_physique": "personne physique", "personne_morale": "personne morale",
                 "sci_familiale": "personne morale, société civile constituée exclusivement entre parents "
                                  "et alliés jusqu'au quatrième degré inclus"}[self.landlord_kind]
-        name = parties.landlord if person else f"{self.company_name}, représentée par {parties.landlord}"
+        if by_agency:  # the signed-in person is the agency's, not the owner
+            name = self.owner_name if person else self.company_name
+        else:
+            name = parties.landlord if person else f"{self.company_name}, représentée par {parties.landlord}"
         duration = {"meuble": "un an", "etudiant": "neuf mois",
                     "vide": "six ans" if self.landlord_kind == "personne_morale" else "trois ans"}[self.lease_type]
         review = self.rent_review

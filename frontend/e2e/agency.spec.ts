@@ -127,3 +127,42 @@ test('the new listing form will not go past prices without legal fees', async ({
     await next();
     await expect(page.getByText(/Étape 6 sur 8/)).toBeVisible();
 });
+
+const LEASE = {
+    application_id: 'app-1', lease_id: null, tenant_name: 'Arjun Mehta', tenant_checked: true, landlord_name: 'Priya Sharma',
+    home_title: 'Studio près du canal', address: '1 rue de Test, 44000 Nantes', annexes: [], agency_problem: null,
+    agency: { name: 'AGENCE EXEMPLE', fee: '201.80', inventory_fee: '60.60' },
+    answers: { lease_type: 'meuble', rent: 540, charges: 40, charges_mode: 'provisions', deposit: 1080, surface: 20, rooms: 1, dpe_class: 'D' },
+};
+
+test('the lease asks an agency for the owner, their fees and the mandate', async ({ page }) => {
+    await signIn(page);
+    await page.route('**/api/v1/leases/official/form**', route => route.fulfill({ json: LEASE }));
+    let terms: Record<string, unknown> = {};
+    await page.route('**/api/v1/leases/official/preview', route => {
+        terms = route.request().postDataJSON().terms;
+        return route.fulfill({ json: { pdf: Buffer.from('%PDF-1.4').toString('base64'), missing: [] } });
+    });
+    await page.goto('/applications/app-1/lease');
+    await expect(page.getByRole('heading', { name: 'Votre agence et ses honoraires' })).toBeVisible({ timeout: 45_000 });
+    await expect(page.getByText(/le locataire paie 201,80\s€ .* et 60,60\s€/)).toBeVisible();
+    await page.getByLabel('Nom complet du propriétaire').fill('Anil Sharma');
+    await page.getByLabel('Adresse du propriétaire').fill('3 quai de Test, 44000 Nantes');
+    await page.getByLabel("Adresse de l'agence").fill('2 rue de Test, 44000 Nantes');
+    await page.getByLabel(/Le propriétaire paie, pour les visites/).fill('300');
+    await page.getByLabel(/Le propriétaire paie, pour l'état des lieux/).fill('60.6');
+    await page.getByLabel(/Le propriétaire a donné par écrit/).check();
+    await page.getByRole('button', { name: 'Voir un projet' }).click();
+    await expect(page.getByRole('link', { name: 'Ouvrir le projet (PDF)' })).toBeVisible();
+    expect(terms).toMatchObject({ owner_name: 'Anil Sharma', landlord_address: '3 quai de Test, 44000 Nantes', owner_fee: 300, owner_inventory_fee: 60.6, mandate_held: true });
+    expect(terms).not.toHaveProperty('by_agency');
+});
+
+test('an agency still waiting for approval is told why it cannot write the lease', async ({ page }) => {
+    await signIn(page);
+    const why = 'Votre agence doit être validée avant de préparer un bail.';
+    await page.route('**/api/v1/leases/official/form**', route => route.fulfill({ json: { ...LEASE, agency: null, agency_problem: why } }));
+    await page.goto('/applications/app-1/lease');
+    await expect(page.getByText(why)).toBeVisible({ timeout: 45_000 });
+    await expect(page.getByRole('button', { name: 'Créer le bail' })).toHaveCount(0);
+});

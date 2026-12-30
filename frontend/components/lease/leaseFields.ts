@@ -8,6 +8,8 @@ export type Answers = Record<string, Answer>;
 
 export interface LeaseField {
     name: string;
+    /** Another label and hint for the same answer, when an agency gives it for the owner. */
+    label?: string;
     kind: 'text' | 'long' | 'number' | 'date' | 'yes' | 'choice';
     choices?: string[];
     /** Choices printed as they are, without a translation. */
@@ -27,9 +29,21 @@ export const LEASE_SECTIONS: { key: string; fields: LeaseField[] }[] = [
             { name: 'lease_type', kind: 'choice', choices: ['meuble', 'etudiant', 'vide'] },
             { name: 'start_date', kind: 'date' },
             { name: 'landlord_kind', kind: 'choice', choices: ['personne_physique', 'sci_familiale', 'personne_morale'] },
+            { name: 'owner_name', kind: 'text', when: (a) => !!a.by_agency && a.landlord_kind === 'personne_physique' },
             { name: 'company_name', kind: 'text', when: (a) => a.landlord_kind !== 'personne_physique' },
-            { name: 'landlord_address', kind: 'text' },
+            { name: 'landlord_address', kind: 'text', when: (a) => !a.by_agency },
+            { name: 'landlord_address', label: 'owner_address', kind: 'text', when: (a) => !!a.by_agency },
         ],
+    },
+    {
+        key: 'agency',
+        fields: ([
+            { name: 'agency_address', kind: 'text' },
+            { name: 'owner_fee', kind: 'number' },
+            { name: 'owner_inventory_fee', kind: 'number' },
+            { name: 'owner_other_fees', kind: 'text', optional },
+            { name: 'mandate_held', kind: 'yes' },
+        ] as LeaseField[]).map((f) => ({ ...f, when: (a: Answers) => !!a.by_agency })),
     },
     {
         key: 'home',

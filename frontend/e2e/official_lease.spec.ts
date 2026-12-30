@@ -24,6 +24,7 @@ test('starts from the listing and asks only what applies', async ({ page }) => {
     await expect(page.getByText('Arjun Mehta')).toBeVisible();
     await expect(page.locator('#lease-rent')).toHaveValue('540');
     await expect(page.locator('#lease-heating_split')).toHaveCount(0);
+    for (const id of ['owner_name', 'agency_address', 'owner_fee', 'mandate_held']) await expect(page.locator(`#lease-${id}`)).toHaveCount(0);
     await page.locator('#lease-heating').selectOption('collectif');
     await expect(page.locator('#lease-heating_split')).toBeVisible();
 
