@@ -1011,7 +1011,7 @@ export const translations = {
                 password: "••••••••",
                 newPassword: "Enter new password",
                 confirmPassword: "Confirm new password",
-                delete: "Type DELETE",
+                delete: "DELETE",
                 address: "Start typing an address in France…",
                 addressLine2: "Apartment, suite, etc. (optional)",
                 description: "Describe your property...",
@@ -4151,6 +4151,25 @@ export const translations = {
             privacy: {
                 deleteMismatch: "Type the confirmation word exactly to delete your account.",
                 deleteSuccess: "Your account and your data have been deleted.",
+                deleteFailed: "We couldn't delete your account. Please try again.",
+                copy: {
+                    title: "Get a copy of your data",
+                    text: "One file with your profile, your listings or applications, the messages you sent, your visits, your leases and the results of your checks. It contains personal details: keep it somewhere safe.",
+                    button: "Download my data",
+                    working: "Preparing your file…",
+                    filename: "my-roomivo-data.json",
+                    done: "Your file is downloaded.",
+                    failed: "We couldn't prepare your file. Please try again."
+                },
+                faceCheck: {
+                    title: "Your consent to the face check",
+                    given: "You agreed to let us compare your selfie with the photo on your ID. You can withdraw this at any time: we will make no new comparison, and the checks already done stay valid.",
+                    none: "You have no consent in force. We will ask you before any comparison between your selfie and your ID.",
+                    unknown: "We couldn't load your choice. Reload the page to try again.",
+                    withdraw: "Withdraw my consent",
+                    done: "Your consent is withdrawn.",
+                    failed: "We couldn't record your choice. Please try again."
+                },
                 dataTitle: "Data & Privacy",
                 dataDesc: "We take your privacy seriously. Your data is handled in accordance with the General Data Protection Regulation (GDPR). You have the right to access, rectify, or erase your personal data at any time.",
                 dangerTitle: "Danger Zone",
@@ -4973,7 +4992,7 @@ export const translations = {
                 password: "••••••••",
                 newPassword: "Saisissez votre nouveau mot de passe",
                 confirmPassword: "Confirmez votre nouveau mot de passe",
-                delete: "Tapez SUPPRIMER",
+                delete: "SUPPRIMER",
                 address: "Commencez à taper une adresse en France…",
                 addressLine2: "Bâtiment, étage, appartement… (facultatif)",
                 description: "Décrivez votre logement…",
@@ -8497,6 +8516,25 @@ export const translations = {
             privacy: {
                 deleteMismatch: "Saisissez exactement le mot de confirmation pour supprimer votre compte.",
                 deleteSuccess: "Votre compte et vos données ont été supprimés.",
+                deleteFailed: "Votre compte n'a pas pu être supprimé. Réessayez.",
+                copy: {
+                    title: "Obtenir une copie de vos données",
+                    text: "Un seul fichier avec votre profil, vos annonces ou vos candidatures, les messages que vous avez envoyés, vos visites, vos baux et le résultat de vos contrôles. Il contient des informations personnelles : gardez-le en lieu sûr.",
+                    button: "Télécharger mes données",
+                    working: "Préparation du fichier…",
+                    filename: "mes-donnees-roomivo.json",
+                    done: "Votre fichier est téléchargé.",
+                    failed: "Votre fichier n'a pas pu être préparé. Réessayez."
+                },
+                faceCheck: {
+                    title: "Votre accord pour la comparaison du visage",
+                    given: "Vous nous avez autorisés à comparer votre selfie avec la photo de votre pièce d'identité. Vous pouvez retirer cet accord à tout moment : nous ne ferons plus de comparaison, et les contrôles déjà faits restent valables.",
+                    none: "Aucun accord en cours. Nous vous le demanderons avant toute comparaison entre votre selfie et votre pièce d'identité.",
+                    unknown: "Impossible d'afficher votre choix. Rechargez la page pour réessayer.",
+                    withdraw: "Retirer mon accord",
+                    done: "Votre accord est retiré.",
+                    failed: "Votre choix n'a pas pu être enregistré. Réessayez."
+                },
                 dataTitle: "Données et confidentialité",
                 dataDesc: "Nous prenons votre vie privée au sérieux. Vos données sont traitées conformément au règlement général sur la protection des données (RGPD). Vous avez le droit d'accéder, de rectifier ou de supprimer vos données personnelles à tout moment.",
                 dangerTitle: "Zone sensible",

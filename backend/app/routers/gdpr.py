@@ -11,14 +11,16 @@ from datetime import datetime, timezone
 
 from app.core.timeutils import naive_utcnow
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
+from app.core.rate_limit import limiter
 from app.models.user import User
 from app.routers.auth import get_current_user
 from app.services import listing_closure
+from app.services.data_export import export_of
 from app.services.notification_service import tell_about_visit
 
 logger = logging.getLogger(__name__)
@@ -26,207 +28,15 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/gdpr", tags=["GDPR"])
 
 
-def _enum(value):
-    """Render an enum/scalar column as a plain JSON-safe value."""
-    if value is None:
-        return None
-    return value.value if hasattr(value, "value") else str(value)
-
-# Safety ceiling for the per-user export collections. A single user's data is
-# naturally bounded, so this is a guard against pathological memory use rather
-# than user-facing pagination — it is set high enough never to truncate a
-# legitimate Art. 20 export.
-_EXPORT_ROW_CAP = 10000
-
-
 @router.get("/export")
+@limiter.limit("10/hour")
 async def export_user_data(
+    request: Request,  # noqa: ARG001 (required by the limiter)
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """
-    GDPR Art. 20 — Right to Data Portability.
-
-    Returns all personal data associated with the authenticated user
-    in a structured, machine-readable JSON format.
-    """
-    # Fetch fresh user record
-    result = await db.execute(select(User).where(User.id == current_user.id))
-    user = result.scalar_one_or_none()
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
-
-    # ── Collect related personal data (GDPR Art. 20) ─────────────────────
-    # Each collection is guarded independently and logs on failure. The
-    # previous implementation queried a non-existent column inside a bare
-    # `except: pass`, so every export silently returned zero properties and
-    # zero messages — a real portability defect.
-    from app.models.property import Property
-    from app.models.messages import Message
-    from app.models.application import Application
-    from app.models.document import Document
-    from app.models.visits_and_leases import Lease
-    from app.models.dispute import Dispute
-    from app.models.biometric_consent import BiometricConsent
-    from app.models.visits_and_leases import VisitSlot
-
-    async def _collect(label: str, stmt, mapper):
-        try:
-            rows = (await db.execute(stmt.limit(_EXPORT_ROW_CAP))).scalars().all()
-            return [mapper(r) for r in rows]
-        except Exception as exc:  # defensive per-table guard, never silent
-            logger.warning(
-                "GDPR export: failed to collect %s for user %s: %s", label, user.id, exc
-            )
-            return []
-
-    properties_data = await _collect(
-        "properties",
-        select(Property).where(Property.landlord_id == user.id),
-        lambda p: {
-            "id": str(p.id),
-            "title": getattr(p, "title", None),
-            "address": getattr(p, "address_line1", None),
-            "city": getattr(p, "city", None),
-            "monthly_rent": float(getattr(p, "monthly_rent", 0) or 0),
-            "created_at": str(getattr(p, "created_at", "")),
-        },
-    )
-
-    messages_data = await _collect(
-        "messages",
-        select(Message).where(Message.sender_id == user.id),
-        lambda m: {
-            "id": str(m.id),
-            "conversation_id": str(getattr(m, "conversation_id", "")),
-            "content": getattr(m, "content", ""),
-            "sent_at": str(getattr(m, "created_at", "")),
-        },
-    )
-
-    applications_data = await _collect(
-        "applications",
-        select(Application).where(Application.tenant_id == user.id),
-        lambda a: {
-            "id": str(a.id),
-            "property_id": str(getattr(a, "property_id", "")),
-            "status": _enum(getattr(a, "status", None)),
-            "cover_letter": getattr(a, "cover_letter", None),
-            "created_at": str(getattr(a, "created_at", "")),
-        },
-    )
-
-    documents_data = await _collect(
-        "documents",
-        select(Document).where(Document.user_id == user.id),
-        lambda d: {
-            "id": str(d.id),
-            "file_name": getattr(d, "file_name", None),
-            "document_type": _enum(getattr(d, "document_type", None)),
-            "created_at": str(getattr(d, "created_at", "")),
-        },
-    )
-
-    leases_data = await _collect(
-        "leases",
-        select(Lease).where((Lease.tenant_id == user.id) | (Lease.landlord_id == user.id)),
-        lambda l: {
-            "id": str(l.id),
-            "role": "tenant" if getattr(l, "tenant_id", None) == user.id else "landlord",
-            "rent_amount": float(getattr(l, "rent_amount", 0) or 0),
-            "status": _enum(getattr(l, "status", None)),
-            "created_at": str(getattr(l, "created_at", "")),
-        },
-    )
-
-    disputes_data = await _collect(
-        "disputes",
-        select(Dispute).where((Dispute.raised_by_id == user.id) | (Dispute.accused_id == user.id)),
-        lambda d: {
-            "id": str(d.id),
-            "title": getattr(d, "title", None),
-            "category": _enum(getattr(d, "category", None)),
-            "status": _enum(getattr(d, "status", None)),
-            "created_at": str(getattr(d, "created_at", "")),
-        },
-    )
-
-    biometric_consents_data = await _collect(
-        "biometric_consents",
-        select(BiometricConsent).where(BiometricConsent.user_id == user.id),
-        lambda c: {
-            "consent_version": c.consent_version,
-            "consented_at": str(c.consented_at),
-            "user_agent": c.user_agent,
-        },
-    )
-
-    # Visits the user booked (tenant) or hosts (landlord) — their personal data.
-    visits_data = await _collect(
-        "visits",
-        select(VisitSlot).where((VisitSlot.tenant_id == user.id) | (VisitSlot.landlord_id == user.id)),
-        lambda v: {
-            "id": str(v.id),
-            "property_id": str(getattr(v, "property_id", "")),
-            "role": "visitor" if getattr(v, "tenant_id", None) == user.id else "host",
-            "start_time": str(getattr(v, "start_time", "")),
-            "is_booked": getattr(v, "is_booked", None),
-            "is_video": getattr(v, "is_video", None),
-            "confirmed_at": str(getattr(v, "confirmed_at", "")),
-            "room_label": getattr(v, "room_label", None),
-        },
-    )
-
-    # Build export payload
-    export = {
-        "export_date": datetime.now(timezone.utc).isoformat(),
-        "format_version": "1.0",
-        "user": {
-            "id": str(user.id),
-            "email": user.email,
-            "full_name": user.full_name,
-            "first_name": getattr(user, "first_name", None),
-            "bio": getattr(user, "bio", None),
-            "phone": getattr(user, "phone", None),
-            "role": user.role.value if hasattr(user.role, "value") else str(user.role),
-            "verification": {
-                "email_verified": user.email_verified,
-                "identity_verified": user.identity_verified,
-                "employment_verified": user.employment_verified,
-                "income_status": getattr(user, "income_status", None),
-                "guarantor_status": getattr(user, "guarantor_status", None),
-                "guarantor_type": getattr(user, "guarantor_type", None),
-                "visale_id": getattr(user, "visale_id", None),
-                "garantme_ref": getattr(user, "garantme_ref", None),
-                # Deposit-binding (items 15/16): already stored masked (masked IBAN +
-                # name-match verdict only, never the raw IBAN/holder name), so it is
-                # safe to surface verbatim in the Art. 20 portability export.
-                "deposit_binding": (user.deposit_binding_data or {}).get("binding")
-                if isinstance(user.deposit_binding_data, dict) else None,
-                "landlord_entity": (user.deposit_binding_data or {}).get("landlord_entity")
-                if isinstance(user.deposit_binding_data, dict) else None,
-            },
-            "trust_score": user.trust_score,
-            "risk_tier": user.risk_tier,
-            "segment": user.segment,
-            "preferences": user.preferences,
-            "contact_preferences": user.contact_preferences,
-            "onboarding_completed": user.onboarding_completed,
-            "created_at": str(user.created_at),
-            "updated_at": str(user.updated_at),
-            "last_login": str(user.last_login) if user.last_login else None,
-        },
-        "properties": properties_data,
-        "messages_sent": messages_data,
-        "applications": applications_data,
-        "documents": documents_data,
-        "leases": leases_data,
-        "disputes": disputes_data,
-        "biometric_consents": biometric_consents_data,
-        "visits": visits_data,
-    }
-
-    return export
+    """GDPR Art. 15 and 20: the person's own data, as JSON."""
+    return await export_of(db, current_user)
 
 
 @router.delete("/delete", status_code=status.HTTP_200_OK)

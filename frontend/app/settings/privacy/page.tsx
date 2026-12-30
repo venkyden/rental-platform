@@ -7,6 +7,8 @@ import ProtectedRoute from '@/components/ProtectedRoute';
 import { useAuth } from '@/lib/useAuth';
 import { apiClient } from '@/lib/api';
 import { useToast } from '@/lib/ToastContext';
+import { apiErrorMessage } from '@/lib/apiError';
+import PrivacyChoices from '@/components/settings/PrivacyChoices';
 import PremiumLayout from '@/components/PremiumLayout';
 import { useLanguage } from '@/lib/LanguageContext';
 import { useGoogleSignIn } from '@/lib/useGoogleSignIn';
@@ -34,7 +36,7 @@ function PrivacySettingsContent() {
     const deleteTarget = t('common.placeholders.delete');
 
     const handleDeleteAccount = async () => {
-        if (deleteConfirmation.toUpperCase() !== deleteTarget.toUpperCase()) {
+        if (deleteConfirmation.trim().toUpperCase() !== deleteTarget.toUpperCase()) {
             showError(t('settings.privacy.deleteMismatch'));
             return;
         }
@@ -57,7 +59,7 @@ function PrivacySettingsContent() {
             logout();
         } catch (error) {
             console.error('Failed to delete account:', error);
-            showError(t('auth.login.error.loginFail'));
+            showError(apiErrorMessage(error, t, t('settings.privacy.deleteFailed')));
             setIsDeleting(false);
             setShowDeleteModal(false);
         }
@@ -110,7 +112,8 @@ function PrivacySettingsContent() {
 
                     {/* Content */}
                     <div className="flex-1 max-w-2xl">
-                        <div className="space-y-12">
+                        <div className="space-y-6">
+                            <PrivacyChoices />
                             <div className="glass-card !p-10">
                                 <div className="flex items-center gap-4 mb-8">
                                     <div className="p-3 bg-zinc-900/10 rounded-2xl">
@@ -184,7 +187,7 @@ function PrivacySettingsContent() {
                                     </button>
                                     <button
                                         onClick={handleDeleteAccount}
-                                        disabled={deleteConfirmation.toUpperCase() !== deleteTarget.toUpperCase() || isDeleting}
+                                        disabled={deleteConfirmation.trim().toUpperCase() !== deleteTarget.toUpperCase() || isDeleting}
                                         className="flex-1 py-4 bg-zinc-900 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-zinc-900/20 disabled:opacity-50 hover:scale-105 transition-all"
                                     >
                                         {isDeleting ? t('settings.privacy.deleting', undefined, 'Deleting...') : t('common.delete')}

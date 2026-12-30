@@ -1,6 +1,6 @@
 import uuid
 
-from sqlalchemy import Column, DateTime, ForeignKey, String, UniqueConstraint
+from sqlalchemy import Column, DateTime, ForeignKey, Index, String, text
 from sqlalchemy.dialects.postgresql import UUID
 
 from app.core.database import Base
@@ -21,9 +21,11 @@ class BiometricConsent(Base):
     """
 
     __tablename__ = "biometric_consents"
-    # one row per user per wording version — closes double-submit race
+    # One consent in force per user per wording version — closes double-submit race.
+    # A withdrawn one stays as proof; consenting again adds a row.
     __table_args__ = (
-        UniqueConstraint("user_id", "consent_version", name="uq_biometric_consents_user_version"),
+        Index("uq_biometric_consents_user_version", "user_id", "consent_version",
+              unique=True, postgresql_where=text("withdrawn_at IS NULL")),
     )
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
@@ -35,4 +37,5 @@ class BiometricConsent(Base):
     )
     consent_version = Column(String(20), nullable=False)
     consented_at = Column(DateTime, default=naive_utcnow, nullable=False)
+    withdrawn_at = Column(DateTime, nullable=True)  # null = still in force
     user_agent = Column(String(400), nullable=True)
