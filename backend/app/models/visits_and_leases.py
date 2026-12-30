@@ -7,7 +7,7 @@ from sqlalchemy import ForeignKey, Integer, Numeric, String
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import relationship
 
-from sqlalchemy.sql import func
+from sqlalchemy.sql import false, func
 from app.core.database import Base
 
 
@@ -38,7 +38,9 @@ class VisitSlot(Base):
     start_time = Column(DateTime(timezone=True), nullable=False, index=True)
     end_time = Column(DateTime(timezone=True), nullable=False)
     is_booked = Column(Boolean, default=False)
-    meeting_link = Column(String, nullable=True)
+    is_video = Column(Boolean, nullable=False, default=False, server_default=false())
+    confirmed_at = Column(DateTime(timezone=True), nullable=True)  # null = the landlord hasn't answered
+    meeting_link = Column(String, nullable=True)  # by video, once confirmed
 
     # Room targeting
     room_index = Column(Integer, nullable=True)  # null = property-level visit

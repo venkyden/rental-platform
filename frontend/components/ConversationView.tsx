@@ -9,6 +9,7 @@ import { localeOf } from '@/lib/format';
 import { shownName } from '@/lib/names';
 import { ArrowLeft, Building2, ArrowRight, Download, CheckCheck, Send, Loader2, Archive } from 'lucide-react';
 import Link from 'next/link';
+import { TallLink } from '@/components/tenant/TallLink';
 import { motion } from 'framer-motion';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -339,6 +340,22 @@ export default function ConversationView({ conversationId, onClose, onArchive }:
             {/* Message Input */}
             {conversation.status === 'active' && (
                 <div className="p-8 border-t border-zinc-100 bg-white">
+                    <div className="mx-auto mb-3 flex max-w-5xl flex-wrap items-center gap-x-4 text-[14px] text-zinc-600">
+                        {user?.role === 'tenant' ? (
+                            <>
+                                <p>{t('conversation.payNothing')}</p>
+                                <button
+                                    type="button"
+                                    onClick={() => setNewMessage(t('conversation.askVideoText'))}
+                                    className="min-h-11 font-semibold text-gold-text underline underline-offset-4 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                                >
+                                    {t('conversation.askVideo')}
+                                </button>
+                            </>
+                        ) : (
+                            <TallLink href={`/properties/${conversation.property_id}#visit-times`}>{t('conversation.offerVisit')}</TallLink>
+                        )}
+                    </div>
                     <div className="flex items-end gap-4 max-w-5xl mx-auto">
                         <div className="flex-1 relative group">
                             <textarea

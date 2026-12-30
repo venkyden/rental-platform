@@ -20,7 +20,7 @@ async def test_visit_slot_cannot_be_double_booked(client):
     landlord = await make_user(sm, "landlord")
     t1 = await make_user(sm, "tenant")
     t2 = await make_user(sm, "tenant")
-    prop = await make_property(sm, landlord)
+    prop = await make_property(sm, landlord, status="active")
     slot = await make_slot(sm, prop, landlord)
 
     r1, r2 = await asyncio.gather(
@@ -30,7 +30,7 @@ async def test_visit_slot_cannot_be_double_booked(client):
     codes = sorted([r1.status_code, r2.status_code])
     # Exactly one booking succeeds; the other is rejected (row lock serializes).
     assert codes.count(200) == 1, f"expected exactly one 200, got {codes}"
-    assert 400 in codes, f"expected a 400 for the loser, got {codes}"
+    assert 409 in codes, f"expected a 409 for the loser, got {codes}"
 
 
 @pytest.mark.asyncio

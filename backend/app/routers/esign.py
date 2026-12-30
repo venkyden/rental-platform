@@ -321,7 +321,7 @@ async def sign_lease(
         lease.status = "signed"
 
     # The home is let: take it offline. A shared home stays up for its other rooms.
-    applicants, title = [], ""
+    applicants, visits, title = [], [], ""
     if finalised:
         listing = await listing_closure.lock_listing(db, lease.property_id)
         if listing and not listing.is_colocation:
@@ -329,6 +329,7 @@ async def sign_lease(
             if listing.status == "active":
                 listing.status = "rented"
             applicants = await listing_closure.close_applications(db, listing.id, keep_tenant_id=lease.tenant_id)
+            visits = await listing_closure.cancel_visits(db, listing, keep_tenant_id=lease.tenant_id)
 
     await db.commit()
 
@@ -346,6 +347,7 @@ async def sign_lease(
         "fully_signed": finalised,
     }
     await listing_closure.tell_applicants(db, applicants, title)
+    await listing_closure.tell_visitors(db, visits)
     return response
 
 

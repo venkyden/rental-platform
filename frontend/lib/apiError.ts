@@ -17,7 +17,7 @@ interface ValidationItem {
     type?: string;
 }
 
-// Sentences raised in backend/app/routers/auth.py, matched loosely so a small
+// Sentences raised in backend/app/routers (auth.py, visits.py), matched loosely so a small
 // rewording on the server still lands on the right message.
 const KNOWN_DETAILS: [RegExp, string, string][] = [
     [/email (is )?(already registered|now already in use|already in use)/i, 'auth.apiErrors.emailTaken', 'An account already uses this email. Sign in instead, or reset your password.'],
@@ -31,6 +31,9 @@ const KNOWN_DETAILS: [RegExp, string, string][] = [
     [/email is already verified/i, 'auth.apiErrors.alreadyVerified', 'This email is already confirmed.'],
     [/google sign-in is not configured/i, 'auth.apiErrors.googleUnavailable', 'Google sign-in is not available right now. Use your email instead.'],
     [/google/i, 'auth.apiErrors.googleRetry', 'Google sign-in did not go through. Try again.'],
+    [/^visit_time_taken$/, 'visits.errors.taken', 'This time is no longer available, or overlaps another one.'],
+    [/^visit_already_asked$/, 'visits.errors.alreadyAsked', 'You have already asked to visit this home.'],
+    [/^visit_over$/, 'visits.errors.over', 'This visit is over.'],
     [/invalid or expired token/i, 'auth.apiErrors.linkExpired', 'This link has expired or was already used.'],
 ];
 

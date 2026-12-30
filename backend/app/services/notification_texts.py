@@ -3,7 +3,20 @@ What each notification says, in French and English. The bell, the notifications
 page and the email use the same words; the title is the email's subject.
 """
 
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
 DEFAULT_LANGUAGE = "fr"
+_DAYS = {
+    "fr": ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"),
+    "en": ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"),
+}
+_MONTHS = {
+    "fr": ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
+           "novembre", "décembre"),
+    "en": ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+           "November", "December"),
+}
 _SOMEONE = {"fr": "Quelqu'un", "en": "Someone"}  # the name may not be shown, or isn't known
 
 _TEXTS = {
@@ -17,8 +30,11 @@ _TEXTS = {
     },
     "application_approved": {
         "fr": ("Votre candidature est acceptée",
-               "Bonne nouvelle ! Le propriétaire a accepté votre candidature pour « {home} »."),
-        "en": ("Your application was accepted", "Good news! The landlord accepted your application for “{home}”."),
+               "Bonne nouvelle ! Le propriétaire a accepté votre candidature pour « {home} ». "
+               "Ne payez rien avant d'avoir vu le logement, au moins en vidéo, et signé le bail."),
+        "en": ("Your application was accepted",
+               "Good news! The landlord accepted your application for “{home}”. "
+               "Pay nothing before you have seen the home, at least by video, and signed the lease."),
     },
     "application_rejected": {
         "fr": ("Votre candidature n'a pas été retenue",
@@ -50,6 +66,24 @@ _TEXTS = {
         "fr": ("Réponse à votre signalement", "{name} a répondu à votre signalement : {subject}."),
         "en": ("Answer to the problem you reported", "{name} answered the problem you reported: {subject}."),
     },
+    "visit_asked": {
+        "fr": ("Nouvelle demande de visite",
+               "{name} souhaite visiter « {home} » le {when}. Confirmez ou refusez dans Roomivo."),
+        "en": ("New visit request",
+               "{name} would like to visit “{home}” on {when}. Confirm or decline in Roomivo."),
+    },
+    "visit_confirmed": {
+        "fr": ("Votre visite est confirmée",
+               "Le propriétaire vous attend pour « {home} » le {when}. L'adresse ou le lien vidéo est dans Roomivo. "
+               "Ne payez rien avant d'avoir vu le logement et signé le bail."),
+        "en": ("Your visit is confirmed",
+               "The landlord expects you for “{home}” on {when}. The address or the video link is in Roomivo. "
+               "Pay nothing before you have seen the home and signed the lease."),
+    },
+    "visit_cancelled": {
+        "fr": ("Visite annulée", "La visite de « {home} » prévue le {when} n'aura pas lieu."),
+        "en": ("Visit cancelled", "The visit to “{home}” on {when} will not take place."),
+    },
     "lease_ready": {
         "fr": ("Votre bail est prêt à signer", "Un bail attend votre signature électronique. Relisez-le avant de signer."),
         "en": ("Your lease is ready to sign", "A lease is waiting for your electronic signature. Read it before you sign."),
@@ -74,9 +108,18 @@ _TEXTS = {
 KINDS = frozenset(_TEXTS)
 
 
+def _when(start: str, language: str) -> str:
+    """"mardi 5 janvier à 10:00 (heure de Paris)": students book from other time zones."""
+    at = datetime.fromisoformat(start).astimezone(ZoneInfo("Europe/Paris"))
+    day = f"{_DAYS[language][at.weekday()]} {at.day} {_MONTHS[language][at.month - 1]}"
+    return f"{day} à {at:%H:%M} (heure de Paris)" if language == "fr" else f"{day} at {at:%H:%M} (Paris time)"
+
+
 def text_of(kind: str, language: str, facts: dict) -> tuple[str, str]:
     """(title, message). `facts` are what people typed: filled in, never read as a template."""
     title, message = _TEXTS[kind][language]
+    if "start" in facts:
+        facts = {**facts, "when": _when(facts["start"], language)}
     return title, message.format(**{**facts, "name": facts.get("name") or _SOMEONE[language]})
 
 

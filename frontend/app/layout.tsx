@@ -4,6 +4,7 @@ import { ToastProvider } from "@/lib/ToastContext";
 import { SegmentProvider } from "@/lib/SegmentContext";
 import { LanguageProvider } from "@/lib/LanguageContext";
 import ToastContainer from "@/components/ToastContainer";
+import { Toaster } from "react-hot-toast";
 import GlobalFooter from "@/components/GlobalFooter";
 import { BRAND, SITE_URL } from "@/lib/constants";
 
@@ -120,6 +121,7 @@ export default function RootLayout({
                 <div className="flex flex-col min-h-screen">
                   {children}
                   <ToastContainer />
+                  <Toaster position="top-right" />
                   <GlobalFooter />
                   <CookieConsentBanner />
                 </div>

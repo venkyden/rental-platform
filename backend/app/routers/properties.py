@@ -873,11 +873,13 @@ async def delete_property(
     title = str(property_obj.title)
     property_obj.status = "deleted"  # type: ignore
     applicants = await listing_closure.close_applications(db, prop_uuid)
+    visits = await listing_closure.cancel_visits(db, property_obj)
     await listing_closure.erase_media_rows(db, property_obj)
     await db.commit()
 
     await storage.delete_files_by_prefix(f"properties/{prop_uuid}")
     await listing_closure.tell_applicants(db, applicants, title)
+    await listing_closure.tell_visitors(db, visits)
 
     return
 

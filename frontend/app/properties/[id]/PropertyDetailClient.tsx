@@ -1117,7 +1117,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                     </div>
                                 ) : (
                                     <div 
-                                        onClick={(e) => {
+                                        onClickCapture={(e) => {
                                             if (!user) {
                                                 e.preventDefault();
                                                 e.stopPropagation();
@@ -1128,6 +1128,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                     >
                                         <VisitBookingWizard
                                             propertyId={property.id}
+                                            signedIn={!!user}
                                             rooms={(property.room_details || []).map((_: any, i: number) => ({
                                                 label: `${t('property.bedroom', undefined, 'Bedroom')} ${i + 1}`,
                                                 index: i,
