@@ -7,6 +7,7 @@ import ProtectedRoute from '@/components/ProtectedRoute';
 import PremiumLayout from '@/components/PremiumLayout';
 import { useLanguage } from '@/lib/LanguageContext';
 import { useToast } from '@/lib/ToastContext';
+import { useDescriptionDraft } from '@/lib/useDescriptionDraft';
 import { usePublishListing } from '@/lib/usePublishListing';
 import { apiClient } from '@/lib/api';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
@@ -40,7 +41,7 @@ export default function NewPropertyPage() {
     const [loading, setLoading] = useState(false);
     const [enriching, setEnriching] = useState(false);
     const [publishing, setPublishing] = useState(false);
-    const [generatingAi, setGeneratingAi] = useState(false);
+    const { draft, drafting: generatingAi } = useDescriptionDraft();
 
     // ── Post-submit state ──────────────────────────────────────────────
     const [propertyId, setPropertyId] = useState<string | null>(null);
@@ -176,48 +177,9 @@ export default function NewPropertyPage() {
     };
 
     const handleAiSuggest = async () => {
-        if (!formData.address_line1 || !formData.city) {
-            toast.info(t('properties.new.steps.narrative.aiSuggestAddressWarning', undefined, 'For a localized description, please enter the address in Step 2 first.'));
-        }
-        setGeneratingAi(true);
-        try {
-            const res = await apiClient.client.post('/properties/generate-description', {
-                property_type: formData.property_type,
-                address: formData.address_line1,
-                city: formData.city,
-                postal_code: formData.postal_code,
-                country: formData.country,
-                size_sqm: formData.size_sqm,
-                bedrooms: formData.bedrooms,
-                bathrooms: formData.bathrooms,
-                furnished: formData.furnished,
-                rooms_count: formData.rooms_count,
-                monthly_rent: formData.monthly_rent,
-                amenities: formData.amenities,
-                custom_amenities: formData.custom_amenities,
-                public_transport: formData.public_transport,
-                nearby_landmarks: formData.nearby_landmarks,
-                language: descLanguage,
-            });
-            if (descLanguage === 'en') setDescriptionEn(res.data.description);
-            else setDescriptionFr(res.data.description);
-            toast.success(t('properties.new.steps.narrative.aiSuggestSuccess'));
-        } catch (e: any) {
-            console.error('AI suggest error:', e);
-            const fallback =
-                descLanguage === 'en'
-                    ? `${formData.size_sqm} m² home${formData.city ? ` in ${formData.city}` : ''}, ${formData.bedrooms} bedroom(s). Describe what makes it pleasant to live in: light, layout, neighbourhood.`
-                    : `Logement de ${formData.size_sqm} m²${formData.city ? ` à ${formData.city}` : ''}, ${formData.bedrooms} chambre(s). Décrivez ce qui le rend agréable à vivre : luminosité, agencement, quartier.`;
-            if (descLanguage === 'en') setDescriptionEn(fallback);
-            else setDescriptionFr(fallback);
-            if (e.response?.status === 401) {
-                toast.error(t('auth.loginRequired', undefined, 'Authentication required to generate AI suggestions. Please log in.'));
-            } else {
-                toast.error(apiErrorMessage(e, t, t('properties.new.steps.narrative.aiSuggestFailed')));
-            }
-        } finally {
-            setGeneratingAi(false);
-        }
+        const french = descLanguage === 'fr';
+        const text = await draft(formData, descLanguage, french ? descriptionFr : descriptionEn);
+        if (text !== null) (french ? setDescriptionFr : setDescriptionEn)(text);
     };
 
     const handleSubmit = async () => {

@@ -388,19 +388,15 @@ class PropertyMatchResponse(PropertyResponse):
 
 
 class DescriptionGenerationRequest(BaseModel):
-    """Schema for requesting description generation"""
+    """What a description may be written from. The street and the rent are left out on
+    purpose: the text is public."""
 
     property_type: str
-    address: Optional[str] = ""
     city: Optional[str] = ""
-    postal_code: Optional[str] = ""
-    country: Optional[str] = ""
     size_sqm: Optional[float] = None
     bedrooms: Optional[int] = None
     bathrooms: Optional[float] = None
     furnished: Optional[bool] = None
-    rooms_count: Optional[int] = None
-    monthly_rent: Optional[float] = None
     amenities: Optional[List[str]] = []
     custom_amenities: Optional[List[str]] = []
     public_transport: Optional[List[str]] = []

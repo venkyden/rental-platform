@@ -526,7 +526,7 @@ class TestPropertyCompliance:
         with patch.object(settings, "GEMINI_API_KEY", "fake-api-key"):
             mock_client = MagicMock()
             mock_response = MagicMock()
-            mock_response.text = "Beautiful apartment in Paris."
+            mock_response.text = "An apartment in Paris."
             mock_client.models.generate_content.return_value = mock_response
             
             with patch("google.genai.Client", return_value=mock_client):
@@ -542,7 +542,7 @@ class TestPropertyCompliance:
                     }
                 )
                 assert resp.status_code == 200
-                assert resp.json()["description"] == "Beautiful apartment in Paris."
+                assert resp.json()["description"] == "An apartment in Paris."
                 
                 # Verify that prompt requested English
                 called_args, called_kwargs = mock_client.models.generate_content.call_args
@@ -558,7 +558,7 @@ class TestPropertyCompliance:
         with patch.object(settings, "GEMINI_API_KEY", "fake-api-key"):
             mock_client = MagicMock()
             mock_response = MagicMock()
-            mock_response.text = "Bel appartement à Paris."
+            mock_response.text = "Un appartement à Paris."
             mock_client.models.generate_content.return_value = mock_response
             
             with patch("google.genai.Client", return_value=mock_client):
@@ -575,7 +575,7 @@ class TestPropertyCompliance:
                     }
                 )
                 assert resp.status_code == 200
-                assert resp.json()["description"] == "Bel appartement à Paris."
+                assert resp.json()["description"] == "Un appartement à Paris."
                 
                 # Verify that prompt requested French
                 called_args, called_kwargs = mock_client.models.generate_content.call_args
