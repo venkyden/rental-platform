@@ -25,7 +25,7 @@ from app.models.visits_and_leases import Lease
 from app.routers.auth import get_current_user
 from app.routers.messages import post_lease_ready_message
 from app.services import esign, official_lease
-from app.services.agency_rules import publish_problem
+from app.services.agency_rules import PROBLEMS_FR, publish_problem
 from app.services.lease_agency import AgencyParty
 from app.services.lease_document import ANNEXES, AnnexError, check_annex
 from app.services.lease_models.registry import CURRENT_TEMPLATE_VERSION
@@ -37,12 +37,6 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/leases", tags=["leases"])
 
 MAX_ANNEXES_MB = 20  # all diagnostics of one lease together
-_AGENCY_PROBLEMS = {
-    "agency_not_approved": "Votre agence doit être validée avant de préparer un bail.",
-    "agency_card_expired": "La carte professionnelle de l'agence a expiré : envoyez la nouvelle sur la page Vérifications.",
-    "agency_fees_missing": "Indiquez d'abord les honoraires du locataire dans l'annonce.",
-    "agency_fees_over_cap": "Les honoraires de l'annonce dépassent le plafond légal : corrigez l'annonce.",
-}
 _CLOSED = ("signed", "active", "terminated", "cancelled")
 
 
@@ -101,7 +95,7 @@ async def _agency_of(db: AsyncSession, home: Property, agent: User) -> tuple[Opt
     agency = await db.scalar(select(Agency).where(Agency.user_id == agent.id))
     problem = publish_problem(home, agency)
     if problem:
-        return None, _AGENCY_PROBLEMS[problem]
+        return None, PROBLEMS_FR[problem]
     return AgencyParty(
         name=agency.name, agent=agent.full_name, card_number=agency.card_number, card_issuer=agency.card_issuer,
         guarantor=agency.guarantor, fee_zone=home.agency_fee_zone, fee=home.agency_fee,

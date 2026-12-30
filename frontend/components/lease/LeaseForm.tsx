@@ -50,7 +50,6 @@ export default function LeaseForm({ applicationId, leaseId }: { applicationId?: 
                 <p className="font-semibold text-zinc-950">{data.agency_problem}</p>
                 <ButtonLink href="/verification" className="mt-4" arrow>{t('agency.lease.check')}</ButtonLink>
             </Card>
-            {!data.lease_id && <OwnLease applicationId={data.application_id} answers={{ ...LEASE_DEFAULTS, ...data.answers }} />}
         </div>
     );
     return <Filling key={url} start={data} />;

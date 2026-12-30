@@ -166,3 +166,31 @@ test('an agency still waiting for approval is told why it cannot write the lease
     await expect(page.getByText(why)).toBeVisible({ timeout: 45_000 });
     await expect(page.getByRole('button', { name: 'Créer le bail' })).toHaveCount(0);
 });
+
+test('an agency confirms the owner’s mandate before signing', async ({ page }) => {
+    await signIn(page);
+    await page.route('**/api/v1/leases/lease-1', route => route.fulfill({ json: { id: 'lease-1', status: 'awaiting_signatures' } }));
+    await page.route('**/api/v1/esign/leases/lease-1/status', route => route.fulfill({ json: {
+        lease_id: 'lease-1', status: 'awaiting_signatures', your_party: 'landlord', for_owner: true, you_signed: false, document_present: true,
+        document_source: 'generated', legality_status: 'OFFICIAL_MODEL', legality_flags: [], legality_notes: [], signed_parties: [], fully_signed: false,
+    } }));
+    await page.route('**/api/v1/leases/lease-1/download', route => route.fulfill({ body: '%PDF-1.4', contentType: 'application/pdf' }));
+    let sent: Record<string, unknown> | null = null;
+    await page.route('**/api/v1/esign/leases/lease-1/sign', route => { sent = route.request().postDataJSON(); return route.fulfill({ json: {} }); });
+    await page.goto('/leases/lease-1/sign');
+    const mandate = page.getByLabel(/Je signe au nom du propriétaire/);
+    await expect(mandate).toBeVisible({ timeout: 45_000 });
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: /Lire le bail|Ouvrir le bail|Télécharger le bail/ }).click();
+    await download;
+    await page.getByPlaceholder(/Nom/).fill('Priya Sharma');
+    await page.locator('input[type="checkbox"]').first().check();
+    await page.getByPlaceholder('123456').fill('123456');
+    const sign = page.getByRole('button', { name: 'Signer le bail' });
+    await sign.click();
+    await expect(page.getByText('Confirmez que le propriétaire vous a donné le mandat de signer par écrit')).toBeVisible();
+    expect(sent).toBeNull();
+    await mandate.check();
+    await sign.click();
+    await expect.poll(() => sent).toMatchObject({ mandate: true, consent: true });
+});

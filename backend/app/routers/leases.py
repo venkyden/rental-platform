@@ -15,7 +15,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
 from app.models.application import Application
+from app.models.agency import Agency
 from app.models.property import Property
+from app.services.agency_rules import PROBLEMS_FR, card_problem
 from app.models.user import User
 from app.models.visits_and_leases import Lease
 from app.routers.auth import get_current_user
@@ -118,6 +120,11 @@ async def create_lease(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Identity verification required to create leases",
         )
+
+    if property_obj.by_agency:
+        agency = await db.scalar(select(Agency).where(Agency.user_id == current_user.id))
+        if problem := card_problem(agency):
+            raise HTTPException(status_code=403, detail=PROBLEMS_FR[problem])
 
     # A lease comes from an approved application,
     # never a withdrawn, rejected or still-pending one.

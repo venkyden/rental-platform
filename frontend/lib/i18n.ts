@@ -3810,6 +3810,8 @@ export const translations = {
                 owner: "The owner and the lease",
                 fees: "In your listing, the tenant pays {{fee}} for visits, file and lease, and {{inventory}} for the move-in inventory. The owner must pay at least as much for each.",
                 check: "See my agency's details",
+                mandate: "I sign for the owner, who has given our agency a written mandate to do so.",
+                mandateMissing: "Confirm that the owner has given you a written mandate to sign",
             },
             admin: {
                 title: "Agencies",
@@ -8405,6 +8407,8 @@ export const translations = {
                 owner: "Le propriétaire et le bail",
                 fees: "Dans votre annonce, le locataire paie {{fee}} pour les visites, le dossier et le bail, et {{inventory}} pour l'état des lieux d'entrée. Le propriétaire doit payer au moins autant pour chacun.",
                 check: "Voir les informations de mon agence",
+                mandate: "Je signe au nom du propriétaire, qui en a donné le mandat par écrit à notre agence.",
+                mandateMissing: "Confirmez que le propriétaire vous a donné le mandat de signer par écrit",
             },
             admin: {
                 title: "Agences",

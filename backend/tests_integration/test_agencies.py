@@ -1,6 +1,7 @@
 """Agency accounts: checked by a person before their listings go online, fees shown and capped."""
 
 import asyncio
+import hashlib
 import uuid
 from datetime import date, timedelta
 
@@ -19,7 +20,7 @@ from app.services.esign import export_signature_evidence_pdf
 from app.services.inventory_document import _report_html
 from tests_integration.conftest import auth, make_application, make_property, make_slot, make_user
 from tests_integration.test_lease_file import codes, files  # noqa: F401 (fixtures)
-from tests_integration.test_official_leases import _create, _read, _sign, _terms
+from tests_integration.test_official_leases import _create, _pdf, _read, _sign, _terms
 
 pytestmark = pytest.mark.asyncio
 SIREN = "123 456 782"
@@ -244,6 +245,34 @@ async def test_only_an_approved_agency_writes_the_official_lease(client, session
     assert r.status_code == 409
 
 
+async def test_an_agency_that_is_not_approved_neither_opens_nor_signs_its_own_lease(client, sessionmaker_, codes, files):  # noqa: F811
+    sm = sessionmaker_
+    agent, student, admin = await _agent(client, sm), await make_user(sm), await make_user(sm, role="admin")
+    home = await _home(sm, agent, status="active", **FEES)
+    application = await make_application(sm, student, home, status="approved")
+    own = {"application_id": str(application.id), "lease_type": "meuble", "start_date": NEXT_YEAR, "rent_override": 500,
+           "charges_override": 0, "deposit_override": 500}
+    r = await client.post("/leases/create", headers=auth(agent), json=own)
+    assert r.status_code == 403 and "validée" in r.json()["detail"]
+
+    await client.put("/agencies/mine", json=DETAILS, headers=auth(agent))
+    await _decide(client, admin, "approved")
+    r = await client.post("/leases/create", headers=auth(agent), json=own)
+    assert r.status_code == 200, r.text
+    lease_id = r.json()["lease_id"]
+    r = await client.post(f"/esign/leases/{lease_id}/document", headers=auth(agent),
+                          files={"file": ("bail.pdf", _pdf("Bail"), "application/pdf")})
+    assert r.status_code == 201, r.text
+    assert (await client.get(f"/esign/leases/{lease_id}/status", headers=auth(agent))).json()["for_owner"] is True
+    await _decide(client, admin, "refused", "La carte n'apparaît plus au registre public.")
+    row = await _row(sm, Lease, uuid.UUID(lease_id))
+    r = await client.post(f"/esign/leases/{lease_id}/sign-code", headers=auth(agent), json={"document_hash": row.document_hash})
+    assert r.status_code == 403 and "validée" in r.json()["detail"]
+    r = await client.post(f"/esign/leases/{lease_id}/sign", headers=auth(agent), json={
+        "document_hash": row.document_hash, "typed_name": "Test", "consent": True, "mandate": True, "code": "000000"})
+    assert r.status_code == 403
+
+
 async def test_the_lease_names_the_owner_and_the_agency_signs_for_them(client, sessionmaker_, codes, files):  # noqa: F811
     sm = sessionmaker_
     agent, student, admin = await _agent(client, sm), await make_user(sm), await make_user(sm, role="admin")
@@ -269,8 +298,13 @@ async def test_the_lease_names_the_owner_and_the_agency_signs_for_them(client, s
 
     content, _ = await _read(client, student, lease_id)
     await _sign(client, student, lease_id, codes, content)
-    assert (await _sign(client, agent, lease_id, codes, content))["fully_signed"] is True
+    read = {"document_hash": hashlib.sha256(content).hexdigest()}
+    r = await client.post(f"/esign/leases/{lease_id}/sign", headers=auth(agent), json={
+        **read, "typed_name": "Test", "consent": True, "code": "000000"})
+    assert r.status_code == 400 and "mandat" in r.json()["detail"]
+    assert (await _sign(client, agent, lease_id, codes, content, mandate=True))["fully_signed"] is True
     manifest = (await _row(sm, Lease, uuid.UUID(lease_id))).esign_manifest
+    assert "mandat par écrit" in next(e["consent"] for e in manifest["signatures"] if e["party"] == "landlord")
     assert {e["party"]: e.get("for_owner", False) for e in manifest["signatures"]} == {"tenant": False, "landlord": True}
     with fitz.open(stream=export_signature_evidence_pdf(manifest)) as proof:
         assert "Mandataire du" in " ".join(page.get_text() for page in proof)

@@ -29,12 +29,14 @@ from app.core.config import settings
 from app.core.database import get_db
 from app.core.rate_limit import client_ip, limiter
 from app.core.timeutils import utcnow
+from app.models.agency import Agency
 from app.models.property import Property
 from app.models.user import User
 from app.models.visits_and_leases import Lease
 from app.routers.auth import get_current_user
 from app.routers.messages import post_lease_ready_message
 from app.services import esign, lease_legality, listing_closure
+from app.services.agency_rules import PROBLEMS_FR, card_problem
 from app.services.email import email_service
 from app.services.notification_service import tell_quietly
 from app.services.storage import storage, StorageUnavailableError
@@ -65,6 +67,7 @@ class SignRequest(SignCodeRequest):
     signature_image: str | None = None  # Base64 PNG of a drawn signature
     typed_name: str | None = None       # typed-name signature (alternative to drawn)
     consent: bool = False
+    mandate: bool = False               # an agency confirms the owner's written mandate
     code: str | None = None             # one-time code from POST .../sign-code
 
 
@@ -73,6 +76,17 @@ def _require_document_read(lease: Lease, read_hash: str) -> None:
     if read_hash != lease.document_hash:
         raise HTTPException(
             status_code=409, detail="Le bail a été remplacé depuis votre lecture. Relisez-le avant de signer.")
+
+
+async def _signs_for_owner(db: AsyncSession, lease: Lease, user: User) -> bool:
+    """True when this signer is the agency letting the home; its card must be approved and current."""
+    if user.id != lease.landlord_id or not await db.scalar(
+            select(Property.by_agency).where(Property.id == lease.property_id)):
+        return False
+    agency = await db.scalar(select(Agency).where(Agency.user_id == user.id))
+    if problem := card_problem(agency):
+        raise HTTPException(status_code=403, detail=PROBLEMS_FR[problem])
+    return True
 
 
 # Step-up: signing also needs a one-time code emailed to the signer. Without it
@@ -197,6 +211,7 @@ async def request_sign_code(
     if lease.status == "signed":
         raise HTTPException(status_code=409, detail="Le bail est déjà entièrement signé")
     _require_document_read(lease, body.document_hash)
+    await _signs_for_owner(db, lease, current_user)
 
     party = esign.party_of(current_user, lease)
     code = f"{secrets.randbelow(1_000_000):06d}"
@@ -242,6 +257,10 @@ async def sign_lease(
     _require_document_read(lease, body.document_hash)
     if not body.consent:
         raise HTTPException(status_code=400, detail="Le consentement explicite est requis pour signer")
+    for_owner = await _signs_for_owner(db, lease, current_user)
+    if for_owner and not body.mandate:
+        raise HTTPException(status_code=400, detail="Confirmez que le propriétaire vous a donné par écrit le mandat de "
+                                                    "signer ce bail")
     if not body.signature_image and not body.typed_name:
         raise HTTPException(status_code=400, detail="Une signature manuscrite ou saisie est requise")
     # Bound the signature inputs — a drawn PNG is small; reject oversized payloads.
@@ -300,10 +319,10 @@ async def sign_lease(
         current_user,
         ip=client_ip(request),  # sealed into the signed manifest — must not be client-forgeable
         user_agent=request.headers.get("user-agent"),
-        consent="Je consens à signer électroniquement ce bail (eIDAS).",
+        consent="Je consens à signer électroniquement ce bail (eIDAS)."
+                + (" Je signe au nom du propriétaire, qui m'en a donné le mandat par écrit." if for_owner else ""),
         step_up="email_code",
-        for_owner=party == "landlord" and bool(
-            await db.scalar(select(Property.by_agency).where(Property.id == lease.property_id))),
+        for_owner=for_owner,
     ))
 
     # Persist the visible signature into the party's column.
@@ -374,6 +393,8 @@ async def esign_status(
         "lease_id": str(lease.id),
         "status": lease.status,
         "your_party": your_party,
+        "for_owner": your_party == "landlord" and bool(
+            await db.scalar(select(Property.by_agency).where(Property.id == lease.property_id))),
         "you_signed": your_party in signed_parties,
         "document_present": bool(lease.document_hash),
         "document_hash": lease.document_hash,

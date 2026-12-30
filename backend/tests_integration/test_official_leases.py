@@ -180,11 +180,11 @@ async def test_only_the_checked_landlord_of_an_accepted_application(client):
     assert (await client.post(f"/leases/{uuid.uuid4()}/cancel", headers=auth(landlord))).status_code == 404
 
 
-async def _sign(client, user, lease_id, codes, content):  # noqa: F811
+async def _sign(client, user, lease_id, codes, content, **more):  # noqa: F811
     read = {"document_hash": __import__("hashlib").sha256(content).hexdigest()}
     assert (await client.post(f"/esign/leases/{lease_id}/sign-code", headers=auth(user), json=read)).status_code == 200
     r = await client.post(f"/esign/leases/{lease_id}/sign", headers=auth(user), json={
-        **read, "typed_name": "Test", "consent": True, "code": codes[user.email]})
+        **read, "typed_name": "Test", "consent": True, "code": codes[user.email], **more})
     assert r.status_code == 200, r.text
     return r.json()
 
