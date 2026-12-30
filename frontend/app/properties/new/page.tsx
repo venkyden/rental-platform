@@ -14,6 +14,7 @@ import { apiClient } from '@/lib/api';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 
 import { apiErrorMessage } from '@/lib/apiError';
+import { keepEnergyCertificate } from '@/components/EnergyLookup';
 import { MAX_SURFACE, PropertyFormData } from './steps/types';
 import Step1Identity from './steps/Step1Identity';
 import Step2Location from './steps/Step2Location';
@@ -221,6 +222,7 @@ export default function NewPropertyPage() {
                 id = res.data.id as string;
                 setPropertyId(id);
             }
+            await keepEnergyCertificate(id, formData.dpe_number);
             if (!mediaSession) {
                 const sessionRes = await apiClient.client.post(`/properties/${id}/media-session`);
                 setMediaSession(sessionRes.data);

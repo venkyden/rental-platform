@@ -6,6 +6,7 @@ import { useAuth } from '@/lib/useAuth';
 import { useToast } from '@/lib/ToastContext';
 import { useDescriptionDraft } from '@/lib/useDescriptionDraft';
 import ProtectedRoute from '@/components/ProtectedRoute';
+import EnergyLookup, { keepEnergyCertificate } from '@/components/EnergyLookup';
 import PremiumLayout from '@/components/PremiumLayout';
 import { apiClient } from '@/lib/api';
 import AddressAutocomplete from '@/components/AddressAutocomplete';
@@ -53,6 +54,7 @@ type PropertyFormData = {
     size_sqm: number;
     floor_number?: number;
     furnished: boolean;
+    dpe_number?: string;
     dpe_rating: string;
     ges_rating: string;
     dpe_value?: number;
@@ -386,6 +388,7 @@ export default function EditPropertyPage() {
             if (walkDirty.flatmates && walkShared) walkPayload.flatmates = walkFlatmates;
 
             await apiClient.client.put(`/properties/${propertyId}`, { ...payload, ...walkPayload });
+            await keepEnergyCertificate(propertyId, formData.dpe_number);
             toast.success(t('properties.edit.saveSuccess', undefined, 'Property updated successfully'));
             router.push(`/properties/${propertyId}`);
         } catch (error: any) {
@@ -745,11 +748,12 @@ export default function EditPropertyPage() {
                                                 <p className="text-xs text-zinc-400 font-medium">
                                                     {t('property.create.details.energyRatingDesc', undefined, 'French law requires displaying energy efficiency for all listings.')}
                                                 </p>
+                                                <EnergyLookup onFound={updateFormData} />
                                                 <div className="flex flex-wrap gap-4">
                                                     {ENERGY_RATINGS.map(r => (
                                                         <button
                                                             key={`dpe-${r}`}
-                                                            onClick={() => updateFormData({ dpe_rating: r })}
+                                                            onClick={() => updateFormData({ dpe_rating: r, dpe_number: undefined })}
                                                             aria-label={`DPE ${r}${r === 'G' ? ' (warning — requires acknowledgement)' : ''}`}
                                                             className={`w-16 h-16 rounded-2xl flex items-center justify-center font-black text-xl transition-all ${formData.dpe_rating === r ? 'bg-zinc-900 text-white shadow-2xl scale-110' : r === 'G' ? 'bg-amber-50 text-amber-500' : 'bg-zinc-100 text-zinc-400'}`}
                                                         >

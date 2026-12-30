@@ -31,6 +31,7 @@ export type PropertyFormData = {
         available_from?: string;
         monthly_rent?: number;
     }>;
+    dpe_number?: string;  // looked up in the public register
     dpe_rating: string;
     ges_rating: string;
     dpe_value: number | undefined;

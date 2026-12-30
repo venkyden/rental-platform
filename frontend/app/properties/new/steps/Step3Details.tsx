@@ -1,4 +1,5 @@
 
+import EnergyLookup from '@/components/EnergyLookup';
 import { MAX_SURFACE, PropertyFormData, TFn } from './types';
 
 interface Props {
@@ -137,6 +138,7 @@ export default function Step3Details({ formData, updateFormData, t }: Props) {
                 <label className="text-xs font-black uppercase tracking-[0.4em] text-zinc-400">
                     {t('properties.new.steps.details.energyProtocol')}
                 </label>
+                <EnergyLookup onFound={updateFormData} />
                 <div className="flex flex-wrap gap-4">
                     {['A', 'B', 'C', 'D', 'E', 'F', 'G'].map((r) => (
                         <button
@@ -144,7 +146,7 @@ export default function Step3Details({ formData, updateFormData, t }: Props) {
                             type="button"
                             id={`dpe-rating-${r}`}
                             data-testid={`dpe-rating-${r}`}
-                            onClick={() => updateFormData({ dpe_rating: r })}
+                            onClick={() => updateFormData({ dpe_rating: r, dpe_number: undefined })}
                             className={`w-16 h-16 rounded-2xl flex items-center justify-center font-black text-xl transition-all ${
                                 formData.dpe_rating === r
                                     ? 'bg-zinc-900 text-white shadow-2xl scale-110'

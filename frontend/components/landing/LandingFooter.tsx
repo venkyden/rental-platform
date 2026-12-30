@@ -21,7 +21,7 @@ export default function LandingFooter() {
     { 
       title: t('landing.footer.legal', undefined, 'Legal'), 
       links: [
-        { href: '/legal/terms', label: t('landing.footer.terms', undefined, 'Terms of Sale') },
+        { href: '/legal/terms', label: t('landing.footer.terms', undefined, 'Terms of Use') },
         { href: '/legal/privacy', label: t('landing.footer.privacy', undefined, 'Privacy Policy') },
         { href: '/legal/gdpr', label: t('globalFooter.gdpr', undefined, 'GDPR Rights') },
         { href: '/legal/mentions-legales', label: t('landing.footer.notices', undefined, 'Legal Notices') }

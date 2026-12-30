@@ -188,7 +188,7 @@ export default function PropertiesPage() {
                         </div>
                         <div className="hidden sm:flex items-center gap-2">
                             <div className="w-2 h-2 rounded-full bg-zinc-900" />
-                            <span className="text-xs font-black text-zinc-400 uppercase tracking-widest">{t('properties.listingsCount', { count: properties.length }, `${properties.length} Listings`)}</span>
+                            <span className="text-xs font-black text-zinc-400 uppercase tracking-widest">{t(properties.length === 1 ? 'properties.listingsOne' : 'properties.listingsCount', { count: properties.length })}</span>
                         </div>
                     </div>
 

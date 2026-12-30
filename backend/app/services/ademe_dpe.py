@@ -60,6 +60,9 @@ class DPEResult:
     expired: bool                # past valid_until OR old-methodology (PR-5)
     address_line: Optional[str]  # for landlord address corroboration
     assurance: str               # "HIGH" (live ADEME) always when returned
+    energy_use: Optional[int] = None     # kWh/m²/year, primary energy
+    ghg_class: Optional[str] = None      # A–G
+    ghg_emissions: Optional[int] = None  # kg CO₂/m²/year
 
 
 # ── helpers ──────────────────────────────────────────────────────────────────
@@ -74,6 +77,10 @@ def _parse_date(raw: Optional[str]) -> Optional[date]:
         except ValueError:
             continue
     return None
+
+
+def _whole(raw) -> Optional[int]:
+    return round(raw) if isinstance(raw, (int, float)) else None
 
 
 def _is_expired(established: Optional[date], valid_until: Optional[date]) -> bool:
@@ -102,14 +109,15 @@ async def lookup_dpe(
         ADEMEUnavailable  — 4xx/5xx or timeout; caller should treat as PENDING (PR-6)
         DPENotFound       — no matching record; caller should treat as UNVERIFIED (PR-4)
     """
-    clean = (dpe_number or "").strip()
-    if not clean or len(clean) < 6 or not clean.replace("-", "").replace(" ", "").isalnum():
+    clean = "".join((dpe_number or "").split()).upper()
+    if len(clean) < 6 or not clean.replace("-", "").isalnum():
         raise InvalidDPENumber(f"DPE number format invalid: {clean!r}")
 
     params = {
         "qs": f"numero_dpe:{clean}",
         "size": 1,
-        "select": "numero_dpe,etiquette_dpe,date_etablissement_dpe,date_fin_validite_dpe,adresse_ban",
+        "select": "numero_dpe,etiquette_dpe,date_etablissement_dpe,date_fin_validite_dpe,adresse_ban,"
+                  "etiquette_ges,conso_5_usages_par_m2_ep,emission_ges_5_usages_par_m2",
     }
 
     own_client = http_client is None
@@ -134,6 +142,8 @@ async def lookup_dpe(
         raise DPENotFound(f"DPE {clean!r} not found in ADEME database")
 
     row = results[0]
+    if str(row.get("numero_dpe") or "").upper() != clean:  # a search can answer with a near match
+        raise DPENotFound(f"DPE {clean!r} not found in ADEME database")
     raw_class = (row.get("etiquette_dpe") or "").upper().strip()
 
     # PR-2: scale is A–G only; "H" does not exist — reject if ADEME returns garbage.
@@ -144,6 +154,7 @@ async def lookup_dpe(
     valid_until = _parse_date(row.get("date_fin_validite_dpe"))
     expired = _is_expired(established, valid_until)
     address_line = row.get("adresse_ban") or None
+    ghg_class = (row.get("etiquette_ges") or "").upper().strip()
 
     return DPEResult(
         dpe_number=clean,
@@ -153,4 +164,7 @@ async def lookup_dpe(
         expired=expired,
         address_line=address_line,
         assurance="HIGH",
+        energy_use=_whole(row.get("conso_5_usages_par_m2_ep")),
+        ghg_class=ghg_class if ghg_class in _VALID_CLASSES else None,
+        ghg_emissions=_whole(row.get("emission_ges_5_usages_par_m2")),
     )

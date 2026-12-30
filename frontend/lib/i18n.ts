@@ -158,7 +158,7 @@ export const translations = {
                 inventory_identity_needed: "Your identity must be checked before you sign.",
                 inventory_signed: "This inventory is already signed.",
                 photo_too_heavy: "This photo is over 20 MB. Choose a smaller one.",
-                unreadable_photo: "We cannot read this file, or the photo is too large. Send a JPEG, PNG or WebP photo of up to 60 megapixels.",
+                unreadable_photo: "We cannot read this file, or the photo is too large. Send a JPEG photo of up to 60 megapixels, or a PNG or WebP of up to 16.",
                 photo_not_saved: "The photo could not be saved. Try again in a moment.",
                 too_many_photos: "An inventory can hold 40 photos. Delete one to add another.",
                 file_unavailable: "The file is unavailable right now. Try again in a moment.",
@@ -783,6 +783,18 @@ export const translations = {
             },
         },
         // Landing Page
+        energyLookup: {
+            label: "Energy certificate number (DPE)",
+            help: "13 characters, on the first page of the certificate. We look it up in ADEME's public register and fill in the figures. You can also type them yourself.",
+            button: "Look it up",
+            busy: "Looking…",
+            found: "Class {{cls}} found. The figures are filled in below.",
+            address: "The certificate is for: {{address}}. If this is not your home, check the number.",
+            expired: "This certificate has expired. You need a new one before letting the home.",
+            energy_number_invalid: "This does not look like a certificate number. Copy the 13 characters from its first page.",
+            energy_not_found: "No certificate with this number in the register. Check it, or type the figures below.",
+            energy_unavailable: "The register is not answering. Try again later, or type the figures below.",
+        },
         landing: {
             home: {
                 hero: {
@@ -796,7 +808,7 @@ export const translations = {
                         title2: "Your place speaks for itself.",
                         sub: "Add the basics, photograph each room and film one walk-through on your phone, and hear from students who have already seen the place.",
                         button: "List my place",
-                        hint: "Listing is free. One small flat fee, once."
+                        hint: "Roomivo is free for landlords."
                     },
                     search: {
                         examples: {
@@ -822,12 +834,14 @@ export const translations = {
                         film: "One walk-through on your phone",
                         energy: "Energy rating looked up for you",
                         deposit: "Deposit limit worked out",
-                        free: "Free to list"
+                        free: "Free for landlords"
                     }
                 },
                 stamp: {
                     line1: "One small fee.",
-                    line2: "Pay for nothing more"
+                    line2: "Pay for nothing more",
+                    landlord1: "Free for landlords.",
+                    landlord2: "Nothing to pay Roomivo"
                 },
                 switch: {
                     tenant: "Moving to France",
@@ -864,12 +878,13 @@ export const translations = {
                         }
                     },
                     fee: {
-                        title: "One small fee. That's all.",
                         tenant: {
+                            title: "One small fee. That's all.",
                             body: "Looking around and applying cost nothing. You pay Roomivo one small fee, once, and nothing after that."
                         },
                         landlord: {
-                            body: "Listing your place is free. You pay Roomivo one small flat fee, once, and nothing after that."
+                            title: "Free for you.",
+                            body: "List your place, receive applications and prepare the lease: you pay Roomivo nothing."
                         }
                     }
                 },
@@ -1026,7 +1041,7 @@ export const translations = {
                 platform: "Platform",
                 legal: "Legal",
                 support: "Support",
-                terms: "Terms of Sale",
+                terms: "Terms of Use",
                 privacy: "Privacy Policy",
                 notices: "Legal Notices",
                 help: "Help",
@@ -1049,47 +1064,21 @@ export const translations = {
         },
         cookies: {
             badge: "Your privacy",
-            categories: {
-                analytics: {
-                    content: "Anonymised, privacy-friendly statistics that help us find problems and improve the product.",
-                    title: "Performance",
-                },
-                necessary: {
-                    content: "Needed for sign-in, security (CSRF) and load balancing. They cannot be turned off.",
-                    title: "Strictly necessary",
-                },
-            },
+            title: "Cookies on Roomivo",
+            description: "Roomivo only uses what the site needs to work. No statistics, no advertising. {{more}}",
+            more: "Read more",
+            ok: "OK",
+            open: "Cookies",
             sections: {
-                categories: {
-                    title: "Essential vs. optional",
+                used: {
+                    title: "What we keep on your device",
+                    content: "A cookie that keeps you signed in, your language, the listing you are writing, and the fact that you closed the cookie notice. The site needs them to work, so the law does not require us to ask your permission. If you sign in with Google, Google sets its own cookies.",
                 },
                 management: {
-                    content: "You stay in control. Most browsers let you block cookies, but blocking essential ones will end your Roomivo session.",
-                    title: "Managing your preferences",
+                    title: "Blocking cookies",
+                    content: "Most browsers let you block or delete cookies. If you block Roomivo's, you will not be able to stay signed in.",
                 },
             },
-            title: "Cookie preferences",
-            description: "We use cookies to make the site work and, if you agree, to measure how it is used. See our {{privacyLink}}.",
-            privacyPolicy: "privacy policy",
-            essential: {
-                title: "Essential",
-                description: "Authentication, security, core features"
-            },
-            analytics: {
-                title: "Analytics",
-                description: "Usage statistics, page performance"
-            },
-            preferences: {
-                title: "Preferences",
-                description: "Language, display settings"
-            },
-            actions: {
-                acceptAll: "Accept all",
-                essentialOnly: "Only what's needed",
-                savePreferences: "Save my choices",
-                customize: "Choose",
-                close: "Close"
-            }
         },
         notifications: {
             title: "Notifications",
@@ -1915,7 +1904,7 @@ export const translations = {
                 },
                 declined: {
                     label: "Not this time",
-                    body: "The owner chose someone else. Your checks still count for your next application.",
+                    body: "The owner did not accept your application. Your checks still count for your next application.",
                     link: "See other rooms",
                 },
                 withdrawn: {
@@ -2609,21 +2598,29 @@ export const translations = {
             back: "Back",
             resourceCenter: "Resource Center",
             title: "Guides & Tips",
-            subtitle: "Discover our articles to help with your real estate project.",
+            subtitle: "How renting works on Roomivo, from each side.",
             tenant: {
                 title: "Tenant's Guide",
-                description: "Understanding the application, guarantors, and lease."
+                description: "From your papers to your keys, step by step.",
+                steps: {
+                    checks: { title: "1. Have your papers checked once", body: "Send your passport or identity card with a selfie, then your proof of income: a scholarship, a loan, payslips or a tax notice. We read them, then delete them. Landlords see the result, never the papers." },
+                    guarantor: { title: "2. Sort out your guarantor", body: "No guarantor in France? Visale is a free guarantee from Action Logement: see visale.fr to find out whether you qualify. We check your certificate, or your guarantor's papers if you have a guarantor." },
+                    apply: { title: "3. Look around, then apply", body: "Searching and applying cost nothing. The landlord receives your message with the results of your checks. You can also ask a question before you apply." },
+                    visit: { title: "4. Visit, in person or by video", body: "Choose one of the times the landlord offers. You see the full address once your visit is confirmed or your application accepted. Never send money for a home before you have signed its lease." },
+                    lease: { title: "5. Read and sign the lease", body: "The lease follows the official French model. Read it, then sign online with a code sent to your email address. You can download the lease and the proof of signature." },
+                    inventory: { title: "6. Record the state of the home", body: "On the day you get the keys, fill in the move-in inventory with the landlord, with photos. You have ten days to ask for a fault to be added." },
+                },
             },
             landlord: {
                 title: "Landlord's Guide",
                 description: "What Roomivo helps you do, step by step.",
                 steps: {
                     film: { title: "1. Film the home", body: "Scan the QR code from your listing with your phone and take photos and one video, room by room. Each photo records where it was taken." },
-                    energy: { title: "2. Energy rating (DPE)", body: "Enter the class from your energy diagnostic. Roomivo flags a home rated G: since 1 January 2025 it cannot be let under a new lease." },
+                    energy: { title: "2. Energy rating (DPE)", body: "Type the number of your energy certificate and Roomivo fills in the figures from ADEME's public register. A home rated G cannot be published: since 1 January 2025 it cannot be let under a new lease." },
                     deposit: { title: "3. Deposit limit", body: "The law caps the deposit on the rent excluding charges: one month for an unfurnished home, two months for a furnished one, none for a bail mobilité. The listing form applies this cap." },
                     applicants: { title: "4. Checked applicants", body: "Applicants can check their identity and income on Roomivo. With each application you see the result of each check and its level of confidence." },
                     lease: { title: "5. Lease from the official model", body: "Generate the lease from the official model (Décret n° 2015-587) with its mandatory annexes. Roomivo does not write custom clauses." },
-                    esign: { title: "6. Electronic signature", body: "You and the tenant sign the lease online. Once both have signed, each of you can download the proof of signature." }
+                    esign: { title: "6. Electronic signature", body: "You and the tenant sign the lease online. Once both have signed, each of you can download the lease and the proof of signature." }
                 }
             }
         },
@@ -2662,6 +2659,7 @@ export const translations = {
             emptyDescription: "Add your first property to start receiving applications.",
             emptyTitle: "No properties yet",
             errorLoading: "Your properties could not be loaded",
+            listingsOne: "1 listing",
             listingsCount: "{{count}} listings",
             yourProperties: "Your properties",
             new: {
@@ -4060,7 +4058,7 @@ export const translations = {
                     },
                     recipients: {
                         title: "4. Who receives it",
-                        content: "The other party sees what you share with them: a landlord sees the applications sent to them and the results of the applicant's checks; an applicant sees the listing.\n\nService providers process data for us, only on our instructions: Render (application hosting, Frankfurt), Upstash (temporary cache, EU), Cloudflare R2 (file storage), Google (document analysis with Gemini, and Google sign-in if you use it), Resend (emails), Sentry (error reports) and OpenRouteService (travel times, from the listing's location only).",
+                        content: "The other party sees what you share with them: a landlord sees the applications sent to them and the results of the applicant's checks; an applicant sees the listing.\n\nService providers process data for us, only on our instructions: Render (application hosting, Frankfurt), Upstash (temporary cache, EU), Cloudflare R2 (file storage), Google (document analysis with Gemini, and Google sign-in if you use it), Resend (emails), Sentry (error reports) and OpenRouteService (travel times, from the listing's location and the starting point you choose).\n\nSome functions call public services, which receive only what they need and apply their own rules: Photon by komoot (the address you type in an address box), OpenStreetMap with Nominatim and Overpass (a listing's address and position, to place it and find nearby transport), OpenStreetMap and CARTO (your IP address and the area shown, when a map is displayed), ADEME (the energy certificate number a landlord enters) and Jitsi Meet (your connection, image and voice, if you join a video visit).",
                     },
                     transfers: {
                         title: "5. Transfers outside the EU",
@@ -4068,7 +4066,7 @@ export const translations = {
                     },
                     retention: {
                         title: "6. How long we keep it",
-                        content: "Identity document and selfie: deleted as soon as the check ends. If a check is interrupted before it ends, the file is deleted automatically within two hours.\n\nTax notices, payslips and bank statements sent for a solvency check: read, not stored; only the result is kept.\n\nCheck results: while your account is open. A shareable proof expires on the date shown on it (30 days by default).\n\nGuarantor papers: read, not stored. What we read is kept encrypted until all the papers are in, for 30 days at most. After that we keep only the guarantor's monthly income, encrypted, until you remove the guarantor or your account.\n\nDocuments you add to your rental file: until you delete them or your account.\n\nListings, photos, applications, messages, visits and leases: while your account is open. Applications that were rejected or withdrawn are deleted 30 days after their last change.\n\nMove-in and move-out inventories, with their photos: kept with the lease. If you delete your account, a signed inventory stays with the other person, like the lease. If it is not signed, your address is erased from it and the notes and photos about the home stay.\n\nReports of illegal content: the reporter's name and email are erased once the decision has been sent; the report itself is kept.\n\nWhen you delete your account, we erase your profile, your documents and your check results. What you sent to someone else (messages, applications, signed leases) stays with them, no longer linked to your name.",
+                        content: "Identity document and selfie: deleted as soon as the check ends. If a check is interrupted before it ends, the file is deleted automatically within two hours.\n\nTax notices, payslips and bank statements sent for a solvency check: read, not stored; only the result is kept.\n\nCheck results: while your account is open.\n\nGuarantor papers: read, not stored. What we read is kept encrypted until all the papers are in, for 30 days at most. After that we keep only the guarantor's monthly income, encrypted, until you remove the guarantor or your account.\n\nDocuments you add to your rental file: until you delete them or your account.\n\nListings, photos, applications, messages, visits and leases: while your account is open. Applications that were rejected or withdrawn are deleted 30 days after their last change.\n\nMove-in and move-out inventories, with their photos: kept with the lease. If you delete your account, a signed inventory stays with the other person, like the lease. If it is not signed, your address is erased from it and the notes and photos about the home stay.\n\nReports of illegal content: the reporter's name and email are erased once the decision has been sent; the report itself is kept.\n\nWhen you delete your account, we erase your profile, your documents and your check results. What you sent to someone else (messages, applications, signed leases) stays with them, no longer linked to your name.",
                     },
                     automated: {
                         title: "7. Automated checks",
@@ -4367,9 +4365,9 @@ export const translations = {
                 dataTitle: "Data & Privacy",
                 dataDesc: "We take your privacy seriously. Your data is handled in accordance with the General Data Protection Regulation (GDPR). You have the right to access, rectify, or erase your personal data at any time.",
                 dangerTitle: "Danger Zone",
-                dangerDesc: "Permanently delete your account. This action is irreversible. Your profile, properties, preferences, and personal information will be completely anonymized or removed.",
+                dangerDesc: "Permanently delete your account. This action is irreversible. Your profile, documents and checks are erased, and your listings are taken offline. Signed leases stay, with your name, because the other person may need them.",
                 deleteConfirmTitle: "Delete Account?",
-                deleteConfirmDesc: "This action cannot be undone. All your personal data will be anonymized per GDPR Article 17.",
+                deleteConfirmDesc: "This cannot be undone. We erase your personal data, as article 17 of the GDPR requires. Signed leases stay with the other person.",
                 deleting: "Deleting...",
                 typeConfirm: "Type {{target}} to confirm",
                 gdprData: "GDPR & Data"
@@ -4690,7 +4688,7 @@ export const translations = {
                 inventory_identity_needed: "Votre identité doit être contrôlée avant de signer.",
                 inventory_signed: "Cet état des lieux est déjà signé.",
                 photo_too_heavy: "Cette photo dépasse 20 Mo. Choisissez-en une plus légère.",
-                unreadable_photo: "Nous n'arrivons pas à lire ce fichier, ou la photo est trop grande. Envoyez une photo JPEG, PNG ou WebP de 60 mégapixels au plus.",
+                unreadable_photo: "Nous n'arrivons pas à lire ce fichier, ou la photo est trop grande. Envoyez une photo JPEG de 60 mégapixels au plus, ou une image PNG ou WebP de 16 mégapixels au plus.",
                 photo_not_saved: "La photo n'a pas pu être enregistrée. Réessayez dans un instant.",
                 too_many_photos: "Un état des lieux peut contenir 40 photos. Supprimez-en une pour en ajouter une autre.",
                 file_unavailable: "Le fichier est momentanément indisponible. Réessayez dans un instant.",
@@ -5476,20 +5474,32 @@ export const translations = {
             },
         },
         // Landing Page
+        energyLookup: {
+            label: "Numéro du DPE",
+            help: "13 caractères, sur la première page du diagnostic. Nous le cherchons dans le registre public de l'ADEME et remplissons les valeurs. Vous pouvez aussi les saisir vous-même.",
+            button: "Rechercher",
+            busy: "Recherche…",
+            found: "Classe {{cls}} trouvée. Les valeurs sont remplies ci-dessous.",
+            address: "Ce diagnostic concerne : {{address}}. Si ce n'est pas votre logement, vérifiez le numéro.",
+            expired: "Ce diagnostic n'est plus valable. Il vous en faut un nouveau avant de louer.",
+            energy_number_invalid: "Ce numéro ne ressemble pas à celui d'un DPE. Recopiez les 13 caractères de la première page.",
+            energy_not_found: "Aucun diagnostic ne porte ce numéro dans le registre. Vérifiez-le ou saisissez les valeurs ci-dessous.",
+            energy_unavailable: "Le registre ne répond pas. Réessayez plus tard ou saisissez les valeurs ci-dessous.",
+        },
         landing: {
             home: {
                 hero: {
                     tenant: {
                         title1: "Trouvez votre vrai chez-vous.",
                         title2: "En quelques clics.",
-                        sub: "Découvrez le logement en photos et en vidéo prises sur place, faites vérifier votre dossier une seule fois, et signez depuis votre téléphone."
+                        sub: "Découvrez le logement en photos et en vidéo prises sur place, faites contrôler votre dossier une seule fois, et signez depuis votre téléphone."
                     },
                     landlord: {
                         title1: "Filmez-le une fois.",
                         title2: "Votre logement parle de lui-même.",
                         sub: "Renseignez l'essentiel, photographiez chaque pièce et filmez une visite avec votre téléphone, et recevez des messages d'étudiants qui ont déjà vu le logement.",
                         button: "Publier mon logement",
-                        hint: "L'annonce est gratuite. Un seul petit tarif fixe, une seule fois."
+                        hint: "Roomivo est gratuit pour les propriétaires."
                     },
                     search: {
                         lead: "Je cherche",
@@ -5507,7 +5517,7 @@ export const translations = {
                 nodes: {
                     tenant: {
                         film: "Photos et vidéo prises sur place",
-                        papers: "Dossier vérifié, puis supprimé",
+                        papers: "Dossier contrôlé, puis supprimé",
                         lease: "Le bail officiel français",
                         fee: "Un seul petit tarif, rien de plus"
                     },
@@ -5515,12 +5525,14 @@ export const translations = {
                         film: "Un seul tour, avec votre téléphone",
                         energy: "Classe énergie retrouvée pour vous",
                         deposit: "Plafond du dépôt calculé",
-                        free: "Annonce gratuite"
+                        free: "Gratuit pour les propriétaires"
                     }
                 },
                 stamp: {
                     line1: "Un seul petit tarif.",
-                    line2: "Rien d'autre à payer"
+                    line2: "Rien d'autre à payer",
+                    landlord1: "Gratuit pour les propriétaires.",
+                    landlord2: "Rien à payer à Roomivo"
                 },
                 switch: {
                     tenant: "J'arrive en France",
@@ -5539,12 +5551,12 @@ export const translations = {
                         }
                     },
                     check: {
-                        title: "Vérifié une fois. Puis supprimé.",
+                        title: "Contrôlé une fois. Puis supprimé.",
                         tenant: {
                             body: "Nous lisons vos documents, confirmons ce qu'ils disent, puis les supprimons. Le propriétaire voit le résultat, jamais les papiers. Pas de garant ? Visale est une garantie gratuite d'Action Logement : vérifiez sur visale.fr si vous y avez droit, et nous contrôlerons votre certificat."
                         },
                         landlord: {
-                            body: "Les candidats peuvent faire vérifier leur identité et leurs revenus. Vous recevez un résultat clair, sans dossier de papiers d'inconnus à conserver."
+                            body: "Les candidats peuvent faire contrôler leur identité et leurs revenus. Vous recevez un résultat clair, sans dossier de papiers d'inconnus à conserver."
                         }
                     },
                     sign: {
@@ -5557,12 +5569,13 @@ export const translations = {
                         }
                     },
                     fee: {
-                        title: "Un seul petit tarif. C'est tout.",
                         tenant: {
+                            title: "Un seul petit tarif. C'est tout.",
                             body: "Regarder et candidater ne coûtent rien. Vous payez à Roomivo un seul petit tarif, une seule fois, et rien ensuite."
                         },
                         landlord: {
-                            body: "Publier votre logement est gratuit. Vous payez à Roomivo un seul petit tarif fixe, une seule fois, et rien ensuite."
+                            title: "Gratuit pour vous.",
+                            body: "Publiez votre logement, recevez des candidatures et préparez le bail : vous ne payez rien à Roomivo."
                         }
                     }
                 },
@@ -5592,15 +5605,15 @@ export const translations = {
                     scan: {
                         title: "Scannez votre passeport",
                         frame: "Placez la page photo dans le cadre",
-                        identity: "Identité vérifiée",
-                        rent: "Revenus vérifiés par rapport au loyer",
-                        note: "Lu, vérifié, puis supprimé."
+                        identity: "Identité contrôlée",
+                        rent: "Revenus contrôlés par rapport au loyer",
+                        note: "Lu, contrôlé, puis supprimé."
                     },
                     applicant: {
                         message: "Quelqu'un a candidaté pour votre studio.",
                         name: "Asha, arrivée le 1ᵉʳ septembre",
-                        identity: "Identité vérifiée",
-                        rent: "Revenus vérifiés par rapport au loyer",
+                        identity: "Identité contrôlée",
+                        rent: "Revenus contrôlés par rapport au loyer",
                         visale: "Certificat Visale contrôlé",
                         accept: "Accepter",
                         decline: "Pas cette fois"
@@ -5719,7 +5732,7 @@ export const translations = {
                 platform: "Plateforme",
                 legal: "Juridique",
                 support: "Support",
-                terms: "CGV",
+                terms: "Conditions d'utilisation",
                 privacy: "Confidentialité",
                 notices: "Mentions légales",
                 help: "Aide",
@@ -5742,47 +5755,21 @@ export const translations = {
         },
         cookies: {
             badge: "Votre vie privée",
-            categories: {
-                analytics: {
-                    content: "Statistiques anonymisées et respectueuses de la vie privée, pour repérer les problèmes et améliorer le produit.",
-                    title: "Performance",
-                },
-                necessary: {
-                    content: "Nécessaires à la connexion, à la sécurité (CSRF) et à la répartition de charge. Ils ne peuvent pas être désactivés.",
-                    title: "Strictement nécessaires",
-                },
-            },
+            title: "Les cookies sur Roomivo",
+            description: "Roomivo n'utilise que ce qui est nécessaire au fonctionnement du site. Ni statistiques, ni publicité. {{more}}",
+            more: "En savoir plus",
+            ok: "OK",
+            open: "Cookies",
             sections: {
-                categories: {
-                    title: "Essentiels et optionnels",
+                used: {
+                    title: "Ce que nous gardons sur votre appareil",
+                    content: "Un cookie qui vous garde connecté, votre langue, l'annonce que vous rédigez et le fait que vous avez fermé le message sur les cookies. Le site en a besoin pour fonctionner : la loi ne nous impose donc pas de vous demander votre accord. Si vous vous connectez avec Google, Google dépose ses propres cookies.",
                 },
                 management: {
-                    content: "Vous gardez le contrôle. La plupart des navigateurs permettent de bloquer les cookies, mais bloquer les cookies essentiels mettra fin à votre session Roomivo.",
-                    title: "Gérer vos préférences",
+                    title: "Bloquer les cookies",
+                    content: "La plupart des navigateurs permettent de bloquer ou de supprimer les cookies. Si vous bloquez ceux de Roomivo, vous ne pourrez pas rester connecté.",
                 },
             },
-            title: "Préférences des cookies",
-            description: "Nous utilisons des cookies pour faire fonctionner le site et, si vous l'acceptez, pour mesurer son utilisation. Voir notre {{privacyLink}}.",
-            privacyPolicy: "politique de confidentialité",
-            essential: {
-                title: "Essentiels",
-                description: "Authentification, sécurité, fonctionnalités de base"
-            },
-            analytics: {
-                title: "Analyses",
-                description: "Statistiques d'utilisation, performance des pages"
-            },
-            preferences: {
-                title: "Préférences",
-                description: "Langue, paramètres d'affichage"
-            },
-            actions: {
-                acceptAll: "Tout accepter",
-                essentialOnly: "Le nécessaire",
-                savePreferences: "Enregistrer mes choix",
-                customize: "Personnaliser",
-                close: "Fermer"
-            }
         },
         verify: {
             identity: {
@@ -6444,7 +6431,7 @@ export const translations = {
                 },
                 declined: {
                     label: "Pas cette fois",
-                    body: "Le propriétaire a choisi quelqu'un d'autre. Vos vérifications restent valables pour votre prochaine candidature.",
+                    body: "Le propriétaire n'a pas retenu votre candidature. Vos vérifications restent valables pour votre prochaine candidature.",
                     link: "Voir d'autres logements",
                 },
                 withdrawn: {
@@ -7137,21 +7124,29 @@ export const translations = {
             back: "Retour",
             resourceCenter: "Centre de ressources",
             title: "Guides et conseils",
-            subtitle: "Découvrez nos articles pour vous aider dans votre projet immobilier.",
+            subtitle: "Comment louer avec Roomivo, côté locataire et côté propriétaire.",
             tenant: {
                 title: "Guide du locataire",
-                description: "Comprendre le dossier, les garants et le bail."
+                description: "De vos papiers à la remise des clés, étape par étape.",
+                steps: {
+                    checks: { title: "1. Faites contrôler vos papiers une seule fois", body: "Envoyez votre passeport ou votre carte d'identité avec un selfie, puis un justificatif de ressources : bourse, prêt, fiches de paie ou avis d'imposition. Nous les lisons, puis nous les supprimons. Les propriétaires voient le résultat, jamais les papiers." },
+                    guarantor: { title: "2. Trouvez votre garant", body: "Pas de garant en France ? Visale est une garantie gratuite d'Action Logement : vérifiez sur visale.fr si vous y avez droit. Nous contrôlons votre certificat, ou les papiers de votre garant si vous en avez un." },
+                    apply: { title: "3. Regardez, puis candidatez", body: "Chercher et candidater ne coûtent rien. Le propriétaire reçoit votre message avec le résultat de vos contrôles. Vous pouvez aussi poser une question avant de candidater." },
+                    visit: { title: "4. Visitez, sur place ou en vidéo", body: "Choisissez un des créneaux proposés par le propriétaire. L'adresse complète s'affiche une fois la visite confirmée ou votre candidature acceptée. N'envoyez jamais d'argent pour un logement avant d'avoir signé le bail." },
+                    lease: { title: "5. Lisez et signez le bail", body: "Le bail suit le modèle officiel français. Lisez-le, puis signez en ligne avec un code envoyé à votre adresse e-mail. Vous pouvez télécharger le bail et la preuve de signature." },
+                    inventory: { title: "6. Faites l'état des lieux", body: "Le jour de la remise des clés, remplissez l'état des lieux d'entrée avec le propriétaire, photos à l'appui. Vous avez ensuite dix jours pour demander l'ajout d'un défaut." },
+                },
             },
             landlord: {
                 title: "Guide du propriétaire",
                 description: "Ce que Roomivo vous aide à faire, étape par étape.",
                 steps: {
                     film: { title: "1. Filmer le logement", body: "Scannez le QR code de votre annonce avec votre téléphone et prenez des photos et une vidéo, pièce par pièce. Chaque photo enregistre l'endroit où elle a été prise." },
-                    energy: { title: "2. Classe énergétique (DPE)", body: "Indiquez la classe de votre diagnostic de performance énergétique. Roomivo signale un logement classé G : depuis le 1er janvier 2025, il ne peut plus être loué par un nouveau bail." },
+                    energy: { title: "2. Classe énergétique (DPE)", body: "Saisissez le numéro de votre DPE : Roomivo remplit les valeurs à partir du registre public de l'ADEME. Un logement classé G ne peut pas être publié : depuis le 1er janvier 2025, il ne peut plus être loué par un nouveau bail." },
                     deposit: { title: "3. Plafond du dépôt de garantie", body: "La loi plafonne le dépôt de garantie sur le loyer hors charges : un mois pour un logement vide, deux mois pour un meublé, aucun pour un bail mobilité. Le formulaire de l'annonce applique ce plafond." },
                     applicants: { title: "4. Candidats contrôlés", body: "Les candidats peuvent faire contrôler leur identité et leurs revenus sur Roomivo. Avec chaque candidature, vous voyez le résultat de chaque vérification et son niveau de confiance." },
                     lease: { title: "5. Bail selon le modèle officiel", body: "Générez le bail à partir du modèle officiel (décret n° 2015-587) avec ses annexes obligatoires. Roomivo ne rédige aucune clause sur mesure." },
-                    esign: { title: "6. Signature électronique", body: "Vous et le locataire signez le bail en ligne. Une fois les deux signatures faites, chacun peut télécharger la preuve de signature." }
+                    esign: { title: "6. Signature électronique", body: "Vous et le locataire signez le bail en ligne. Une fois les deux signatures faites, chacun peut télécharger le bail et la preuve de signature." }
                 }
             }
         },
@@ -7190,6 +7185,7 @@ export const translations = {
             emptyDescription: "Ajoutez votre premier bien pour commencer à recevoir des candidatures.",
             emptyTitle: "Aucun bien pour l'instant",
             errorLoading: "Impossible de charger vos biens",
+            listingsOne: "1 annonce",
             listingsCount: "{{count}} annonces",
             yourProperties: "Vos biens",
             new: {
@@ -8619,7 +8615,7 @@ export const translations = {
                     },
                     recipients: {
                         title: "4. Qui les reçoit",
-                        content: "L'autre partie voit ce que vous partagez avec elle : un propriétaire voit les candidatures qui lui sont envoyées et les résultats des vérifications du candidat ; un candidat voit l'annonce.\n\nDes prestataires traitent des données pour nous, uniquement sur nos instructions : Render (hébergement de l'application, Francfort), Upstash (cache temporaire, UE), Cloudflare R2 (stockage des fichiers), Google (analyse des documents avec Gemini, et connexion Google si vous l'utilisez), Resend (e-mails), Sentry (rapports d'erreur) et OpenRouteService (temps de trajet, à partir de la seule localisation de l'annonce).",
+                        content: "L'autre partie voit ce que vous partagez avec elle : un propriétaire voit les candidatures qui lui sont envoyées et les résultats des vérifications du candidat ; un candidat voit l'annonce.\n\nDes prestataires traitent des données pour nous, uniquement sur nos instructions : Render (hébergement de l'application, Francfort), Upstash (cache temporaire, UE), Cloudflare R2 (stockage des fichiers), Google (analyse des documents avec Gemini, et connexion Google si vous l'utilisez), Resend (e-mails), Sentry (rapports d'erreur) et OpenRouteService (temps de trajet, à partir de la localisation de l'annonce et du point de départ que vous choisissez).\n\nCertaines fonctions font appel à des services publics en ligne, qui ne reçoivent que le nécessaire et appliquent leurs propres règles : Photon de komoot (l'adresse que vous saisissez dans un champ d'adresse), OpenStreetMap avec Nominatim et Overpass (l'adresse et la position d'une annonce, pour la situer et trouver les transports proches), OpenStreetMap et CARTO (votre adresse IP et la zone affichée, lorsqu'une carte apparaît), l'ADEME (le numéro de DPE saisi par un propriétaire) et Jitsi Meet (votre connexion, votre image et votre voix, si vous participez à une visite en vidéo).",
                     },
                     transfers: {
                         title: "5. Transferts hors de l'UE",
@@ -8627,7 +8623,7 @@ export const translations = {
                     },
                     retention: {
                         title: "6. Durées de conservation",
-                        content: "Pièce d'identité et selfie : supprimés dès la fin de la vérification. Si une vérification est interrompue avant sa fin, le fichier est supprimé automatiquement dans un délai de deux heures.\n\nAvis d'imposition, bulletins de salaire et relevés bancaires envoyés pour une vérification de solvabilité : lus, non stockés ; seul le résultat est conservé.\n\nRésultats des vérifications : tant que votre compte est ouvert. Une preuve partageable expire à la date qu'elle indique (30 jours par défaut).\n\nPapiers du garant : lus, non stockés. Ce que nous avons lu est conservé chiffré jusqu'à ce que tous les papiers soient là, 30 jours au maximum. Ensuite, nous ne conservons que le revenu mensuel du garant, chiffré, jusqu'à ce que vous supprimiez le garant ou votre compte.\n\nDocuments que vous ajoutez à votre dossier locatif : jusqu'à ce que vous les supprimiez, ou supprimiez votre compte.\n\nAnnonces, photos, candidatures, messages, visites et baux : tant que votre compte est ouvert. Les candidatures refusées ou retirées sont supprimées 30 jours après leur dernière modification.\n\nÉtats des lieux d'entrée et de sortie, avec leurs photos : conservés avec le bail. Si vous supprimez votre compte, un état des lieux signé reste chez l'autre personne, comme le bail. S'il n'est pas signé, votre adresse en est effacée ; les remarques et les photos du logement restent.\n\nSignalements de contenus illicites : le nom et l'e-mail de l'auteur du signalement sont effacés dès que la décision lui a été envoyée ; le signalement lui-même est conservé.\n\nLorsque vous supprimez votre compte, nous effaçons votre profil, vos documents et les résultats de vos vérifications. Ce que vous avez envoyé à d'autres personnes (messages, candidatures, baux signés) reste chez elles, sans lien avec votre nom.",
+                        content: "Pièce d'identité et selfie : supprimés dès la fin de la vérification. Si une vérification est interrompue avant sa fin, le fichier est supprimé automatiquement dans un délai de deux heures.\n\nAvis d'imposition, bulletins de salaire et relevés bancaires envoyés pour une vérification de solvabilité : lus, non stockés ; seul le résultat est conservé.\n\nRésultats des vérifications : tant que votre compte est ouvert.\n\nPapiers du garant : lus, non stockés. Ce que nous avons lu est conservé chiffré jusqu'à ce que tous les papiers soient là, 30 jours au maximum. Ensuite, nous ne conservons que le revenu mensuel du garant, chiffré, jusqu'à ce que vous supprimiez le garant ou votre compte.\n\nDocuments que vous ajoutez à votre dossier locatif : jusqu'à ce que vous les supprimiez, ou supprimiez votre compte.\n\nAnnonces, photos, candidatures, messages, visites et baux : tant que votre compte est ouvert. Les candidatures refusées ou retirées sont supprimées 30 jours après leur dernière modification.\n\nÉtats des lieux d'entrée et de sortie, avec leurs photos : conservés avec le bail. Si vous supprimez votre compte, un état des lieux signé reste chez l'autre personne, comme le bail. S'il n'est pas signé, votre adresse en est effacée ; les remarques et les photos du logement restent.\n\nSignalements de contenus illicites : le nom et l'e-mail de l'auteur du signalement sont effacés dès que la décision lui a été envoyée ; le signalement lui-même est conservé.\n\nLorsque vous supprimez votre compte, nous effaçons votre profil, vos documents et les résultats de vos vérifications. Ce que vous avez envoyé à d'autres personnes (messages, candidatures, baux signés) reste chez elles, sans lien avec votre nom.",
                     },
                     automated: {
                         title: "7. Vérifications automatisées",
@@ -8926,9 +8922,9 @@ export const translations = {
                 dataTitle: "Données et confidentialité",
                 dataDesc: "Nous prenons votre vie privée au sérieux. Vos données sont traitées conformément au règlement général sur la protection des données (RGPD). Vous avez le droit d'accéder, de rectifier ou de supprimer vos données personnelles à tout moment.",
                 dangerTitle: "Zone sensible",
-                dangerDesc: "Supprimer définitivement votre compte. Cette action est irréversible. Votre profil, vos biens, vos préférences et vos informations personnelles seront complètement anonymisés ou supprimés.",
+                dangerDesc: "Supprimer définitivement votre compte. Cette action est irréversible. Votre profil, vos documents et vos vérifications sont effacés, et vos annonces retirées du site. Les baux signés restent, avec votre nom, car l'autre partie peut en avoir besoin.",
                 deleteConfirmTitle: "Supprimer le compte ?",
-                deleteConfirmDesc: "Cette action ne peut pas être annulée. Toutes vos données personnelles seront anonymisées conformément à l'article 17 du RGPD.",
+                deleteConfirmDesc: "Cette action est définitive. Nous effaçons vos données personnelles, comme le prévoit l'article 17 du RGPD. Les baux signés restent chez l'autre partie.",
                 deleting: "Suppression…",
                 typeConfirm: "Tapez {{target}} pour confirmer",
                 gdprData: "RGPD et données"

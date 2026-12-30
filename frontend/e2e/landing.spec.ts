@@ -54,7 +54,7 @@ test.describe('Landing page', () => {
         await expect(page.locator('h1')).toContainText('Your place speaks for itself.');
         const list = home(page).locator('a[href="/auth/register?role=landlord"]').first();
         await expect(list).toContainText('List my place');
-        await expect(home(page).getByText('Listing is free. One small flat fee, once.')).toBeVisible();
+        await expect(home(page).getByText('Roomivo is free for landlords.')).toBeVisible();
         await expect(page.getByRole('heading', { name: 'From empty room to signed lease' })).toBeVisible();
         await expect(page.getByRole('search')).toHaveCount(0);
 
@@ -69,10 +69,11 @@ test.describe('Landing page', () => {
         }
         await expect(home(page).getByText('What you pay Roomivo')).toBeVisible();
         await switchTo(page, /Letting a place/);
-        for (const name of ['Film it once.', 'Checked once. Then deleted.', 'Signed from your phone.', "One small fee. That's all."]) {
+        for (const name of ['Film it once.', 'Checked once. Then deleted.', 'Signed from your phone.', 'Free for you.']) {
             await expect(page.getByRole('heading', { name, exact: true }).first()).toBeVisible();
         }
-        await expect(home(page).getByText('Receiving applications')).toBeVisible();
+        await expect(home(page).getByRole('img', { name: /What you pay Roomivo: .*Roomivo's fee, Free/ })).toHaveCount(1);
+        await expect(home(page).getByText(/small fee/i)).toHaveCount(0); // landlords pay nothing
     });
 
     test('each phone drawing is one labelled image, not loose text', async ({ page }) => {
@@ -452,7 +453,7 @@ test.describe('Landing page: stress', () => {
         await page.goto('/');
         // No script runs, so the stored language is not read: the server renders French.
         await expect(page.locator('h1')).toContainText('Trouvez votre vrai chez-vous.');
-        const headings = ['h1', ...['Comme si vous y étiez.', 'Vérifié une fois. Puis supprimé.', 'Signé depuis votre téléphone.', "Un seul petit tarif. C'est tout."].map((h) => `h3:has-text("${h}")`)];
+        const headings = ['h1', ...['Comme si vous y étiez.', 'Contrôlé une fois. Puis supprimé.', 'Signé depuis votre téléphone.', "Un seul petit tarif. C'est tout."].map((h) => `h3:has-text("${h}")`)];
         for (const selector of headings) {
             const heading = page.locator(selector).first();
             await expect(heading).toBeVisible();

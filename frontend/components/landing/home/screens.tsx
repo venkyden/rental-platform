@@ -190,7 +190,7 @@ export function PhoneLease() {
   );
 }
 
-/** Both sides, "One small fee" stop: what each side pays Roomivo, laid out like a receipt. */
+/** Both sides, last stop (one small fee for tenants, free for landlords): what each side pays Roomivo, laid out like a receipt. */
 export function PhoneFee({ tenant }: { tenant: boolean }) {
   const { t } = useLanguage();
   const free = t('landing.home.screens.fee.free', undefined, 'Free');
@@ -207,7 +207,7 @@ export function PhoneFee({ tenant }: { tenant: boolean }) {
           [t('landing.home.screens.fee.landlord.list', undefined, 'Listing your place'), free],
           [t('landing.home.screens.fee.landlord.applications', undefined, 'Receiving applications'), free],
         ]),
-    [t('landing.home.screens.fee.row', undefined, "Roomivo's fee"), fee],
+    [t('landing.home.screens.fee.row', undefined, "Roomivo's fee"), tenant ? fee : free],
   ];
   return (
     <Phone label={`${title}: ${rows.map(([label, value]) => `${label}, ${value}`).join('; ')}`}>
@@ -235,7 +235,7 @@ export function PhoneFee({ tenant }: { tenant: boolean }) {
         </div>
       </div>
       <p className="mt-auto rounded-[3px] border-2 border-gold py-2.5 text-center text-[10px] font-bold uppercase tracking-[0.2em] text-[#8a5e07]">
-        {t('landing.home.stamp.line2', undefined, 'Pay for nothing more')}
+        {tenant ? t('landing.home.stamp.line2', undefined, 'Pay for nothing more') : t('landing.home.stamp.landlord2', undefined, 'Nothing to pay Roomivo')}
       </p>
     </Phone>
   );

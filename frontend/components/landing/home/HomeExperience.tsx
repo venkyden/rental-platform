@@ -61,7 +61,7 @@ function Hero({ audience, onAudience }: { audience: Audience; onAudience: (a: Au
           t('landing.home.nodes.landlord.film', undefined, 'One walk-through on your phone'),
           t('landing.home.nodes.landlord.energy', undefined, 'Energy rating looked up for you'),
           t('landing.home.nodes.landlord.deposit', undefined, 'Deposit limit worked out'),
-          t('landing.home.nodes.landlord.free', undefined, 'Free to list'),
+          t('landing.home.nodes.landlord.free', undefined, 'Free for landlords'),
         ],
       };
 
@@ -100,15 +100,15 @@ function Hero({ audience, onAudience }: { audience: Audience; onAudience: (a: Au
                     {t('landing.home.hero.landlord.button', undefined, 'List my place')}
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
-                  <span className="text-sm text-zinc-600">{t('landing.home.hero.landlord.hint', undefined, 'Listing is free. One small flat fee, once.')}</span>
+                  <span className="text-sm text-zinc-600">{t('landing.home.hero.landlord.hint', undefined, 'Roomivo is free for landlords.')}</span>
                 </div>
               )}
             </motion.div>
           </AnimatePresence>
 
           <div className="mt-12 inline-block -rotate-2 rounded-[3px] border-2 border-gold px-5 py-3">
-            <p className="font-display text-xl font-semibold leading-tight text-[#8a5e07]">{t('landing.home.stamp.line1', undefined, 'One small fee.')}</p>
-            <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.22em] text-[#8a5e07]">{t('landing.home.stamp.line2', undefined, 'Pay for nothing more')}</p>
+            <p className="font-display text-xl font-semibold leading-tight text-[#8a5e07]">{tenant ? t('landing.home.stamp.line1', undefined, 'One small fee.') : t('landing.home.stamp.landlord1', undefined, 'Free for landlords.')}</p>
+            <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.22em] text-[#8a5e07]">{tenant ? t('landing.home.stamp.line2', undefined, 'Pay for nothing more') : t('landing.home.stamp.landlord2', undefined, 'Nothing to pay Roomivo')}</p>
           </div>
         </div>
 
@@ -364,10 +364,10 @@ function Thread({ audience }: { audience: Audience }) {
       sketch: <PhoneLease />,
     },
     {
-      title: t('landing.home.stations.fee.title', undefined, "One small fee. That's all."),
+      title: tenant ? t('landing.home.stations.fee.tenant.title', undefined, "One small fee. That's all.") : t('landing.home.stations.fee.landlord.title', undefined, 'Free for you.'),
       body: tenant
         ? t('landing.home.stations.fee.tenant.body', undefined, "Looking around and applying cost nothing. You pay Roomivo one small fee, once, and nothing after that.")
-        : t('landing.home.stations.fee.landlord.body', undefined, 'Listing your place is free. You pay Roomivo one small flat fee, once, and nothing after that.'),
+        : t('landing.home.stations.fee.landlord.body', undefined, 'List your place, receive applications and prepare the lease: you pay Roomivo nothing.'),
       sketch: <PhoneFee tenant={tenant} />,
     },
   ];

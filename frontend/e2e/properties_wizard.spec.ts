@@ -170,7 +170,7 @@ test.describe('Landlord Listing Wizard', () => {
 
         // Go to new property creation page
         await page.goto('/properties/new');
-        const acceptCookies = page.locator('button:has-text("Accept All"), button:has-text("Essential Only")').first();
+        const acceptCookies = page.getByRole('button', { name: 'OK', exact: true });
         if (await acceptCookies.isVisible({ timeout: 3000 }).catch(() => false)) {
             await acceptCookies.click();
         }
@@ -213,6 +213,27 @@ test.describe('Landlord Listing Wizard', () => {
         await gesVal.fill('35');
         await gesVal.blur();
         await page.waitForTimeout(500);
+
+        // Or from the certificate's number: the register fills the figures in.
+        let known = false;
+        const kept: string[] = [];
+        await page.route('**/location/energy-certificate/*', route => route.fulfill(known
+            ? { json: { number: '2611E0031228S', dpe_rating: 'C', dpe_value: 139, ges_rating: 'A', ges_value: null, address: '10 Rue de la Paix 75002 Paris', expired: false } }
+            : { status: 404, json: { detail: 'energy_not_found' } }));
+        await page.route('**/verification/property/*/dpe', route => {
+            kept.push(route.request().postData() ?? '');
+            return route.fulfill({ json: { dpe_assurance: 'HIGH' } });
+        });
+        await page.getByLabel('Energy certificate number (DPE)').fill('2611E0031228S');
+        await page.getByRole('button', { name: 'Look it up' }).click();
+        await expect(page.getByText('No certificate with this number in the register.')).toBeVisible();
+        await expect(dpeVal).toHaveValue('150');
+        known = true;
+        await page.getByRole('button', { name: 'Look it up' }).click();
+        await expect(page.getByText('10 Rue de la Paix 75002 Paris')).toBeVisible();
+        await expect(page.locator('#dpe-rating-C')).toHaveAttribute('aria-pressed', 'true');
+        await expect(dpeVal).toHaveValue('139');
+        await expect(gesVal).toHaveValue('35'); // the register had none: what was typed stays
 
         await expect(getNextBtn()).toBeEnabled({ timeout: 15000 });
         await getNextBtn().click();
@@ -263,5 +284,7 @@ test.describe('Landlord Listing Wizard', () => {
         // Step 9: Success screen with QRCode display
         await expect(page.locator('text=Draft Created')).toBeVisible({ timeout: 15000 });
         await expect(page.locator('text=VERIFY-1234')).toBeVisible({ timeout: 15000 });
+        expect(kept).toHaveLength(1);
+        expect(kept[0]).toContain('2611E0031228S');
     });
 });

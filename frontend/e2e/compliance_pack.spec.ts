@@ -94,6 +94,17 @@ test.describe('report a listing', () => {
         });
     }
 
+    test('someone signed in finds their name and address filled in', async ({ page }) => {
+        await start(page, 'en', async (route, path, method) => {
+            if (path.startsWith('/auth/refresh')) return route.fulfill({ json: { access_token: 't', token_type: 'bearer' } });
+            if (path === '/auth/me') return route.fulfill({ json: { ...ADMIN, role: 'tenant', full_name: 'Alex Martin', email: 'alex@example.com' } });
+            return listingAndReports([], { status: 201 })(route, path, method);
+        });
+        await page.goto(`/report?listing=${LISTING}`);
+        await expect(page.getByLabel(translations.en.report.nameLabel)).toHaveValue('Alex Martin');
+        await expect(page.getByLabel(translations.en.report.emailLabel)).toHaveValue('alex@example.com');
+    });
+
     test('without a listing the page says how to report one', async ({ page }) => {
         await start(page, 'en', (route) => route.fulfill({ status: 401, json: {} }));
         await page.goto('/report');

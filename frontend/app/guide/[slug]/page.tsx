@@ -4,6 +4,11 @@ import { useRouter, useParams } from 'next/navigation';
 import { useLanguage } from '@/lib/LanguageContext';
 import Navbar from '@/components/Navbar';
 
+const STEPS = {
+    tenant: ['checks', 'guarantor', 'apply', 'visit', 'lease', 'inventory'],
+    landlord: ['film', 'energy', 'deposit', 'applicants', 'lease', 'esign'],
+};
+
 export default function GuidePage() {
     const router = useRouter();
     const params = useParams();
@@ -28,28 +33,15 @@ export default function GuidePage() {
 
             <main className="relative z-10 max-w-4xl mx-auto py-12 px-4 flex-1">
                 <div className="prose max-w-none">
-                    {slug === 'tenant' ? (
+                    {slug === 'tenant' || slug === 'landlord' ? (
                         <div>
-                            <h1 className="text-3xl font-bold mb-4">{t('guide.tenant.title', undefined, "Tenant's Guide")}</h1>
-                            <p className="text-lg text-zinc-600 mb-6">{t('guide.tenant.description', undefined, 'Understanding the application, guarantors, and lease.')}</p>
+                            <h1 className="text-3xl font-bold mb-4">{t(`guide.${slug}.title`)}</h1>
+                            <p className="text-lg text-zinc-600 mb-6">{t(`guide.${slug}.description`)}</p>
                             <div className="bg-white p-6 rounded-xl border border-zinc-200 space-y-4 not-prose">
-                                <h2 className="text-xl font-semibold text-zinc-800">1. Prepare Your Dossier</h2>
-                                <p className="text-zinc-600">Gather your identity document, proof of income, tax notice, and proof of residence before applying for properties.</p>
-                                <h2 className="text-xl font-semibold text-zinc-800">2. Verification</h2>
-                                <p className="text-zinc-600">Verify your identity and documents using Roomivo Automated Dossier verification to build trust with landlords.</p>
-                                <h2 className="text-xl font-semibold text-zinc-800">3. Apply & Sign</h2>
-                                <p className="text-zinc-600">Submit complete applications with 1-click and sign your digital lease securely online.</p>
-                            </div>
-                        </div>
-                    ) : slug === 'landlord' ? (
-                        <div>
-                            <h1 className="text-3xl font-bold mb-4">{t('guide.landlord.title', undefined, "Landlord's Guide")}</h1>
-                            <p className="text-lg text-zinc-600 mb-6">{t('guide.landlord.description', undefined, 'What Roomivo helps you do, step by step.')}</p>
-                            <div className="bg-white p-6 rounded-xl border border-zinc-200 space-y-4 not-prose">
-                                {(['film', 'energy', 'deposit', 'applicants', 'lease', 'esign'] as const).map((step) => (
+                                {STEPS[slug].map((step) => (
                                     <div key={step} className="space-y-2">
-                                        <h2 className="text-xl font-semibold text-zinc-800">{t(`guide.landlord.steps.${step}.title`)}</h2>
-                                        <p className="text-zinc-600">{t(`guide.landlord.steps.${step}.body`)}</p>
+                                        <h2 className="text-xl font-semibold text-zinc-800">{t(`guide.${slug}.steps.${step}.title`)}</h2>
+                                        <p className="text-zinc-600">{t(`guide.${slug}.steps.${step}.body`)}</p>
                                     </div>
                                 ))}
                             </div>

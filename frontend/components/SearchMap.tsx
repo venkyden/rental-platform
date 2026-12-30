@@ -142,14 +142,6 @@ export default function SearchMap({ properties, center = [48.8566, 2.3522] }: Se
                     );
                 })}
             </MapContainer>
-            
-            {/* Legend / Overlay */}
-            <div className="absolute top-8 left-8 p-4 glass-card border-none rounded-2xl shadow-2xl pointer-events-none">
-                <div className="flex items-center gap-3">
-                    <div className="w-3 h-3 rounded-full bg-zinc-900 shadow-[0_0_10px_rgba(24,24,27,0.5)]" />
-                    <span className="text-xs font-black uppercase tracking-widest text-zinc-900">High Compatibility</span>
-                </div>
-            </div>
         </motion.div>
     );
 }
