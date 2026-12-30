@@ -132,6 +132,11 @@ app.core.database.AsyncSessionLocal = MagicMock(return_value=_mock_session_insta
 # ─── Fixtures ─────────────────────────────────────────────────────
 
 
+@pytest.fixture(autouse=True)
+def _no_address_lookup(monkeypatch):
+    """Saving a listing looks its address up outside; tests stay offline."""
+    monkeypatch.setattr("app.routers.properties.geocode_address", AsyncMock(return_value=None))
+
 @pytest.fixture
 def client():
     """TestClient with mocked DB, no auth."""

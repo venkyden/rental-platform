@@ -798,7 +798,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                                     </div>
                                                     <div className="text-right">
                                                         <div className="text-sm font-black text-zinc-900">
-                                                            {room.surface || room.surface_sqm || room.size_sqm || 0} m²
+                                                            {(room.surface || room.surface_sqm || room.size_sqm) ? `${room.surface || room.surface_sqm || room.size_sqm} m²` : ''}
                                                         </div>
                                                         <div className="text-xs font-black text-zinc-400 uppercase tracking-widest">
                                                             {room.furnished ? 'Furnished' : 'Unfurnished'}

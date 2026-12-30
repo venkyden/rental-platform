@@ -17,8 +17,8 @@ export type PropertyFormData = {
     is_colocation: boolean;
     accommodation_capacity: number;
     rooms_count: number;
-    living_room_type: 'Private' | 'Common' | 'None';
-    kitchen_type: 'Private' | 'Municipality' | 'None';
+    living_room_type?: 'Private' | 'Common' | 'None';
+    kitchen_type?: 'Private' | 'Municipality' | 'None';
     room_details: Array<{
         surface: number;
         surface_sqm?: number;
@@ -60,6 +60,8 @@ export type PropertyFormData = {
     nearby_landmarks: string[];
 };
 
+/** Must equal the server's limit (backend/app/models/property_schemas.py). */
+export const MAX_SURFACE = 1000;
 export const PROPERTY_TYPES = ['apartment', 'house', 'studio', 'room'] as const;
 export const STANDARD_AMENITIES = [
     'elevator', 'balcony', 'parking', 'garden', 'terrace',

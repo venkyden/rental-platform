@@ -28,24 +28,24 @@ export default function Step5Pricing({ formData, updateFormData, t, showRentCont
             <div className="p-6 sm:p-8 rounded-[2.5rem] bg-zinc-900 text-white space-y-6 shadow-2xl">
                 <div className="flex items-center justify-between border-b border-zinc-800 pb-4">
                     <span className="text-xs font-black uppercase tracking-[0.3em] text-zinc-400">
-                        {t('property.create.pricing.financialBreakdown', undefined, 'Financial Breakdown (Décompte Financier)')}
+                        {t('property.create.pricing.summary')}
                     </span>
                     <span className="text-xs font-bold px-3 py-1 bg-zinc-800 rounded-full text-zinc-300">
-                        {formData.charges_included ? 'Charges Comprises (CC)' : 'Hors Charges (HC)'}
+                        {t(formData.charges_included ? 'property.create.pricing.ccDesc' : 'property.create.pricing.hcDesc')}
                     </span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
                     <div className="space-y-1">
                         <p className="text-xs font-bold text-zinc-400 uppercase tracking-wider">
-                            {t('property.create.pricing.baseRentHC', undefined, 'Loyer Hors Charges')}
+                            {t('property.create.pricing.hcFull')}
                         </p>
                         <p className="text-3xl font-black tracking-tight text-white">{euros(rentHC, language)}</p>
                     </div>
 
                     <div className="space-y-1">
                         <p className="text-xs font-bold text-zinc-400 uppercase tracking-wider">
-                            {t('property.create.pricing.monthlyCharges', undefined, 'Charges Mensuelles')}
+                            {t('property.create.pricing.charges')}
                         </p>
                         <p className="text-3xl font-black tracking-tight text-zinc-300">
                             {formData.charges_included ? t('property.create.pricing.included') : `+ ${euros(chargesAmount, language)}`}
@@ -54,9 +54,9 @@ export default function Step5Pricing({ formData, updateFormData, t, showRentCont
 
                     <div className="space-y-1 border-t sm:border-t-0 sm:border-l border-zinc-800 pt-4 sm:pt-0 sm:pl-6">
                         <p className="text-xs font-bold text-emerald-400 uppercase tracking-wider">
-                            {t('property.create.pricing.totalMonthlyRent', undefined, 'Total Mensuel (CC)')}
+                            {t('property.create.pricing.total')}
                         </p>
-                        <p className="text-3xl font-black tracking-tight text-emerald-400">{euros(totalRent, language)} <span className="text-xs font-medium text-emerald-300">/ mois</span></p>
+                        <p className="text-3xl font-black tracking-tight text-emerald-400">{euros(totalRent, language)} <span className="text-xs font-medium text-emerald-300">{t('property.create.pricing.perMonth')}</span></p>
                     </div>
                 </div>
             </div>
@@ -65,15 +65,16 @@ export default function Step5Pricing({ formData, updateFormData, t, showRentCont
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
                 <div className="space-y-6">
                     <label className="text-xs font-black uppercase tracking-[0.4em] text-zinc-400">
-                        {t('properties.new.steps.pricing.monthlyRent')} (HC)
+                        {t('properties.new.steps.pricing.monthlyRent')} ({t(formData.charges_included ? 'property.create.pricing.ccDesc' : 'property.create.pricing.hcDesc').toLowerCase()})
                     </label>
                     <div className="flex items-baseline gap-4">
                         <span className="text-4xl font-black text-zinc-300">€</span>
                         <input
                             type="number"
-                            value={isNaN(formData.monthly_rent) ? '' : formData.monthly_rent}
+                            value={formData.monthly_rent || ''}
+                            placeholder="0"
                             onChange={(e) =>
-                                updateFormData({ monthly_rent: e.target.value === '' ? 0 : parseInt(e.target.value) || 0 })
+                                updateFormData({ monthly_rent: parseInt(e.target.value) || 0 })
                             }
                             className="bg-transparent text-5xl sm:text-8xl font-black tracking-tighter border-none focus:ring-0 w-full"
                             aria-label={t('property.create.pricing.monthlyRent', undefined, 'Monthly rent')}
@@ -91,7 +92,7 @@ export default function Step5Pricing({ formData, updateFormData, t, showRentCont
                             updateFormData({ lease_duration_months: e.target.value === '' ? undefined : parseInt(e.target.value) || 0 })
                         }
                         placeholder={t('property.create.pricing.flexibleDuration', undefined, 'Flexible / Open-ended')}
-                        className="bg-transparent text-4xl sm:text-6xl font-black tracking-tighter border-none focus:ring-0 w-full"
+                        className="bg-transparent text-2xl font-black tracking-tight border-none focus:ring-0 w-full"
                         aria-label={t('property.create.pricing.leaseDuration', undefined, 'Lease duration')}
                     />
                 </div>
@@ -137,7 +138,7 @@ export default function Step5Pricing({ formData, updateFormData, t, showRentCont
                             onClick={() => updateFormData({ deposit: rentHC })}
                             className="px-3 py-1.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-900 text-xs font-bold rounded-lg transition-all"
                         >
-                            {t('property.create.pricing.preset1mHC', { amount: rentHC }, `1 month excluding charges (€${rentHC})`)}
+                            {t('property.create.pricing.preset1mHC', { amount: euros(rentHC, language) })}
                         </button>
                         {formData.furnished && (
                             <button
@@ -145,7 +146,7 @@ export default function Step5Pricing({ formData, updateFormData, t, showRentCont
                                 onClick={() => updateFormData({ deposit: rentHC * 2 })}
                                 className="px-3 py-1.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-900 text-xs font-bold rounded-lg transition-all"
                             >
-                                {t('property.create.pricing.preset2mHC', { amount: rentHC * 2 }, `2 months excluding charges (€${rentHC * 2})`)}
+                                {t('property.create.pricing.preset2mHC', { amount: euros(rentHC * 2, language) })}
                             </button>
                         )}
                     </div>
@@ -247,7 +248,7 @@ export default function Step5Pricing({ formData, updateFormData, t, showRentCont
                                 onChange={(e) =>
                                     updateFormData({ guarantor_income_multiple: e.target.value === '' ? undefined : parseFloat(e.target.value) || 0 })
                                 }
-                                placeholder="e.g. 3.0"
+                                placeholder={t('properties.new.example', { value: 3 })}
                                 className="w-full bg-zinc-50 p-4 rounded-xl border-none font-black text-lg"
                                 aria-label={t('property.create.pricing.guarantor.incomeMultipleLabel', undefined, 'Required income multiple')}
                             />
@@ -333,7 +334,7 @@ export default function Step5Pricing({ formData, updateFormData, t, showRentCont
                                     onChange={(e) =>
                                         updateFormData({ loyer_reference: e.target.value === '' ? undefined : parseFloat(e.target.value) || 0 })
                                     }
-                                    placeholder="e.g. 25.50"
+                                    placeholder={t('properties.new.example', { value: 25 })}
                                     className="w-full bg-zinc-50 p-4 rounded-xl border-none font-black text-xl"
                                     aria-label={t('properties.new.steps.pricing.loyerReferenceLabel')}
                                 />
@@ -349,7 +350,7 @@ export default function Step5Pricing({ formData, updateFormData, t, showRentCont
                                     onChange={(e) =>
                                         updateFormData({ loyer_reference_majore: e.target.value === '' ? undefined : parseFloat(e.target.value) || 0 })
                                     }
-                                    placeholder="e.g. 30.60"
+                                    placeholder={t('properties.new.example', { value: 30 })}
                                     className="w-full bg-zinc-50 p-4 rounded-xl border-none font-black text-xl"
                                     aria-label={t('properties.new.steps.pricing.loyerReferenceMajoreLabel')}
                                 />
@@ -382,7 +383,7 @@ export default function Step5Pricing({ formData, updateFormData, t, showRentCont
                                                 onChange={(e) =>
                                                     updateFormData({ complement_de_loyer: e.target.value === '' ? undefined : parseInt(e.target.value) || 0 })
                                                 }
-                                                placeholder="e.g. 150"
+                                                placeholder={t('properties.new.example', { value: 150 })}
                                                 className="w-full bg-zinc-50 p-4 rounded-xl border-none font-black text-xl"
                                                 aria-label={t('properties.new.steps.pricing.complementLoyerLabel')}
                                             />

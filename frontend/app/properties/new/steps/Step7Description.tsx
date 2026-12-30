@@ -39,7 +39,7 @@ export default function Step7Description({
                         className="flex items-center gap-2 px-4 py-2 bg-zinc-900 text-white rounded-xl text-xs font-black uppercase tracking-wider hover:scale-105 active:scale-95 transition-all shadow-md disabled:opacity-50"
                     >
                         <Zap className={`w-3.5 h-3.5 ${generatingAi ? 'animate-spin' : ''}`} />
-                        {generatingAi ? 'Generating...' : t('properties.new.steps.narrative.aiSuggest')}
+                        {generatingAi ? t('common.loading') : t('properties.new.steps.narrative.aiSuggest')}
                     </button>
                 </div>
 

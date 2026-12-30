@@ -58,7 +58,7 @@ export default function Step2Location({ formData, updateFormData, t, enriching, 
                 </div>
             </div>
             <button
-                onClick={onEnrich}
+                onClick={() => onEnrich()}
                 disabled={enriching}
                 className="w-full py-6 bg-zinc-900 text-white rounded-[2rem] text-xs font-black uppercase tracking-[0.4em] shadow-2xl hover:scale-[1.02] active:scale-95 transition-all"
             >

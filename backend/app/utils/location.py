@@ -52,17 +52,17 @@ async def geocode_address(
                     coords = (float(results[0]["lat"]), float(results[0]["lon"]))
                     _GEOCODE_CACHE[full_address] = (now, coords)
                     return coords
+                _GEOCODE_CACHE[full_address] = (now, None)
         except Exception as e:
             logger.warning("Geocoding error: %s", e)
 
-    _GEOCODE_CACHE[full_address] = (now, None)
     return None
 
 
-async def get_nearby_pois(latitude: float, longitude: float) -> Dict[str, List[str]]:
+async def get_nearby_pois(latitude: float, longitude: float) -> Optional[Dict[str, List[str]]]:
     """
     Query OpenStreetMap Overpass API for nearby points of interest.
-    Returns dict with transit stops and nearby landmarks.
+    Returns dict with transit stops and nearby landmarks, or None when no server answered.
     Streamlined Overpass query and low timeout prevent slow response times.
     """
     now = time.time()
@@ -144,9 +144,7 @@ async def get_nearby_pois(latitude: float, longitude: float) -> Dict[str, List[s
                 logger.warning("Overpass API error (%s): %s", endpoint, e)
                 continue
 
-    fallback = {"public_transport": [], "nearby_landmarks": []}
-    _POI_CACHE[grid_key] = (now, fallback)
-    return fallback
+    return None
 
 
 def parse_overpass_results(
@@ -345,6 +343,7 @@ async def enrich_property_location(
         "success": True,
         "latitude": latitude,
         "longitude": longitude,
-        "public_transport": pois["public_transport"],
-        "nearby_landmarks": pois["nearby_landmarks"],
+        "places_available": pois is not None,
+        "public_transport": pois["public_transport"] if pois else [],
+        "nearby_landmarks": pois["nearby_landmarks"] if pois else [],
     }

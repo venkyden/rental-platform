@@ -260,6 +260,17 @@ def retry_pending_dpe_task(self, property_id: str, dpe_number: str) -> dict:
         InvalidDPENumber,
     )
 
+    async def _still_waiting(db):
+        """The locked home, or None once it is gone or its record no longer asks for
+        this certificate (address changed, account deleted, another number typed)."""
+        prop = await db.scalar(
+            select(Property).where(Property.id == _uuid.UUID(property_id)).with_for_update())
+        record = (prop.ownership_data or {}) if prop else {}
+        if (record.get("dpe_assurance"), record.get("dpe_number")) == ("PENDING", dpe_number.strip()):
+            return prop
+        logger.info("retry_pending_dpe: property %s no longer waits for this lookup", property_id)
+        return None
+
     async def _retry():
         try:
             dpe = await lookup_dpe(dpe_number)
@@ -268,16 +279,9 @@ def retry_pending_dpe_task(self, property_id: str, dpe_number: str) -> dict:
             return {"status": "invalid_dpe_number"}
         except DPENotFound:
             async with AsyncSessionLocal() as db:
-                result = await db.execute(
-                    select(Property).where(Property.id == _uuid.UUID(property_id))
-                )
-                prop = result.scalar_one_or_none()
+                prop = await _still_waiting(db)
                 if prop is None:
-                    logger.warning(
-                        "retry_pending_dpe: property %s no longer exists — dropping task",
-                        property_id,
-                    )
-                    return {"status": "not_found"}
+                    return {"status": "dropped"}
                 prop.ownership_data = {  # type: ignore
                     **(prop.ownership_data or {}),
                     "dpe_assurance": "UNVERIFIED",
@@ -291,16 +295,9 @@ def retry_pending_dpe_task(self, property_id: str, dpe_number: str) -> dict:
             raise self.retry(exc=exc)
 
         async with AsyncSessionLocal() as db:
-            result = await db.execute(
-                select(Property).where(Property.id == _uuid.UUID(property_id))
-            )
-            prop = result.scalar_one_or_none()
+            prop = await _still_waiting(db)
             if prop is None:
-                logger.warning(
-                    "retry_pending_dpe: property %s no longer exists — dropping task",
-                    property_id,
-                )
-                return {"status": "not_found"}
+                return {"status": "dropped"}
             prop.dpe_rating = dpe.energy_class  # type: ignore
             prop.ownership_data = {  # type: ignore
                 **(prop.ownership_data or {}),

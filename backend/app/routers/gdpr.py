@@ -284,12 +284,15 @@ async def delete_user_data(
             key = prop.ownership_data.get("storage_key")
             if key: await storage.delete_file(key)
         prop.status = "inactive"
+        prop.ownership_verified, prop.ownership_data = False, None  # names the owner
         # A home that was let keeps its address: the lease refers to it.
         if await db.scalar(select(Lease.id).where(Lease.property_id == prop.id).limit(1)) is None:
-            prop.address_line1 = ERASED
+            prop.address_line1 = prop.title = ERASED
             prop.address_line2 = prop.latitude = prop.longitude = None
             # These can name the street or place it on a map.
             prop.description = prop.public_transport = prop.nearby_landmarks = None
+            prop.room_details = prop.custom_amenities = prop.charges_description = None
+            prop.complement_de_loyer_justification = prop.flatmates = prop.walkthrough_answers = None
 
     # Source documents from the retired /documents vault. Every object lived
     # under documents/{user_id}/, including uploads whose row was never written
