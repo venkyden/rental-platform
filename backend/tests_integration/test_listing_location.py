@@ -6,6 +6,7 @@ position the listing has no map and no photo can be marked as taken there.
 import json
 from decimal import Decimal
 from io import BytesIO
+from types import SimpleNamespace
 
 import pytest
 from PIL import Image
@@ -146,3 +147,41 @@ async def test_the_property_check_does_not_move_to_another_address(client, sessi
     assert checked is True and record["address_match"] is True
     # The key of an old stored paper is kept: account deletion erases the file by it.
     assert await change(address_line1="3 quai Neuf") == (False, {"storage_key": "old/key.pdf"})
+    async with sessionmaker_() as s:
+        (await s.get(Property, prop_id)).ownership_verified = True
+        await s.commit()
+    # Another flat in the same building was not checked either.
+    assert (await change(address_line2="Appartement 12"))[0] is False
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("found", [True, False])
+async def test_a_late_energy_lookup_does_not_write_on_a_changed_home(client, sessionmaker_, monkeypatch, found):
+    from app.services import ademe_dpe
+    from app.workers import tasks
+
+    async def lookup(number):
+        if not found:
+            raise ademe_dpe.DPENotFound("no")
+        return SimpleNamespace(dpe_number=number, energy_class="B", valid_until=None,
+                               established_date=None, expired=False, address_line="12 rue des Essais")
+    monkeypatch.setattr(ademe_dpe, "lookup_dpe", lookup)
+    monkeypatch.setattr("app.core.database.AsyncSessionLocal", sessionmaker_)
+    monkeypatch.setattr(tasks, "_run_async", lambda job: job())
+
+    landlord = await make_user(sessionmaker_, role="landlord")
+    prop = await make_property(sessionmaker_, landlord)
+
+    async def after(record):
+        async with sessionmaker_() as s:
+            (await s.get(Property, prop.id)).ownership_data = record
+            await s.commit()
+        await tasks.retry_pending_dpe_task.run(str(prop.id), "2344E0000000A")
+        async with sessionmaker_() as s:
+            return (await s.get(Property, prop.id)).ownership_data
+
+    assert await after(None) is None  # address changed, or account deleted, since
+    other = {"dpe_assurance": "PENDING", "dpe_number": "2344E9999999Z"}
+    assert await after(other) == other
+    waiting = {"dpe_assurance": "PENDING", "dpe_number": "2344E0000000A"}
+    assert (await after(waiting))["dpe_assurance"] == ("HIGH" if found else "UNVERIFIED")

@@ -882,7 +882,7 @@ async def update_property(
     flatmates_in = update_data.pop("flatmates", None)
     moved = any(
         _plain(update_data.get(field, getattr(property_obj, field))) != _plain(getattr(property_obj, field))
-        for field in ("address_line1", "city", "postal_code"))
+        for field in ("address_line1", "address_line2", "city", "postal_code"))
     unplaced = property_obj.latitude is None
     for field, value in update_data.items():
         setattr(property_obj, field, value)
