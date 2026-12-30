@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.core.timeutils import utcnow
+from app.models.agency import Agency
 from app.models.application import Application
 from app.models.biometric_consent import BiometricConsent
 from app.models.content_report import ContentReport
@@ -93,6 +94,8 @@ async def export_of(db: AsyncSession, user: User) -> dict:
         "format_version": "2.0",
         "user": _account(user),
         "properties": [_all(p) for p in await rows(Property, Property.landlord_id == mine)],
+        "agency": [_some(a, ("siren", "name", "run_by_user", "card_number", "card_issuer", "card_expires_on",
+                             "guarantor", "status", "decision_reason", "submitted_at", "decided_at")) for a in await rows(Agency, Agency.user_id == mine)],
         "applications": [_all(a) for a in await rows(Application, Application.tenant_id == mine)],
         "messages_sent": [_some(m, ("id", "conversation_id", "content", "created_at"))
                           for m in await rows(Message, Message.sender_id == mine)],

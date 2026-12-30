@@ -181,7 +181,7 @@ jobs:
       - name: Run unit/mock tests
         run: >-
           python -m pytest
-          tests/test_config.py tests/test_api_pages.py tests/test_media.py tests/test_images.py tests/test_celery_broker_options.py tests/test_auth.py tests/test_properties.py
+          tests/test_config.py tests/test_api_pages.py tests/test_media.py tests/test_images.py tests/test_agency_rules.py tests/test_celery_broker_options.py tests/test_auth.py tests/test_properties.py
           tests/test_french_compliance.py tests/test_security_headers.py
           tests/test_erp_webhook_ssrf.py tests/test_client_ip.py
           tests/test_cookie_csrf.py tests/test_refresh_reuse.py

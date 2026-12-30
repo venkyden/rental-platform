@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
+import { feesAreValid } from '@/lib/agencyFees';
 import { useAuth } from '@/lib/useAuth';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import PremiumLayout from '@/components/PremiumLayout';
@@ -286,6 +287,10 @@ export default function NewPropertyPage() {
                 if (!ok) toast.error(t('properties.new.steps.pricing.missingRent', undefined, 'Please enter the monthly rent.'));
                 if (formData.complement_de_loyer && formData.complement_de_loyer > 0 && !formData.complement_de_loyer_justification?.trim()) {
                     toast.error(t('properties.new.steps.pricing.missingJustification', undefined, 'A written justification is required for rent supplements.'));
+                    return false;
+                }
+                if (ok && user?.role === 'property_manager' && !feesAreValid(formData, formData.size_sqm)) {
+                    toast.error(t('agency.fees.toFill'));
                     return false;
                 }
                 if (ok && formData.deposit !== undefined) {

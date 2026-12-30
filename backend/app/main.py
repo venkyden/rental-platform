@@ -293,6 +293,9 @@ from app.routers import erp_webhooks
 if settings.ENABLE_AGENCY_TOOLING:  # FREEZE 2026-07-04: agency tooling
     api_v1_router.include_router(erp_webhooks.router)
 
+from app.routers import agencies
+api_v1_router.include_router(agencies.router)
+
 from app.routers import documents
 api_v1_router.include_router(documents.router)
 

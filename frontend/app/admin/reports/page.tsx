@@ -136,6 +136,7 @@ export default function AdminReportsPage() {
                 <Navbar />
                 <main className="max-w-4xl mx-auto py-12 px-4 sm:px-6 space-y-6">
                     <h1 className="text-3xl font-extrabold tracking-tight">{t('reportsAdmin.title')}</h1>
+                    <Link href="/admin/agencies" className="inline-block font-semibold underline">{t('agency.admin.title')}</Link>
                     {error && <p role="alert" className="font-bold">{error}</p>}
                     {reports && reports.length === 0 && <p className="text-zinc-500">{t('reportsAdmin.empty')}</p>}
                     {reports?.map((report) => <ReportCard key={report.id} report={report} onDecided={load} />)}

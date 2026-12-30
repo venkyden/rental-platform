@@ -77,6 +77,7 @@ def make_test_property(**kwargs):
         "natural_risks_compliant": False,
         "previous_tenant_rent": None,
         "is_overseas_dom": False,
+        "by_agency": False,
         "photos": [],
         "ownership_verified": False,
         "status": "draft",
@@ -247,6 +248,7 @@ def test_dpe_acknowledgment_flow(landlord_client):
     """Publishing with an expired DPE returns 409 Conflict until acknowledged."""
     prop = make_test_property(
         dpe_rating="E",
+        by_agency=False,
         ownership_data={"dpe_assurance": "HIGH", "dpe_class": "E", "dpe_expired": True},
         photos=["photo1.jpg"]
     )

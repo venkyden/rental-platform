@@ -89,6 +89,10 @@ class PropertyCreate(BaseModel):
     is_overseas_dom: bool = False  # True for Guadeloupe, Martinique, Guyane, La Réunion, Mayotte
     # Natural risks
     natural_risks_compliant: bool = False  # ERP/ERNMT report provided
+    # An agency's fees charged to the tenant (services/agency_rules.py)
+    agency_fee_zone: Optional[Literal["tres_tendue", "tendue", "autre"]] = None
+    agency_fee: Optional[Decimal] = Field(None, ge=Decimal("0"), le=Decimal("99999"))
+    agency_inventory_fee: Optional[Decimal] = Field(None, ge=Decimal("0"), le=Decimal("99999"))
 
     @field_validator("title", "description", "charges_description", mode="before")
     @classmethod
@@ -169,6 +173,10 @@ class PropertyUpdate(BaseModel):
     # DPE F/G rent freeze
     previous_tenant_rent: Optional[Decimal] = Field(None, ge=Decimal("0"))
     is_overseas_dom: Optional[bool] = None
+    # An agency's fees charged to the tenant (services/agency_rules.py)
+    agency_fee_zone: Optional[Literal["tres_tendue", "tendue", "autre"]] = None
+    agency_fee: Optional[Decimal] = Field(None, ge=Decimal("0"), le=Decimal("99999"))
+    agency_inventory_fee: Optional[Decimal] = Field(None, ge=Decimal("0"), le=Decimal("99999"))
     # Walk-through answers as {space: {item: state}}; checked against the catalogue
     # and dated by the update handler, not stored as sent.
     walkthrough_answers: Optional[dict] = None
@@ -284,6 +292,12 @@ class PropertyResponse(BaseModel):
     # DPE F/G rent freeze
     previous_tenant_rent: Optional[Decimal] = None
     is_overseas_dom: bool = False
+
+    by_agency: bool = False
+    agency_name: Optional[str] = None  # on the detail endpoint only, once the agency is approved
+    agency_fee_zone: Optional[str] = None
+    agency_fee: Optional[Decimal] = None
+    agency_inventory_fee: Optional[Decimal] = None
 
     photos: Optional[list] = []
     is_saved: bool = False

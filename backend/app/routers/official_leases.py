@@ -60,7 +60,7 @@ def _checked_landlord(user: User = Depends(get_current_user)) -> User:
 
 
 async def _deal(db: AsyncSession, landlord: User, application_id: Optional[UUID], lease_id: Optional[UUID],
-                lock: bool = False) -> tuple[Application, Property, User, Optional[Lease]]:
+                lock: bool = False, writing: bool = False) -> tuple[Application, Property, User, Optional[Lease]]:
     """The accepted application, the home, the tenant, and the lease if there is one."""
     def query(model, *where):
         found = select(model).where(*where)
@@ -78,6 +78,8 @@ async def _deal(db: AsyncSession, landlord: User, application_id: Optional[UUID]
     home = application and await db.get(Property, application.property_id)
     if not home or home.landlord_id != landlord.id:
         raise HTTPException(status_code=404, detail="Dossier introuvable.")
+    if writing and home.by_agency:  # the model must name the owner and the agency's fees; this form can't yet
+        raise HTTPException(status_code=409, detail="Pour un logement confié à une agence, importez votre propre bail.")
     if lease and lease.status in _CLOSED:
         raise HTTPException(status_code=409, detail="Ce bail est signé ou annulé : il ne peut plus changer.")
     if not lease and application.status != "approved":
@@ -98,6 +100,7 @@ async def lease_form(application_id: Optional[UUID] = None, lease_id: Optional[U
         "tenant_checked": bool(tenant.identity_verified),
         "landlord_name": landlord.full_name,
         "home_title": home.title,
+        "by_agency": home.by_agency,
         "address": official_lease.address_of(home),
         "answers": kept.get("answers") or official_lease.answers_from_listing(home),
         "annexes": list(kept.get("annexes", {})),
@@ -116,7 +119,7 @@ class PreviewRequest(BaseModel):
 async def preview_lease(body: PreviewRequest, request: Request,  # noqa: ARG001 (consumed by @limiter)
                         landlord: User = Depends(_checked_landlord), db: AsyncSession = Depends(get_db)):
     """A copy marked "PROJET", with what is still missing. Nothing is saved."""
-    _, home, tenant, _ = await _deal(db, landlord, body.application_id, body.lease_id)
+    _, home, tenant, _ = await _deal(db, landlord, body.application_id, body.lease_id, writing=True)
     terms = _read_terms(body.terms)
     draft = official_lease.write(terms, home, landlord.full_name, tenant.full_name, {}, draft=True)
     return {"pdf": base64.b64encode(draft.pdf).decode(),
@@ -208,7 +211,7 @@ async def create_official_lease(
 ):
     """Write the lease with its annexes and open it for signature."""
     answers, new = _read_terms(terms), await _read_annexes(kinds, files)
-    application, home, tenant, _ = await _deal(db, landlord, application_id, None, lock=True)
+    application, home, tenant, _ = await _deal(db, landlord, application_id, None, lock=True, writing=True)
     lease = Lease(property_id=home.id, landlord_id=landlord.id, tenant_id=tenant.id, start_date=answers.start_date,
                   rent_amount=answers.rent, deposit_amount=answers.deposit, charges_amount=answers.charges,
                   lease_type=answers.lease_type)
@@ -234,7 +237,7 @@ async def correct_lease(
 ):
     """Replace the lease until both have signed it. A signature already given is cleared."""
     answers, new = _read_terms(terms), await _read_annexes(kinds, files)
-    _, home, tenant, lease = await _deal(db, landlord, None, lease_id, lock=True)
+    _, home, tenant, lease = await _deal(db, landlord, None, lease_id, lock=True, writing=True)
     stored = (lease.terms or {}).get("annexes") or {}
     kept = {kind: key for kind, key in stored.items() if kind in keep and kind not in new}
     replaced = await _pin(lease, answers, home, landlord, tenant, new, kept)

@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { apiClient } from '@/lib/api';
 import { downloadPdf } from '@/lib/downloadPdf';
+import { listsHomes } from '@/lib/roles';
 import { useAuth } from '@/lib/useAuth';
 import { useLanguage } from '@/lib/LanguageContext';
 import { localeOf } from '@/lib/format';
@@ -289,7 +290,7 @@ export default function ConversationView({ conversationId, onClose, onArchive }:
                                             {/* Sender name for received messages */}
                                             {!isOwn && !isSystemType && (
                                                 <div className="text-xs font-black text-zinc-400 uppercase tracking-widest mb-3">
-                                                    {shownName(msg.sender_name, user?.role === 'landlord' ? 'tenant' : 'landlord', t)}
+                                                    {shownName(msg.sender_name, listsHomes(user?.role) ? 'tenant' : 'landlord', t)}
                                                 </div>
                                             )}
 

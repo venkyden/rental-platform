@@ -5,6 +5,7 @@ import EmptyState from '@/components/EmptyState';
 import { apiClient } from '@/lib/api';
 import { motion, Variants } from 'framer-motion';
 import { useLanguage } from '@/lib/LanguageContext';
+import { listsHomes } from '@/lib/roles';
 import { useAuth } from '@/lib/useAuth';
 import { shownName } from '@/lib/names';
 
@@ -99,7 +100,7 @@ export default function UnifiedInbox({ onSelectConversation, selectedConversatio
     };
 
     const nameOf = (conv: ConversationSummary) =>
-        shownName(conv.other_party_name, user?.role === 'landlord' ? 'tenant' : 'landlord', t);
+        shownName(conv.other_party_name, listsHomes(user?.role) ? 'tenant' : 'landlord', t);
 
     const filteredConversations = conversations.filter(conv => {
         if (!searchQuery) return true;

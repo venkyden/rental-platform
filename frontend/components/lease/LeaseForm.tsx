@@ -16,7 +16,7 @@ import { FURNISHED_ITEMS, LEASE_DEFAULTS, LEASE_SECTIONS, toSend, withAnswer, ty
 
 interface FormStart {
     application_id: string; lease_id: string | null; tenant_name: string; tenant_checked: boolean;
-    landlord_name: string; home_title: string; address: string; answers: Answers; annexes: string[];
+    landlord_name: string; home_title: string; by_agency?: boolean; address: string; answers: Answers; annexes: string[];
 }
 
 /** The landlord's page for the official lease: a new one from an accepted application, or a correction. */
@@ -41,6 +41,12 @@ export default function LeaseForm({ applicationId, leaseId }: { applicationId?: 
             </Card>
         );
     }
+    if (data.by_agency) return (
+        <div className="mx-auto max-w-3xl space-y-8">
+            <PageHeader eyebrow={data.home_title} title={t('agency.lease.title')} subtitle={t('agency.lease.intro')} />
+            <OwnLease applicationId={data.application_id} answers={{ ...LEASE_DEFAULTS, ...data.answers }} />
+        </div>
+    );
     return <Filling key={url} start={data} />;
 }
 

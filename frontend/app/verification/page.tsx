@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import useSWR from 'swr';
 import Link from 'next/link';
 import { ChevronLeft } from 'lucide-react';
 import { useAuth } from '@/lib/useAuth';
@@ -19,9 +20,11 @@ import { Stamp } from '@/components/ui/Stamp';
 import { TickList, TickRow } from '@/components/ui/Tick';
 import { TallLink } from '@/components/tenant/TallLink';
 import { QuietSkeleton } from '@/components/tenant/TenantHome';
+import { AgencyCheck, type Agency } from '@/components/agency/AgencyCheck';
+import { listsHomes } from '@/lib/roles';
 import { bandKey, fullDate, guaranteeFirst, guarantorState, type GuarantorState, type VerificationStatus } from '@/components/tenant/journey';
 
-type CheckId = 'identity' | 'income' | 'guarantor' | 'property';
+type CheckId = 'identity' | 'income' | 'guarantor' | 'property' | 'agency';
 
 export default function VerificationPage() {
     return (
@@ -44,6 +47,8 @@ function ChecksHub() {
     const [refreshKey, setRefreshKey] = useState(0);
     const [intlIncome, setIntlIncome] = useState(false);
     const [redoIncome, setRedoIncome] = useState(false);
+    const isAgency = user?.role === 'property_manager';
+    const { data: agency, error: agencyError, mutate: reloadAgency } = useSWR<Agency | null>(isAgency ? '/agencies/mine' : null, (u: string) => apiClient.client.get(u).then((r) => r.data));
 
     const fetchStatus = useCallback(async (quiet = false) => {
         if (!quiet) setLoad('loading');
@@ -71,11 +76,13 @@ function ChecksHub() {
     if (!user) return null;
 
     const isTenant = user.role === 'tenant';
-    const owner = user.role === 'landlord' || user.role === 'property_manager';
+    const owner = listsHomes(user.role);
 
     const identityDone = Boolean(status?.identity_verified);
     const incomeDone = Boolean(status?.solvency_verified);
-    const propertyDone = Boolean(status?.ownership_verified);
+    const propertyDone = !isAgency && Boolean(status?.ownership_verified);
+    const agencyDone = agency?.status === 'approved';
+    const agencyRow = { label: t(`agency.check.row.${agency?.status ?? 'missing'}`), detail: agency?.name };
     const guarantor = guarantorState(status);
     const guarantorDone = guarantor === 'checked' || guarantor === 'sent' || guarantor === 'none';
     const band = bandKey(status);
@@ -97,7 +104,8 @@ function ChecksHub() {
                 ? [{ id: 'guarantor' as const, done: guarantorDone }, { id: 'income' as const, done: incomeDone }]
                 : [{ id: 'income' as const, done: incomeDone }, { id: 'guarantor' as const, done: guarantorDone }]
             : []),
-        ...(owner ? [{ id: 'property' as const, done: propertyDone }] : []),
+        // An agency lists homes it doesn't own: its card is checked, not an owner's tax notice.
+        ...(isAgency ? [{ id: 'agency' as const, done: agencyDone }] : owner ? [{ id: 'property' as const, done: propertyDone }] : []),
     ];
     // Open on the first check still to do; once everything is done, on identity.
     const current: CheckId = active ?? checks.find((c) => !c.done && !(c.id === 'income' && guarantor === 'checked'))?.id ?? 'identity';
@@ -118,6 +126,8 @@ function ChecksHub() {
                 return incomeDone ? { label: t('verification.hub.income.done'), detail: incomeDetail } : { label: t(guarantor === 'checked' ? 'verification.hub.list.incomeOptional' : 'verification.hub.list.incomeTodo'), detail: situation && t(`applicants.checks.situation.${situation}`) };
             case 'guarantor':
                 return guaranteeText;
+            case 'agency':
+                return agencyRow;
             case 'property':
                 return propertyDone
                     ? { label: t('verification.hub.property.done'), detail: t('verification.hub.property.detail') }
@@ -170,7 +180,7 @@ function ChecksHub() {
                                 {checks.map((c) => {
                                     const row = rowText(c.id);
                                     const isCurrent = c.id === current;
-                                    const verb = c.done ? t('verification.hub.list.view') : t('verification.hub.list.start');
+                                    const verb = c.done || (c.id === 'agency' && agency?.status === 'pending') ? t('verification.hub.list.view') : t('verification.hub.list.start');
                                     return (
                                         <TickRow
                                             key={c.id}
@@ -306,6 +316,10 @@ function ChecksHub() {
                                     </>
                                 ))}
 
+                            {current === 'agency' && (agencyError
+                                ? <p role="alert" className="mt-4 text-[15px]">{t('verification.hub.error.body')}</p>
+                                : agency !== undefined && <AgencyCheck key={agency?.status} agency={agency} onSent={() => reloadAgency()} />)}
+
                             {current === 'property' && (
                                 <>
                                     {propertyDone && (
@@ -340,7 +354,8 @@ function ChecksHub() {
                                 )}
                                 {isTenant && situation && <TickRow>{t(`applicants.checks.situation.${situation}`)}</TickRow>}
                                 {isTenant && guarantor === 'checked' && <TickRow>{guaranteeText.label}</TickRow>}
-                                {owner && (
+                                {isAgency && <TickRow done={agencyDone} detail={agencyRow.detail}>{agencyRow.label}</TickRow>}
+                                {owner && !isAgency && (
                                     <TickRow done={propertyDone} detail={propertyDone ? t('verification.hub.property.detail') : undefined}>
                                         {propertyDone ? t('verification.hub.property.done') : t('verification.hub.list.propertyTodo')}
                                     </TickRow>
@@ -358,7 +373,7 @@ function ChecksHub() {
                         <ul className="mt-3 space-y-2 text-[14px] leading-relaxed text-zinc-700">
                             <li>{t('verification.hub.keep.identityIncome')}</li>
                             {isTenant && <li>{t('verification.hub.keep.guarantor')}</li>}
-                            {owner && <li>{t('verification.hub.keep.property')}</li>}
+                            {owner && <li>{t(isAgency ? 'agency.check.keep' : 'verification.hub.keep.property')}</li>}
                         </ul>
                     </section>
                 </>

@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
+import { listsHomes } from '@/lib/roles';
 import { useAuth } from '@/lib/useAuth';
 
 export default function PropertiesLayout({
@@ -21,13 +22,13 @@ export default function PropertiesLayout({
         pathname?.endsWith('/edit');
 
     useEffect(() => {
-        if (!loading && user && user.role !== 'landlord' && isLandlordOnlyRoute) {
+        if (!loading && user && !listsHomes(user.role) && isLandlordOnlyRoute) {
             router.replace('/dashboard');
         }
     }, [user, loading, router, isLandlordOnlyRoute, pathname]);
 
     // Prevent rendering landlord management interface for non-landlords
-    if (user && user.role !== 'landlord' && isLandlordOnlyRoute) {
+    if (user && !listsHomes(user.role) && isLandlordOnlyRoute) {
         return null; // Return null to avoid flash of content on landlord management pages
     }
 

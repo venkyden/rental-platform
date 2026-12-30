@@ -118,6 +118,7 @@ async def delete_user_data(
     # 1b. The person's data in other tables. Kept on purpose (Art. 17(3)(b)/(e)):
     # leases, their inventories and disputes (legal claims), and biometric consent records (proof
     # that consent was given).
+    from app.models.agency import Agency
     from app.models.application import Application
     from app.models.credential import Credential
     from app.models.dossier import TrustDossier
@@ -150,6 +151,7 @@ async def delete_user_data(
     unsigned_inventories = await erase_person(db, current_user.id)
     given_back = await listing_closure.give_back_visits(db, current_user.id)
     for model, column in (
+        (Agency, Agency.user_id),
         (OnboardingResponse, OnboardingResponse.user_id),
         (Notification, Notification.user_id),
         (Feedback, Feedback.user_id),
