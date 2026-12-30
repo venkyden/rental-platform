@@ -79,14 +79,16 @@ def _require_document_read(lease: Lease, read_hash: str) -> None:
 
 
 async def _signs_for_owner(db: AsyncSession, lease: Lease, user: User) -> bool:
-    """True when this signer is the agency letting the home; its card must be approved and current."""
-    if user.id != lease.landlord_id or not await db.scalar(
-            select(Property.by_agency).where(Property.id == lease.property_id)):
+    """True when this signer is the agency letting the home. Nobody signs, the tenant
+    included, unless that agency is approved with a current card at that moment."""
+    if not await db.scalar(select(Property.by_agency).where(Property.id == lease.property_id)):
         return False
-    agency = await db.scalar(select(Agency).where(Agency.user_id == user.id))
+    is_agency = user.id == lease.landlord_id
+    agency = await db.scalar(select(Agency).where(Agency.user_id == lease.landlord_id).with_for_update(read=True))
     if problem := card_problem(agency):
-        raise HTTPException(status_code=403, detail=PROBLEMS_FR[problem])
-    return True
+        raise HTTPException(status_code=403, detail=PROBLEMS_FR[problem] if is_agency else (
+            "L'agence n'est pas validée par Roomivo en ce moment : ce bail ne peut pas être signé."))
+    return is_agency
 
 
 # Step-up: signing also needs a one-time code emailed to the signer. Without it

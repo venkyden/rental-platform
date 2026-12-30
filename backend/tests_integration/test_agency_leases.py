@@ -19,6 +19,8 @@ from tests_integration.test_lease_file import codes, files  # noqa: F401 (fixtur
 from tests_integration.test_official_leases import _create, _pdf, _read, _sign, _terms
 
 pytestmark = pytest.mark.asyncio
+OWNER = {"owner_name": "Anil Sharma", "agency_address": "2 rue de Test, 44000 Nantes", "mandate_held": True,
+         "owner_fee": 300, "owner_inventory_fee": 60, "surface": 20, "dpe_class": "C"}
 
 
 async def test_only_an_approved_agency_writes_the_official_lease(client, sessionmaker_):
@@ -71,11 +73,9 @@ async def test_the_lease_names_the_owner_and_the_agency_signs_for_them(client, s
     form = (await client.get(f"/leases/official/form?application_id={application.id}", headers=auth(agent))).json()
     assert (form["agency"]["name"], form["agency_problem"]) == ("AGENCE EXEMPLE", None)
 
-    owner = {"owner_name": "Anil Sharma", "agency_address": "2 rue de Test, 44000 Nantes", "mandate_held": True,
-             "owner_fee": 199, "owner_inventory_fee": 60, "surface": 20, "dpe_class": "C"}
-    r = await _create(client, agent, application, _terms(**owner))
+    r = await _create(client, agent, application, _terms(**{**OWNER, "owner_fee": 199}))
     assert r.status_code == 422 and any("plus que le propriétaire" in reason for reason in r.json()["detail"]["reasons"])
-    r = await _create(client, agent, application, _terms(**{**owner, "owner_fee": 300}))
+    r = await _create(client, agent, application, _terms(**OWNER))
     assert r.status_code == 201, r.text
     lease_id = r.json()["lease_id"]
     _, text = await _read(client, student, lease_id)
@@ -104,3 +104,24 @@ async def test_the_lease_names_the_owner_and_the_agency_signs_for_them(client, s
             selectinload(Inventory.items)))
         shown = _report_html(saved, None, {})
     assert "Anil Sharma" in shown and "Personne mandatée" in shown
+
+
+async def test_a_student_cannot_complete_a_lease_once_the_agency_is_refused(client, sessionmaker_, codes, files):  # noqa: F811
+    sm = sessionmaker_
+    agent, student, admin = await _agent(client, sm), await make_user(sm), await make_user(sm, role="admin")
+    await _set(sm, User, student.id, identity_verified=True)
+    await client.put("/agencies/mine", json=DETAILS, headers=auth(agent))
+    await _decide(client, admin, "approved")
+    home = await _home(sm, agent, status="active", **FEES)
+    application = await make_application(sm, student, home, status="approved")
+    r = await _create(client, agent, application, _terms(**OWNER))
+    lease_id = r.json()["lease_id"]
+    content, _ = await _read(client, student, lease_id)
+    await _sign(client, agent, lease_id, codes, content, mandate=True)
+    await _decide(client, admin, "refused", "La carte n'apparaît plus au registre public.")
+
+    read = {"document_hash": hashlib.sha256(content).hexdigest()}
+    for step, more in (("sign-code", {}), ("sign", {"typed_name": "Test", "consent": True, "code": "000000"})):
+        r = await client.post(f"/esign/leases/{lease_id}/{step}", headers=auth(student), json={**read, **more})
+        assert r.status_code == 403 and "L'agence" in r.json()["detail"]
+    assert (await _row(sm, Lease, uuid.UUID(lease_id))).status == "awaiting_signatures"
