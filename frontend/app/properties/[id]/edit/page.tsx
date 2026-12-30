@@ -16,6 +16,7 @@ import WalkthroughAnswersEditor from '@/components/walkthrough/WalkthroughAnswer
 import { bedroomCount, flattenAnswers, spaceKeys, type Flatmates, type SpaceAnswers } from '@/lib/walkthrough';
 import { maxDeposit } from '@/lib/deposit';
 import { euros } from '@/lib/format';
+import { splitDescription } from '@/lib/textUtils';
 import { apiErrorMessage } from '@/lib/apiError';
 import { serverSentence } from '@/lib/usePublishListing';
 import PhotoManager, { listingPhotos, type ListingPhoto } from '@/components/property/PhotoManager';
@@ -208,26 +209,10 @@ export default function EditPropertyPage() {
                 setShowRentControl(rentControlActive);
 
                 const desc = property.description || '';
-                const enMatch = desc.match(/### English\n([\s\S]*?)(?=\n\n### Français|$)/);
-                const frMatch = desc.match(/### Français\n([\s\S]*?)(?=\n\n### English|$)/);
-
-                let parsedEn = '';
-                let parsedFr = '';
-
-                if (enMatch) {
-                    parsedEn = enMatch[1].trim();
-                }
-                if (frMatch) {
-                    parsedFr = frMatch[1].trim();
-                }
-
-                if (!enMatch && !frMatch && desc.trim()) {
-                    if (language === 'fr') {
-                        parsedFr = desc.trim();
-                    } else {
-                        parsedEn = desc.trim();
-                    }
-                }
+                const { en, fr } = splitDescription(desc);
+                const unsplit = en === undefined && fr === undefined ? desc.trim() : '';
+                const parsedEn = en ?? (language === 'fr' ? '' : unsplit);
+                const parsedFr = fr ?? (language === 'fr' ? unsplit : '');
 
                 setDescriptionEn(parsedEn);
                 setDescriptionFr(parsedFr);

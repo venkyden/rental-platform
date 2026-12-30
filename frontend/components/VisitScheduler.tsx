@@ -5,7 +5,7 @@ import { Calendar, Clock, Plus, Trash2 } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 import toast from 'react-hot-toast';
 import { useLanguage } from '@/lib/LanguageContext';
-import { localeOf } from '@/lib/format';
+import { localeOf, longDate } from '@/lib/format';
 
 interface VisitSlot {
     id: string;
@@ -28,7 +28,7 @@ interface VisitSchedulerProps {
 }
 
 export default function VisitScheduler({ propertyId, rooms = [] }: VisitSchedulerProps) {
-    const { language } = useLanguage();
+    const { t, language } = useLanguage();
     const [slots, setSlots] = useState<VisitSlot[]>([]);
     const [selectedDate, setSelectedDate] = useState<string>(new Date().toISOString().split('T')[0]);
     const [selectedTime, setSelectedTime] = useState<string>('10:00');
@@ -67,10 +67,10 @@ export default function VisitScheduler({ propertyId, rooms = [] }: VisitSchedule
                 room_index: selectedRoom,
                 room_label: roomLabel,
             }]);
-            toast.success(`Slot added${roomLabel ? ` for ${roomLabel}` : ''}`);
+            toast.success(t('visitSlots.added'));
             loadSlots();
         } catch (error) {
-            toast.error("Failed to add slot");
+            toast.error(t('visitSlots.addFailed'));
         } finally {
             setLoading(false);
         }
@@ -82,17 +82,17 @@ export default function VisitScheduler({ propertyId, rooms = [] }: VisitSchedule
         : slots;
 
     const groupedSlots = filteredSlots.reduce((acc, slot) => {
-        const day = new Date(slot.start_time).toLocaleDateString();
+        const day = longDate(slot.start_time, language);
         if (!acc[day]) acc[day] = [];
         acc[day].push(slot);
         return acc;
     }, {} as Record<string, VisitSlot[]>);
 
     return (
-        <div className="bg-zinc-50 border border-zinc-100 rounded-[2.5rem] p-10 shadow-inner">
+        <div className="bg-zinc-50 border border-zinc-100 rounded-[2.5rem] p-6 shadow-inner">
             <h3 className="text-2xl font-black text-zinc-900 mb-8 flex items-center gap-4 uppercase tracking-tighter">
                 <Calendar className="w-6 h-6" />
-                Availability Protocol
+                {t('visitSlots.title')}
             </h3>
 
             {/* Room Tabs */}
@@ -105,7 +105,7 @@ export default function VisitScheduler({ propertyId, rooms = [] }: VisitSchedule
                                 : 'bg-white text-zinc-400 border-zinc-200 hover:border-zinc-400'
                             }`}
                     >
-                        All Assets
+                        {t('visitSlots.allRooms')}
                     </button>
                     {rooms.map((room) => (
                         <button
@@ -123,14 +123,14 @@ export default function VisitScheduler({ propertyId, rooms = [] }: VisitSchedule
             )}
 
             {/* Add Slot Form */}
-            <div className="mb-10 p-8 bg-white rounded-[2rem] border border-zinc-100 grid grid-cols-1 sm:grid-cols-4 gap-6 items-end">
+            <div className="mb-10 grid grid-cols-[minmax(0,1fr)] gap-4">
                 {rooms.length > 0 && (
                     <div>
-                        <label className="block text-xs font-black uppercase tracking-widest text-zinc-400 mb-2">Asset</label>
+                        <label className="block text-xs font-black uppercase tracking-widest text-zinc-400 mb-2">{t('property.bedroom')}</label>
                         <select
                             value={selectedRoom ?? ''}
                             onChange={(e) => setSelectedRoom(e.target.value ? parseInt(e.target.value) : null)}
-                            className="w-full border-none bg-zinc-50 rounded-xl px-4 py-3 text-sm font-bold text-zinc-900 focus:ring-2 focus:ring-zinc-900/10"
+                            className="w-full border border-zinc-200 bg-white rounded-xl px-4 py-3 text-sm font-bold text-zinc-900 focus:ring-2 focus:ring-zinc-900/10"
                         >
                             {rooms.map((room) => (
                                 <option key={room.index} value={room.index}>{room.label}</option>
@@ -139,22 +139,22 @@ export default function VisitScheduler({ propertyId, rooms = [] }: VisitSchedule
                     </div>
                 )}
                 <div>
-                    <label className="block text-xs font-black uppercase tracking-widest text-zinc-400 mb-2">Date</label>
+                    <label className="block text-xs font-black uppercase tracking-widest text-zinc-400 mb-2">{t('visitSlots.date')}</label>
                     <input
                         type="date"
                         value={selectedDate}
                         onChange={(e) => setSelectedDate(e.target.value)}
-                        className="w-full border-none bg-zinc-50 rounded-xl px-4 py-3 text-sm font-bold text-zinc-900 focus:ring-2 focus:ring-zinc-900/10"
+                        className="w-full border border-zinc-200 bg-white rounded-xl px-4 py-3 text-sm font-bold text-zinc-900 focus:ring-2 focus:ring-zinc-900/10"
                         min={new Date().toISOString().split('T')[0]}
                     />
                 </div>
                 <div>
-                    <label className="block text-xs font-black uppercase tracking-widest text-zinc-400 mb-2">Time</label>
+                    <label className="block text-xs font-black uppercase tracking-widest text-zinc-400 mb-2">{t('visitSlots.time')}</label>
                     <input
                         type="time"
                         value={selectedTime}
                         onChange={(e) => setSelectedTime(e.target.value)}
-                        className="w-full border-none bg-zinc-50 rounded-xl px-4 py-3 text-sm font-bold text-zinc-900 focus:ring-2 focus:ring-zinc-900/10"
+                        className="w-full border border-zinc-200 bg-white rounded-xl px-4 py-3 text-sm font-bold text-zinc-900 focus:ring-2 focus:ring-zinc-900/10"
                     />
                 </div>
                 <button
@@ -163,17 +163,17 @@ export default function VisitScheduler({ propertyId, rooms = [] }: VisitSchedule
                     className="bg-zinc-900 text-white h-12 rounded-xl text-xs font-black uppercase tracking-widest hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                     <Plus className="w-4 h-4" />
-                    Provision Slot
+                    {t('visitSlots.add')}
                 </button>
             </div>
 
             {/* Slot Display */}
             <div className="space-y-4">
                 <h4 className="text-sm font-medium text-zinc-700">
-                    Available Slots {selectedRoom !== null && rooms[selectedRoom] ? `— ${rooms[selectedRoom].label}` : ''}
+                    {t('visitSlots.listed')} {selectedRoom !== null && rooms[selectedRoom] ? `— ${rooms[selectedRoom].label}` : ''}
                 </h4>
                 {Object.keys(groupedSlots).length === 0 ? (
-                    <p className="text-sm text-zinc-500 italic">No slots defined yet.</p>
+                    <p className="text-sm text-zinc-500 italic">{t('visitSlots.none')}</p>
                 ) : (
                     Object.entries(groupedSlots).map(([day, daySlots]) => (
                         <div key={day} className="border-l-4 border-zinc-200 pl-4 py-1">
@@ -193,7 +193,7 @@ export default function VisitScheduler({ propertyId, rooms = [] }: VisitSchedule
                                                 {slot.room_label}
                                             </span>
                                         )}
-                                        {slot.is_booked && <span className="font-bold ml-1">(Booked)</span>}
+                                        {slot.is_booked && <span className="font-bold ml-1">({t('visitSlots.booked')})</span>}
                                     </div>
                                 ))}
                             </div>

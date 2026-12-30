@@ -130,7 +130,7 @@ export default function VisitBookingWizard({ propertyId, rooms = [], onBookingSu
                                     <div>
                                         <div className="font-black text-sm uppercase tracking-tight">{room.label}</div>
                                         <div className="text-xs font-bold text-zinc-400 uppercase tracking-widest mt-1 group-hover:text-zinc-400">
-                                            {roomSlotCount} {t('visitBooking.slotsAvailable', { count: roomSlotCount }, `slot${roomSlotCount !== 1 ? 's' : ''} available`)}
+                                            {t('visitBooking.slotsAvailable', { count: roomSlotCount })}
                                         </div>
                                     </div>
                                     <ChevronRight className="w-5 h-5 text-zinc-300 group-hover:text-white transition-colors" />
@@ -174,7 +174,7 @@ export default function VisitBookingWizard({ propertyId, rooms = [], onBookingSu
                                 {days.map(dayStr => (
                                     <div key={dayStr}>
                                         <p className="text-sm font-semibold text-zinc-900 mb-2 sticky top-0 bg-white py-1">
-                                            {new Date(dayStr).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}
+                                            {new Date(dayStr).toLocaleDateString(localeOf(language), { weekday: 'long', month: 'short', day: 'numeric' })}
                                         </p>
                                         <div className="flex flex-wrap gap-2">
                                             {filteredSlots

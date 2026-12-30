@@ -14,3 +14,18 @@ export function decodeHtmlEntities(text: any): string {
         .replace(/&lt;/g, '<')
         .replace(/&gt;/g, '>');
 }
+
+/** A description written in both languages is stored under two headings. */
+export function splitDescription(text: string): { en?: string; fr?: string } {
+    return {
+        en: text.match(/### English\n([\s\S]*?)(?=\n\n### Français|$)/)?.[1].trim(),
+        fr: text.match(/### Français\n([\s\S]*?)(?=\n\n### English|$)/)?.[1].trim(),
+    };
+}
+
+/** The description in the reader's language, or in the one there is. */
+export function descriptionIn(text: string | null | undefined, language: string): string {
+    const plain = decodeHtmlEntities(text);
+    const { en, fr } = splitDescription(plain);
+    return (language === 'fr' ? fr || en : en || fr) || plain;
+}

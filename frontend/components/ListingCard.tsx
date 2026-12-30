@@ -38,7 +38,7 @@ export default function ListingCard({ property, onToggleSave, index = 0 }: Listi
     const cover = property.photos?.[0];
 
     const specParts: string[] = [];
-    if (property.size_sqm) specParts.push(`${Math.round(Number(property.size_sqm))}m²`);
+    if (property.size_sqm) specParts.push(`${Math.round(Number(property.size_sqm))} m²`);
     if (colocationPricing) {
         specParts.push(
             t('listing.roomsAvailable', { available: colocationPricing.availableRooms, total: colocationPricing.totalRooms },
