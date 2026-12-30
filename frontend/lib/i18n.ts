@@ -2196,6 +2196,8 @@ export const translations = {
         properties: {
             filters: { all: "All", draft: "Drafts", active: "Live", archived: "Archived", rented: "Let", inactive: "Archived" },
             addProperty: "Add a property",
+            dpeAcknowledgePrompt: "Publish the listing anyway?",
+            takenDown: "This listing was taken down after a report, so it cannot be published again. Write to us if you think this is a mistake.",
             description: "Manage your listings and track how they perform.",
             edit: {
                 acceptedTenants: "Accepted tenant profiles",
@@ -2204,7 +2206,14 @@ export const translations = {
                 mediaSection: {
                     addMedia: "Add photos",
                     count: "{{count}} files uploaded",
-                    manageMedia: "Manage photos",
+                    cover: "Cover",
+                    earlier: "Move photo {{number}} earlier",
+                    later: "Move photo {{number}} later",
+                    remove: "Remove photo {{number}}",
+                    removeConfirm: "Remove this photo? It will be deleted for good.",
+                    lastPhoto: "This listing is online: each room needs at least one photo. Add another before removing this one.",
+                    changeFailed: "The photos could not be changed. Try again.",
+                    linkFailed: "The link for adding photos could not be created. Try again.",
                     noMedia: "No photos yet",
                     title: "Photos & videos",
                 },
@@ -2777,7 +2786,7 @@ export const translations = {
                 back: "Back to properties",
                 dpe: {
                     decenceTitle: 'Energy decency notice',
-                    decenceG: 'A class G dwelling cannot be leased as a primary residence (new or renewed lease) under the loi Climat. You may still publish this listing with its class shown.',
+                    decenceG: 'A class G dwelling cannot be leased as a primary residence (new or renewed lease) under the loi Climat. It cannot be published on Roomivo.',
                     decenceAck: 'I understand this dwelling cannot be leased as a primary residence in its current energy class.',
                     selfDeclared: 'Declared — not verified against ADEME',
                     publishAckRequired: "This property's verified energy class requires acknowledgment before it can be published. Please review the energy rating.",
@@ -6340,6 +6349,8 @@ export const translations = {
         properties: {
             filters: { all: "Tous", draft: "Brouillons", active: "En ligne", archived: "Archivés", rented: "Loué", inactive: "Archivé" },
             addProperty: "Ajouter un bien",
+            dpeAcknowledgePrompt: "Publier l'annonce quand même ?",
+            takenDown: "Cette annonce a été retirée après un signalement et ne peut pas être remise en ligne. Écrivez-nous si vous pensez que c'est une erreur.",
             description: "Gérez vos annonces et suivez leurs performances.",
             edit: {
                 acceptedTenants: "Profils de locataires acceptés",
@@ -6348,7 +6359,14 @@ export const translations = {
                 mediaSection: {
                     addMedia: "Ajouter des photos",
                     count: "{{count}} fichiers ajoutés",
-                    manageMedia: "Gérer les photos",
+                    cover: "Couverture",
+                    earlier: "Placer la photo {{number}} avant",
+                    later: "Placer la photo {{number}} après",
+                    remove: "Retirer la photo {{number}}",
+                    removeConfirm: "Retirer cette photo ? Elle sera définitivement supprimée.",
+                    lastPhoto: "Cette annonce est en ligne : chaque pièce doit garder au moins une photo. Ajoutez-en une autre avant de retirer celle-ci.",
+                    changeFailed: "Les photos n'ont pas pu être modifiées. Réessayez.",
+                    linkFailed: "Le lien pour ajouter des photos n'a pas pu être créé. Réessayez.",
                     noMedia: "Pas encore de photos",
                     title: "Photos et vidéos",
                 },
@@ -6889,7 +6907,7 @@ export const translations = {
                 back: "Retour aux biens",
                 dpe: {
                     decenceTitle: 'Décence énergétique',
-                    decenceG: "Un logement classé G ne peut être loué en résidence principale (bail nouveau ou renouvelé) selon la loi Climat. Vous pouvez tout de même publier cette annonce en affichant sa classe.",
+                    decenceG: "Un logement classé G ne peut être loué en résidence principale (bail nouveau ou renouvelé) selon la loi Climat. Il ne peut pas être publié sur Roomivo.",
                     decenceAck: "Je comprends que ce logement ne peut être loué en résidence principale dans sa classe énergétique actuelle.",
                     selfDeclared: 'Déclaré — non vérifié auprès de l’ADEME',
                     publishAckRequired: "Confirmez avoir pris connaissance de la classe énergétique vérifiée de ce logement avant de publier. Vérifiez l'étiquette énergie.",

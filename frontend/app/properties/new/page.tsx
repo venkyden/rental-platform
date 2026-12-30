@@ -7,6 +7,7 @@ import ProtectedRoute from '@/components/ProtectedRoute';
 import PremiumLayout from '@/components/PremiumLayout';
 import { useLanguage } from '@/lib/LanguageContext';
 import { useToast } from '@/lib/ToastContext';
+import { usePublishListing } from '@/lib/usePublishListing';
 import { apiClient } from '@/lib/api';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 
@@ -28,6 +29,7 @@ export default function NewPropertyPage() {
     const { user } = useAuth();
     const { t, language } = useLanguage();
     const toast = useToast();
+    const publishListing = usePublishListing();
     const reduceMotion = useReducedMotion() ?? false;
 
     // ── Wizard navigation ──────────────────────────────────────────────
@@ -255,36 +257,14 @@ export default function NewPropertyPage() {
         }
     };
 
-    const handlePublish = async (acknowledgeDpe: boolean | any = false) => {
+    const handlePublish = async () => {
         if (!propertyId) return;
-        const ackBool = typeof acknowledgeDpe === 'boolean' ? acknowledgeDpe : false;
         setPublishing(true);
-        try {
-            await apiClient.client.post(`/properties/${propertyId}/publish`, {
-                acknowledge_dpe_warning: ackBool
-            });
+        if (await publishListing(propertyId)) {
             localStorage.removeItem('roomivo_property_draft_v2');
-            toast.success(t('properties.new.steps.success.published', undefined, 'Your listing is now live.'));
             router.push('/properties');
-        } catch (e: any) {
-            console.error('Publish error:', e);
-            const detail = e.response?.data?.detail;
-            if (detail?.code === 'dpe_acknowledgment_required') {
-                if (confirm(t('properties.new.dpeAcknowledgePrompt', undefined, 'Your property has an energy rating warning (passoire énergétique). Do you acknowledge and wish to proceed with publishing?'))) {
-                    await handlePublish(true);
-                    return;
-                }
-            }
-            if (detail === 'landlord_bio_required') {
-                toast.error(t('bio.landlordRequired', undefined, 'Add a short bio to your profile before publishing — tenants need to know who they are dealing with.'));
-                router.push(`/profile?returnTo=${encodeURIComponent('/properties')}`);
-            } else {
-                const errorStr = typeof detail === 'string' ? detail : (detail?.message || t('properties.new.steps.success.publishFailed', undefined, 'Publishing failed. Please try again.'));
-                toast.error(errorStr);
-            }
-        } finally {
-            setPublishing(false);
         }
+        setPublishing(false);
     };
 
     // ── Step validation ────────────────────────────────────────────────

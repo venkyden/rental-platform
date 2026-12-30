@@ -13,6 +13,7 @@ import FurnishedNotice from '@/components/walkthrough/FurnishedNotice';
 import { bedroomCount, type Flatmates } from '@/lib/walkthrough';
 import { decodeHtmlEntities } from '@/lib/textUtils';
 import { useToast } from '@/lib/ToastContext';
+import { usePublishListing } from '@/lib/usePublishListing';
 import VisitScheduler from '@/components/VisitScheduler';
 import VisitBookingWizard from '@/components/VisitBookingWizard';
 import LeaseManager from '@/components/LeaseManager';
@@ -138,6 +139,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
     const [property, setProperty] = useState<Property>(initialProperty);
     const [loading, setLoading] = useState(false);
     const [publishing, setPublishing] = useState(false);
+    const publishListing = usePublishListing();
     const propertyId = (params?.id as string) || initialProperty.id;
     const [isApplying, setIsApplying] = useState(false);
     const [coverLetter, setCoverLetter] = useState('');
@@ -198,21 +200,8 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
 
     const handlePublish = async () => {
         setPublishing(true);
-        try {
-            await apiClient.client.post(`/properties/${propertyId}/publish`);
-            toast.success(t('property.error.publishSuccess', undefined, 'Property published successfully'));
-            loadProperty();
-        } catch (error: any) {
-            const detail = error.response?.data?.detail;
-            if (detail === 'landlord_bio_required') {
-                toast.error(t('bio.landlordRequired', undefined, 'Add a short bio to your profile before publishing — tenants need to know who they are dealing with.'));
-                router.push('/profile');
-            } else {
-                toast.error(detail || t('property.error.publishFail', undefined, 'Failed to publish property'));
-            }
-        } finally {
-            setPublishing(false);
-        }
+        if (await publishListing(propertyId)) loadProperty();
+        setPublishing(false);
     };
 
     const handleApply = async () => {
@@ -1112,6 +1101,11 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                             <div className="text-3xl font-black text-zinc-900 tracking-tighter mb-0.5">{property.views_count}</div>
                                             <div className="text-[10px] font-black text-zinc-400 uppercase tracking-widest">{t('property.status.views', undefined, 'Global Views')}</div>
                                         </div>
+                                        {property.status === 'draft' && (
+                                            <button onClick={handlePublish} disabled={publishing} className="btn-primary w-full">
+                                                {t('property.actions.publishNow')}
+                                            </button>
+                                        )}
                                         <button 
                                             onClick={() => router.push(`/properties/${propertyId}/edit`)}
                                             className="w-full py-4 border-2 border-zinc-200 rounded-2xl text-xs font-black uppercase tracking-[0.2em] hover:border-zinc-900 transition-all"

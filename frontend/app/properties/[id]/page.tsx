@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import OwnerPreview from './OwnerPreview';
 import PropertyDetailClient from './PropertyDetailClient';
 
 // API_URL stays the bare origin because media paths below resolve against it
@@ -11,6 +12,7 @@ interface PageProps {
     params: Promise<{ id: string }>;
 }
 
+/** The listing; null when there is none; undefined when this server can't read it (a draft, or an outage). */
 async function getPropertyData(id: string) {
     try {
         const res = await fetch(`${API_V1}/properties/${id}`, {
@@ -21,12 +23,12 @@ async function getPropertyData(id: string) {
                 return null;
             }
             console.error(`Failed to fetch property ${id}: ${res.statusText}`);
-            return null;
+            return undefined;
         }
         return res.json();
     } catch (error) {
         console.error(`Fetch error for property ${id}:`, error);
-        return null;
+        return undefined;
     }
 }
 
@@ -34,6 +36,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     const { id } = await params;
     const property = await getPropertyData(id);
 
+    if (property === undefined) return { title: 'Roomivo', robots: { index: false } };
     if (!property) {
         return {
             title: 'Property Not Found - Roomivo',
@@ -81,6 +84,7 @@ export default async function PropertyDetailPage({ params }: PageProps) {
     const { id } = await params;
     const property = await getPropertyData(id);
 
+    if (property === undefined) return <OwnerPreview id={id} />;
     if (!property) {
         notFound();
     }

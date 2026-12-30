@@ -244,10 +244,10 @@ def test_invalid_file_type_rejected(client):
 
 
 def test_dpe_acknowledgment_flow(landlord_client):
-    """Publishing DPE G property returns 409 Conflict until acknowledged."""
+    """Publishing with an expired DPE returns 409 Conflict until acknowledged."""
     prop = make_test_property(
-        dpe_rating="G",
-        dpe_value=450,
+        dpe_rating="E",
+        ownership_data={"dpe_assurance": "HIGH", "dpe_class": "E", "dpe_expired": True},
         photos=["photo1.jpg"]
     )
     bio_user = make_mock_user("landlord", "landlord@test.com")

@@ -256,11 +256,12 @@ async def diagnostic_check():
 # ------------------------------------------------------------------
 # Include all routers
 # ------------------------------------------------------------------
-from app.routers import (auth, credentials, location, onboarding, properties,
+from app.routers import (auth, credentials, location, onboarding, properties, property_photos,
                          property_manager, verification)
 
 api_v1_router = fastapi.routing.APIRouter(prefix="/api/v1")
 api_v1_router.include_router(properties.router)
+api_v1_router.include_router(property_photos.router)
 api_v1_router.include_router(auth.router)
 if settings.ENABLE_AGENCY_TOOLING:  # FREEZE 2026-07-04: agency tooling
     api_v1_router.include_router(property_manager.router)

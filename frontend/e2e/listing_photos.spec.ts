@@ -1,0 +1,80 @@
+import { test, expect, Page } from '@playwright/test';
+import { mockAuthSession } from './fixtures/auth';
+
+// Not a real id: CI runs a server that would answer 404 to an unknown one, and that is final.
+const ID = 'brouillon-1';
+const PHOTO = (n: number) => `https://cdn.example/properties/${ID}/p${n}.jpg`;
+const HOME = {
+    id: ID, landlord_id: 'test-user-id', title: 'Studio près du canal', description: 'Studio calme.', property_type: 'studio',
+    address_line1: '12 rue des Essais', address_line2: null, city: 'Nantes', postal_code: '44000', country: 'France',
+    bedrooms: 0, bathrooms: '1', size_sqm: '21.50', monthly_rent: '540.00', deposit: '540.00', charges: '40.00',
+    charges_included: false, furnished: false, status: 'draft', dpe_rating: 'C', dpe_value: 150, ges_value: 25,
+    room_details: [], amenities: ['balcony'], custom_amenities: ['Hamac'], public_transport: ['🚊 Commerce — 250m'],
+    nearby_landmarks: ['🥖 Boulangerie — 90m'], accepted_tenant_types: ['student'], views_count: 0,
+    created_at: '2026-12-01T00:00:00', photos: [1, 2, 3].map(n => ({ url: PHOTO(n), media_type: 'photo' })),
+};
+
+async function owner(page: Page, home: Record<string, unknown> = {}) {
+    const calls: { method: string; path: string; body: unknown }[] = [];
+    let photos = HOME.photos;
+    await page.addInitScript(() => localStorage.setItem('app-language', 'fr'));
+    await mockAuthSession(page, { role: 'landlord', available_roles: ['landlord'], bio: 'Une présentation.' });
+    await page.route(/cdn\.example/, route => route.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg"/>' }));
+    await page.route(new RegExp(`/api/v1/properties/${ID}`), route => {
+        const url = new URL(route.request().url());
+        const method = route.request().method();
+        const body = route.request().postDataJSON();
+        if (method !== 'GET') calls.push({ method, path: url.pathname.split(ID)[1] + (url.searchParams.get('url') ?? ''), body });
+        if (url.pathname.endsWith('/photos')) {
+            photos = method === 'DELETE'
+                ? photos.filter(p => p.url !== url.searchParams.get('url'))
+                : (body.order as string[]).map(u => ({ url: u, media_type: 'photo' }));
+            return route.fulfill({ json: { photos } });
+        }
+        if (url.pathname.endsWith('/publish')) {
+            return route.fulfill({ status: 409, json: { detail: { code: 'dpe_class_not_rentable', en: 'Class G.', fr: 'Ce logement est classé G.' } } });
+        }
+        return route.fulfill({ json: { ...HOME, ...home, photos } });
+    });
+    return calls;
+}
+
+test('saving an edit keeps what the landlord did not touch', async ({ page }) => {
+    const calls = await owner(page);
+    await page.goto(`/properties/${ID}/edit`);
+    await page.getByRole('button', { name: 'Récapitulatif' }).click({ timeout: 45_000 });
+    await page.locator('#declaration-checkbox').check({ force: true });
+    await page.getByRole('button', { name: 'Enregistrer les modifications' }).click();
+    await expect.poll(() => calls.length).toBe(1);
+    expect(calls[0].body).toMatchObject({
+        bedrooms: 0, size_sqm: 21.5, monthly_rent: 540, charges: 40, amenities: HOME.amenities,
+        custom_amenities: HOME.custom_amenities, public_transport: HOME.public_transport, nearby_landmarks: HOME.nearby_landmarks,
+    });
+});
+
+test('photos can be removed and put in order', async ({ page }) => {
+    const calls = await owner(page);
+    page.on('dialog', dialog => dialog.accept());
+    await page.goto(`/properties/${ID}/edit`);
+    await page.getByRole('button', { name: 'Équipements', exact: true }).click({ timeout: 45_000 });
+    await page.getByRole('button', { name: 'Placer la photo 3 avant' }).click();
+    await expect.poll(() => calls.at(-1)?.body).toEqual({ order: [PHOTO(1), PHOTO(3), PHOTO(2)] });
+    await page.getByRole('button', { name: 'Retirer la photo 1' }).click();
+    await expect(page.getByRole('button', { name: /Retirer la photo/ })).toHaveCount(2);
+    expect(calls.at(-1)).toMatchObject({ method: 'DELETE', path: `/photos${PHOTO(1)}` });
+});
+
+test('the owner can open a draft, and a refused publication says why', async ({ page }) => {
+    await owner(page, { dpe_rating: 'G' });
+    await page.goto(`/properties/${ID}`);
+    await expect(page.getByRole('heading', { name: HOME.title })).toBeVisible({ timeout: 45_000 });
+    await page.getByRole('button', { name: /^Publier l.annonce$/ }).click();
+    await expect(page.getByText('Ce logement est classé G.')).toBeVisible();
+});
+
+test('someone else gets the usual page for a listing that is not there', async ({ page }) => {
+    await owner(page);
+    await page.route(new RegExp(`/api/v1/properties/${ID}`), route => route.fulfill({ status: 403, json: { detail: 'no' } }));
+    await page.goto(`/properties/${ID}`);
+    await expect(page.getByText('404')).toBeVisible({ timeout: 45_000 });
+});
