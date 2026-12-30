@@ -432,3 +432,94 @@ async def test_property_upload_address_mismatch_not_verified(client, monkeypatch
         u = await s.get(U, landlord.id)
         assert p.ownership_verified is False
         assert u.ownership_status == "unverified"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("change", [{"address_line2": "Appartement 4"}, {"postal_code": "75002"}])
+async def test_property_upload_refused_when_address_changes_meanwhile(client, monkeypatch, change):
+    """The badge belongs to the address that was checked, not to one saved while the paper was read."""
+    from app.models.property import Property as P
+    from app.models.user import User as U
+    import app.services.property as svc
+    sm = client._sessionmaker
+    landlord = await make_user(sm, role="landlord")
+    prop = await make_property(sm, landlord)
+
+    async def edited_meanwhile(**_):
+        async with sm() as s:
+            for field, value in change.items():
+                setattr(await s.get(P, prop.id), field, value)
+            await s.commit()
+        return {"verified": True, "status": "verified", "data": {"owner_name": "Jean Dupont"}}
+    monkeypatch.setattr(svc.property_verification_service, "verify_document", edited_meanwhile)
+
+    r = await client.post(
+        f"/verification/property/upload?property_id={prop.id}&document_type=taxe_fonciere",
+        headers=auth(landlord),
+        files={"file": PDF},
+    )
+    assert r.status_code == 409, r.text
+    assert r.json()["detail"]["code"] == "address_changed_during_check"
+    async with sm() as s:
+        p, u = await s.get(P, prop.id), await s.get(U, landlord.id)
+        assert not p.ownership_verified
+        assert "control_documented" not in (p.ownership_data or {})
+        assert not u.ownership_verified
+
+
+@pytest.mark.asyncio
+async def test_moving_a_listing_drops_a_check_saved_meanwhile(client, monkeypatch):
+    """The paper is accepted while the new address is being placed on the map."""
+    from app.models.property import Property as P
+    import app.routers.properties as listings
+    sm = client._sessionmaker
+    landlord = await make_user(sm, role="landlord")
+    prop = await make_property(sm, landlord)
+    async with sm() as s:
+        p = await s.get(P, prop.id)
+        p.property_type, p.country = "apartment", "France"
+        await s.commit()
+
+    async def checked_meanwhile(*_, **__):
+        async with sm() as s:
+            p = await s.get(P, prop.id)
+            p.ownership_verified, p.ownership_data = True, {"control_documented": True}
+            await s.commit()
+        return None
+    monkeypatch.setattr(listings, "geocode_address", checked_meanwhile)
+
+    r = await client.put(f"/properties/{prop.id}", headers=auth(landlord), json={"address_line1": "9 rue Neuve"})
+    assert r.status_code == 200, r.text
+    async with sm() as s:
+        p = await s.get(P, prop.id)
+        assert p.address_line1 == "9 rue Neuve"
+        assert not p.ownership_verified
+        assert not p.ownership_data
+
+
+@pytest.mark.asyncio
+async def test_property_upload_saves_nothing_once_the_account_is_erased(client, monkeypatch):
+    from app.models.property import Property as P
+    from app.models.user import User as U
+    import app.services.property as svc
+    sm = client._sessionmaker
+    landlord = await make_user(sm, role="landlord")
+    prop = await make_property(sm, landlord)
+
+    async def erased_meanwhile(**_):  # a let home keeps its address, so that alone can't tell
+        async with sm() as s:
+            (await s.get(U, landlord.id)).is_active = False
+            (await s.get(P, prop.id)).status = "inactive"
+            await s.commit()
+        return {"verified": True, "status": "verified", "data": {"owner_name": "Jean Dupont"}}
+    monkeypatch.setattr(svc.property_verification_service, "verify_document", erased_meanwhile)
+
+    r = await client.post(
+        f"/verification/property/upload?property_id={prop.id}&document_type=taxe_fonciere",
+        headers=auth(landlord),
+        files={"file": PDF},
+    )
+    assert r.status_code == 404, r.text
+    async with sm() as s:
+        assert not (await s.get(P, prop.id)).ownership_data
+        assert not (await s.get(U, landlord.id)).ownership_verified

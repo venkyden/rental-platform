@@ -1744,6 +1744,11 @@ async def upload_property_document(
     await _validate_file_size(file)
     content = await file.read()
 
+    def address():
+        return (property_obj.address_line1, property_obj.address_line2, property_obj.city,
+                property_obj.postal_code, property_obj.country)
+    checked_address = address()
+
     # 4. Verify Document via AI
     from app.services.property import property_verification_service
     
@@ -1769,6 +1774,20 @@ async def upload_property_document(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Could not extract any property data from the document — please upload a clearer scan.",
         )
+
+    # Reading the paper takes a while. Re-read the listing, locked: the result only
+    # counts for the address it was checked against.
+    result = await db.execute(
+        select(Property).where(Property.id == prop_uuid)
+        .with_for_update().execution_options(populate_existing=True)
+    )
+    property_obj = result.scalar_one_or_none()
+    # Account deletion locks its listings too, so by now it is either done or waiting.
+    await db.refresh(current_user, ["is_active"])
+    if not property_obj or not current_user.is_active:
+        raise HTTPException(status_code=404, detail="Property not found")
+    if address() != checked_address:
+        raise HTTPException(status_code=409, detail={"code": "address_changed_during_check"})
 
     # Source document is processed transiently — NEVER store it (PR-8 / GDPR).
     # No watermark, no upload to storage, no file_url.
