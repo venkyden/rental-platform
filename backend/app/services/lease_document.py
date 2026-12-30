@@ -13,6 +13,7 @@ from typing import Iterable, Mapping, Optional
 
 import fitz
 
+from app.services.lease_legality import CONTROLS_RE
 from app.services.lease_models import registry
 from app.services.lease_rules import validate_lease_finalisation
 from app.services.lease_terms import NONE, LeaseTerms, Parties
@@ -107,7 +108,7 @@ def _lease_html(terms: LeaseTerms, parties: Parties) -> str:
         text = words.get(match[1], "" if match[1] == "signature_mandataire" else NONE)
         # A hidden control character would end the document there, and a word wider than
         # the line would run off the page.
-        text = re.sub(r"[\x00-\x1f\x7f]+", " ", text)
+        text = CONTROLS_RE.sub(" ", text)
         text = re.sub(r"(\S{40})(?=\S)", r"\1 ", text)
         return escape(text) if text == NONE else f"<b>{escape(text)}</b>"
 

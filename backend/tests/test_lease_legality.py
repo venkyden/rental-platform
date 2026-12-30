@@ -167,13 +167,13 @@ def test_long_runs_of_spaces_are_read_quickly():
     assert time.monotonic() - start < 8
 
 
-@pytest.mark.parametrize("word", ["pén\u0430lité", "péna\u3164lité", "péna\x01lité"])  # Cyrillic a, Hangul filler, control
+@pytest.mark.parametrize("word", ["pén\u0430lité", "péna\u3164lité", "péna\x01lité", "péna\x81lité", "péna\ue000lité", "сас", "\u0430", "pɑr"])
 def test_a_disguised_word_is_never_validated(word):
     res = ll.screen_lease_text(COMPLIANT + f" Une {word} en cas d'infraction.")
     assert (res.status, res.flags) == (ll.ATTACHED, ["LU1_disguised_text"])
 
 
-@pytest.mark.parametrize("text", ["Cœur, façade, ﬁn, 21,5 m², 150 kWh/m²/an, n° 3, l’été, 540 €", "e\u0301te\u0301", "", "Ω"])
+@pytest.mark.parametrize("text", ["Cœur, façade, ﬁn, 21,5 m², 150 kWh/m²/an, n° 3, l’été, 540 €", "e\u0301te\u0301", "", "Ω et 5 µg", "Rue Işık, Łódź, Søren, cœur, Straße"])
 def test_ordinary_french_is_not_disguised(text):
     assert not ll.has_disguised_word(text)
 
