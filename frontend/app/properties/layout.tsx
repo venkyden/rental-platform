@@ -19,6 +19,7 @@ export default function PropertiesLayout({
     const isLandlordOnlyRoute =
         pathname === '/properties' ||
         pathname === '/properties/new' ||
+        pathname === '/properties/import' ||
         pathname?.endsWith('/edit');
 
     useEffect(() => {

@@ -1129,6 +1129,9 @@ async def publish_property(
             if k not in ("zone_tendue_advisory", "zone_tendue_note")
         }
 
+    if property_obj.latitude is None:  # added from a file, or the address service was down
+        await _place_on_map(property_obj)
+
     # Publish
     property_obj.status = "active"  # type: ignore
     property_obj.published_at = naive_utcnow()  # type: ignore
@@ -1166,6 +1169,9 @@ async def create_media_session(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="You can only create media sessions for your own properties",
         )
+
+    if property_obj.latitude is None:  # added from a file, or the address service was down
+        await _place_on_map(property_obj)
 
     # Generate unique code
     verification_code = secrets.token_urlsafe(32)
