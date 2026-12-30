@@ -206,6 +206,7 @@ test.describe('Landlord Listing Wizard', () => {
         await dpeB.click();
         await expect(dpeB).toHaveClass(/bg-zinc-900/, { timeout: 15000 });
         
+        await page.getByLabel('Living Area (m²)').fill('30');
         const dpeVal = page.locator('input[placeholder="e.g. 150"]');
         await dpeVal.fill('150');
         const gesVal = page.locator('input[placeholder="e.g. 35"]');
@@ -223,6 +224,7 @@ test.describe('Landlord Listing Wizard', () => {
         await expect(page.locator('text=Step 5 of 8')).toBeVisible({ timeout: 15000 });
 
         // Step 5: Pricing
+        await page.getByLabel('Monthly Base Rent').fill('1200');
         await expect(getNextBtn()).toBeEnabled({ timeout: 15000 });
         await getNextBtn().click();
         await expect(page.locator('text=Step 6 of 8')).toBeVisible({ timeout: 15000 });

@@ -71,7 +71,7 @@ export default function Step6Amenities({ formData, updateFormData, t, roomAmenit
                             }
                         }}
                         className="px-6 py-3 bg-zinc-900 text-white rounded-xl text-xs font-black uppercase"
-                        aria-label="Add amenity"
+                        aria-label={t('property.create.features.addAmenity')}
                     >
                         <Plus className="w-4 h-4" />
                     </button>
@@ -84,7 +84,7 @@ export default function Step6Amenities({ formData, updateFormData, t, roomAmenit
                                 <button
                                     onClick={() => updateFormData({ custom_amenities: formData.custom_amenities.filter((_, i) => i !== idx) })}
                                     className="text-zinc-400 hover:text-red-500 transition-colors"
-                                    aria-label={`Remove ${amenity}`}
+                                    aria-label={`${t('common.delete')} : ${amenity}`}
                                 >
                                     ×
                                 </button>

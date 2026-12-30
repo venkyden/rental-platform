@@ -97,6 +97,14 @@ def _disable_rate_limiter():
         lim.enabled = was_enabled
 
 
+@pytest.fixture(autouse=True)
+def _no_address_lookup(monkeypatch):
+    """Saving a listing looks its address up outside; tests stay offline."""
+    async def nowhere(*args, **kwargs):
+        return None
+    monkeypatch.setattr("app.routers.properties.geocode_address", nowhere)
+
+
 @pytest_asyncio.fixture
 async def client(engine, sessionmaker_):
     # Clean slate

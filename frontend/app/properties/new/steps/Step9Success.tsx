@@ -44,7 +44,6 @@ export default function Step9Success({ formData, t, language, propertyId, mediaS
     const [dpeAcknowledged, setDpeAcknowledged] = useState(false);
     const [capturedPhotos, setCapturedPhotos] = useState<CapturedPhoto[]>([]);
     const [isPolling, setIsPolling] = useState(false);
-    const [lastRefreshed, setLastRefreshed] = useState<Date | null>(null);
     const pollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
     const fetchPhotos = async () => {
@@ -55,7 +54,6 @@ export default function Step9Success({ formData, t, language, propertyId, mediaS
                 ? res.data.photos
                 : res.data.photos?.urls?.map((url: string) => ({ url })) ?? [];
             setCapturedPhotos(photos);
-            setLastRefreshed(new Date());
         } catch {
             // silent — polling will retry
         }
@@ -121,7 +119,7 @@ export default function Step9Success({ formData, t, language, propertyId, mediaS
                     <div className="flex items-center gap-3">
                         <Camera className="w-4 h-4 text-zinc-500" />
                         <span className="text-xs font-black uppercase tracking-[0.3em] text-zinc-500">
-                            Captured Media
+                            {t('properties.new.steps.success.photos')}
                         </span>
                         {capturedPhotos.length > 0 && (
                             <span className="px-3 py-1 bg-zinc-900 text-white rounded-full text-xs font-black uppercase tracking-wider">
@@ -132,11 +130,6 @@ export default function Step9Success({ formData, t, language, propertyId, mediaS
                     <div className="flex items-center gap-2">
                         {isPolling && (
                             <RefreshCw className="w-3 h-3 text-zinc-300 animate-spin" />
-                        )}
-                        {lastRefreshed && (
-                            <span className="text-xs text-zinc-300 font-medium">
-                                Live
-                            </span>
                         )}
                     </div>
                 </div>

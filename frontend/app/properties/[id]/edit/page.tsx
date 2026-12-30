@@ -56,8 +56,8 @@ type PropertyFormData = {
     construction_year?: number;
     accommodation_capacity: number;
     rooms_count: number;
-    living_room_type: 'Private' | 'Common' | 'None';
-    kitchen_type: 'Private' | 'Municipality' | 'None';
+    living_room_type?: 'Private' | 'Common' | 'None';
+    kitchen_type?: 'Private' | 'Municipality' | 'None';
     room_details: Array<{
         surface: number;
         surface_sqm?: number;
@@ -162,8 +162,6 @@ export default function EditPropertyPage() {
         surface_type: 'standard',
         accommodation_capacity: 1,
         rooms_count: 1,
-        living_room_type: 'None',
-        kitchen_type: 'None',
         room_details: [],
         monthly_rent: 800,
         charges_included: false,
@@ -259,8 +257,8 @@ export default function EditPropertyPage() {
                     construction_year: property.construction_year,
                     accommodation_capacity: property.accommodation_capacity || 1,
                     rooms_count: property.rooms_count || 1,
-                    living_room_type: property.living_room_type || 'None',
-                    kitchen_type: property.kitchen_type || 'None',
+                    living_room_type: property.living_room_type ?? undefined,
+                    kitchen_type: property.kitchen_type ?? undefined,
                     room_details: property.room_details || [],
                     monthly_rent: property.monthly_rent || 800,
                     deposit: property.deposit,
@@ -591,7 +589,6 @@ export default function EditPropertyPage() {
                                                         aria-label={t(`properties.new.types.${type}`, undefined, type)}
                                                         className={`p-8 rounded-[2.5rem] border-2 transition-all text-left group ${formData.property_type === type ? 'bg-zinc-900 border-zinc-900 shadow-2xl' : 'border-zinc-100 hover:border-zinc-300'}`}
                                                     >
-                                                        <div className={`text-xs font-black uppercase tracking-[0.2em] mb-2 ${formData.property_type === type ? 'text-zinc-400' : 'text-zinc-500'}`}>{type}</div>
                                                         <div className={`text-xl font-black ${formData.property_type === type ? 'text-white' : 'text-zinc-900'}`}>
                                                             {t(`properties.new.types.${type}`, undefined, type)}
                                                         </div>
@@ -749,7 +746,7 @@ export default function EditPropertyPage() {
                                                                     : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'
                                                             }`}
                                                         >
-                                                            {t('property.floor.groundFloorShort', undefined, 'RDC / Ground Floor')}
+                                                            {t('properties.new.steps.details.groundFloor')}
                                                         </button>
                                                         <input
                                                             type="number"
@@ -919,10 +916,10 @@ export default function EditPropertyPage() {
                                                             <button
                                                                 key={opt}
                                                                 onClick={() => updateFormData({ living_room_type: opt })}
-                                                                aria-label={`${t('property.create.layout.livingRoom', undefined, 'Living Room')} - ${opt}`}
+                                                                aria-label={`${t('property.create.layout.livingRoom')} : ${t(`property.create.layout.livingRoomOptions.${opt}`)}`}
                                                                 className={`p-4 rounded-2xl border-2 text-sm font-black transition-all ${formData.living_room_type === opt ? 'bg-zinc-900 border-zinc-900 text-white' : 'border-zinc-100 text-zinc-600'}`}
                                                             >
-                                                                {opt}
+                                                                {t(`property.create.layout.livingRoomOptions.${opt}`)}
                                                             </button>
                                                         ))}
                                                     </div>
@@ -936,10 +933,10 @@ export default function EditPropertyPage() {
                                                             <button
                                                                 key={opt}
                                                                 onClick={() => updateFormData({ kitchen_type: opt })}
-                                                                aria-label={`${t('property.create.layout.kitchen', undefined, 'Kitchen Type')} - ${opt}`}
+                                                                aria-label={`${t('property.create.layout.kitchen')} : ${t(`property.create.layout.kitchenOptions.${opt}`)}`}
                                                                 className={`p-4 rounded-2xl border-2 text-sm font-black transition-all ${formData.kitchen_type === opt ? 'bg-zinc-900 border-zinc-900 text-white' : 'border-zinc-100 text-zinc-600'}`}
                                                             >
-                                                                {opt}
+                                                                {t(`property.create.layout.kitchenOptions.${opt}`)}
                                                             </button>
                                                         ))}
                                                     </div>
@@ -1005,8 +1002,9 @@ export default function EditPropertyPage() {
                                                                         aria-label={`${t('property.create.layout.bedding', undefined, 'Bed Type')} - ${t('property.create.layout.bedroomTitle', { number: String(idx + 1) }, `Bedroom ${idx + 1}`)}`}
                                                                         className="w-full bg-zinc-50 p-4 rounded-xl border-none font-black text-sm"
                                                                     >
+                                                                        <option value="">{t('property.create.layout.beddingOptions.none')}</option>
                                                                         {BEDDING_TYPES.map(b => (
-                                                                            <option key={b} value={b}>{b}</option>
+                                                                            <option key={b} value={b}>{t(`property.create.layout.beddingOptions.${b}`)}</option>
                                                                         ))}
                                                                     </select>
                                                                 </div>

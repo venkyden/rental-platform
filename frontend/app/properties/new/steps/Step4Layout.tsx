@@ -16,7 +16,7 @@ export default function Step4Layout({ formData, updateFormData, t, roomAmenityIn
                 <label className="text-xs font-black uppercase tracking-[0.4em] text-zinc-400">
                     {t('property.create.layout.globalTitle', undefined, 'General Information')}
                 </label>
-                <div className="grid grid-cols-2 gap-8">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
                     <div className="space-y-4">
                         <label className="text-xs font-black uppercase tracking-[0.2em] text-zinc-400">
                             {t('property.create.layout.capacity', undefined, 'Total Occupancy')}
@@ -25,7 +25,7 @@ export default function Step4Layout({ formData, updateFormData, t, roomAmenityIn
                             <button
                                 onClick={() => updateFormData({ accommodation_capacity: Math.max(1, formData.accommodation_capacity - 1) })}
                                 className="w-12 h-12 rounded-full bg-zinc-100 flex items-center justify-center text-xl font-black"
-                                aria-label="Decrease capacity"
+                                aria-label={t('properties.new.less', { label: t('property.create.layout.capacity') })}
                             >
                                 -
                             </button>
@@ -33,7 +33,7 @@ export default function Step4Layout({ formData, updateFormData, t, roomAmenityIn
                             <button
                                 onClick={() => updateFormData({ accommodation_capacity: formData.accommodation_capacity + 1 })}
                                 className="w-12 h-12 rounded-full bg-zinc-100 flex items-center justify-center text-xl font-black"
-                                aria-label="Increase capacity"
+                                aria-label={t('properties.new.more', { label: t('property.create.layout.capacity') })}
                             >
                                 +
                             </button>
@@ -47,7 +47,7 @@ export default function Step4Layout({ formData, updateFormData, t, roomAmenityIn
                             <button
                                 onClick={() => updateFormData({ rooms_count: Math.max(1, formData.rooms_count - 1) })}
                                 className="w-12 h-12 rounded-full bg-zinc-100 flex items-center justify-center text-xl font-black"
-                                aria-label="Decrease rooms"
+                                aria-label={t('properties.new.less', { label: t('property.create.layout.pieces') })}
                             >
                                 -
                             </button>
@@ -55,7 +55,7 @@ export default function Step4Layout({ formData, updateFormData, t, roomAmenityIn
                             <button
                                 onClick={() => updateFormData({ rooms_count: formData.rooms_count + 1 })}
                                 className="w-12 h-12 rounded-full bg-zinc-100 flex items-center justify-center text-xl font-black"
-                                aria-label="Increase rooms"
+                                aria-label={t('properties.new.more', { label: t('property.create.layout.pieces') })}
                             >
                                 +
                             </button>
@@ -79,14 +79,14 @@ export default function Step4Layout({ formData, updateFormData, t, roomAmenityIn
                                     ? 'bg-zinc-900 text-white shadow-lg'
                                     : 'bg-zinc-100 text-zinc-400 hover:bg-zinc-200'
                             }`}
-                            aria-label={`Colocation: ${opt.l}`}
+                            aria-pressed={formData.is_colocation === opt.v}
                         >
                             {opt.l}
                         </button>
                     ))}
                 </div>
             </div>
-            <div className="grid grid-cols-2 gap-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
                 <div className="space-y-4">
                     <label className="text-xs font-black uppercase tracking-[0.2em] text-zinc-400">
                         {t('property.create.layout.livingRoom', undefined, 'Living Room')}
@@ -101,9 +101,10 @@ export default function Step4Layout({ formData, updateFormData, t, roomAmenityIn
                                         ? 'bg-zinc-900 text-white shadow-lg'
                                         : 'bg-zinc-100 text-zinc-400 hover:bg-zinc-200'
                                 }`}
-                                aria-label={`Living room: ${opt}`}
+                                aria-label={t('property.create.layout.livingRoom') + ' : ' + t(`property.create.layout.livingRoomOptions.${opt}`)}
+                                aria-pressed={formData.living_room_type === opt}
                             >
-                                {opt}
+                                {t(`property.create.layout.livingRoomOptions.${opt}`)}
                             </button>
                         ))}
                     </div>
@@ -122,9 +123,10 @@ export default function Step4Layout({ formData, updateFormData, t, roomAmenityIn
                                         ? 'bg-zinc-900 text-white shadow-lg'
                                         : 'bg-zinc-100 text-zinc-400 hover:bg-zinc-200'
                                 }`}
-                                aria-label={`Kitchen type: ${opt}`}
+                                aria-label={t('property.create.layout.kitchen') + ' : ' + t(`property.create.layout.kitchenOptions.${opt}`)}
+                                aria-pressed={formData.kitchen_type === opt}
                             >
-                                {opt}
+                                {t(`property.create.layout.kitchenOptions.${opt}`)}
                             </button>
                         ))}
                     </div>
@@ -138,7 +140,7 @@ export default function Step4Layout({ formData, updateFormData, t, roomAmenityIn
                             <h4 className="text-sm font-black uppercase tracking-widest text-zinc-500">
                                 {t('property.create.layout.bedroomTitle', { number: idx + 1 }, `Bedroom ${idx + 1}`)}
                             </h4>
-                            <div className="grid grid-cols-3 gap-6">
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
                                 <div className="space-y-2">
                                     <label className="text-xs font-black uppercase tracking-widest text-zinc-400">
                                         {t('property.create.layout.surface', undefined, 'Surface (m²)')}
@@ -147,13 +149,13 @@ export default function Step4Layout({ formData, updateFormData, t, roomAmenityIn
                                         type="number"
                                         value={room.surface || room.surface_sqm || room.size_sqm || ''}
                                         onChange={(e) => {
-                                            const val = parseInt(e.target.value) || 0;
+                                            const val = parseFloat(e.target.value) || 0;
                                             const updated = [...formData.room_details];
                                             updated[idx] = { ...updated[idx], surface: val, surface_sqm: val, size_sqm: val };
                                             updateFormData({ room_details: updated });
                                         }}
                                         className="w-full bg-zinc-50 p-4 rounded-xl border-none font-black text-lg"
-                                        aria-label={`Bedroom ${idx + 1} surface`}
+                                        aria-label={`${t('property.create.layout.bedroomTitle', { number: idx + 1 })} : ${t('property.create.layout.surface')}`}
                                     />
                                 </div>
                                 <div className="space-y-2">
@@ -170,7 +172,7 @@ export default function Step4Layout({ formData, updateFormData, t, roomAmenityIn
                                         }}
                                         className="w-full bg-zinc-50 p-4 rounded-xl border-none font-black text-lg"
                                         min={1}
-                                        aria-label={`Bedroom ${idx + 1} occupancy`}
+                                        aria-label={`${t('property.create.layout.bedroomTitle', { number: idx + 1 })} : ${t('property.create.layout.roomCapacity')}`}
                                     />
                                 </div>
                                 <div className="space-y-2">
@@ -185,19 +187,19 @@ export default function Step4Layout({ formData, updateFormData, t, roomAmenityIn
                                             updateFormData({ room_details: updated });
                                         }}
                                         className="w-full bg-zinc-50 p-4 rounded-xl border-none font-black text-sm"
-                                        aria-label={`Bedroom ${idx + 1} bed type`}
+                                        aria-label={`${t('property.create.layout.bedroomTitle', { number: idx + 1 })} : ${t('property.create.layout.bedding')}`}
                                     >
-                                        <option value="Single">Single</option>
-                                        <option value="Double">Double</option>
-                                        <option value="Queen">Queen</option>
-                                        <option value="King">King</option>
+                                        <option value="">{t('property.create.layout.beddingOptions.none')}</option>
+                                        {['Single', 'Double', 'Queen', 'King'].map((bed) => (
+                                            <option key={bed} value={bed}>{t(`property.create.layout.beddingOptions.${bed}`)}</option>
+                                        ))}
                                     </select>
                                 </div>
                             </div>
-                            <div className="grid grid-cols-2 gap-6 pt-2">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2">
                                 <div className="space-y-2">
                                     <label className="text-xs font-black uppercase tracking-widest text-zinc-400">
-                                        Occupancy Status
+                                        {t('property.create.layout.roomStatus')}
                                     </label>
                                     <div className="flex gap-2">
                                         <button
@@ -213,7 +215,7 @@ export default function Step4Layout({ formData, updateFormData, t, roomAmenityIn
                                                     : 'bg-zinc-100 text-zinc-400'
                                             }`}
                                         >
-                                            Available
+                                            {t('property.create.layout.roomFree')}
                                         </button>
                                         <button
                                             type="button"
@@ -228,13 +230,13 @@ export default function Step4Layout({ formData, updateFormData, t, roomAmenityIn
                                                     : 'bg-zinc-100 text-zinc-400'
                                             }`}
                                         >
-                                            Occupied
+                                            {t('property.create.layout.roomTaken')}
                                         </button>
                                     </div>
                                 </div>
                                 <div className="space-y-2">
                                     <label className="text-xs font-black uppercase tracking-widest text-zinc-400">
-                                        Available From
+                                        {t('property.create.layout.roomFrom')}
                                     </label>
                                     <input
                                         type="date"
@@ -265,7 +267,7 @@ export default function Step4Layout({ formData, updateFormData, t, roomAmenityIn
                                         }}
                                         min={0}
                                         className="w-full bg-zinc-50 p-4 rounded-xl border-none font-black text-lg"
-                                        aria-label={`Bedroom ${idx + 1} rent`}
+                                        aria-label={`${t('property.create.layout.bedroomTitle', { number: idx + 1 })} : ${t('property.create.layout.roomRent')}`}
                                     />
                                     {(room.surface || room.surface_sqm || room.size_sqm || 0) > 0 &&
                                         (room.surface || room.surface_sqm || room.size_sqm || 0) < 9 && (
@@ -289,7 +291,7 @@ export default function Step4Layout({ formData, updateFormData, t, roomAmenityIn
                                     }}
                                     placeholder={t('property.create.layout.roomDescPlaceholder', undefined, 'ex: View on the garden, built-in closet...')}
                                     className="w-full bg-zinc-50 p-4 rounded-xl border-none font-medium text-sm text-zinc-500"
-                                    aria-label={`Bedroom ${idx + 1} description`}
+                                    aria-label={`${t('property.create.layout.bedroomTitle', { number: idx + 1 })} : ${t('property.create.layout.roomDescLabel')}`}
                                 />
                             </div>
                         </div>

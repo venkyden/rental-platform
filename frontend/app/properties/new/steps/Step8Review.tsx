@@ -1,7 +1,7 @@
 
 import { PropertyFormData, TFn } from './types';
 import { useLanguage } from '@/lib/LanguageContext';
-import { euros } from '@/lib/format';
+import { euros, localeOf } from '@/lib/format';
 
 interface Props {
     formData: PropertyFormData;
@@ -33,6 +33,12 @@ export default function Step8Review({ formData, t, declared, setDeclared, loadin
                             {t('properties.new.steps.review.location')}
                         </span>
                         <span className="text-sm font-black uppercase">{formData.city}</span>
+                    </div>
+                    <div className="flex justify-between items-center py-4 border-b border-zinc-100">
+                        <span className="text-xs font-black text-zinc-400 uppercase tracking-widest">
+                            {t('properties.new.steps.review.surface')}
+                        </span>
+                        <span className="text-sm font-black">{formData.size_sqm.toLocaleString(localeOf(language))} m²</span>
                     </div>
                     <div className="flex justify-between items-center py-4">
                         <span className="text-xs font-black text-zinc-400 uppercase tracking-widest">

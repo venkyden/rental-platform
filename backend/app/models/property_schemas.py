@@ -30,7 +30,7 @@ class PropertyCreate(BaseModel):
 
     bedrooms: int = Field(..., ge=0)
     bathrooms: Optional[Decimal] = Field(None, ge=Decimal("0"))
-    size_sqm: Optional[Decimal] = Field(None, gt=Decimal("0"))
+    size_sqm: Optional[Decimal] = Field(None, gt=Decimal("0"), le=Decimal("1000"))
     floor_number: Optional[int] = None
     furnished: bool = False
     is_colocation: bool = False
@@ -122,7 +122,7 @@ class PropertyUpdate(BaseModel):
 
     bedrooms: Optional[int] = Field(None, ge=0)
     bathrooms: Optional[Decimal] = Field(None, ge=Decimal("0"))
-    size_sqm: Optional[Decimal] = Field(None, gt=Decimal("0"))
+    size_sqm: Optional[Decimal] = Field(None, gt=Decimal("0"), le=Decimal("1000"))
     floor_number: Optional[int] = None
     furnished: Optional[bool] = None
     is_colocation: Optional[bool] = None

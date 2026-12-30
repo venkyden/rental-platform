@@ -40,7 +40,10 @@ async def streets_open_to(db: AsyncSession, user_id: UUID, property_ids: list[UU
 def _names_only(places) -> list:
     """Nearby places without distances, nor in order of distance: a few of either
     would give the position away again. The "📋 Routes" summary stays first."""
-    names = [re.sub(r"\s+[—–-]\s*[\d.,]+\s*k?m\s*$", "", p) for p in places or [] if isinstance(p, str)]
+    names = [re.sub(r"\s+[—–-]\s*[\d.,]+\s*k?m\s*$", "", p, flags=re.I)
+             for p in places or [] if isinstance(p, str)]
+    # Typed by hand, a distance can take any form: drop the whole entry.
+    names = [n for n in names if not re.search(r"\d\s*(k?m|(kilo)?m[eè]t(re|er)s?|min(ute)?s?)\b", n, re.I)]
     return sorted(names, key=lambda n: (not n.startswith("📋"), n))
 
 

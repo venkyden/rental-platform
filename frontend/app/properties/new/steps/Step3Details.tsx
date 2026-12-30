@@ -1,5 +1,5 @@
 
-import { PropertyFormData, TFn } from './types';
+import { MAX_SURFACE, PropertyFormData, TFn } from './types';
 
 interface Props {
     formData: PropertyFormData;
@@ -10,7 +10,7 @@ interface Props {
 export default function Step3Details({ formData, updateFormData, t }: Props) {
     return (
         <div className="space-y-12">
-            <div className="grid grid-cols-2 gap-12">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-12">
                 <div className="space-y-6">
                     <label className="text-xs font-black uppercase tracking-[0.4em] text-zinc-400">
                         {t('properties.new.steps.details.bedrooms', undefined, 'Bedrooms')}
@@ -20,7 +20,7 @@ export default function Step3Details({ formData, updateFormData, t }: Props) {
                             type="button"
                             onClick={() => updateFormData({ bedrooms: Math.max(0, formData.bedrooms - 1) })}
                             className="w-16 h-16 rounded-full bg-zinc-100 flex items-center justify-center text-2xl font-black"
-                            aria-label={t('property.create.details.bedrooms', undefined, 'Decrease bedrooms')}
+                            aria-label={t('properties.new.less', { label: t('properties.new.steps.details.bedrooms') })}
                         >
                             -
                         </button>
@@ -29,7 +29,7 @@ export default function Step3Details({ formData, updateFormData, t }: Props) {
                             type="button"
                             onClick={() => updateFormData({ bedrooms: formData.bedrooms + 1 })}
                             className="w-16 h-16 rounded-full bg-zinc-100 flex items-center justify-center text-2xl font-black"
-                            aria-label={t('property.create.details.bedrooms', undefined, 'Increase bedrooms')}
+                            aria-label={t('properties.new.more', { label: t('properties.new.steps.details.bedrooms') })}
                         >
                             +
                         </button>
@@ -44,7 +44,7 @@ export default function Step3Details({ formData, updateFormData, t }: Props) {
                             type="button"
                             onClick={() => updateFormData({ bathrooms: Math.max(1, (formData.bathrooms || 1) - 1) })}
                             className="w-16 h-16 rounded-full bg-zinc-100 flex items-center justify-center text-2xl font-black"
-                            aria-label={t('property.create.details.bathrooms', undefined, 'Decrease bathrooms')}
+                            aria-label={t('properties.new.less', { label: t('properties.new.steps.details.bathrooms') })}
                         >
                             -
                         </button>
@@ -53,7 +53,7 @@ export default function Step3Details({ formData, updateFormData, t }: Props) {
                             type="button"
                             onClick={() => updateFormData({ bathrooms: (formData.bathrooms || 1) + 1 })}
                             className="w-16 h-16 rounded-full bg-zinc-100 flex items-center justify-center text-2xl font-black"
-                            aria-label={t('property.create.details.bathrooms', undefined, 'Increase bathrooms')}
+                            aria-label={t('properties.new.more', { label: t('properties.new.steps.details.bathrooms') })}
                         >
                             +
                         </button>
@@ -61,17 +61,21 @@ export default function Step3Details({ formData, updateFormData, t }: Props) {
                 </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-12">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-12">
                 <div className="space-y-6">
                     <label className="text-xs font-black uppercase tracking-[0.4em] text-zinc-400">
                         {t('properties.new.steps.details.surface', undefined, 'Surface (m²)')}
                     </label>
                     <input
                         type="number"
-                        value={isNaN(formData.size_sqm) ? '' : formData.size_sqm}
+                        min="1"
+                        max={MAX_SURFACE}
+                        step="0.01"
+                        value={formData.size_sqm || ''}
                         onChange={(e) =>
-                            updateFormData({ size_sqm: e.target.value === '' ? 0 : parseInt(e.target.value) || 0 })
+                            updateFormData({ size_sqm: parseFloat(e.target.value) || 0 })
                         }
+                        placeholder="0"
                         className="w-full bg-transparent text-4xl sm:text-6xl font-black tracking-tighter border-none focus:ring-0"
                         aria-label={t('property.create.details.size', undefined, 'Surface area in square meters')}
                     />
@@ -95,17 +99,17 @@ export default function Step3Details({ formData, updateFormData, t }: Props) {
                                     : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'
                             }`}
                         >
-                            {t('property.floor.groundFloorShort', undefined, 'RDC / Ground Floor')}
+                            {t('properties.new.steps.details.groundFloor')}
                         </button>
                         <input
                             type="number"
                             min="0"
-                            placeholder="e.g. 2"
+                            placeholder={t('properties.new.example', { value: 2 })}
                             value={formData.floor_number === undefined || formData.floor_number === null ? '' : formData.floor_number}
                             onChange={(e) =>
                                 updateFormData({ floor_number: e.target.value === '' ? undefined : Math.max(0, parseInt(e.target.value) || 0) })
                             }
-                            className="flex-1 bg-zinc-50 p-4 rounded-2xl border-none font-black text-xl text-center"
+                            className="flex-1 min-w-0 bg-zinc-50 p-4 rounded-2xl border-none font-black text-xl text-center"
                             aria-label={t('properties.new.steps.details.floorNumber', undefined, 'Floor Level')}
                         />
                     </div>
@@ -148,7 +152,8 @@ export default function Step3Details({ formData, updateFormData, t }: Props) {
                                     ? 'bg-amber-50 text-amber-500'
                                     : 'bg-zinc-100 text-zinc-400'
                             }`}
-                            aria-label={`DPE rating ${r}${r === 'G' ? ' (warning — requires acknowledgement)' : ''}`}
+                            aria-label={t('properties.new.dpeClass', { letter: r })}
+                            aria-pressed={formData.dpe_rating === r}
                         >
                             {r}
                         </button>
@@ -165,7 +170,8 @@ export default function Step3Details({ formData, updateFormData, t }: Props) {
                             type="number"
                             value={formData.dpe_value === undefined ? '' : formData.dpe_value}
                             onChange={(e) => updateFormData({ dpe_value: e.target.value === '' ? undefined : parseInt(e.target.value) || 0 })}
-                            placeholder="e.g. 150"
+                            aria-label={t('property.create.details.dpeValue')}
+                            placeholder={t('properties.new.example', { value: 150 })}
                             className="w-full bg-zinc-50 p-4 rounded-xl border-none font-black text-xl"
                         />
                     </div>
@@ -178,7 +184,8 @@ export default function Step3Details({ formData, updateFormData, t }: Props) {
                             type="number"
                             value={formData.ges_value === undefined ? '' : formData.ges_value}
                             onChange={(e) => updateFormData({ ges_value: e.target.value === '' ? undefined : parseInt(e.target.value) || 0 })}
-                            placeholder="e.g. 35"
+                            aria-label={t('property.create.details.gesValue')}
+                            placeholder={t('properties.new.example', { value: 35 })}
                             className="w-full bg-zinc-50 p-4 rounded-xl border-none font-black text-xl"
                         />
                     </div>

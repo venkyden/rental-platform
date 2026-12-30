@@ -26,6 +26,9 @@ async def _home(sm, **landlord_fields):
         row.address_line1, row.address_line2 = STREET, "Bâtiment Z"
         row.property_type, row.country = "studio", "France"
         row.description = f"Studio au {STREET}"
+        row.title = f"Studio {STREET}"
+        row.room_details, row.custom_amenities = [{"description": STREET}], [STREET]
+        row.charges_description = row.complement_de_loyer_justification = STREET
         row.latitude, row.longitude = 47.218371, -1.553621
         row.public_transport = ["📋 Routes: 1, 2", "🚋 Commerce — 123m", "🚋 Bouffay - 1.2 km"]
         row.nearby_landmarks = ["🏛 Mairie — 47m"]
@@ -186,6 +189,9 @@ async def test_deleting_the_account_erases_the_address(client, sessionmaker_):
         assert STREET not in row.address_line1
         assert (row.address_line2, row.latitude, row.longitude) == (None, None, None)
         assert (row.description, row.public_transport, row.nearby_landmarks) == (None, None, None)
+        assert STREET not in row.title
+        assert (row.room_details, row.charges_description, row.custom_amenities, row.flatmates,
+                row.walkthrough_answers, row.complement_de_loyer_justification) == (None,) * 6
     [conv] = (await client.get("/inbox", headers=auth(student))).json()
     assert conv["other_party_name"] == "[Deleted User]"
     assert "rue" not in conv["property_address"]

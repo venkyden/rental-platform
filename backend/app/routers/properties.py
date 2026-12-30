@@ -36,6 +36,7 @@ from app.services.walkthrough_catalogue import (bedroom_count, clean_flatmates,
                                                merge_space)
 from app.routers.auth import get_current_user, get_current_user_optional
 from app.services.listing_privacy import given_name, streets_open_to, without_street
+from app.utils.location import geocode_address
 
 # Rate limiting
 from app.core.rate_limit import limiter
@@ -76,6 +77,26 @@ def calculate_distance(
     return c * r
 
 
+async def _place_on_map(listing: Property) -> None:
+    """Look the address up here rather than trust the page: photos are marked as
+    taken at the home by comparing them with this position."""
+    position = await geocode_address(
+        listing.address_line1, listing.city, listing.postal_code, listing.country or "France")
+    listing.latitude, listing.longitude = position or (None, None)
+
+
+async def _forget_where_photos_were_taken(db: AsyncSession, listing: Property) -> None:
+    """The "taken on site" marks and open phone links were for the previous address."""
+    await db.execute(update(PropertyMedia).where(PropertyMedia.property_id == listing.id)
+                     .values(verification_status="pending_review", verified_at=None))
+    await db.execute(update(PropertyMediaSession).where(PropertyMediaSession.property_id == listing.id).values(
+        target_address=f"{listing.address_line1}, {listing.city} {listing.postal_code}",
+        target_latitude=listing.latitude, target_longitude=listing.longitude,
+        location_verified=False, location_verified_at=None))
+    if isinstance(listing.photos, list):
+        listing.photos = [{**p, "gps_verified": False} if isinstance(p, dict) else p for p in listing.photos]
+
+
 @router.post("", response_model=PropertyResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("10/minute")
 async def create_property(
@@ -95,6 +116,7 @@ async def create_property(
 
     # Create property
     new_property = Property(landlord_id=current_user.id, **property_data.model_dump())
+    await _place_on_map(new_property)
 
     db.add(new_property)
     await db.commit()
@@ -854,8 +876,14 @@ async def update_property(
     flatmates_sent = "flatmates" in update_data
     answers_in = update_data.pop("walkthrough_answers", None)
     flatmates_in = update_data.pop("flatmates", None)
+    moved = property_obj.latitude is None or any(
+        field in update_data and update_data[field] != getattr(property_obj, field)
+        for field in ("address_line1", "city", "postal_code"))
     for field, value in update_data.items():
         setattr(property_obj, field, value)
+    if moved:
+        await _place_on_map(property_obj)
+        await _forget_where_photos_were_taken(db, property_obj)
     if answers_sent or flatmates_sent:
         _apply_walkthrough(
             property_obj, answers_in if answers_sent else None, flatmates_in, flatmates_sent=flatmates_sent
@@ -1602,6 +1630,7 @@ async def upload_media(
             "room_index": upload_room_index,
             "room_label": upload_room_label,
             "media_type": meta_obj.media_type,
+            "gps_verified": gps_verified,
         })
         
         property_obj.photos = current_photos  # type: ignore

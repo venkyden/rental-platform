@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/useAuth';
 import ProtectedRoute from '@/components/ProtectedRoute';
@@ -10,7 +10,8 @@ import { useToast } from '@/lib/ToastContext';
 import { apiClient } from '@/lib/api';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 
-import { PropertyFormData } from './steps/types';
+import { apiErrorMessage } from '@/lib/apiError';
+import { MAX_SURFACE, PropertyFormData } from './steps/types';
 import Step1Identity from './steps/Step1Identity';
 import Step2Location from './steps/Step2Location';
 import Step3Details from './steps/Step3Details';
@@ -31,6 +32,7 @@ export default function NewPropertyPage() {
 
     // ── Wizard navigation ──────────────────────────────────────────────
     const [currentStep, setCurrentStep] = useState(1);
+    useEffect(() => window.scrollTo(0, 0), [currentStep]);
 
     // ── Async operation flags ──────────────────────────────────────────
     const [loading, setLoading] = useState(false);
@@ -66,20 +68,18 @@ export default function NewPropertyPage() {
         country: 'France',
         bedrooms: 1,
         bathrooms: 1,
-        size_sqm: 30,
+        size_sqm: 0,
         furnished: false,
         is_colocation: false,
         accommodation_capacity: 1,
         rooms_count: 1,
-        living_room_type: 'None',
-        kitchen_type: 'None',
         room_details: [],
         dpe_rating: '',
         ges_rating: '',
         dpe_value: undefined,
         ges_value: undefined,
         surface_type: 'standard',
-        monthly_rent: 800,
+        monthly_rent: 0,
         charges_included: false,
         caf_eligible: false,
         guarantor_required: false,
@@ -102,6 +102,9 @@ export default function NewPropertyPage() {
         setFormData((prev) => ({ ...prev, ...updates }));
 
     // ── API helpers ────────────────────────────────────────────────────
+    // The address last looked up, so moving on doesn't look it up again.
+    const lookedUp = useRef('');
+
     // Accepts an explicit address so it can run straight off an autocomplete
     // selection (formData is set async and would be stale); falls back to
     // formData when invoked manually via the retry button.
@@ -116,6 +119,7 @@ export default function NewPropertyPage() {
             toast.warning(t('properties.new.steps.geolocation.enrichNoCoords', undefined, 'Could not determine GPS coordinates. Please select your address from the autocomplete suggestions.'));
             return;
         }
+        lookedUp.current = [addr.address, addr.city, addr.postal_code].join('|');
         setEnriching(true);
         try {
             const res = await apiClient.client.post('/location/enrich', {
@@ -133,9 +137,9 @@ export default function NewPropertyPage() {
                 nearby_landmarks: landmarks,
             });
             if (res.data.latitude && res.data.longitude) {
-                if (transport.length === 0 && landmarks.length === 0) {
-                    // Geocoding worked but the POI provider (Overpass) returned nothing —
-                    // tell the user instead of silently saving an empty enrichment.
+                if (!res.data.places_available) {
+                    toast.warning(t('properties.new.steps.geolocation.enrichUnavailable'));
+                } else if (transport.length === 0 && landmarks.length === 0) {
                     toast.info(t('properties.new.steps.geolocation.enrichNoPois', undefined, 'Location saved, but nearby transit and points of interest could not be fetched right now. You can retry.'));
                 } else {
                     toast.success(t('properties.new.steps.geolocation.enrichSuccess', undefined, 'Location geocoded successfully! GPS media verification enabled.'));
@@ -207,7 +211,7 @@ export default function NewPropertyPage() {
             if (e.response?.status === 401) {
                 toast.error(t('auth.loginRequired', undefined, 'Authentication required to generate AI suggestions. Please log in.'));
             } else {
-                toast.error(e.response?.data?.detail || 'Failed to generate AI description. Loaded default template.');
+                toast.error(apiErrorMessage(e, t, t('properties.new.steps.narrative.aiSuggestFailed')));
             }
         } finally {
             setGeneratingAi(false);
@@ -225,25 +229,27 @@ export default function NewPropertyPage() {
             if (payload.dpe_rating === '') payload.dpe_rating = undefined as any;
             if (payload.ges_rating === '') payload.ges_rating = undefined as any;
             if (payload.complement_de_loyer_justification === '') payload.complement_de_loyer_justification = undefined as any;
-            payload.description = descLanguage === 'fr' ? descriptionFr.trim() : descriptionEn.trim();
+            const [chosen, other] = descLanguage === 'fr' ? [descriptionFr, descriptionEn] : [descriptionEn, descriptionFr];
+            payload.description = chosen.trim() || other.trim();
 
-            if (propertyId) {
+            let id = propertyId;
+            if (id) {
                 // Already created on an earlier pass through this step (user went back to
                 // fix something) — update the existing draft instead of creating a duplicate.
-                await apiClient.client.put(`/properties/${propertyId}`, payload);
+                await apiClient.client.put(`/properties/${id}`, payload);
             } else {
                 const res = await apiClient.client.post('/properties', payload);
-                const newId = res.data.id;
-                setPropertyId(newId);
-                const sessionRes = await apiClient.client.post(`/properties/${newId}/media-session`);
+                id = res.data.id as string;
+                setPropertyId(id);
+            }
+            if (!mediaSession) {
+                const sessionRes = await apiClient.client.post(`/properties/${id}/media-session`);
                 setMediaSession(sessionRes.data);
             }
             setCurrentStep(9);
         } catch (e: any) {
             console.error('Submit error:', e);
-            let msg = e.response?.data?.detail || 'Failed to submit property details';
-            if (Array.isArray(msg)) msg = msg.map((err: any) => `${err.loc[err.loc.length - 1]}: ${err.msg}`).join(', ');
-            toast.error(msg);
+            toast.error(apiErrorMessage(e, t, t('property.create.errors.createFailed')));
         } finally {
             setLoading(false);
         }
@@ -285,7 +291,7 @@ export default function NewPropertyPage() {
     const validateStep = (step: number): boolean => {
         switch (step) {
             case 1: {
-                const ok = !!formData.title;
+                const ok = formData.title.trim().length >= 10;
                 if (!ok) toast.error(t('properties.new.steps.identity.missingTitle', undefined, 'Please give your listing a title before continuing.'));
                 return ok;
             }
@@ -295,16 +301,17 @@ export default function NewPropertyPage() {
                 return ok;
             }
             case 3: {
-                const ok = formData.bedrooms >= 0 && formData.size_sqm > 0 && !!formData.dpe_rating && formData.dpe_value !== undefined && formData.dpe_value >= 0 && formData.ges_value !== undefined && formData.ges_value >= 0;
+                const surfaceOk = formData.size_sqm >= 1 && formData.size_sqm <= MAX_SURFACE;
+                const ok = formData.bedrooms >= 0 && surfaceOk && !!formData.dpe_rating && formData.dpe_value !== undefined && formData.dpe_value >= 0 && formData.ges_value !== undefined && formData.ges_value >= 0;
                 if (ok && formData.size_sqm < 9 * formData.accommodation_capacity)
                     toast.warning(t('properties.new.steps.pricing.decencyWarning'));
                 if (!ok) {
-                    if (!formData.dpe_rating) {
+                    if (!surfaceOk) {
+                        toast.error(t('properties.new.steps.details.missingDetails'));
+                    } else if (!formData.dpe_rating) {
                         toast.error(t('properties.new.steps.details.missingDpeRating', undefined, 'Please select a DPE rating.'));
-                    } else if (formData.dpe_value === undefined || formData.ges_value === undefined) {
-                        toast.error(t('properties.new.steps.details.missingDpeValues', undefined, 'Please enter exact DPE and GES values.'));
                     } else {
-                        toast.error(t('properties.new.steps.details.missingDetails', undefined, 'Please complete the property details (size, bedrooms).'));
+                        toast.error(t('properties.new.steps.details.missingDpeValues', undefined, 'Please enter exact DPE and GES values.'));
                     }
                 }
                 return ok;
@@ -341,15 +348,17 @@ export default function NewPropertyPage() {
     };
 
     const nextStep = async () => {
-        if (currentStep === 2) await handleEnrichLocation();
+        if (!validateStep(currentStep)) return;
+        const address = [formData.address_line1, formData.city, formData.postal_code].join('|');
+        if (currentStep === 2 && lookedUp.current !== address) await handleEnrichLocation();
         if (currentStep === 3 && formData.room_details.length !== formData.bedrooms) {
             updateFormData({
                 room_details: Array(formData.bedrooms).fill({}).map((_, i) =>
-                    formData.room_details[i] || { surface: 10, capacity: 1, description: '', bedding: 'Double', custom_amenities: [] }
+                    formData.room_details[i] || { surface: 0, capacity: 1, description: '', bedding: '', custom_amenities: [] }
                 ),
             });
         }
-        if (validateStep(currentStep)) setCurrentStep((s) => s + 1);
+        setCurrentStep((s) => s + 1);
     };
 
     const prevStep = () => setCurrentStep((s) => Math.max(1, s - 1));
@@ -370,15 +379,18 @@ export default function NewPropertyPage() {
                             <h1 className="text-5xl font-black tracking-tighter uppercase text-zinc-900 leading-none">
                                 {t('properties.new.title')}
                             </h1>
-                            <p className="text-zinc-500 font-medium tracking-tight">
-                                {t('properties.new.stepStatus', {
-                                    current: currentStep,
-                                    status: currentStep === 1 ? t('properties.new.initializing') : '',
-                                })}
-                            </p>
+                            {currentStep < 9 && (
+                                <p className="text-zinc-500 font-medium tracking-tight">
+                                    {t('properties.new.stepStatus', {
+                                        current: currentStep,
+                                        status: t(`properties.new.wizard.${STEP_KEYS[currentStep - 1]}`),
+                                    })}
+                                </p>
+                            )}
                         </div>
                         <button
                             onClick={() => router.push('/properties')}
+                            aria-label={t('properties.new.leave')}
                             className="w-12 h-12 rounded-2xl bg-zinc-100 flex items-center justify-center hover:scale-110 transition-transform"
                         >
                             {t('properties.new.exit')}
@@ -424,7 +436,7 @@ export default function NewPropertyPage() {
                                     className="space-y-12"
                                 >
                                     {currentStep === 1 && (
-                                        <Step1Identity formData={formData} updateFormData={updateFormData} t={t} />
+                                        <Step1Identity formData={formData} updateFormData={updateFormData} t={t} bioMissing={!!user && !user.bio?.trim()} />
                                     )}
                                     {currentStep === 2 && (
                                         <Step2Location formData={formData} updateFormData={updateFormData} t={t} enriching={enriching} onEnrich={handleEnrichLocation} onAddressSelect={handleAddressSelect} />

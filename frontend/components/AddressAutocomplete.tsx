@@ -76,7 +76,7 @@ export default function AddressAutocomplete({
     restrictToCities = [],
     countryCode = 'fr',
     initialValue = '',
-    placeholder = 'Start typing an address…',
+    placeholder,
     inputClassName,
     variant = 'form',
     allowManualEntry = true,
@@ -292,7 +292,7 @@ export default function AddressAutocomplete({
                         <motion.button
                             initial={{ scale: 0, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
-                            onClick={() => { setQuery(''); setResults([]); setIsOpen(false); }}
+                            onClick={() => { setQuery(''); onChangeText?.(''); setResults([]); setIsOpen(false); }}
                             className="p-1 hover:bg-zinc-100 rounded-full transition-colors"
                         >
                             <Search className="w-5 h-5 text-zinc-400" />
