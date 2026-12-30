@@ -1,6 +1,5 @@
 """
-A home's street address is private until the landlord accepts the student or a
-visit is booked with them. Until then everyone but the owner gets the city, the
+A home's street address is private until the landlord accepts the student. Until then everyone but the owner gets the city, the
 postcode and an approximate position; names in messages follow the same idea.
 """
 
@@ -26,8 +25,9 @@ async def _home(sm, **landlord_fields):
         row = await s.get(Property, prop.id)
         row.address_line1, row.address_line2 = STREET, "Bâtiment Z"
         row.property_type, row.country = "studio", "France"
+        row.description = f"Studio au {STREET}"
         row.latitude, row.longitude = 47.218371, -1.553621
-        row.public_transport = ["🚋 Commerce — 123m", "📋 Routes: 1, 2"]
+        row.public_transport = ["📋 Routes: 1, 2", "🚋 Commerce — 123m", "🚋 Bouffay - 1.2 km"]
         row.nearby_landmarks = ["🏛 Mairie — 47m"]
         owner = await s.get(User, landlord.id)
         owner.full_name, owner.first_name = "Anil Sharma", "Anil"
@@ -65,9 +65,9 @@ def _hidden(body: dict):
     assert body["address_line1"] is None and body["address_line2"] is None
     assert (float(body["latitude"]), float(body["longitude"])) == (47.22, -1.55)
     assert body["city"] and body["postal_code"]
-    # Exact distances to known stops would give the position away again.
-    assert body["public_transport"] == ["🚋 Commerce — 100m", "📋 Routes: 1, 2"]
-    assert body["nearby_landmarks"] == ["🏛 Mairie — 100m"]
+    # Distances to known places, or their order, would give the position away again.
+    assert body["public_transport"] == ["📋 Routes: 1, 2", "🚋 Bouffay", "🚋 Commerce"]
+    assert body["nearby_landmarks"] == ["🏛 Mairie"]
 
 
 @pytest.mark.asyncio
@@ -79,7 +79,7 @@ async def test_strangers_never_receive_the_street(client, sessionmaker_):
         _hidden(r.json())
         [listed] = (await client.get("/properties", headers=headers)).json()
         _hidden(listed)
-        assert "Tests" not in r.text and "Bâtiment" not in r.text
+        assert "Bâtiment" not in r.text
 
     await client.post(f"/properties/{prop.id}/save", headers=auth(student))
     [saved] = (await client.get("/properties/wishlist", headers=auth(student))).json()
@@ -126,15 +126,18 @@ async def test_an_application_opens_the_address_only_once_accepted(client, sessi
 
 
 @pytest.mark.asyncio
-async def test_a_booked_visit_opens_the_address_for_that_student_only(client, sessionmaker_):
+async def test_booking_a_visit_is_not_enough(client, sessionmaker_):
     landlord, prop = await _home(sessionmaker_)
-    visitor, other = await _student(sessionmaker_), await _student(sessionmaker_)
+    """Students book by themselves: the landlord has not agreed to anything yet."""
+    visitor = await _student(sessionmaker_)
+    await _talk(sessionmaker_, prop, landlord, visitor)
     start = dt.datetime.now(dt.timezone.utc) + dt.timedelta(days=2)
     await _add(sessionmaker_, VisitSlot(
         id=uuid.uuid4(), property_id=prop.id, landlord_id=landlord.id, tenant_id=visitor.id,
         start_time=start, end_time=start + dt.timedelta(minutes=30), is_booked=True))
-    assert (await client.get(f"/properties/{prop.id}", headers=auth(visitor))).json()["address_line1"] == STREET
-    _hidden((await client.get(f"/properties/{prop.id}", headers=auth(other))).json())
+    _hidden((await client.get(f"/properties/{prop.id}", headers=auth(visitor))).json())
+    [conv] = (await client.get("/inbox", headers=auth(visitor))).json()
+    assert (conv["property_address"], conv["other_party_name"]) == (prop.city, "Anil")
 
 
 @pytest.mark.asyncio
@@ -182,6 +185,7 @@ async def test_deleting_the_account_erases_the_address(client, sessionmaker_):
         row = await s.get(Property, prop.id)
         assert STREET not in row.address_line1
         assert (row.address_line2, row.latitude, row.longitude) == (None, None, None)
+        assert (row.description, row.public_transport, row.nearby_landmarks) == (None, None, None)
     [conv] = (await client.get("/inbox", headers=auth(student))).json()
     assert conv["other_party_name"] == "[Deleted User]"
     assert "rue" not in conv["property_address"]

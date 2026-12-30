@@ -231,7 +231,9 @@ export default function NeighborhoodMap({ lat, lng, address, publicTransport }: 
                         </p>
                     ) : (
                         <p className="text-xs text-zinc-400 font-bold">
-                            {t('property.neighborhoodMap.noStopsFound', undefined, 'No nearby stops on file for this property.')}
+                            {publicTransport?.length
+                                ? t('property.neighborhoodMap.stopsListed')
+                                : t('property.neighborhoodMap.noStopsFound', undefined, 'No nearby stops on file for this property.')}
                         </p>
                     )
                 ) : (

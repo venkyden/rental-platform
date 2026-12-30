@@ -2,8 +2,9 @@
 Who may see where a home is, and who is behind a message.
 
 A listing shows its city, postcode and an approximate position to everyone. The
-street is for the owner, and for a student the landlord has accepted, who has a
-visit booked there, or who has a lease on it.
+street is for the owner, and for a student the landlord has accepted or who has
+a lease on it. A booked visit doesn't open it: students book by themselves, and
+the landlord has no way to confirm a visit yet.
 """
 
 import re
@@ -15,7 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.application import Application, ApplicationStatus
 from app.models.user import User
-from app.models.visits_and_leases import Lease, VisitSlot
+from app.models.visits_and_leases import Lease
 from app.routers.auth import _is_part_of_name
 
 ERASED = "[Deleted]"
@@ -30,20 +31,17 @@ async def streets_open_to(db: AsyncSession, user_id: UUID, property_ids: list[UU
         select(Application.property_id).where(
             Application.tenant_id == user_id, Application.property_id.in_(property_ids),
             Application.status == ApplicationStatus.APPROVED),
-        select(VisitSlot.property_id).where(
-            VisitSlot.tenant_id == user_id, VisitSlot.property_id.in_(property_ids),
-            VisitSlot.is_booked.is_(True)),
         select(Lease.property_id).where(
             Lease.tenant_id == user_id, Lease.property_id.in_(property_ids)),
     ))
     return {row[0] for row in rows}
 
 
-def _round_distance(entry):
-    # Three exact distances to known stops would give the position away again.
-    if not isinstance(entry, str):
-        return entry
-    return re.sub(r"— (\d+)m$", lambda m: f"— {max(100, round(int(m[1]), -2))}m", entry)
+def _names_only(places) -> list:
+    """Nearby places without distances, nor in order of distance: a few of either
+    would give the position away again. The "📋 Routes" summary stays first."""
+    names = [re.sub(r"\s+[—–-]\s*[\d.,]+\s*k?m\s*$", "", p) for p in places or [] if isinstance(p, str)]
+    return sorted(names, key=lambda n: (not n.startswith("📋"), n))
 
 
 def without_street(listing: dict) -> dict:
@@ -53,7 +51,7 @@ def without_street(listing: dict) -> dict:
         if listing.get(axis) is not None:
             hidden[axis] = round(Decimal(listing[axis]), 2)
     for places in ("public_transport", "nearby_landmarks"):
-        hidden[places] = [_round_distance(p) for p in listing.get(places) or []]
+        hidden[places] = _names_only(listing.get(places))
     return hidden
 
 

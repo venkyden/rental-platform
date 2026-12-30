@@ -2716,7 +2716,7 @@ export const translations = {
                 portfolio: "Property management",
             },
             locationTitle: "Location",
-            locationApproximate: "The map shows the area only. You see the exact address once the landlord accepts you or you book a visit.",
+            locationApproximate: "The map shows the area only. You see the exact address once the landlord accepts you.",
             videoDownloadHint: "Filmed by the owner",
             criteria: {
                 title: "Landlord criteria",
@@ -2742,6 +2742,7 @@ export const translations = {
                 calculating: "Calculating…",
                 searchError: "Could not compute a route to this address.",
                 nearestStop: "Nearest stop: {{stop}}",
+                stopsListed: "The nearby stops are listed above. Distances appear once the landlord accepts you.",
                 noStopsFound: "No nearby stops on file for this property.",
             },
             media: {
@@ -7194,7 +7195,7 @@ export const translations = {
             noGuarantor: "Sans garant",
             loginToView: "Connectez-vous pour voir les détails",
             locationTitle: "Emplacement",
-            locationApproximate: "La carte montre seulement le quartier. L'adresse exacte s'affiche quand le propriétaire vous accepte ou quand vous réservez une visite.",
+            locationApproximate: "La carte montre seulement le quartier. L'adresse exacte s'affiche quand le propriétaire vous accepte.",
             videoDownloadHint: "Filmée par le propriétaire",
             criteria: {
                 title: "Critères du bailleur",
@@ -7220,6 +7221,7 @@ export const translations = {
                 calculating: "Calcul en cours…",
                 searchError: "Impossible de calculer un itinéraire vers cette adresse.",
                 nearestStop: "Arrêt le plus proche : {{stop}}",
+                stopsListed: "Les arrêts proches sont indiqués plus haut. Les distances s'affichent quand le propriétaire vous accepte.",
                 noStopsFound: "Aucun arrêt à proximité enregistré pour ce bien.",
             },
 //             energyTitle: "Intelligence Énergétique",
