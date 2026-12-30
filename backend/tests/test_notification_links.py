@@ -68,7 +68,9 @@ async def _notification_urls(monkeypatch) -> dict:
     for name, method in inspect.getmembers(service, inspect.ismethod):
         if not name.startswith("notify_"):
             continue
-        kwargs = {**_fake_args(method), **({"new_status": "approved"} if "status" in name else {})}
+        kwargs = {**_fake_args(method), **({"new_status": "approved"} if "status" in name else {}),
+                  **{who: None for who in ("tenant", "sender", "reporter", "responder")
+                     if who in inspect.signature(method).parameters}}
         calls = []
         with patch.object(service, "create_notification", AsyncMock()) as create, patch.object(
             service, "_send_via_preferred_channels", AsyncMock()

@@ -244,3 +244,34 @@ async def test_saving_one_preference_keeps_the_others(client, sessionmaker_):
     saved = r.json()["contact_preferences"]
     assert (saved["language"], saved["email_notifications"]) == ("en", False)
     assert "unknown" not in saved
+
+
+@pytest.mark.asyncio
+async def test_withdrawing_twice_is_told_once(client, sessionmaker_, outbox):
+    _, student, _, application = await rental(sessionmaker_)
+    for _ in range(2):
+        r = await client.delete(f"/applications/{application.id}", headers=auth(student))
+        assert r.status_code == 200, r.text
+    assert len(outbox) == 1
+
+
+@pytest.mark.asyncio
+async def test_a_deleted_account_is_named_nowhere(client, sessionmaker_, outbox):
+    landlord, _, prop, _ = await rental(sessionmaker_)
+    student = await make_user(sessionmaker_, "tenant")
+    await change(sessionmaker_, User, student.id, full_name="Arjun Mehta")
+    r = await client.post("/applications", json={"property_id": str(prop.id)}, headers=auth(student))
+    assert r.status_code == 201, r.text
+    r = await client.post(f"/properties/{prop.id}/questions", headers=auth(student),
+                          json={"question": "Is there a dishwasher in the kitchen?"})
+    assert r.status_code == 201, r.text
+    assert "dishwasher" in outbox[-1].text
+    assert "Arjun Mehta a postulé" in str(await listed(client, landlord))
+
+    r = await client.delete("/gdpr/delete", headers=auth(student))
+    assert r.status_code in (200, 204), r.text
+    assert "Quelqu'un a postulé" in str(await listed(client, landlord))
+    async with sessionmaker_() as s:
+        for note in (await s.execute(select(Notification))).scalars():
+            kept = f"{note.title} {note.message} {note.extra_data}"
+            assert not any(word in kept for word in ("Arjun", "Mehta", "dishwasher")), kept

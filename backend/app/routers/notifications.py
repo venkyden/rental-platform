@@ -13,7 +13,7 @@ from app.core.database import get_db
 from app.core.timeutils import UtcDatetime
 from app.models.user import User
 from app.routers.auth import get_current_user
-from app.services.notification_service import NotificationService, current_link, text_in
+from app.services.notification_service import NotificationService, current_link
 from app.services.notification_texts import language_of
 
 router = APIRouter(prefix="/notifications", tags=["Notifications"])
@@ -53,7 +53,7 @@ async def list_notifications(
     )
     role = getattr(current_user.role, "value", current_user.role)
     is_landlord = role in ("landlord", "property_manager")
-    texts = [text_in(n, language or language_of(current_user)) for n in notifications]
+    texts = await service.texts_in(notifications, language or language_of(current_user))
     return [
         NotificationResponse(
             id=str(n.id),

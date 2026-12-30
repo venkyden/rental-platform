@@ -166,7 +166,7 @@ async def create_application(
     notification_service = NotificationService(db)
     await notification_service.notify_application_received(
         landlord_id=new_app.property.landlord_id,
-        tenant_name=current_user.full_name if landlord and landlord.identity_verified else None,
+        tenant=current_user if landlord and landlord.identity_verified else None,
         property_title=new_app.property.title,
     )
 
@@ -355,13 +355,17 @@ async def withdraw_application(
             detail="A lease was already created from this application; it can no longer be withdrawn.",
         )
 
+    before = getattr(application.status, "value", application.status)
+    if before == "withdrawn":
+        return _for_tenant(application)
     application.status = ApplicationStatus.WITHDRAWN
     application.updated_at = naive_utcnow()
 
     await db.commit()
     await db.refresh(application)
 
-    await NotificationService(db).notify_application_withdrawn(
-        landlord_id=application.property.landlord_id, property_title=application.property.title)
+    if before not in ("rejected", "closed"):  # already over for the landlord
+        await NotificationService(db).notify_application_withdrawn(
+            landlord_id=application.property.landlord_id, property_title=application.property.title)
 
     return _for_tenant(application)

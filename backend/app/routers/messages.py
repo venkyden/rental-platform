@@ -421,8 +421,7 @@ async def _tell_recipient(db: AsyncSession, conv: Conversation, msg: Message, se
         title = await db.scalar(select(Property.title).where(Property.id == conv.property_id))
         await NotificationService(db).notify_new_message(
             recipient_id=conv.tenant_id if sender.id == conv.landlord_id else conv.landlord_id,
-            # The given name at most: either side may not know the other's surname yet.
-            sender_name=name_shown(sender, in_full=False),
+            sender=sender,
             property_title=title or "",
             conversation_id=conv.id,
             message_id=msg.id,

@@ -11,7 +11,7 @@ export function useLanguageSync(user: Person | null) {
 
     useEffect(() => {
         if (!user) return;
-        if (kept.current?.id !== user.id) {
+        if (!kept.current || kept.current.id !== user.id) {
             const saved = user.contact_preferences?.language;
             kept.current = { id: user.id, language: saved };
             // Nothing chosen on this device yet: take the account's.

@@ -35,8 +35,8 @@ _TEXTS = {
         "en": ("This home is no longer available", "“{home}” is no longer available, so your application is closed."),
     },
     "question": {
-        "fr": ("Nouvelle question sur votre annonce", "Question sur « {home} » : {question}"),
-        "en": ("New question about your listing", "Question about “{home}”: {question}"),
+        "fr": ("Nouvelle question sur votre annonce", "{name} a une question sur « {home} ». Vous pouvez répondre dans Roomivo."),
+        "en": ("New question about your listing", "{name} has a question about “{home}”. You can answer in Roomivo."),
     },
     "message": {
         "fr": ("Nouveau message", "{name} vous a écrit au sujet de « {home} »."),
@@ -59,6 +59,8 @@ _TEXTS = {
         "en": ("The lease is signed", "Both parties signed the lease. The proof of signature is available."),
     },
 }
+
+KINDS = frozenset(_TEXTS)
 
 
 def text_of(kind: str, language: str, facts: dict) -> tuple[str, str]:

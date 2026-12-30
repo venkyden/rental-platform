@@ -18,7 +18,8 @@ from app.models.notification import Notification, NotificationType
 from app.models.user import User
 from app.services.email import email_service
 from app.services.notification_delivery import NotificationDelivery
-from app.services.notification_texts import language_of, text_of
+from app.services.listing_privacy import ERASED_USER, name_shown
+from app.services.notification_texts import DEFAULT_LANGUAGE, KINDS, language_of, text_of
 
 UNREAD_MESSAGE_EMAIL_DELAY = 600  # seconds: time to read a message before an email about it
 
@@ -45,13 +46,15 @@ def current_link(action_url: Optional[str], is_landlord: bool) -> Optional[str]:
     return action_url
 
 
-def text_in(notification: Notification, language: str) -> tuple[str, str]:
-    """(title, message) in this language; one stored before 2027 keeps its English text."""
-    try:
-        facts = json.loads(notification.extra_data or "")
-        return text_of(facts.pop("kind"), language, facts)
-    except (ValueError, KeyError, AttributeError, TypeError):
-        return notification.title, notification.message
+def _facts(notification: Notification) -> dict:
+    """What the text is made from; empty for a notification that only has its text."""
+    facts = json.loads(notification.extra_data) if notification.extra_data else {}
+    return facts if facts.get("kind") in KINDS else {}
+
+
+def _name(person: Optional[User], in_full: bool) -> Optional[str]:
+    name = name_shown(person, in_full)
+    return None if name == ERASED_USER else name
 
 
 class NotificationService:
@@ -91,23 +94,44 @@ class NotificationService:
         return notification
 
     async def _tell(self, user_id: UUID, kind: str, action_url: str,
-                    notification_type: NotificationType, email: bool = True, **facts) -> None:
-        """Tell someone in the app and, unless `email` is False, by the channels they chose."""
+                    notification_type: NotificationType, email: bool = True,
+                    person: Optional[User] = None, in_full: bool = True, quote: str = "", **facts) -> None:
+        """Tell someone in the app and, unless `email` is False, by the channels they chose.
+
+        The name of the `person` it is about is looked up when it is read, never kept
+        here: deleting an account erases it from other people's notifications too.
+        A `quote` goes in the email only.
+        """
         user = await self.db.get(User, user_id)
         if user is None:
             return
-        title, message = text_of(kind, language_of(user), facts)
+        title, message = text_of(kind, language_of(user), facts)  # no name
         await self.create_notification(
             user_id=user_id,
             notification_type=notification_type.value,
             title=title,
             message=message,
             action_url=action_url,
-            extra_data=json.dumps({"kind": kind, **facts}),
+            extra_data=json.dumps({
+                "kind": kind, **facts, **({"person": str(person.id), "in_full": in_full} if person else {})}),
         )
         if email:
+            title, message = text_of(kind, language_of(user), {**facts, "name": _name(person, in_full)})
+            message = f"{message}\n\n{quote}" if quote else message
             await self._send_via_preferred_channels(
                 user_id=user_id, subject=title, message=message, action_url=action_url)
+
+    async def texts_in(self, notifications: List[Notification], language: Optional[str]) -> List[tuple[str, str]]:
+        """(title, message) of each; an older one, stored as text only, keeps its text."""
+        known = [_facts(n) for n in notifications]
+        ids = {UUID(f["person"]) for f in known if "person" in f}
+        people = {str(u.id): u for u in await self.db.scalars(select(User).where(User.id.in_(ids)))} if ids else {}
+        return [
+            text_of(f["kind"], language or DEFAULT_LANGUAGE,
+                    {**f, "name": _name(people.get(f.get("person")), f.get("in_full", False))})
+            if f else (n.title, n.message)
+            for n, f in zip(notifications, known)
+        ]
 
     async def _send_via_preferred_channels(
         self, user_id: UUID, subject: str, message: str, action_url: str
@@ -131,12 +155,12 @@ class NotificationService:
     async def notify_application_received(
         self,
         landlord_id: UUID,
-        tenant_name: Optional[str],
+        tenant: Optional[User],
         property_title: str,
     ):
-        """`tenant_name` is None when the landlord may not see who applied yet."""
+        """`tenant` is None when the landlord may not see who applied yet."""
         await self._tell(landlord_id, "application_received", "/applications/received",
-                         NotificationType.APPLICATION, name=tenant_name, home=property_title)
+                         NotificationType.APPLICATION, person=tenant, home=property_title)
 
     async def notify_application_status_changed(self, tenant_id: UUID, property_title: str, new_status: str):
         """The landlord's answer goes by email too; that they are looking stays in the app."""
@@ -154,14 +178,15 @@ class NotificationService:
 
     async def notify_question(self, landlord_id: UUID, property_title: str, question: str, conversation_id: UUID):
         await self._tell(landlord_id, "question", f"/inbox?conversation={conversation_id}",
-                         NotificationType.MESSAGE, home=property_title, question=question)
+                         NotificationType.MESSAGE, home=property_title, quote=question)
 
     async def notify_new_message(
-        self, recipient_id: UUID, sender_name: Optional[str], property_title: str,
+        self, recipient_id: UUID, sender: User, property_title: str,
         conversation_id: UUID, message_id: UUID,
     ):
         """One notification per conversation, brought back by each new message. The email
-        waits: it goes only if the message is still unread by then."""
+        waits: it goes only if the message is still unread by then. The given name at
+        most: either side may not know the other's surname yet."""
         action_url = f"/inbox?conversation={conversation_id}"
         await self.db.execute(delete(Notification).where(
             Notification.user_id == recipient_id,
@@ -169,7 +194,7 @@ class NotificationService:
             Notification.action_url == action_url,
         ))
         await self._tell(recipient_id, "message", action_url, NotificationType.MESSAGE,
-                         email=False, name=sender_name, home=property_title)
+                         email=False, person=sender, in_full=False, home=property_title)
         from app.workers.tasks import email_unread_message_task
 
         email_unread_message_task.apply_async(
@@ -189,8 +214,10 @@ class NotificationService:
         ).order_by(Notification.created_at.desc()).limit(1))
         if note is None:
             return False
+        recipient = await self.db.get(User, recipient_id)
+        [(title, text)] = await self.texts_in([note], language_of(recipient))
         await self._send_via_preferred_channels(
-            user_id=recipient_id, subject=note.title, message=note.message, action_url=action_url)
+            user_id=recipient_id, subject=title, message=text, action_url=action_url)
         return True
 
     async def mark_conversation_read(self, user_id: UUID, conversation_id: UUID) -> None:
@@ -204,18 +231,18 @@ class NotificationService:
         )
 
     async def notify_dispute_created(
-        self, recipient_id: UUID, reporter_name: Optional[str], title: str, dispute_id: UUID
+        self, recipient_id: UUID, reporter: User, title: str, dispute_id: UUID
     ):
         """Notify party about a new incident report/dispute"""
         await self._tell(recipient_id, "dispute_created", f"/disputes/{dispute_id}",
-                         NotificationType.DISPUTE, name=reporter_name, subject=title)
+                         NotificationType.DISPUTE, person=reporter, subject=title)
 
     async def notify_dispute_responded(
-        self, recipient_id: UUID, responder_name: Optional[str], title: str, dispute_id: UUID
+        self, recipient_id: UUID, responder: User, title: str, dispute_id: UUID
     ):
         """Notify reporter that the other party has responded"""
         await self._tell(recipient_id, "dispute_responded", f"/disputes/{dispute_id}",
-                         NotificationType.DISPUTE, name=responder_name, subject=title)
+                         NotificationType.DISPUTE, person=responder, subject=title)
 
     async def notify_lease_ready_to_sign(self, recipient_id: UUID, lease_id: UUID):
         """Notify a party that a lease is uploaded and awaiting their e-signature."""
