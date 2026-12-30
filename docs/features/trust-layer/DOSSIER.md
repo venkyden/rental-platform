@@ -462,6 +462,7 @@ exposed via `registry.py` (`CURRENT_TEMPLATE_VERSION="2025.01"`; a generated lea
 stored as a legal-requirement *reference* (`bail_mobilite_requirements.md`, verbatim loi 89 art.
 25-12/13/14): reuses the meublé body + art. 25-13 mandatory mentions, no deposit, 1–10 mois
 non-renouvelable, no solidarity clause. **Model set complete; all ⏳ pending lawyer sign-off.**
+_Replaced 2026-12-30 by `lease_terms.py` and `lease_document.py` (official model of 1 October 2026)._
 **Generator v0.1** (`lease_generation.py`, ⏳ gated): fills the tokenized fillable model
 (`annexe1_vide.fill.md`) blanks with validated values, runs the LG-1..LG-6 gate first, and
 refuses to finalise while any blank remains. **Safety invariant test**: the fillable's
