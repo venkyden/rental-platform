@@ -11,7 +11,8 @@ from app.services.agency_rules import publish_problem
 
 def _listing(**changes):
     return SimpleNamespace(**{"size_sqm": Decimal("20"), "agency_fee_zone": "tendue", "agency_fee": Decimal("201.80"),
-                              "agency_inventory_fee": Decimal("60.60"), **changes})
+                              "agency_inventory_fee": Decimal("60.60"), "charges": Decimal("40"),
+                              "charges_mode": "provisions", "furnished": True, "is_colocation": False, **changes})
 
 
 def _agency(status="approved", days=1):
@@ -33,6 +34,12 @@ def _agency(status="approved", days=1):
     (_listing(agency_inventory_fee=Decimal("60.61")), _agency(), "agency_fees_over_cap"),
     (_listing(agency_fee_zone="autre"), _agency(), "agency_fees_over_cap"),
     (_listing(size_sqm=None), _agency(), "agency_fees_over_cap"),
+    (_listing(charges_mode=None), _agency(), "agency_charges_missing"),
+    (_listing(charges_mode="reel"), _agency(), "agency_charges_not_monthly"),
+    (_listing(charges_mode="reel", charges=None), _agency(), None),
+    (_listing(charges_mode="forfait"), _agency(), None),
+    (_listing(charges_mode="forfait", furnished=False), _agency(), "agency_charges_fixed_unfurnished"),
+    (_listing(charges_mode="forfait", furnished=False, is_colocation=True), _agency(), None),
 ])
 def test_publish_problem(listing, agency, problem):
     assert publish_problem(listing, agency) == problem

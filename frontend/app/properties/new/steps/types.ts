@@ -1,4 +1,4 @@
-import type { FeeZone } from '@/lib/agencyFees';
+import type { ChargesMode, FeeZone } from '@/lib/agencyFees';
 
 export type PropertyFormData = {
     title: string;
@@ -60,6 +60,7 @@ export type PropertyFormData = {
     agency_fee_zone?: FeeZone;
     agency_fee?: number;
     agency_inventory_fee?: number;
+    charges_mode?: ChargesMode;
     amenities: string[];
     custom_amenities: string[];
     public_transport: string[];

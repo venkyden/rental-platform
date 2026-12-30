@@ -31,7 +31,7 @@ def answers_from_listing(home: Property) -> dict:
         "lease_type": lease_type,
         "rent": rent,
         "charges": charges,
-        "charges_mode": "provisions",
+        "charges_mode": home.charges_mode or "provisions",
         "deposit": min(float(home.deposit), cap) if home.deposit is not None else cap,
         "surface": float(home.size_sqm) if home.size_sqm else None,
         "rooms": home.rooms_count,

@@ -170,7 +170,7 @@ export default function Step5Pricing({ formData, updateFormData, t, showRentCont
                 </div>
             </div>
 
-            {isAgencyAccount(user) && <AgencyFees fees={formData} size={formData.size_sqm} onChange={updateFormData} />}
+            {isAgencyAccount(user) && <AgencyFees fees={formData} home={formData} onChange={updateFormData} />}
 
             {/* Charges-included / CAF */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">

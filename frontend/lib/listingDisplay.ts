@@ -48,12 +48,19 @@ export function getTypology(p: ListingSummary): string | null {
     return null;
 }
 
-export function getDisplayPrice(p: ListingSummary): { amount: number; suffix: 'cc' | 'hc' } {
+export function getDisplayPrice(p: Pick<ListingSummary, 'monthly_rent' | 'charges' | 'charges_included'>): { amount: number; suffix: 'cc' | 'hc' } {
     const rent = Number(p.monthly_rent) || 0;
     if (p.charges_included) return { amount: rent, suffix: 'cc' };
     const charges = Number(p.charges) || 0;
     if (charges > 0) return { amount: rent + charges, suffix: 'cc' };
     return { amount: rent, suffix: 'hc' };
+}
+
+/** "Paris 11e": an advert names the arrondissement, not only the city (arrêté du 10 janvier 2017, art. 4). */
+export function cityWithDistrict(city: string, postalCode?: string | null): string {
+    const digits = { paris: /^75[01](\d\d)$/, lyon: /^6900(\d)$/, marseille: /^130(\d\d)$/ }[city.trim().toLowerCase()];
+    const number = Number(digits?.exec(postalCode ?? '')?.[1]);
+    return number ? `${city} ${number}${number === 1 ? 'er' : 'e'}` : city;
 }
 
 // Per-room "À partir de" pricing — null unless the listing is a colocation with

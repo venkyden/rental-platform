@@ -61,9 +61,9 @@ test('students see the agency and its fees; private listings show neither', asyn
     await signIn(page, 'tenant');
     const home = {
         id: 'annonce-1', landlord_id: 'someone-else', title: 'Studio près du canal', property_type: 'studio', status: 'active', description: 'Studio au calme.',
-        city: 'Nantes', postal_code: '44000', bedrooms: 0, size_sqm: '20', monthly_rent: '540.00', photos: [], room_details: [], amenities: [], custom_amenities: [],
+        city: 'Lyon', postal_code: '69003', bedrooms: 0, size_sqm: '20', monthly_rent: '540.00', photos: [], room_details: [], amenities: [], custom_amenities: [],
         public_transport: [], nearby_landmarks: [], views_count: 0, created_at: '2026-12-01T00:00:00', landlord_bio: 'Une agence à Nantes.', landlord_first_name: 'Priya',
-        by_agency: true, agency_name: 'AGENCE EXEMPLE', agency_fee: '201.80', agency_inventory_fee: '0.00',
+        by_agency: true, agency_name: 'AGENCE EXEMPLE', agency_fee: '141.80', agency_inventory_fee: '60.00', charges: '40.00', charges_mode: 'provisions', complement_de_loyer: '25.00', furnished: true,
     };
     let shown: Record<string, unknown> = home;
     await page.route(/\/api\/v1\/applications\/me/, route => route.fulfill({ json: [] }));
@@ -72,12 +72,15 @@ test('students see the agency and its fees; private listings show neither', asyn
     await page.goto('/properties/annonce-1');
     const main = page.locator('main').last();
     await expect(main).toContainText("Proposé par l'agence AGENCE EXEMPLE", { timeout: 45_000 });
-    for (const text of ["Honoraires d'agence", '201,80 €', "Honoraires d'état des lieux", '0 €']) await expect(main).toContainText(text);
+    // What the arrêté of 10 January 2017 (art. 4) asks of a professional's advert.
+    for (const text of [/580\s€\s*par mois/, 'Charges comprises', /Logement meublé\s*Oui/, /Loyer hors charges\s*540\s€/, /Dont complément de loyer\s*25\s€/, /Règlement des charges\s*Provision mensuelle/,
+        /Honoraires charge locataire TTC\s*201,80\s€/, /Dont état des lieux\s*60\s€/, 'Lyon 3e']) await expect(main).toContainText(text);
 
     shown = { ...home, by_agency: false, agency_name: null, agency_fee: null, agency_inventory_fee: null };
     await page.reload();
     await expect(main).toContainText('Studio au calme.', { timeout: 45_000 });
-    await expect(main).not.toContainText(/Honoraires|agence AGENCE/);
+    await expect(main).toContainText(/540\s€/); // an owner's listing is unchanged
+    await expect(main).not.toContainText(/Honoraires|agence AGENCE|Règlement des charges|580\s€/);
 });
 
 test('an admin approves an agency, and must give a reason to refuse', async ({ page }) => {
@@ -124,6 +127,9 @@ test('the new listing form will not go past prices without legal fees', async ({
     await next();
     await expect(page.getByText(/Étape 5 sur 8/)).toBeVisible();
     await page.getByLabel('Visites, dossier et bail (€)').fill('201.8');
+    await next();
+    await expect(page.getByText(/Indiquez comment le locataire règle les charges/)).toBeVisible();
+    await page.getByLabel('Règlement des charges par le locataire').selectOption('provisions');
     await next();
     await expect(page.getByText(/Étape 6 sur 8/)).toBeVisible();
 });

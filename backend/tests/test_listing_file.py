@@ -24,7 +24,7 @@ def test_the_model_can_be_sent_back_as_it_is():
     [(line, home)], wrong = read_homes(model_file())
     assert (line, wrong) == (2, [])
     assert (home.title, home.size_sqm, home.furnished) == ("Studio meublé près du tram", Decimal("20.5"), True)
-    assert (home.available_from, home.agency_fee_zone) == (date(2027, 9, 1), "tendue")
+    assert (home.available_from, home.agency_fee_zone, home.charges_mode) == (date(2027, 9, 1), "tendue", "provisions")
 
 
 @pytest.mark.parametrize("delimiter,encoding", [(";", "cp1252"), (",", "utf-8-sig"), ("\t", "utf-8")])
@@ -49,6 +49,9 @@ def test_files_from_a_spreadsheet(delimiter, encoding):
     ({"zone": "bleue"}, ("zone", "zone")),
     ({"honoraires_locataire": "207"}, ("honoraires_locataire", "agency_fees_over_cap")),
     ({"zone": ""}, ("honoraires_locataire", "agency_fees_missing")),
+    ({"reglement_des_charges": "gratuit"}, ("reglement_des_charges", "charges_mode")),
+    ({"reglement_des_charges": "réel"}, ("reglement_des_charges", "agency_charges_not_monthly")),
+    ({"reglement_des_charges": "forfait", "meuble": "non"}, ("reglement_des_charges", "agency_charges_fixed_unfurnished")),
 ])
 def test_each_mistake_is_named(changes, expected):
     assert problems(**changes) == [(2, *expected)]

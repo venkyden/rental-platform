@@ -1,6 +1,7 @@
 """
 What an agency's listing needs before students can see it: an approved agency with a
-current card (loi Hoguet), and its fees, shown and within the law (loi 89-462 art. 5).
+current card (loi Hoguet), its fees, shown and within the law (loi 89-462 art. 5), and how
+the charges are paid (arrêté du 10 janvier 2017, art. 4).
 """
 
 from datetime import date
@@ -20,6 +21,10 @@ PROBLEMS_FR = {
                            "la page Vérifications.",
     "agency_fees_missing": "Indiquez d'abord les honoraires du locataire dans l'annonce.",
     "agency_fees_over_cap": "Les honoraires de l'annonce dépassent le plafond légal : corrigez l'annonce.",
+    "agency_charges_missing": "Indiquez d'abord dans l'annonce comment les charges sont réglées.",
+    "agency_charges_not_monthly": "Des charges payées au réel n'ont pas de montant mensuel : corrigez l'annonce.",
+    "agency_charges_fixed_unfurnished": "Un forfait de charges n'est possible qu'en meublé ou en colocation : "
+                                        "corrigez l'annonce.",
 }
 
 
@@ -38,6 +43,21 @@ def fee_problem(listing) -> Optional[str]:
     return None
 
 
+def charges_problem(listing) -> Optional[str]:
+    """The same limits as in the lease (services/lease_terms.py)."""
+    if listing.charges_mode is None:
+        return "agency_charges_missing"
+    if listing.charges_mode == "reel" and listing.charges:
+        return "agency_charges_not_monthly"
+    if listing.charges_mode == "forfait" and not (listing.furnished or listing.is_colocation):
+        return "agency_charges_fixed_unfurnished"
+    return None
+
+
+def advert_problem(listing) -> Optional[str]:
+    return fee_problem(listing) or charges_problem(listing)
+
+
 def card_problem(agency) -> Optional[str]:
     if agency is None or agency.status != "approved":
         return "agency_not_approved"
@@ -48,4 +68,4 @@ def card_problem(agency) -> Optional[str]:
 
 def publish_problem(listing, agency) -> Optional[str]:
     """The reason this agency listing can't go online, as a code, or None."""
-    return card_problem(agency) or fee_problem(listing)
+    return card_problem(agency) or advert_problem(listing)

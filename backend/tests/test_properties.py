@@ -189,7 +189,7 @@ class TestPropertyCompliance:
         mock_prop.landlord_id = MOCK_LANDLORD.id
         mock_prop.dpe_rating = "E"
         mock_prop.by_agency = False
-        mock_prop.agency_fee_zone = mock_prop.agency_fee = mock_prop.agency_inventory_fee = None
+        mock_prop.agency_fee_zone = mock_prop.agency_fee = mock_prop.agency_inventory_fee = mock_prop.charges_mode = None
         mock_prop.ownership_data = {"dpe_assurance": "HIGH", "dpe_class": "E", "dpe_expired": True}
         mock_prop.deposit = None
         mock_prop.monthly_rent = 1000
@@ -239,7 +239,7 @@ class TestPropertyCompliance:
         mock_prop.landlord_id = MOCK_LANDLORD.id
         mock_prop.dpe_rating = "E"
         mock_prop.by_agency = False
-        mock_prop.agency_fee_zone = mock_prop.agency_fee = mock_prop.agency_inventory_fee = None
+        mock_prop.agency_fee_zone = mock_prop.agency_fee = mock_prop.agency_inventory_fee = mock_prop.charges_mode = None
         # New nullable columns (rent-freeze feature): MagicMock(spec=Property) auto-
         # vivifies unset attrs as truthy MagicMocks whose __float__ returns 1.0, which
         # made validate_fg_rent_freeze spuriously fire (1000 > 1.0). Real unpopulated
@@ -325,7 +325,7 @@ class TestPropertyCompliance:
         mock_prop.landlord_id = MOCK_LANDLORD.id
         mock_prop.dpe_rating = "F"
         mock_prop.by_agency = False
-        mock_prop.agency_fee_zone = mock_prop.agency_fee = mock_prop.agency_inventory_fee = None
+        mock_prop.agency_fee_zone = mock_prop.agency_fee = mock_prop.agency_inventory_fee = mock_prop.charges_mode = None
         mock_prop.ownership_data = {"dpe_assurance": "HIGH", "dpe_class": "G", "dpe_expired": False}
         mock_prop.deposit = None
         mock_prop.monthly_rent = 1000
@@ -372,7 +372,7 @@ class TestPropertyCompliance:
         mock_prop.landlord_id = MOCK_LANDLORD.id
         mock_prop.dpe_rating = "D"
         mock_prop.by_agency = False
-        mock_prop.agency_fee_zone = mock_prop.agency_fee = mock_prop.agency_inventory_fee = None
+        mock_prop.agency_fee_zone = mock_prop.agency_fee = mock_prop.agency_inventory_fee = mock_prop.charges_mode = None
         mock_prop.ownership_data = None
         mock_prop.furnished = False
         mock_prop.monthly_rent = 1000
@@ -418,7 +418,7 @@ class TestPropertyCompliance:
         mock_prop.landlord_id = MOCK_LANDLORD.id
         mock_prop.dpe_rating = "D"
         mock_prop.by_agency = False
-        mock_prop.agency_fee_zone = mock_prop.agency_fee = mock_prop.agency_inventory_fee = None
+        mock_prop.agency_fee_zone = mock_prop.agency_fee = mock_prop.agency_inventory_fee = mock_prop.charges_mode = None
         mock_prop.ownership_data = None
         mock_prop.furnished = True
         mock_prop.monthly_rent = 1000
@@ -464,7 +464,7 @@ class TestPropertyCompliance:
         mock_prop.landlord_id = MOCK_LANDLORD.id
         mock_prop.dpe_rating = "D"
         mock_prop.by_agency = False
-        mock_prop.agency_fee_zone = mock_prop.agency_fee = mock_prop.agency_inventory_fee = None
+        mock_prop.agency_fee_zone = mock_prop.agency_fee = mock_prop.agency_inventory_fee = mock_prop.charges_mode = None
         mock_prop.ownership_data = None
         mock_prop.deposit = None
         mock_prop.monthly_rent = 1000

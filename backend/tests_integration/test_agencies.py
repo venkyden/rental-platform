@@ -17,7 +17,7 @@ SIREN = "123 456 782"
 NEXT_YEAR = str(date.today() + timedelta(days=365))
 DETAILS = {"siren": SIREN, "card_number": "CPI 4401 2026 000 000 001", "card_issuer": "CCI Nantes St-Nazaire",
            "card_expires_on": NEXT_YEAR, "guarantor": "Garant Exemple, 1 rue de Test, 75001 Paris"}
-FEES = {"agency_fee_zone": "tendue", "agency_fee": 200, "agency_inventory_fee": 60}
+FEES = {"agency_fee_zone": "tendue", "agency_fee": 200, "agency_inventory_fee": 60, "charges_mode": "provisions"}
 COMPANY = {"valid": True, "denomination": "AGENCE EXEMPLE", "is_active": True, "dirigeants": []}
 
 
@@ -230,6 +230,8 @@ async def test_fees_stay_within_the_law_once_online(client, sessionmaker_):
     r = await client.put(f"/properties/{home.id}", headers=auth(agent), json={"agency_fee": 250})
     assert (r.status_code, r.json()["detail"]) == (422, "agency_fees_over_cap")
     assert float((await _row(sessionmaker_, Property, home.id)).agency_fee) == 200
+    r = await client.put(f"/properties/{home.id}", headers=auth(agent), json={"charges_mode": None})
+    assert (r.status_code, r.json()["detail"]) == (422, "agency_charges_missing")
 
 
 async def test_erasing_the_account_erases_the_agency(client, sessionmaker_):

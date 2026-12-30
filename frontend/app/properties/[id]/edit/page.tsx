@@ -17,7 +17,7 @@ import QRCodeDisplay from '@/components/QRCodeDisplay';
 import WalkthroughAnswersEditor from '@/components/walkthrough/WalkthroughAnswersEditor';
 import { bedroomCount, flattenAnswers, spaceKeys, type Flatmates, type SpaceAnswers } from '@/lib/walkthrough';
 import { maxDeposit } from '@/lib/deposit';
-import { feesAreValid, type FeeZone } from '@/lib/agencyFees';
+import { advertProblem, type ChargesMode, type FeeZone } from '@/lib/agencyFees';
 import { AgencyFees } from '@/components/agency/AgencyFees';
 import { euros } from '@/lib/format';
 import { splitDescription } from '@/lib/textUtils';
@@ -45,6 +45,7 @@ type PropertyFormData = {
     agency_fee_zone?: FeeZone;
     agency_fee?: number;
     agency_inventory_fee?: number;
+    charges_mode?: ChargesMode;
     title: string;
     property_type: string;
     description: string;
@@ -264,6 +265,7 @@ export default function EditPropertyPage() {
                     agency_fee_zone: property.agency_fee_zone ?? undefined,
                     agency_fee: amount(property.agency_fee),
                     agency_inventory_fee: amount(property.agency_inventory_fee),
+                    charges_mode: property.charges_mode ?? undefined,
                     charges: amount(property.charges),
                     charges_included: property.charges_included ?? false,
                     charges_description: property.charges_description,
@@ -434,8 +436,9 @@ export default function EditPropertyPage() {
             }
             case 5: {
                 const isValid = formData.monthly_rent > 0;
-                if (isValid && formData.by_agency && !feesAreValid(formData, formData.size_sqm)) {
-                    toast.error(t('agency.fees.toFill'));
+                const problem = formData.by_agency && advertProblem(formData, { ...formData, is_colocation: walkShared });
+                if (isValid && problem) {
+                    toast.error(t(problem));
                     return false;
                 }
                 if (isValid && formData.deposit !== undefined) {
@@ -1136,7 +1139,7 @@ export default function EditPropertyPage() {
                                                 </div>
                                             </div>
 
-                                            {formData.by_agency && <AgencyFees fees={formData} size={formData.size_sqm} onChange={updateFormData} />}
+                                            {formData.by_agency && <AgencyFees fees={formData} home={{ ...formData, is_colocation: walkShared }} onChange={updateFormData} />}
 
                                             {/* Toggle buttons */}
                                             <div className="grid grid-cols-2 gap-8">

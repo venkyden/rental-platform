@@ -2,17 +2,18 @@
 
 import { useLanguage } from '@/lib/LanguageContext';
 import { euros } from '@/lib/format';
-import { FEE_CAPS, INVENTORY_CAP, maxFee, type AgencyFeeInputs, type FeeZone } from '@/lib/agencyFees';
+import { CHARGES_MODES, chargesProblem, FEE_CAPS, INVENTORY_CAP, maxFee, type AdvertHome, type AgencyFeeInputs, type ChargesMode, type FeeZone } from '@/lib/agencyFees';
 
 const box = 'w-full rounded-2xl border-none bg-zinc-50 p-4 text-lg font-semibold';
 
-/** What the agency charges the tenant. The law caps it and makes the listing show it. */
-export function AgencyFees({ fees, size, onChange }: { fees: AgencyFeeInputs; size: number; onChange: (change: AgencyFeeInputs) => void }) {
+/** What the law makes an agency's advert show: how the charges are paid, and the fees, which it caps. */
+export function AgencyFees({ fees, home, onChange }: { fees: AgencyFeeInputs; home: AdvertHome; onChange: (change: AgencyFeeInputs) => void }) {
     const { t, language } = useLanguage();
     const zone = fees.agency_fee_zone;
+    const wrong = fees.charges_mode && chargesProblem(fees, home);
 
     const amount = (name: 'agency_fee' | 'agency_inventory_fee', cap: number | undefined) => {
-        const limit = cap === undefined ? undefined : maxFee(cap, size);
+        const limit = cap === undefined ? undefined : maxFee(cap, home.size_sqm);
         const over = limit !== undefined && (fees[name] ?? 0) > limit;
         return (
             <div className="space-y-2">
@@ -33,6 +34,15 @@ export function AgencyFees({ fees, size, onChange }: { fees: AgencyFeeInputs; si
         <fieldset className="space-y-5 rounded-[1.75rem] border border-zinc-200 p-6">
             <legend className="px-2 text-lg font-semibold text-zinc-950">{t('agency.fees.title')}</legend>
             <p className="text-sm text-zinc-600">{t('agency.fees.intro')}</p>
+            <div className="space-y-2">
+                <label htmlFor="charges_mode" className="text-sm font-semibold text-zinc-700">{t('agency.fees.charges')}</label>
+                <select id="charges_mode" className={box} value={fees.charges_mode ?? ''} aria-invalid={!!wrong || undefined} aria-describedby={wrong ? 'charges-problem' : undefined}
+                    onChange={(e) => onChange({ charges_mode: (e.target.value || undefined) as ChargesMode | undefined })}>
+                    <option value="">{t('agency.fees.choose')}</option>
+                    {CHARGES_MODES.map((mode) => <option key={mode} value={mode}>{t(`leaseForm.choices.${mode}`)}</option>)}
+                </select>
+                {wrong && <p id="charges-problem" role="alert" className="text-sm font-semibold text-rose-700">{t(wrong)}</p>}
+            </div>
             <div className="space-y-2">
                 <label htmlFor="agency_fee_zone" className="text-sm font-semibold text-zinc-700">{t('agency.fees.zone')}</label>
                 <select id="agency_fee_zone" className={box} value={zone ?? ''} onChange={(e) => onChange({ agency_fee_zone: (e.target.value || undefined) as FeeZone | undefined })}>
