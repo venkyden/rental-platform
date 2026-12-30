@@ -40,29 +40,6 @@ def test_landlord_alerts_bilingual_en(landlord_client):
     assert resp.status_code == 200
 
 
-def test_agency_overview_unauthenticated(client):
-    """GET /stats/agency/overview without authentication should fail."""
-    resp = client.get("/stats/agency/overview")
-    assert resp.status_code in (401, 403)
-
-
-def test_agency_overview_as_landlord_forbidden(landlord_client):
-    """GET /stats/agency/overview as a standard landlord should return 403 Forbidden."""
-    resp = landlord_client.get("/stats/agency/overview")
-    assert resp.status_code == 403
-
-
-def test_agency_overview_as_pm(pm_client):
-    """GET /stats/agency/overview as property manager should succeed."""
-    resp = pm_client.get("/stats/agency/overview")
-    assert resp.status_code == 200
-    data = resp.json()
-    assert "active_mandates" in data
-    assert "leased" in data
-    assert "webhook_count" in data
-    assert "managed_revenue" in data
-
-
 def test_revenue_chart_as_landlord(landlord_client):
     """GET /stats/landlord/revenue-chart should succeed."""
     resp = landlord_client.get("/stats/landlord/revenue-chart?period=30D")

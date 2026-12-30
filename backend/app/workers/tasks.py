@@ -91,6 +91,18 @@ def send_notification_summaries_task() -> int:
     return _run_async(_send)
 
 
+@celery_app.task(name="app.workers.tasks.close_expired_agencies_task")
+def close_expired_agencies_task() -> int:
+    from app.core.database import AsyncSessionLocal
+    from app.services.agency_closure import close_expired_agencies
+
+    async def _close():
+        async with AsyncSessionLocal() as db:
+            return await close_expired_agencies(db)
+
+    return _run_async(_close)
+
+
 @celery_app.task(
     name="app.workers.tasks.purge_stale_applications_task",
     bind=True,

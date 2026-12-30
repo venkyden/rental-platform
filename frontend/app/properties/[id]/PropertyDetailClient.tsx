@@ -97,6 +97,10 @@ interface Property {
     flatmates?: Flatmates | null;
     furnished_missing?: string[];
     furnished_unanswered?: string[];
+    by_agency?: boolean;
+    agency_name?: string | null;
+    agency_fee?: string | null;
+    agency_inventory_fee?: string | null;
     landlord_first_name?: string | null;
     landlord_identity_verified?: boolean;
     landlord_bio?: string | null;
@@ -693,6 +697,9 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                                     </span>
                                                 )}
                                             </div>
+                                            {property.by_agency && (
+                                                <p className="mb-2 text-sm font-semibold text-zinc-900">{t(property.agency_name ? 'agency.listing.by' : 'agency.listing.byUnnamed', { name: property.agency_name ?? '' })}</p>
+                                            )}
                                             {property.landlord_member_since && (
                                                 <p className="text-xs font-bold text-zinc-400 uppercase tracking-widest mb-3">
                                                     {t('bio.landlordCard.memberSince', undefined, 'Membre depuis')}{' '}
@@ -1059,6 +1066,10 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                     {[
                                         { label: t('property.price.deposit', undefined, 'Security Deposit'), value: property.deposit == null ? t('property.price.notGiven') : euros(property.deposit, language) },
                                         { label: t('property.price.charges', undefined, 'Monthly Charges'), value: property.charges == null ? t('property.price.notGiven') : euros(property.charges, language) },
+                                        ...(property.by_agency ? [
+                                            { label: t('agency.listing.fee'), value: property.agency_fee == null ? t('property.price.notGiven') : euros(property.agency_fee, language) },
+                                            { label: t('agency.listing.inventoryFee'), value: property.agency_inventory_fee == null ? t('property.price.notGiven') : euros(property.agency_inventory_fee, language) },
+                                        ] : []),
                                         { label: t('property.guarantor.title', undefined, 'Guarantor Protocol'), value: property.guarantor_required ? t('property.guarantor.required', undefined, 'Required') : t('property.guarantor.notRequired', undefined, 'Flexible') },
                                         { label: t(availableOn ? 'property.status.available' : 'property.available'), value: availableOn ? longDate(availableOn, language) : t('property.now') }
                                     ].map((item, i) => (

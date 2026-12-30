@@ -37,6 +37,8 @@ from app.services.walkthrough_catalogue import (bedroom_count, clean_flatmates,
                                                merge_space)
 from app.routers.auth import get_current_user, get_current_user_optional
 from app.services.listing_privacy import given_name, streets_open_to, without_street
+from app.models.agency import Agency
+from app.services.agency_rules import fee_problem, is_agency, publish_problem
 from app.utils.location import geocode_address
 
 # Rate limiting
@@ -143,7 +145,8 @@ async def create_property(
         )
 
     # Create property
-    new_property = Property(landlord_id=current_user.id, **property_data.model_dump())
+    new_property = Property(landlord_id=current_user.id, by_agency=is_agency(current_user),
+                            **property_data.model_dump())
     await _place_on_map(new_property)
 
     db.add(new_property)
@@ -737,6 +740,9 @@ async def get_property(
     if property_obj.landlord:
         prop_dict["landlord_bio"] = property_obj.landlord.bio
         prop_dict["landlord_member_since"] = property_obj.landlord.created_at
+    if property_obj.by_agency:
+        prop_dict["agency_name"] = await db.scalar(select(Agency.name).where(
+            Agency.user_id == property_obj.landlord_id, Agency.status == "approved"))
 
     # Calculate is_saved
     is_saved = False
@@ -825,6 +831,8 @@ async def update_property(
     # If the property is active, it must remain compliant with French law.
     if property_obj.status == "active":
         from app.services.french_compliance import validate_property_compliance
+        if property_obj.by_agency and (problem := fee_problem(property_obj)):
+            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=problem)
         compliance_errors = validate_property_compliance(property_obj)
         if compliance_errors:
             raise HTTPException(
@@ -987,6 +995,12 @@ async def publish_property(
             status_code=status.HTTP_409_CONFLICT,
             detail="listing_taken_down_after_report",
         )
+
+    if property_obj.by_agency:
+        # Held until the commit: an approval can't be withdrawn while this listing goes online.
+        agency = await db.scalar(select(Agency).where(Agency.user_id == current_user.id).with_for_update(read=True))
+        if problem := publish_problem(property_obj, agency):
+            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=problem)
 
     # WP3 gate: a listing without a landlord bio ships an anonymous counterparty.
     if not ((property_obj.landlord.bio if property_obj.landlord else "") or "").strip():

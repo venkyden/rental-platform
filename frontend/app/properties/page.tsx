@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { listsHomes } from '@/lib/roles';
 import { useAuth } from '@/lib/useAuth';
 import { useRouter } from 'next/navigation';
 import ProtectedRoute from '@/components/ProtectedRoute';
@@ -44,6 +45,7 @@ interface Property {
     photos: any[];
     created_at: string;
     ownership_verified?: boolean;
+    by_agency?: boolean;
 }
 
 export default function PropertiesPage() {
@@ -62,7 +64,7 @@ export default function PropertiesPage() {
     const [verifyingProperty, setVerifyingProperty] = useState<string | null>(null);
 
     useEffect(() => {
-        if (user && user.role !== 'landlord') {
+        if (user && !listsHomes(user.role)) {
             router.replace('/dashboard');
             return;
         }
@@ -70,7 +72,7 @@ export default function PropertiesPage() {
     }, [filter, user, router]);
 
     const loadProperties = async (isLoadMore = false) => {
-        if (!user || user.role !== 'landlord') return;
+        if (!user || !listsHomes(user.role)) return;
 
         try {
             if (!isLoadMore) {
@@ -272,7 +274,7 @@ export default function PropertiesPage() {
                                                     <div className="w-2 h-2 rounded-full bg-zinc-900 shadow-[0_0_8px_rgba(0,0,0,0.2)]" />
                                                     {t('property.status.verified', undefined, 'Property papers checked')}
                                                 </div>
-                                            ) : (
+                                            ) : !property.by_agency && (
                                                 <button 
                                                     onClick={() => setVerifyingProperty(property.id)}
                                                     className="w-full flex items-center justify-center gap-3 text-xs font-black text-zinc-600 bg-zinc-100 px-5 py-3 rounded-2xl border border-zinc-200 uppercase tracking-[0.2em] hover:bg-zinc-200 transition-all group/btn shadow-inner"

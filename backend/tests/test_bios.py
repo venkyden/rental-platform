@@ -124,7 +124,7 @@ class TestPublishGate:
     def _post(self, landlord_bio):
         landlord_id = uuid.uuid4()
         landlord = _mk(id=landlord_id, bio=landlord_bio, identity_verified=True)
-        prop = _mk(id=uuid.uuid4(), landlord_id=landlord_id, landlord=landlord,
+        prop = _mk(by_agency=False, id=uuid.uuid4(), landlord_id=landlord_id, landlord=landlord,
                    room_details=[], status="draft")
         target = _target()
         sess = MagicMock()
@@ -162,7 +162,7 @@ class TestApplyOnlyToActiveListings:
     def _post(self, prop_status):
         tenant = _mk(id=uuid.uuid4(), bio=VALID_BIO, full_name="Marie Martin",
                      email="t@example.com")
-        prop = _mk(id=uuid.uuid4(), status=prop_status, landlord_id=uuid.uuid4())
+        prop = _mk(by_agency=False, id=uuid.uuid4(), status=prop_status, landlord_id=uuid.uuid4())
         target = _target()
         sess = MagicMock()
         sess.execute = AsyncMock(return_value=MagicMock(

@@ -17,6 +17,8 @@ import QRCodeDisplay from '@/components/QRCodeDisplay';
 import WalkthroughAnswersEditor from '@/components/walkthrough/WalkthroughAnswersEditor';
 import { bedroomCount, flattenAnswers, spaceKeys, type Flatmates, type SpaceAnswers } from '@/lib/walkthrough';
 import { maxDeposit } from '@/lib/deposit';
+import { feesAreValid, type FeeZone } from '@/lib/agencyFees';
+import { AgencyFees } from '@/components/agency/AgencyFees';
 import { euros } from '@/lib/format';
 import { splitDescription } from '@/lib/textUtils';
 import { apiErrorMessage } from '@/lib/apiError';
@@ -39,6 +41,10 @@ const itemVariants: Variants = {
 };
 
 type PropertyFormData = {
+    by_agency?: boolean;
+    agency_fee_zone?: FeeZone;
+    agency_fee?: number;
+    agency_inventory_fee?: number;
     title: string;
     property_type: string;
     description: string;
@@ -254,6 +260,10 @@ export default function EditPropertyPage() {
                     room_details: property.room_details || [],
                     monthly_rent: amount(property.monthly_rent) ?? 0,
                     deposit: amount(property.deposit),
+                    by_agency: property.by_agency,
+                    agency_fee_zone: property.agency_fee_zone ?? undefined,
+                    agency_fee: amount(property.agency_fee),
+                    agency_inventory_fee: amount(property.agency_inventory_fee),
                     charges: amount(property.charges),
                     charges_included: property.charges_included ?? false,
                     charges_description: property.charges_description,
@@ -424,6 +434,10 @@ export default function EditPropertyPage() {
             }
             case 5: {
                 const isValid = formData.monthly_rent > 0;
+                if (isValid && formData.by_agency && !feesAreValid(formData, formData.size_sqm)) {
+                    toast.error(t('agency.fees.toFill'));
+                    return false;
+                }
                 if (isValid && formData.deposit !== undefined) {
                     if (formData.deposit > maxDeposit(formData)) {
                         toast.warning(t(formData.furnished ? 'properties.new.steps.pricing.depositWarningFurnished' : 'properties.new.steps.pricing.depositWarningUnfurnished', undefined, `Deposit exceeds the legal limit of ${formData.furnished ? '2 months' : '1 month'} rent.`));
@@ -1121,6 +1135,8 @@ export default function EditPropertyPage() {
                                                     )}
                                                 </div>
                                             </div>
+
+                                            {formData.by_agency && <AgencyFees fees={formData} size={formData.size_sqm} onChange={updateFormData} />}
 
                                             {/* Toggle buttons */}
                                             <div className="grid grid-cols-2 gap-8">

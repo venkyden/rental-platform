@@ -69,6 +69,11 @@ celery_app.conf.beat_schedule = {
         "task": "app.workers.tasks.purge_stale_applications_task",
         "schedule": crontab(hour=3, minute=0),
     },
+    # Every night: listings of agencies whose professional card has expired.
+    "close-expired-agencies": {
+        "task": "app.workers.tasks.close_expired_agencies_task",
+        "schedule": crontab(hour=0, minute=10),
+    },
     # Every morning, 8:00 or 9:00 in Paris; weekly ones go out on Mondays.
     "send-notification-summaries": {
         "task": "app.workers.tasks.send_notification_summaries_task",

@@ -9,7 +9,7 @@ import TenantHome, { QuietSkeleton } from '@/components/tenant/TenantHome';
 /** Where every non-tenant role belongs. Anything not listed goes to the public home. */
 const ROLE_HOME: Record<string, string> = {
     landlord: '/dashboard/landlord',
-    property_manager: '/dashboard/agency',
+    property_manager: '/dashboard/landlord',
     admin: '/admin/reports',
 };
 

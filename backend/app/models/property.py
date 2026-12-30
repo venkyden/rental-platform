@@ -135,6 +135,13 @@ class Property(Base):
         String(20), default="draft", index=True
     )  # 'draft', 'active', 'rented', 'inactive'
 
+    # Listed by an estate agency for its owner. Set when the listing is created and kept,
+    # so that changing role doesn't lift the agency rules (services/agency_rules.py).
+    by_agency = Column(Boolean, default=False, nullable=False, server_default="false")
+    agency_fee_zone = Column(String(20))  # a key of agency_rules.FEE_CAPS
+    agency_fee = Column(DECIMAL(8, 2))  # € the tenant pays: visits, file and lease
+    agency_inventory_fee = Column(DECIMAL(8, 2))  # € the tenant pays: move-in inventory
+
     # Verification
     ownership_verified = Column(Boolean, default=False)
     from app.utils.encryption import EncryptedJSON

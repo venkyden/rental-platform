@@ -2,8 +2,7 @@
 The landlord's numbers must be real (2026-10-22 app-screens council).
 
 `/stats/landlord/revenue-chart` used to invent a daily "views" figure with
-`random.randint` "to look visually appealing", and the agency overview fell
-back to a made-up 18.4 days to rent. These tests pin that every stats figure
+`random.randint` "to look visually appealing". These tests pin that every stats figure
 comes from stored data: the same rows always give the same answer, untracked
 figures are absent or null, and the landlord's places summary carries only
 real fields (with the DPE class labelled by where it came from).
@@ -38,14 +37,6 @@ async def test_revenue_chart_is_deterministic_and_has_no_views(client):
     points = first.json()["points"]
     assert all("views" not in p for p in points), "views are not tracked per day; none may be invented"
     assert sum(p["applications"] for p in points) == 2
-
-
-async def test_agency_avg_rental_days_is_null_without_data(client):
-    sm = client._sessionmaker
-    pm = await make_user(sm, "property_manager")
-    r = await client.get("/stats/agency/overview", headers=auth(pm))
-    assert r.status_code == 200, r.text
-    assert r.json()["avg_rental_days"] is None
 
 
 async def test_tenant_scheduled_visits_counts_real_bookings(client):

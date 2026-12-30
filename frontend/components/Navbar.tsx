@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 
+import { listsHomes } from '@/lib/roles';
 import { useAuth } from '@/lib/useAuth';
 import { useLanguage } from '@/lib/LanguageContext';
 import { useRouter, usePathname } from 'next/navigation';
@@ -51,7 +52,7 @@ export default function Navbar() {
 
     const navLinks = user ? [
         { href: '/dashboard', label: t('navigation.dashboard'), icon: <Home className="w-4 h-4" /> },
-        ...(user.role === 'landlord'
+        ...(listsHomes(user.role)
             ? [{ href: '/properties', label: t('navigation.myProperties'), icon: <Building2 className="w-4 h-4" /> }]
             : [{ href: '/search', label: t('navigation.listings'), icon: <Search className="w-4 h-4" /> }]),
         { href: '/inbox', label: t('navigation.messages'), icon: <Mail className="w-4 h-4" /> },

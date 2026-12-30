@@ -1,3 +1,5 @@
+import type { FeeZone } from '@/lib/agencyFees';
+
 export type PropertyFormData = {
     title: string;
     property_type: string;
@@ -55,6 +57,9 @@ export type PropertyFormData = {
     complement_de_loyer?: number;
     complement_de_loyer_justification?: string;
     natural_risks_compliant: boolean;
+    agency_fee_zone?: FeeZone;
+    agency_fee?: number;
+    agency_inventory_fee?: number;
     amenities: string[];
     custom_amenities: string[];
     public_transport: string[];

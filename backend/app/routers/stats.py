@@ -11,7 +11,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Header
 from pydantic import BaseModel
-from sqlalchemy import Float, and_, case, extract, func, or_, select
+from sqlalchemy import Float, and_, case, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 logger = logging.getLogger(__name__)
@@ -21,10 +21,8 @@ from app.models.application import Application
 from app.models.dispute import Dispute, DisputeStatus
 from app.models.messages import Conversation
 from app.models.property import Property
-from app.models.user import User, UserRole
+from app.models.user import User
 from app.models.visits_and_leases import Lease, VisitSlot
-from app.models.webhook_subscriptions import WebhookSubscription
-from app.models.property_manager import PropertyManagerAccess
 from app.routers.auth import get_current_user
 
 router = APIRouter(prefix="/stats", tags=["Stats"])
@@ -71,17 +69,6 @@ class PublicStats(BaseModel):
     verified_landlords: int
     matches_last_30_days: int
     active_cities: int
-
-
-class AgencyOverview(BaseModel):
-    active_mandates: int
-    leased: int
-    applications: int
-    webhook_count: int
-    # None until at least one published listing has led to a lease.
-    avg_rental_days: Optional[float] = None
-    conversion_rate: float
-    managed_revenue: float
 
 
 class RevenueChartPoint(BaseModel):
@@ -407,119 +394,6 @@ async def get_landlord_alerts(
 
     return AlertsResponse(total_alerts=len(alerts), alerts=alerts)
 
-
-@router.get("/agency/overview", response_model=AgencyOverview)
-async def get_agency_stats(
-    current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
-):
-    """Get portfolio metrics for the agency dashboard."""
-    if current_user.role != UserRole.PROPERTY_MANAGER:
-        raise HTTPException(
-            status_code=403, detail="Only property managers can access agency stats"
-        )
-    
-    # 1. Fetch managed landlords
-    result_pm = await db.execute(
-        select(PropertyManagerAccess.landlord_id).where(
-            and_(
-                PropertyManagerAccess.property_manager_id == current_user.id,
-                PropertyManagerAccess.is_active == True
-            )
-        )
-    )
-    landlord_ids = [r[0] for r in result_pm.fetchall()]
-    # include current_user.id for properties they own directly
-    landlord_ids.append(current_user.id)
-
-    # 2. Mandates (Properties under management where status != "inactive")
-    result_mandates = await db.execute(
-        select(func.count(Property.id)).where(
-            and_(
-                Property.landlord_id.in_(landlord_ids),
-                Property.status != "inactive"
-            )
-        )
-    )
-    active_mandates = result_mandates.scalar_one_or_none() or 0
-
-    # 3. Leased (Properties with active leases)
-    result_leased = await db.execute(
-        select(func.count(func.distinct(Lease.property_id))).where(
-            and_(
-                Lease.landlord_id.in_(landlord_ids),
-                Lease.status == "active"
-            )
-        )
-    )
-    leased = result_leased.scalar_one_or_none() or 0
-
-    # 4. Pending Applications
-    result_apps = await db.execute(
-        select(func.count(Application.id))
-        .join(Property, Property.id == Application.property_id)
-        .where(
-            and_(
-                Property.landlord_id.in_(landlord_ids),
-                Application.status == "pending"
-            )
-        )
-    )
-    applications = result_apps.scalar_one_or_none() or 0
-
-    # 5. Webhook count (Webhooks created by PM)
-    result_webhooks = await db.execute(
-        select(func.count(WebhookSubscription.id)).where(
-            and_(
-                WebhookSubscription.landlord_id == current_user.id,
-                WebhookSubscription.is_active == True
-            )
-        )
-    )
-    webhook_count = result_webhooks.scalar_one_or_none() or 0
-
-    # 7. Avg Rental Days (time to lease properties)
-    # We query average duration between property published_at and Lease created_at.
-    stmt_days = select(func.avg(extract('day', Lease.created_at - Property.published_at))).join(
-        Property, Property.id == Lease.property_id
-    ).where(
-        and_(
-            Property.landlord_id.in_(landlord_ids),
-            Property.published_at != None
-        )
-    )
-    result_days = await db.execute(stmt_days)
-    avg_days_val = result_days.scalar()
-    try:
-        avg_rental_days = round(float(avg_days_val), 1) if avg_days_val is not None else None
-    except (ValueError, TypeError):
-        avg_rental_days = None
-
-    # 8. Conversion Rate (leased / active mandates)
-    conversion_rate = round((leased / active_mandates) * 100, 1) if active_mandates > 0 else 0.0
-
-    # 9. Managed Revenue (total monthly rent from active leases)
-    result_rev = await db.execute(
-        select(func.sum(Lease.rent_amount)).where(
-            and_(
-                Lease.landlord_id.in_(landlord_ids),
-                Lease.status == "active"
-            )
-        )
-    )
-    try:
-        managed_revenue = float(result_rev.scalar() or 0.0)
-    except (ValueError, TypeError):
-        managed_revenue = 0.0
-
-    return AgencyOverview(
-        active_mandates=active_mandates,
-        leased=leased,
-        applications=applications,
-        webhook_count=webhook_count,
-        avg_rental_days=avg_rental_days,
-        conversion_rate=conversion_rate,
-        managed_revenue=managed_revenue,
-    )
 
 
 @router.get("/landlord/revenue-chart", response_model=RevenueChartResponse)

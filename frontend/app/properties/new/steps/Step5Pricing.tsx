@@ -4,6 +4,9 @@ import { PropertyFormData, TFn } from './types';
 import { maxDeposit as depositCap, rentExcludingCharges } from '@/lib/deposit';
 import { useLanguage } from '@/lib/LanguageContext';
 import { euros } from '@/lib/format';
+import { useAuth } from '@/lib/useAuth';
+import { AgencyFees } from '@/components/agency/AgencyFees';
+import { isAgencyAccount } from '@/lib/roles';
 
 interface Props {
     formData: PropertyFormData;
@@ -15,6 +18,7 @@ interface Props {
 
 export default function Step5Pricing({ formData, updateFormData, t, showRentControl, setShowRentControl }: Props) {
     const { language } = useLanguage();
+    const { user } = useAuth();
     const baseRent = formData.monthly_rent || 0;
     const chargesAmount = formData.charges || 0;
     const totalRent = formData.charges_included ? baseRent : baseRent + chargesAmount;
@@ -165,6 +169,8 @@ export default function Step5Pricing({ formData, updateFormData, t, showRentCont
                         )}
                 </div>
             </div>
+
+            {isAgencyAccount(user) && <AgencyFees fees={formData} size={formData.size_sqm} onChange={updateFormData} />}
 
             {/* Charges-included / CAF */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
