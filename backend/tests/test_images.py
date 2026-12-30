@@ -37,6 +37,21 @@ def test_a_48_megapixel_phone_photo_passes():
     assert small.size == (1280, 960)
 
 
+@pytest.mark.parametrize("kind, options", [("PNG", {}), ("WEBP", {}), ("JPEG", {"progressive": True})])
+def test_a_picture_that_must_be_opened_whole_has_a_lower_limit(kind, options):
+    def picture(width, height):
+        return _saved(Image.new("RGB", (width, height), "red"), kind, **options)
+    with pytest.raises(ValueError, match="too large"):
+        small_jpeg(picture(5000, 4000))
+    assert Image.open(io.BytesIO(small_jpeg(picture(4000, 3000)))).size == (1280, 960)
+
+
+def test_a_large_phone_photo_with_a_second_picture_inside_passes():
+    second = Image.new("RGB", (400, 300), "blue")
+    photo = _saved(Image.new("RGB", (8000, 6000), "red"), "MPO", save_all=True, append_images=[second])
+    assert Image.open(io.BytesIO(small_jpeg(photo))).size == (1280, 960)
+
+
 def test_a_photo_taken_sideways_is_turned_upright():
     exif = Image.Exif()
     exif[0x0112] = 6  # turn a quarter clockwise to see it upright
