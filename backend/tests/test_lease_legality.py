@@ -165,3 +165,18 @@ def test_long_runs_of_spaces_are_read_quickly():
     start = time.monotonic()
     ll.screen_lease_text(COMPLIANT + ("loi applicable" + " \n" * 40_000) * 4)
     assert time.monotonic() - start < 8
+
+
+@pytest.mark.parametrize("word", ["pén\u0430lité", "péna\u3164lité", "péna\x01lité"])  # Cyrillic a, Hangul filler, control
+def test_a_disguised_word_is_never_validated(word):
+    res = ll.screen_lease_text(COMPLIANT + f" Une {word} en cas d'infraction.")
+    assert (res.status, res.flags) == (ll.ATTACHED, ["LU1_disguised_text"])
+
+
+@pytest.mark.parametrize("text", ["Cœur, façade, ﬁn, 21,5 m², 150 kWh/m²/an, n° 3, l’été, 540 €", "e\u0301te\u0301", "", "Ω"])
+def test_ordinary_french_is_not_disguised(text):
+    assert not ll.has_disguised_word(text)
+
+
+def test_a_variation_selector_does_not_hide_a_clause():
+    assert ll.forbidden_clauses("Une péna\ufe0flité en cas d'infraction")

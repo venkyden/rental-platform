@@ -36,6 +36,10 @@ _MIN_TEXT_CHARS = 200
 _MAX_TEXT_CHARS = 400_000
 
 
+# A PDF viewer shows nothing for a control character: "péna\x01lité" reads "pénalité".
+_HIDDEN_IN_WORD_RE = re.compile(r"[^\W\d_][\x00-\x08\x0e-\x1b\x7f]+[^\W\d_]")
+
+
 class LegalityExtractError(Exception):
     """The PDF text could not be extracted (missing extractor or unreadable file).
     Distinct from a genuine 'no text layer' so we don't record a false 'scanned' verdict."""
@@ -55,8 +59,16 @@ def _normalise(text: str) -> str:
     """The words as a reader sees them: lowercase, no accents, no invisible characters,
     apostrophes as spaces and one space at a time (which also keeps the patterns fast)."""
     stripped = "".join(c for c in unicodedata.normalize("NFKD", text)
-                       if not unicodedata.combining(c) and unicodedata.category(c) != "Cf")
+                       if c.isascii() or not unicodedata.category(c).startswith(("M", "Cf")))
     return re.sub(r"[\s\x00-\x1f\x7f'’‘ʼ]+", " ", stripped).lower()
+
+
+def has_disguised_word(text: str) -> bool:
+    """Whether a word mixes Latin letters with another alphabet's: it reads as French
+    but would not match any wording screened below."""
+    words = re.findall(r"[^\W\d_]{2,}", unicodedata.normalize("NFKC", text))
+    return any(len({unicodedata.name(c, "").startswith("LATIN") for c in word}) > 1
+               for word in words if not word.isascii())
 
 
 def extract_pdf_text(pdf_bytes: bytes) -> str:
@@ -228,6 +240,9 @@ def screen_lease_text(text: str, lease_type: str | None = None, in_zone_tendue: 
         flags.append("LU1_text_too_long")
         notes.append("Document trop long : seul le début a été analysé.")
     text = text[:_MAX_TEXT_CHARS]
+    if has_disguised_word(text) or _HIDDEN_IN_WORD_RE.search(text):
+        flags.append("LU1_disguised_text")
+        notes.append("Des caractères inhabituels empêchent de contrôler tout le texte.")
     norm = _normalise(text)
 
     # LU-5 — French-law lease?
