@@ -26,6 +26,8 @@ class Agency(Base):
     card_number = Column(String(40), nullable=False)
     card_issuer = Column(String(120), nullable=False)  # the chamber of commerce that issued it
     card_expires_on = Column(Date, nullable=False)
+    # The card's expiry when an admin last approved it: a date sent since doesn't count yet.
+    approved_until = Column(Date)
     guarantor = Column(String(300), nullable=False)  # name and address of the financial guarantor, or "none"
     status = Column(String(20), nullable=False, default="pending", index=True)  # 'pending' | 'approved' | 'refused'
     decision_reason = Column(Text, nullable=True)

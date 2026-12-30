@@ -27,6 +27,7 @@ def upgrade() -> None:
         sa.Column("card_number", sa.String(40), nullable=False),
         sa.Column("card_issuer", sa.String(120), nullable=False),
         sa.Column("card_expires_on", sa.Date, nullable=False),
+        sa.Column("approved_until", sa.Date),
         sa.Column("guarantor", sa.String(300), nullable=False),
         sa.Column("status", sa.String(20), nullable=False, index=True),
         sa.Column("decision_reason", sa.Text),

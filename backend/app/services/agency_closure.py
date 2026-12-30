@@ -32,12 +32,12 @@ async def close_expired_agencies(db: AsyncSession) -> int:
     """Every night: listings of agencies whose card has expired. Returns how many agencies."""
     expired = (await db.execute(
         select(Agency.id, Agency.user_id, Agency.name, User.email).join(User, User.id == Agency.user_id)
-        .where(Agency.card_expires_on < date.today(), exists().where(*_online(Agency.user_id))))).all()
+        .where(Agency.approved_until < date.today(), exists().where(*_online(Agency.user_id))))).all()
     closed = 0
     for agency_id, user_id, name, email in expired:
-        # Read again under lock: the agency may have just sent its new card.
+        # Read again under lock: a new card may have just been approved.
         still = await db.scalar(select(Agency.id).where(
-            Agency.id == agency_id, Agency.card_expires_on < date.today()).with_for_update())
+            Agency.id == agency_id, Agency.approved_until < date.today()).with_for_update())
         visits = await take_offline(db, user_id) if still else []
         await db.commit()
         if not still:
@@ -46,9 +46,11 @@ async def close_expired_agencies(db: AsyncSession) -> int:
         await _send(
             email, "Votre carte professionnelle a expiré / Your professional card has expired — Roomivo",
             f"La carte professionnelle de {name} a expiré : vos annonces ne sont plus en ligne et les visites à venir "
-            "sont annulées. Envoyez votre nouvelle carte sur la page Vérifications, puis republiez vos annonces.\n\n"
+            "sont annulées. Envoyez votre nouvelle carte sur la page Vérifications si ce n'est pas déjà "
+            "fait. Vous pourrez republier vos annonces dès qu'elle sera validée.\n\n"
             f"The professional card of {name} has expired: your listings are offline and upcoming visits are cancelled. "
-            "Send your new card on the Checks page, then publish your listings again.")
+            "Send your new card on the Checks page if you haven't yet. You can "
+            "publish your listings again once it is approved.")
         await listing_closure.tell_visitors(db, visits)
     logger.info("Agencies with an expired card taken offline: %s", closed)
     return closed

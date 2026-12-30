@@ -142,7 +142,9 @@ async def decide(agency_id: UUID, body: AgencyDecision, admin: User = Depends(re
     agency.status, agency.decision_reason = body.decision, None if approved else body.reason
     agency.decided_at, agency.decided_by = naive_utcnow(), admin.id
     visits = []
-    if not approved:
+    if approved:
+        agency.approved_until = agency.card_expires_on
+    else:
         visits = await take_offline(db, user.id)
     await db.commit()
 

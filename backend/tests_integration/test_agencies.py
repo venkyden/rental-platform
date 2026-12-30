@@ -84,6 +84,8 @@ async def test_a_listing_goes_online_only_once_the_agency_is_approved(client, se
 
     assert (await _decide(client, admin, "approved")).status_code == 200
     assert outside["emails"][-1][0] == agent.email
+    async with sm() as s:
+        assert str(await s.scalar(select(Agency.approved_until))) == NEXT_YEAR
     r = await publish()
     assert r.status_code == 200, r.text
     seen = (await client.get(f"/properties/{home.id}")).json()
@@ -142,8 +144,10 @@ async def test_listings_go_offline_the_day_after_the_card_expires(client, sessio
     async with sm() as s:
         for agency in await s.scalars(select(Agency)):
             agency.status = "approved"
-            agency.card_expires_on = date.today() - timedelta(days=agency.user_id == late.id)
+            agency.approved_until = date.today() - timedelta(days=agency.user_id == late.id)
         await s.commit()
+    # A later date nobody has checked yet buys no time.
+    await client.put("/agencies/mine", json=DETAILS, headers=auth(late))
     outside["emails"].clear()
 
     async def close():
