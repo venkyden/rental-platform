@@ -37,10 +37,11 @@ async def streets_open_to(db: AsyncSession, user_id: UUID, property_ids: list[UU
     return {row[0] for row in rows}
 
 
-def _names_only(places) -> list:
+def names_only(places) -> list:
     """Nearby places without distances, nor in order of distance: a few of either
     would give the position away again. The "📋 Routes" summary stays first."""
-    names = [re.sub(r"\s+[—–-]\s*[\d.,]+\s*k?m\s*$", "", p, flags=re.I)
+    # Spaces first: the pattern below is slow on a long run of them.
+    names = [re.sub(r" [—–-] ?[\d.,]+ ?k?m$", "", " ".join(p.split()), flags=re.I)
              for p in places or [] if isinstance(p, str)]
     # Typed by hand, a distance can take any form: drop the whole entry.
     names = [n for n in names if not re.search(r"\d\s*(k?m|(kilo)?m[eè]t(re|er)s?|min(ute)?s?)\b", n, re.I)]
@@ -54,7 +55,7 @@ def without_street(listing: dict) -> dict:
         if listing.get(axis) is not None:
             hidden[axis] = round(Decimal(listing[axis]), 2)
     for places in ("public_transport", "nearby_landmarks"):
-        hidden[places] = _names_only(listing.get(places))
+        hidden[places] = names_only(listing.get(places))
     return hidden
 
 

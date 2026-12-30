@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { useAuth } from '@/lib/useAuth';
 import { useToast } from '@/lib/ToastContext';
+import { useDescriptionDraft } from '@/lib/useDescriptionDraft';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import PremiumLayout from '@/components/PremiumLayout';
 import { apiClient } from '@/lib/api';
@@ -117,7 +118,7 @@ export default function EditPropertyPage() {
     const { user } = useAuth();
     const toast = useToast();
     const { t } = useLanguage();
-    const [generatingAi, setGeneratingAi] = useState(false);
+    const { draft, drafting: generatingAi } = useDescriptionDraft();
     // Walk-through answers: kept apart from formData and sent only when changed, so an
     // ordinary edit never rewrites them.
     const [walkAnswers, setWalkAnswers] = useState<Record<string, SpaceAnswers>>({});
@@ -320,55 +321,9 @@ export default function EditPropertyPage() {
     };
 
     const handleAiSuggest = async () => {
-        if (!formData.address_line1 || !formData.city) {
-            toast.info(t('properties.new.steps.narrative.aiSuggestAddressWarning', undefined, 'For a localized description, please enter the address in Step 2 first.'));
-        }
-        setGeneratingAi(true);
-        try {
-            const response = await apiClient.client.post('/properties/generate-description', {
-                property_type: formData.property_type,
-                address: formData.address_line1,
-                city: formData.city,
-                postal_code: formData.postal_code,
-                country: formData.country,
-                size_sqm: formData.size_sqm,
-                bedrooms: formData.bedrooms,
-                bathrooms: formData.bathrooms,
-                furnished: formData.furnished,
-                rooms_count: formData.rooms_count,
-                monthly_rent: formData.monthly_rent,
-                amenities: formData.amenities,
-                custom_amenities: formData.custom_amenities,
-                public_transport: formData.public_transport,
-                nearby_landmarks: formData.nearby_landmarks,
-                language: descLanguage,
-            });
-
-            if (descLanguage === 'en') {
-                setDescriptionEn(response.data.description);
-            } else {
-                setDescriptionFr(response.data.description);
-            }
-            toast.success(t('properties.new.steps.narrative.aiSuggestSuccess', undefined, 'AI description generated successfully!'));
-        } catch (error: any) {
-            console.error('AI suggest error:', error);
-            const fallback = descLanguage === 'en'
-                ? `${formData.size_sqm} m² home${formData.city ? ` in ${formData.city}` : ''}, ${formData.bedrooms} bedroom(s). Describe what makes it pleasant to live in: light, layout, neighbourhood.`
-                : `Logement de ${formData.size_sqm} m²${formData.city ? ` à ${formData.city}` : ''}, ${formData.bedrooms} chambre(s). Décrivez ce qui le rend agréable à vivre : luminosité, agencement, quartier.`;
-            
-            if (descLanguage === 'en') {
-                setDescriptionEn(fallback);
-            } else {
-                setDescriptionFr(fallback);
-            }
-            if (error.response?.status === 401) {
-                toast.error(t('auth.loginRequired', undefined, 'Authentication required to generate AI suggestions. Please log in.'));
-            } else {
-                toast.error(apiErrorMessage(error, t, t('properties.new.steps.narrative.aiSuggestFailed')));
-            }
-        } finally {
-            setGeneratingAi(false);
-        }
+        const french = descLanguage === 'fr';
+        const text = await draft(formData, descLanguage, french ? descriptionFr : descriptionEn);
+        if (text !== null) (french ? setDescriptionFr : setDescriptionEn)(text);
     };
 
     const handleManageMedia = async () => {
@@ -1673,7 +1628,7 @@ export default function EditPropertyPage() {
                                                          className="flex items-center gap-2 px-4 py-2 bg-zinc-900 text-white rounded-xl text-xs font-black uppercase tracking-wider hover:scale-105 active:scale-95 transition-all shadow-md disabled:opacity-50"
                                                      >
                                                          <Zap className={`w-3.5 h-3.5 ${generatingAi ? 'animate-spin' : ''}`} />
-                                                         {generatingAi ? 'Generating...' : t('properties.new.steps.narrative.aiSuggest')}
+                                                         {generatingAi ? t('common.loading') : t('properties.new.steps.narrative.aiSuggest')}
                                                      </button>
                                                  </div>
 

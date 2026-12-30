@@ -4,7 +4,7 @@ Pydantic schemas for property endpoints.
 
 from datetime import date, datetime
 from decimal import Decimal
-from typing import List, Literal, Optional
+from typing import Annotated, List, Literal, Optional
 from uuid import UUID
 
 from pydantic import BaseModel, Field, field_validator, model_validator, computed_field
@@ -387,24 +387,24 @@ class PropertyMatchResponse(PropertyResponse):
     match_breakdown: Optional[dict]
 
 
-class DescriptionGenerationRequest(BaseModel):
-    """Schema for requesting description generation"""
+ShortText = Annotated[str, Field(max_length=2000)]  # room for the "Routes" line of a big city
+ShortList = Annotated[List[ShortText], Field(max_length=50)]
 
-    property_type: str
-    address: Optional[str] = ""
-    city: Optional[str] = ""
-    postal_code: Optional[str] = ""
-    country: Optional[str] = ""
+
+class DescriptionGenerationRequest(BaseModel):
+    """What a description may be written from. The street and the rent are left out on
+    purpose: the text is public."""
+
+    property_type: ShortText
+    city: Optional[ShortText] = ""
     size_sqm: Optional[float] = None
     bedrooms: Optional[int] = None
     bathrooms: Optional[float] = None
     furnished: Optional[bool] = None
-    rooms_count: Optional[int] = None
-    monthly_rent: Optional[float] = None
-    amenities: Optional[List[str]] = []
-    custom_amenities: Optional[List[str]] = []
-    public_transport: Optional[List[str]] = []
-    nearby_landmarks: Optional[List[str]] = []
+    amenities: Optional[ShortList] = []
+    custom_amenities: Optional[ShortList] = []
+    public_transport: Optional[ShortList] = []
+    nearby_landmarks: Optional[ShortList] = []
     language: Optional[str] = "en"
 
 

@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import httpx
 import pytest
 
-from app.services.listing_privacy import _names_only
+from app.services.listing_privacy import names_only
 from app.utils import location
 
 
@@ -62,4 +62,4 @@ async def test_an_address_lookup_that_failed_is_tried_again():
 def test_no_spelling_of_a_distance_gets_through():
     places = ["🚊 Commerce — 250m", "🚊 Bouffay - 1.2 KM", "🚌 Gare, 300 mètres", "🏫 École (5 min)",
               "🚇 Ligne 4", "🏫 École (Line 12)"]
-    assert _names_only(places) == sorted(["🚊 Commerce", "🚊 Bouffay", "🚇 Ligne 4", "🏫 École (Line 12)"])
+    assert names_only(places) == sorted(["🚊 Commerce", "🚊 Bouffay", "🚇 Ligne 4", "🏫 École (Line 12)"])
