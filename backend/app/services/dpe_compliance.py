@@ -9,8 +9,7 @@ Legal basis:
     platforms); the platform must therefore display a class, and it must be accurate.
   - Décence énergétique (loi Climat, via Art. 6 loi 89): a dwelling below the class
     in force may not be the object of a NEW or RENEWED lease. The prohibition bites at
-    lease formation, not at advertising — so this module flags it for acknowledgment
-    rather than blocking. Calendar: min class F from 2025-01-01, E from 2028-01-01,
+    lease formation; publishing refuses these classes too (founder decision, 30 Dec 2026). Calendar: min class F from 2025-01-01, E from 2028-01-01,
     D from 2034-01-01.
   - The Jan 2026 ADEME coefficient reform reclassified ~850k units, so a self-typed
     class is unreliable — an ADEME-verified (HIGH) class wins when present.
@@ -98,13 +97,11 @@ def assess_dpe(
                 en=(f"This dwelling is class {authoritative}. Since it is below the "
                     f"minimum energy class required for rental, it cannot be the object "
                     f"of a new or renewed lease as a primary residence (décence "
-                    f"énergétique, loi Climat). The listing may still be published with "
-                    f"its true class displayed."),
+                    f"énergétique, loi Climat)."),
                 fr=(f"Ce logement est classé {authoritative}. Étant sous la classe "
                     f"minimale exigée pour la location, il ne peut faire l'objet d'un "
                     f"nouveau bail ou d'un renouvellement en résidence principale "
-                    f"(décence énergétique, loi Climat). L'annonce reste publiable avec "
-                    f"sa classe réelle affichée."),
+                    f"(décence énergétique, loi Climat)."),
             ))
         else:
             upcoming = _upcoming_prohibition_date(authoritative, today)

@@ -3,6 +3,7 @@
   "DELETE /api/v1/documents/{document_id}",
   "DELETE /api/v1/gdpr/delete",
   "DELETE /api/v1/properties/{property_id}",
+  "DELETE /api/v1/properties/{property_id}/photos",
   "DELETE /api/v1/properties/{property_id}/save",
   "DELETE /api/v1/verification/guarantor",
   "DELETE /users/me",
@@ -160,6 +161,7 @@
   "PUT /api/v1/properties/media-sessions/{code}/answers",
   "PUT /api/v1/properties/{property_id}",
   "PUT /api/v1/properties/{property_id}/archive",
+  "PUT /api/v1/properties/{property_id}/photos",
   "PUT /api/v1/properties/{property_id}/unarchive",
   "PUT /users/me"
 ]

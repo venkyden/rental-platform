@@ -12,6 +12,7 @@ import { resolveMediaUrl } from '@/lib/mediaUrl';
 import VerificationUpload from '@/components/VerificationUpload';
 import { useLanguage } from '@/lib/LanguageContext';
 import { useToast } from '@/lib/ToastContext';
+import { usePublishListing } from '@/lib/usePublishListing';
 import PremiumEmptyState from '@/components/PremiumEmptyState';
 import { PropertyCardSkeleton } from '@/components/SkeletonLoaders';
 import { Building } from 'lucide-react';
@@ -50,6 +51,7 @@ export default function PropertiesPage() {
     const router = useRouter();
     const { t, language } = useLanguage();
     const toast = useToast();
+    const publishListing = usePublishListing();
     const [properties, setProperties] = useState<Property[]>([]);
     const [loading, setLoading] = useState(true);
     const [filter, setFilter] = useState<'all' | 'draft' | 'active' | 'archived'>('all');
@@ -135,27 +137,8 @@ export default function PropertiesPage() {
         }
     };
 
-    const handlePublishProperty = async (id: string, acknowledgeDpe = false) => {
-        try {
-            await apiClient.client.post(`/properties/${id}/publish`, { acknowledge_dpe_warning: acknowledgeDpe });
-            toast.success(t('properties.publishSuccess', undefined, 'Property published successfully!'));
-            loadProperties(false);
-        } catch (e: any) {
-            const detail = e.response?.data?.detail;
-            if (detail?.code === 'dpe_acknowledgment_required') {
-                if (confirm(t('properties.dpeAcknowledgePrompt', undefined, 'This property has a DPE energy rating warning. Do you acknowledge and wish to proceed with publishing?'))) {
-                    await handlePublishProperty(id, true);
-                    return;
-                }
-            }
-            if (detail === 'landlord_bio_required') {
-                toast.error(t('bio.landlordRequired', undefined, 'Add a short bio to your profile before publishing — tenants need to know who they are dealing with.'));
-                router.push(`/profile?returnTo=${encodeURIComponent('/properties')}`);
-                return;
-            }
-            const msg = typeof detail === 'string' ? detail : (detail?.message || 'Error publishing property');
-            toast.error(msg);
-        }
+    const handlePublishProperty = async (id: string) => {
+        if (await publishListing(id)) loadProperties(false);
     };
 
     return (

@@ -16,6 +16,9 @@ import WalkthroughAnswersEditor from '@/components/walkthrough/WalkthroughAnswer
 import { bedroomCount, flattenAnswers, spaceKeys, type Flatmates, type SpaceAnswers } from '@/lib/walkthrough';
 import { maxDeposit } from '@/lib/deposit';
 import { euros } from '@/lib/format';
+import { apiErrorMessage } from '@/lib/apiError';
+import { serverSentence } from '@/lib/usePublishListing';
+import PhotoManager, { listingPhotos, type ListingPhoto } from '@/components/property/PhotoManager';
 
 const containerVariants: Variants = {
     hidden: { opacity: 0 },
@@ -104,6 +107,9 @@ const BEDDING_TYPES = ['Single', 'Double', 'Queen', 'King', 'Bunk', 'Sofa Bed'];
 
 const STEP_LABELS = ['identity', 'location', 'specs', 'capacity', 'pricing', 'features', 'narrative', 'review'] as const;
 
+/** The API sends amounts as text ("540.00"). */
+const amount = (value: unknown) => (value === null || value === undefined || value === '' ? undefined : Number(value));
+
 export default function EditPropertyPage() {
     const router = useRouter();
     const params = useParams();
@@ -127,7 +133,8 @@ export default function EditPropertyPage() {
     const [loading, setLoading] = useState(false);
     const [enriching, setEnriching] = useState(false);
     const [initialLoading, setInitialLoading] = useState(true);
-    const [mediaCount, setMediaCount] = useState(0);
+    const [photos, setPhotos] = useState<ListingPhoto[]>([]);
+    const [isPublished, setIsPublished] = useState(false);
     const [customAmenityInput, setCustomAmenityInput] = useState('');
     const [transportInput, setTransportInput] = useState('');
     const [landmarkInput, setLandmarkInput] = useState('');
@@ -155,7 +162,7 @@ export default function EditPropertyPage() {
         country: 'France',
         bedrooms: 1,
         bathrooms: 1,
-        size_sqm: 30,
+        size_sqm: 0,
         furnished: false,
         dpe_rating: '',
         ges_rating: '',
@@ -163,7 +170,7 @@ export default function EditPropertyPage() {
         accommodation_capacity: 1,
         rooms_count: 1,
         room_details: [],
-        monthly_rent: 800,
+        monthly_rent: 0,
         charges_included: false,
         caf_eligible: false,
         guarantor_required: false,
@@ -194,11 +201,8 @@ export default function EditPropertyPage() {
                     return;
                 }
 
-                const standardAmenities = property.amenities?.standard || [];
-                const customAmenities = property.custom_amenities?.items || [];
-                const photos = property.photos || [];
-
-                setMediaCount(Array.isArray(photos) ? photos.length : 0);
+                setPhotos(listingPhotos(property.photos));
+                setIsPublished(property.status === 'active');
 
                 const rentControlActive = property.loyer_reference !== undefined && property.loyer_reference !== null;
                 setShowRentControl(rentControlActive);
@@ -244,9 +248,9 @@ export default function EditPropertyPage() {
                     country: property.country || 'France',
                     latitude: property.latitude,
                     longitude: property.longitude,
-                    bedrooms: property.bedrooms || 1,
-                    bathrooms: property.bathrooms || 1,
-                    size_sqm: property.size_sqm || 30,
+                    bedrooms: property.bedrooms ?? 0,
+                    bathrooms: amount(property.bathrooms) ?? 1,
+                    size_sqm: amount(property.size_sqm) ?? 0,
                     floor_number: property.floor_number,
                     furnished: property.furnished || false,
                     dpe_rating: property.dpe_rating || '',
@@ -260,9 +264,9 @@ export default function EditPropertyPage() {
                     living_room_type: property.living_room_type ?? undefined,
                     kitchen_type: property.kitchen_type ?? undefined,
                     room_details: property.room_details || [],
-                    monthly_rent: property.monthly_rent || 800,
-                    deposit: property.deposit,
-                    charges: property.charges,
+                    monthly_rent: amount(property.monthly_rent) ?? 0,
+                    deposit: amount(property.deposit),
+                    charges: amount(property.charges),
                     charges_included: property.charges_included ?? false,
                     charges_description: property.charges_description,
                     available_from: property.available_from,
@@ -275,10 +279,10 @@ export default function EditPropertyPage() {
                     complement_de_loyer: property.complement_de_loyer,
                     complement_de_loyer_justification: property.complement_de_loyer_justification,
                     natural_risks_compliant: property.natural_risks_compliant ?? false,
-                    amenities: standardAmenities,
-                    custom_amenities: customAmenities,
-                    public_transport: property.public_transport?.items || [],
-                    nearby_landmarks: property.nearby_landmarks?.items || [],
+                    amenities: property.amenities || [],
+                    custom_amenities: property.custom_amenities || [],
+                    public_transport: property.public_transport || [],
+                    nearby_landmarks: property.nearby_landmarks || [],
                     utilities_included: property.utilities_included || [],
                     accepted_tenant_types: property.accepted_tenant_types || [],
                 });
@@ -311,10 +315,17 @@ export default function EditPropertyPage() {
             updateFormData({
                 latitude: response.data.latitude,
                 longitude: response.data.longitude,
-                public_transport: response.data.public_transport || [],
-                nearby_landmarks: response.data.nearby_landmarks || []
+                // An outage must not empty the lists the landlord already has.
+                ...(response.data.places_available && {
+                    public_transport: response.data.public_transport || [],
+                    nearby_landmarks: response.data.nearby_landmarks || [],
+                }),
             });
-            toast.success(t('property.create.validation.enrichSuccess', undefined, 'Location data enriched successfully!'));
+            if (response.data.places_available) {
+                toast.success(t('property.create.validation.enrichSuccess', undefined, 'Location data enriched successfully!'));
+            } else {
+                toast.warning(t('properties.new.steps.geolocation.enrichUnavailable'));
+            }
         } catch (error) {
             console.error('Enrichment error:', error);
             toast.error(t('property.create.validation.enrichFail', undefined, 'Could not enrich location data'));
@@ -368,7 +379,7 @@ export default function EditPropertyPage() {
             if (error.response?.status === 401) {
                 toast.error(t('auth.loginRequired', undefined, 'Authentication required to generate AI suggestions. Please log in.'));
             } else {
-                toast.error(error.response?.data?.detail || 'Failed to generate AI description. Loaded default template.');
+                toast.error(apiErrorMessage(error, t, t('properties.new.steps.narrative.aiSuggestFailed')));
             }
         } finally {
             setGeneratingAi(false);
@@ -385,7 +396,17 @@ export default function EditPropertyPage() {
             setShowMediaModal(true);
         } catch (error) {
             console.error('Failed to create media session:', error);
-            toast.error('Failed to create media session');
+            toast.error(apiErrorMessage(error, t, t('properties.edit.mediaSection.linkFailed')));
+        }
+    };
+
+    const closeMediaModal = async () => {
+        setShowMediaModal(false);
+        try {
+            const res = await apiClient.client.get(`/properties/${propertyId}`);
+            setPhotos(listingPhotos(res.data.photos));
+        } catch (error) {
+            console.error('Failed to refresh photos:', error);
         }
     };
 
@@ -429,7 +450,8 @@ export default function EditPropertyPage() {
             router.push(`/properties/${propertyId}`);
         } catch (error: any) {
             console.error('Update error:', error);
-            let errorMsg = error.response?.data?.detail || t('properties.edit.saveFailed', undefined, 'Failed to update property');
+            const detail = error.response?.data?.detail;
+            let errorMsg = serverSentence(detail, language) || detail || t('properties.edit.saveFailed', undefined, 'Failed to update property');
             if (Array.isArray(errorMsg)) {
                 errorMsg = errorMsg.map((err: any) => `${err.loc[err.loc.length - 1]}: ${err.msg}`).join(', ');
             }
@@ -475,10 +497,10 @@ export default function EditPropertyPage() {
         if (currentStep === 3) {
             if (formData.room_details.length !== formData.bedrooms) {
                 const newRoomDetails = Array(formData.bedrooms).fill({}).map((_, i) => formData.room_details[i] || {
-                    surface: 10,
+                    surface: 0,
                     capacity: 1,
                     description: '',
-                    bedding: 'Double',
+                    bedding: '',
                     custom_amenities: [],
                 });
                 updateFormData({ room_details: newRoomDetails });
@@ -683,13 +705,13 @@ export default function EditPropertyPage() {
                                                     <div className="flex items-center gap-8">
                                                         <button
                                                             onClick={() => updateFormData({ bedrooms: Math.max(0, formData.bedrooms - 1) })}
-                                                            aria-label={t('property.create.details.bedrooms', undefined, 'Decrease bedrooms')}
+                                                            aria-label={t('properties.new.less', { label: t('properties.new.steps.details.bedrooms') })}
                                                             className="w-16 h-16 rounded-full bg-zinc-100 flex items-center justify-center text-2xl font-black"
                                                         >-</button>
                                                         <span className="text-4xl sm:text-6xl font-black tracking-tighter">{formData.bedrooms}</span>
                                                         <button
                                                             onClick={() => updateFormData({ bedrooms: formData.bedrooms + 1 })}
-                                                            aria-label={t('property.create.details.bedrooms', undefined, 'Increase bedrooms')}
+                                                            aria-label={t('properties.new.more', { label: t('properties.new.steps.details.bedrooms') })}
                                                             className="w-16 h-16 rounded-full bg-zinc-100 flex items-center justify-center text-2xl font-black"
                                                         >+</button>
                                                     </div>
@@ -701,13 +723,13 @@ export default function EditPropertyPage() {
                                                     <div className="flex items-center gap-8">
                                                         <button
                                                             onClick={() => updateFormData({ bathrooms: Math.max(0, formData.bathrooms - 1) })}
-                                                            aria-label={t('property.create.details.bathrooms', undefined, 'Decrease bathrooms')}
+                                                            aria-label={t('properties.new.less', { label: t('property.create.details.bathrooms') })}
                                                             className="w-16 h-16 rounded-full bg-zinc-100 flex items-center justify-center text-2xl font-black"
                                                         >-</button>
                                                         <span className="text-4xl sm:text-6xl font-black tracking-tighter">{formData.bathrooms}</span>
                                                         <button
                                                             onClick={() => updateFormData({ bathrooms: formData.bathrooms + 1 })}
-                                                            aria-label={t('property.create.details.bathrooms', undefined, 'Increase bathrooms')}
+                                                            aria-label={t('properties.new.more', { label: t('property.create.details.bathrooms') })}
                                                             className="w-16 h-16 rounded-full bg-zinc-100 flex items-center justify-center text-2xl font-black"
                                                         >+</button>
                                                     </div>
@@ -797,7 +819,7 @@ export default function EditPropertyPage() {
                                                 </div>
                                                 {formData.dpe_rating === 'G' && (
                                                     <p className="text-amber-600 text-xs font-bold" role="alert">
-                                                        ⚠️ {t('property.create.dpe.decenceG', undefined, 'A class G dwelling cannot be leased as a primary residence (new or renewed lease) under the loi Climat. You may still publish this listing with its class shown.')}
+                                                        ⚠️ {t('property.create.dpe.decenceG')}
                                                     </p>
                                                 )}
                                             </div>
@@ -874,13 +896,13 @@ export default function EditPropertyPage() {
                                                     <div className="flex items-center gap-6">
                                                         <button
                                                             onClick={() => updateFormData({ accommodation_capacity: Math.max(1, formData.accommodation_capacity - 1) })}
-                                                            aria-label={t('property.create.layout.capacity', undefined, 'Decrease capacity')}
+                                                            aria-label={t('properties.new.less', { label: t('property.create.layout.capacity') })}
                                                             className="w-14 h-14 rounded-full bg-zinc-100 flex items-center justify-center text-2xl font-black"
                                                         >-</button>
                                                         <span className="text-5xl font-black tracking-tighter">{formData.accommodation_capacity}</span>
                                                         <button
                                                             onClick={() => updateFormData({ accommodation_capacity: formData.accommodation_capacity + 1 })}
-                                                            aria-label={t('property.create.layout.capacity', undefined, 'Increase capacity')}
+                                                            aria-label={t('properties.new.more', { label: t('property.create.layout.capacity') })}
                                                             className="w-14 h-14 rounded-full bg-zinc-100 flex items-center justify-center text-2xl font-black"
                                                         >+</button>
                                                     </div>
@@ -892,13 +914,13 @@ export default function EditPropertyPage() {
                                                     <div className="flex items-center gap-6">
                                                         <button
                                                             onClick={() => updateFormData({ rooms_count: Math.max(1, formData.rooms_count - 1) })}
-                                                            aria-label={t('property.create.layout.pieces', undefined, 'Decrease rooms')}
+                                                            aria-label={t('properties.new.less', { label: t('property.create.layout.pieces') })}
                                                             className="w-14 h-14 rounded-full bg-zinc-100 flex items-center justify-center text-2xl font-black"
                                                         >-</button>
                                                         <span className="text-5xl font-black tracking-tighter">{formData.rooms_count}</span>
                                                         <button
                                                             onClick={() => updateFormData({ rooms_count: formData.rooms_count + 1 })}
-                                                            aria-label={t('property.create.layout.pieces', undefined, 'Increase rooms')}
+                                                            aria-label={t('properties.new.more', { label: t('property.create.layout.pieces') })}
                                                             className="w-14 h-14 rounded-full bg-zinc-100 flex items-center justify-center text-2xl font-black"
                                                         >+</button>
                                                     </div>
@@ -1612,7 +1634,7 @@ export default function EditPropertyPage() {
                                                 </div>
                                             </div>
 
-                                            {/* Media Section (read-only info) */}
+                                            {/* Photos and videos */}
                                             <div className="glass-card !p-8 rounded-[3rem] border-zinc-100 space-y-4">
                                                 <div className="flex items-center gap-4">
                                                     <div className="w-12 h-12 bg-zinc-900/5 rounded-2xl flex items-center justify-center border border-zinc-900/10">
@@ -1623,19 +1645,19 @@ export default function EditPropertyPage() {
                                                             {t('properties.edit.mediaSection.title', undefined, 'Property Media')}
                                                         </h4>
                                                         <p className="text-sm text-zinc-400">
-                                                            {mediaCount > 0
-                                                                ? t('properties.edit.mediaSection.count', { count: String(mediaCount) }, `${mediaCount} files uploaded`)
+                                                            {photos.length > 0
+                                                                ? t('properties.edit.mediaSection.count', { count: String(photos.length) })
                                                                 : t('properties.edit.mediaSection.noMedia', undefined, 'No media uploaded yet')
                                                             }
                                                         </p>
                                                     </div>
                                                 </div>
+                                                <PhotoManager propertyId={propertyId} photos={photos} onChange={setPhotos} />
                                                 <button
                                                     onClick={handleManageMedia}
-                                                    aria-label={t('properties.edit.mediaSection.manageMedia', undefined, 'Manage Media')}
                                                     className="w-full py-4 border-2 border-zinc-200 rounded-2xl text-xs font-black uppercase tracking-[0.3em] hover:border-zinc-900 transition-all"
                                                 >
-                                                    {t('properties.edit.mediaSection.manageMedia', undefined, 'Manage Media')}
+                                                    {t('properties.edit.mediaSection.addMedia')}
                                                 </button>
                                             </div>
 
@@ -1834,15 +1856,11 @@ export default function EditPropertyPage() {
                                             </label>
 
                                             {(() => {
-                                                const editBaseRent = formData.monthly_rent || 0;
-                                                const editChargesAmount = formData.charges || 0;
-                                                const editTotalRent = formData.charges_included ? editBaseRent : editBaseRent + editChargesAmount;
-                                                const maxAllowedDep = Math.max(editBaseRent, editTotalRent) * (formData.furnished ? 2 : 1);
-                                                const isDepositLimitExceeded = formData.deposit !== undefined && editBaseRent > 0 && 
-                                                    formData.deposit > maxAllowedDep;
+                                                const isDepositLimitExceeded = formData.deposit !== undefined && formData.monthly_rent > 0 &&
+                                                    formData.deposit > maxDeposit(formData);
                                                 const isDpeDecenceWarning = formData.dpe_rating === 'G';
                                                 const isSizeTooSmall = formData.size_sqm < 9;
-                                                const hasHardComplianceErrors = isSizeTooSmall || isDepositLimitExceeded;
+                                                const hasHardComplianceErrors = isSizeTooSmall || isDepositLimitExceeded || (isPublished && isDpeDecenceWarning);
 
                                                 return (
                                                     <>
@@ -1853,7 +1871,7 @@ export default function EditPropertyPage() {
                                                                     <span>{t('property.create.dpe.decenceTitle', undefined, 'Energy decency notice')}</span>
                                                                 </div>
                                                                 <p className="text-xs font-bold text-amber-700">
-                                                                    {t('property.create.dpe.decenceG', undefined, 'A class G dwelling cannot be leased as a primary residence (new or renewed lease) under the loi Climat. You may still publish this listing with its class shown.')}
+                                                                    {t('property.create.dpe.decenceG')}
                                                                 </p>
                                                             </div>
                                                         )}
@@ -1934,9 +1952,9 @@ export default function EditPropertyPage() {
                                 className="bg-white rounded-[3rem] shadow-2xl p-8 max-w-lg w-full relative border border-zinc-100"
                             >
                                 <button
-                                    onClick={() => setShowMediaModal(false)}
+                                    onClick={closeMediaModal}
                                     className="absolute top-8 right-8 p-3 bg-zinc-100 rounded-full hover:bg-zinc-200 transition-colors"
-                                    aria-label="Close"
+                                    aria-label={t('common.close')}
                                 >
                                     <X className="w-5 h-5 text-zinc-600" />
                                 </button>

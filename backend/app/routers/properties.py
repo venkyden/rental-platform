@@ -77,6 +77,29 @@ def calculate_distance(
     return c * r
 
 
+def _assess_energy(listing: Property):
+    from datetime import date
+    from app.services.dpe_compliance import assess_dpe
+
+    record = cast(dict, listing.ownership_data or {})
+    return assess_dpe(
+        self_typed_class=cast(Optional[str], listing.dpe_rating),
+        ademe_class=record.get("dpe_class"),
+        assurance=record.get("dpe_assurance"),
+        expired=record.get("dpe_expired"),
+        today=date.today(),
+    )
+
+
+def _refuse_unrentable_class(assessment) -> None:
+    """No new lease can be signed on these homes, so they aren't advertised either
+    (founder decision, 30 Dec 2026)."""
+    for warning in assessment.warnings:
+        if warning.code == "DECENCE_PROHIBITED":
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail={
+                "code": "dpe_class_not_rentable", "en": warning.en, "fr": warning.fr})
+
+
 def _plain(text: Optional[str]) -> str:
     return " ".join((text or "").split()).casefold()
 
@@ -913,6 +936,7 @@ async def update_property(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=" ".join(compliance_errors),
             )
+        _refuse_unrentable_class(_assess_energy(property_obj))
 
     property_obj.updated_at = naive_utcnow()  # type: ignore
 
@@ -1117,19 +1141,10 @@ async def publish_property(
 
     # ── French Compliance Validations ──────────────────────────────────────
 
-    # DPE class: décence énergétique (warn + acknowledge, not block) and
-    # L126-33 (the class must appear in the ad, and be accurate).
-    from datetime import date
-    from app.services.dpe_compliance import assess_dpe
-
+    # DPE class: décence énergétique (a class no longer rentable is refused, an
+    # expired certificate is acknowledged) and L126-33 (the class must appear in the ad, and be accurate).
     od = cast(dict, property_obj.ownership_data or {})
-    assessment = assess_dpe(
-        self_typed_class=cast(Optional[str], property_obj.dpe_rating),
-        ademe_class=od.get("dpe_class"),
-        assurance=od.get("dpe_assurance"),
-        expired=od.get("dpe_expired"),
-        today=date.today(),
-    )
+    assessment = _assess_energy(property_obj)
 
     # L126-33: a rental ad must state the DPE class.
     if assessment.authoritative_class is None:
@@ -1144,6 +1159,8 @@ async def publish_property(
 
     if property_obj.dpe_rating != assessment.authoritative_class:
         property_obj.dpe_rating = assessment.authoritative_class  # type: ignore
+
+    _refuse_unrentable_class(assessment)
 
     acknowledged = payload.acknowledge_dpe_warning if payload else False
     if assessment.requires_acknowledgment and not acknowledged:
@@ -1625,7 +1642,7 @@ async def upload_media(
 
     # Update property photos array
     result = await db.execute(
-        select(Property).where(Property.id == session.property_id)
+        select(Property).where(Property.id == session.property_id).with_for_update()
     )
     property_obj = result.scalar_one_or_none()
 

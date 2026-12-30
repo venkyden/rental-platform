@@ -174,8 +174,8 @@ class TestPropertyCompliance:
             from conftest import mock_get_db
             target_app.dependency_overrides[get_db] = mock_get_db
 
-    def test_publish_dpe_g_requires_acknowledgment(self, landlord_client):
-        """Class G no longer hard-blocks; publish returns 409 until acknowledged."""
+    def test_publish_expired_dpe_requires_acknowledgment(self, landlord_client):
+        """An expired certificate returns 409 until acknowledged."""
         from app.main import app
         from app.core.database import get_db
         from app.models.property import Property
@@ -187,8 +187,8 @@ class TestPropertyCompliance:
         mock_prop = MagicMock(spec=Property)
         mock_prop.id = property_id
         mock_prop.landlord_id = MOCK_LANDLORD.id
-        mock_prop.dpe_rating = "G"
-        mock_prop.ownership_data = None
+        mock_prop.dpe_rating = "E"
+        mock_prop.ownership_data = {"dpe_assurance": "HIGH", "dpe_class": "E", "dpe_expired": True}
         mock_prop.deposit = None
         mock_prop.monthly_rent = 1000
         mock_prop.size_sqm = 40
@@ -216,13 +216,13 @@ class TestPropertyCompliance:
             assert resp.status_code == 409
             detail = resp.json()["detail"]
             assert detail["code"] == "dpe_acknowledgment_required"
-            assert any(w["code"] == "DECENCE_PROHIBITED" for w in detail["warnings"])
+            assert any(w["code"] == "DPE_EXPIRED" for w in detail["warnings"])
         finally:
             from conftest import mock_get_db
             target_app.dependency_overrides[get_db] = mock_get_db
 
-    def test_publish_dpe_g_with_acknowledgment_succeeds(self, landlord_client):
-        """Class G publishes when the décence warning is acknowledged."""
+    def test_publish_expired_dpe_with_acknowledgment_succeeds(self, landlord_client):
+        """An expired certificate publishes when the warning is acknowledged."""
         from app.main import app
         from app.core.database import get_db
         from app.models.property import Property
@@ -235,14 +235,14 @@ class TestPropertyCompliance:
         mock_prop = MagicMock(spec=Property)
         mock_prop.id = property_id
         mock_prop.landlord_id = MOCK_LANDLORD.id
-        mock_prop.dpe_rating = "G"
+        mock_prop.dpe_rating = "E"
         # New nullable columns (rent-freeze feature): MagicMock(spec=Property) auto-
         # vivifies unset attrs as truthy MagicMocks whose __float__ returns 1.0, which
         # made validate_fg_rent_freeze spuriously fire (1000 > 1.0). Real unpopulated
         # columns are NULL/False; match that explicitly.
         mock_prop.previous_tenant_rent = None
         mock_prop.is_overseas_dom = False
-        mock_prop.ownership_data = None
+        mock_prop.ownership_data = {"dpe_assurance": "HIGH", "dpe_class": "E", "dpe_expired": True}
         mock_prop.deposit = None
         mock_prop.guarantor_income_multiple = None
         mock_prop.monthly_rent = 1000
@@ -300,7 +300,7 @@ class TestPropertyCompliance:
             )
             assert resp.status_code == 200
             assert mock_prop.status == "active"
-            assert mock_prop.ownership_data["dpe_decence_acknowledged_class"] == "G"
+            assert mock_prop.ownership_data["dpe_decence_acknowledged_class"] == "E"
             assert mock_prop.ownership_data["dpe_decence_acknowledged_at"]
         finally:
             from conftest import mock_get_db
