@@ -18,6 +18,7 @@ import type { ChargesMode } from '@/lib/agencyFees';
 import { agencyPriceRows } from '@/lib/agencyAdvert';
 import { useToast } from '@/lib/ToastContext';
 import { usePublishListing } from '@/lib/usePublishListing';
+import PhotoViewer from '@/components/property/PhotoViewer';
 import PublishPreview from '@/components/property/PublishPreview';
 import VisitScheduler from '@/components/VisitScheduler';
 import VisitBookingWizard from '@/components/VisitBookingWizard';
@@ -158,6 +159,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
     const [submittingApp, setSubmittingApp] = useState(false);
     const [applied, setApplied] = useState(false);
     const [activePhotoIdx, setActivePhotoIdx] = useState(0);
+    const [enlarged, setEnlarged] = useState(false);
 
     // Contextual login state
     const [showAuthModal, setShowAuthModal] = useState(false);
@@ -338,6 +340,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
     const price = property.by_agency ? getDisplayPrice(property)
         : { amount: property.monthly_rent, suffix: property.charges_included ? 'cc' : 'hc' };
     const activePhoto = galleryPhotos[activePhotoIdx] || galleryPhotos[0];
+    const stepPhoto = (by: 1 | -1) => setActivePhotoIdx((i) => (i + by + galleryPhotos.length) % galleryPhotos.length);
 
     return (
         <PremiumLayout withNavbar={true}>
@@ -448,6 +451,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                             sizes="(max-width: 1200px) 100vw, 1200px"
                                         />
                                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
+                                        <button type="button" onClick={() => setEnlarged(true)} aria-label={t('property.media.enlarge')} className="absolute inset-0 z-10 cursor-zoom-in" />
                                         
                                         <div className="absolute top-8 left-8 flex flex-wrap gap-3">
                                             {getRoomLabel(activePhoto) && (
@@ -465,14 +469,14 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
 
                                         <div className="absolute bottom-8 right-8 flex gap-3 z-20">
                                             <button
-                                                onClick={() => setActivePhotoIdx(i => i === 0 ? galleryPhotos.length - 1 : i - 1)}
+                                                onClick={() => stepPhoto(-1)}
                                                 className="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-3xl border border-white/20 text-white flex items-center justify-center hover:bg-white/20 transition-all font-bold"
                                                 aria-label={t('property.media.previous')}
                                             >
                                                 ←
                                             </button>
                                             <button
-                                                onClick={() => setActivePhotoIdx(i => i === galleryPhotos.length - 1 ? 0 : i + 1)}
+                                                onClick={() => stepPhoto(1)}
                                                 className="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-3xl border border-white/20 text-white flex items-center justify-center hover:bg-white/20 transition-all font-bold"
                                                 aria-label={t('property.media.next')}
                                             >
@@ -500,6 +504,15 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                     </div>
                                 )}
                             </motion.div>
+
+                            {enlarged && activePhoto && (
+                                <PhotoViewer
+                                    src={resolveMediaUrl(activePhoto)}
+                                    alt={[property.title, getRoomLabel(activePhoto)].filter(Boolean).join(' - ')}
+                                    onClose={() => setEnlarged(false)}
+                                    onStep={galleryPhotos.length > 1 ? stepPhoto : undefined}
+                                />
+                            )}
 
                             {/* Thumbnail strip — room-grouped chip navigation (WP4) */}
                             {galleryPhotos.length > 1 && (
