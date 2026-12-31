@@ -108,13 +108,14 @@ _IDLE_SESSION_MINUTES = 75
 _LONGEST_STAY_DAYS = 30
 
 
-def _start_session(response: Response, user: User, stay: bool, since: float | None = None) -> bool:
-    """Sets the refresh cookie. `since` is the first sign-in, kept through renewals."""
+def _start_session(response: Response, user: User, stay: bool, before: dict | None = None) -> bool:
+    """Sets the refresh cookie. `before` is the token being renewed: the session keeps its id and its start."""
+    before = before or {}
     stay = stay and not admin_access.is_admin_account(user)
     lifetime = timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS) if stay else timedelta(minutes=_IDLE_SESSION_MINUTES)
     token = create_refresh_token(
         {"sub": user.email, "user_id": str(user.id), "version": user.refresh_token_version, "stay": stay,
-         "since": since or time.time()}, lifetime)
+         "since": before.get("since") or time.time(), "sid": before.get("sid") or secrets.token_urlsafe(16)}, lifetime)
     # SameSite=None: the website and the API may sit on different sites. It requires Secure.
     response.set_cookie(
         key="refresh_token", value=token, httponly=True, samesite="none", secure=True,
@@ -456,6 +457,9 @@ async def refresh_token(
     if time.time() - payload.get("since", time.time()) > _LONGEST_STAY_DAYS * 24 * 3600:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Session too old. Please log in again.")
 
+    if payload.get("sid") and await cache.get(f"session_ended:{payload['sid']}"):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Session ended. Please log in again.")
+
     if await _refresh_token_replayed(payload):
         user.refresh_token_version += 1  # revoke every session, thief's and owner's
         await db.commit()
@@ -472,7 +476,7 @@ async def refresh_token(
         expires_delta=access_token_expires,
     )
     
-    stay = _start_session(response, user, bool(payload.get("stay")), payload.get("since"))  # rotation
+    stay = _start_session(response, user, bool(payload.get("stay")), payload)  # rotation
     
     from app.core.segment_routing import get_redirect_path, get_segment_config
     role_value = user.role.value if hasattr(user.role, "value") else user.role
@@ -499,23 +503,33 @@ async def logout(
     db: AsyncSession = Depends(get_db)
 ):
     """Logout user and revoke sessions. `this_browser`: after an hour without activity, other devices stay in."""
-    user = None if this_browser else current_user
-    if user is None and not this_browser:
-        # The access token is short-lived; a tab left open longer logs out
-        # without a valid one. The refresh cookie still names the session, so
-        # revoke through it (other sites are refused by _require_trusted_origin).
-        cookie = request.cookies.get("refresh_token")
-        payload = verify_token(cookie) if cookie else None
-        if payload and payload.get("type") == "refresh":
-            candidate = await _user_for_token(db, payload)
-            if candidate and candidate.refresh_token_version == payload.get("version"):
-                user = candidate
+    # The access token is short-lived; a tab left open longer logs out without a
+    # valid one. The refresh cookie still names the session, so revoke through it
+    # (other sites are refused by _require_trusted_origin).
+    user = current_user
+    payload = verify_token(request.cookies.get("refresh_token") or "") or {}
+    if payload.get("type") != "refresh":
+        payload = {}
+    if user is None and payload:
+        candidate = await _user_for_token(db, payload)
+        if candidate and candidate.refresh_token_version == payload.get("version"):
+            user = candidate
+    # An admin's sign-out always ends everything: it is what cancels the emailed-code pass.
+    if user and this_browser and not admin_access.is_admin_account(user):
+        sid = payload.get("sid")
+        ended = not payload or (sid and await cache.set(
+            f"session_ended:{sid}", True, ttl=settings.REFRESH_TOKEN_EXPIRE_DAYS * 24 * 3600))
+        if ended:
+            user = None
     if user:
         # Increment version to invalidate all current refresh tokens
         user.refresh_token_version += 1
         await db.commit()
         audit_logger.info(f"LOGOUT_SUCCESS email={user.email}")
 
+    response.delete_cookie(
+        key=admin_access.COOKIE, httponly=True, samesite="none", secure=True,
+        domain=settings.COOKIE_DOMAIN if settings.ENVIRONMENT == "production" else None)
     response.delete_cookie(
         key="refresh_token",
         httponly=True,
