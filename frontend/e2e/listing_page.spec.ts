@@ -57,3 +57,20 @@ test('the landlord adds visit times in French', async ({ page }) => {
     expect(box!.width).toBeGreaterThan(150); // it was squeezed to a few pixels
     await expect(main).not.toContainText(/Protocol|Provision|Asset|No slots/i);
 });
+
+test('photos are shown whole and large, the video plays on the page, and the map pin is an image', async ({ page }) => {
+    const photo = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200"><rect width="900" height="1200" fill="teal"/></svg>')}`;
+    const main = await visit(page, {
+        property_type: 'apartment', bedrooms: 2, latitude: '47.2', longitude: '-1.5', is_colocation: true, charges_included: true, charges: null,
+        photos: [{ url: photo, room_index: 1, room_label: 'Room 2', media_type: 'photo' }, { url: 'https://media.test/tour.mp4', media_type: 'video' }],
+        room_details: [{ surface: 11, status: 'occupied' }, { surface: 12, available_from: '2099-01-02' }],
+    });
+    const shown = main.getByRole('img', { name: 'Studio près du canal - Chambre 2' });
+    await expect(shown).toHaveCSS('object-fit', 'contain');
+    expect((await shown.boundingBox())!.height).toBeGreaterThan(400); // it was a 276-pixel strip
+    await expect(main.locator('video[controls]')).toHaveAttribute('src', 'https://media.test/tour.mp4');
+    await expect(main).toContainText('Visite filmée');
+    await expect(main).toContainText('2 janvier 2099');
+    await expect(main).not.toContainText(/Room 2|Walkthrough|Immédiatement|Non précisé/i);
+    await expect(page.locator('.leaflet-marker-icon')).toHaveAttribute('src', /marker-icon.*\.png/);
+});

@@ -11,7 +11,12 @@ export interface ListingPhoto {
     url: string;
     media_type?: string;
     room_label?: string;
+    room_index?: number | null;
 }
+
+/** The room's name in the reader's language; the label was saved in the landlord's. */
+export const roomName = (photo: { room_label?: string; room_index?: number | null }, t: (key: string, vars?: any) => string) =>
+    typeof photo.room_index === 'number' ? t('property.create.layout.bedroomTitle', { number: photo.room_index + 1 }) : photo.room_label;
 
 /** Old listings hold plain links, or `{ urls: [...] }`, instead of photo records. */
 export function listingPhotos(raw: any): ListingPhoto[] {
@@ -73,16 +78,16 @@ export default function PhotoManager({ propertyId, photos, onChange }: Props) {
                                     <Play className="absolute inset-0 m-auto w-8 h-8 text-white fill-white" aria-hidden />
                                 </>
                             ) : (
-                                <img src={resolveMediaUrl(photo)} alt={photo.room_label || `Photo ${i + 1}`} className="w-full h-full object-cover" />
+                                <img src={resolveMediaUrl(photo)} alt={roomName(photo, t) || `Photo ${i + 1}`} className="w-full h-full object-cover" />
                             )}
                             {i === cover && (
                                 <span className="absolute top-2 left-2 px-2 py-1 rounded-full bg-zinc-900 text-white text-xs font-bold">
                                     {label('cover')}
                                 </span>
                             )}
-                            {photo.room_label && (
+                            {roomName(photo, t) && (
                                 <span className="absolute bottom-0 inset-x-0 bg-black/60 px-2 py-1 text-xs font-bold text-white truncate">
-                                    {photo.room_label}
+                                    {roomName(photo, t)}
                                 </span>
                             )}
                         </div>

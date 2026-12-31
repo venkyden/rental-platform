@@ -14,6 +14,7 @@ import {
     getDisplayPrice,
     getColocationPricing,
     getDescriptionPreview,
+    availableFrom,
     getAvailability,
     getDifferentiatorKey,
 } from '@/lib/listingDisplay';
@@ -33,7 +34,7 @@ export default function ListingCard({ property, onToggleSave, index = 0 }: Listi
     const price = getDisplayPrice(property);
     const colocationPricing = getColocationPricing(property);
     const preview = getDescriptionPreview(property.description);
-    const availability = getAvailability(property.available_from);
+    const availability = getAvailability(availableFrom(property));
     const differentiatorKey = getDifferentiatorKey(property.amenities);
     const cover = property.photos?.[0];
 

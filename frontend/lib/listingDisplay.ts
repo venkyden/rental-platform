@@ -86,6 +86,13 @@ export function getDescriptionPreview(description?: string | null, maxLength = 1
     return (lastSpace > 80 ? cut.slice(0, lastSpace) : cut).trimEnd() + '…';
 }
 
+/** The day the home is free. Let by the room, that is when its first free room is. */
+export function availableFrom(p: { available_from?: string | null; is_colocation?: boolean | null; room_details?: unknown }): string | null {
+    if (p.available_from || !p.is_colocation || !Array.isArray(p.room_details)) return p.available_from ?? null;
+    const free = p.room_details.filter((room) => room?.status !== 'occupied').map((room) => room?.available_from || '');
+    return free.sort()[0] || null; // a free room without a date is free now
+}
+
 export function getAvailability(availableFrom?: string | null): { immediate: boolean; date: Date | null } {
     if (!availableFrom) return { immediate: true, date: null };
     const date = new Date(`${availableFrom}T00:00:00`);

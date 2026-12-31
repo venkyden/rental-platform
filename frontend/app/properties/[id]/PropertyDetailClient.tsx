@@ -7,12 +7,13 @@ import ProtectedRoute from '@/components/ProtectedRoute';
 import PremiumLayout from '@/components/PremiumLayout';
 import { apiClient } from '@/lib/api';
 import { resolveMediaUrl } from '@/lib/mediaUrl';
+import { roomName } from '@/components/property/PhotoManager';
 import GoodToKnowPanel from '@/components/walkthrough/GoodToKnowPanel';
 import QuestionBox from '@/components/walkthrough/QuestionBox';
 import FurnishedNotice from '@/components/walkthrough/FurnishedNotice';
 import { bedroomCount, type Flatmates } from '@/lib/walkthrough';
 import { decodeHtmlEntities, descriptionIn } from '@/lib/textUtils';
-import { cityWithDistrict, getAvailability, getDisplayPrice } from '@/lib/listingDisplay';
+import { availableFrom, cityWithDistrict, getAvailability, getDisplayPrice } from '@/lib/listingDisplay';
 import type { ChargesMode } from '@/lib/agencyFees';
 import { agencyPriceRows } from '@/lib/agencyAdvert';
 import { useToast } from '@/lib/ToastContext';
@@ -27,7 +28,7 @@ import Link from 'next/link';
 import { euros, longDate, squareMetres } from '@/lib/format';
 import {
     MapPin, Share2, Shield, Zap, Wind, Check, LayoutGrid, Info,
-    TrendingUp, Heart, Navigation, Building2, Flame, AlertTriangle, Calendar, BadgeCheck, Download, Video,
+    TrendingUp, Heart, Navigation, Building2, Flame, AlertTriangle, Calendar, BadgeCheck,
     Users, ShieldCheck,
 } from 'lucide-react';
 
@@ -310,7 +311,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
     };
 
     const getMediaType = (p: string | PropertyPhoto): string | undefined => (typeof p === 'string' ? undefined : p.media_type);
-    const getRoomLabel = (p: string | PropertyPhoto | undefined): string | undefined => (p && typeof p !== 'string' ? p.room_label : undefined);
+    const getRoomLabel = (p: string | PropertyPhoto | undefined): string | undefined => (p && typeof p !== 'string' ? roomName(p, t) : undefined);
     const getGpsVerified = (p: string | PropertyPhoto | undefined): boolean => (!!p && typeof p !== 'string' && !!p.gps_verified);
 
     const photos: Array<string | PropertyPhoto> = Array.isArray(property.photos)
@@ -321,7 +322,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
     const galleryPhotos = photos.filter((p) => getMediaType(p) !== 'video' && !/\.(mp4|mov|webm|avi|m4v)$/i.test(getMediaRawUrl(p)));
     const walkthroughVideo = photos.find((p) => getMediaType(p) === 'video' || /\.(mp4|mov|webm|avi|m4v)$/i.test(getMediaRawUrl(p)));
 
-    const availableOn = getAvailability(property.available_from).date;
+    const availableOn = getAvailability(availableFrom(property)).date;
     // A professional's advert must give the rent with its charges.
     const price = property.by_agency ? getDisplayPrice(property)
         : { amount: property.monthly_rent, suffix: property.charges_included ? 'cc' : 'hc' };
@@ -421,7 +422,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                 className="glass-card !p-0 rounded-[3.5rem] shadow-[0_60px_120px_-20px_rgba(0,0,0,0.15)] border-zinc-100 overflow-hidden group relative"
                             >
                                 {galleryPhotos && galleryPhotos.length > 0 && activePhoto ? (
-                                    <div className="relative w-full aspect-[16/9] lg:aspect-[21/9]">
+                                    <div className="relative w-full aspect-[4/5] sm:aspect-[4/3] max-h-[80vh] bg-zinc-950">
                                         <Image
                                             key={activePhotoIdx}
                                             src={resolveMediaUrl(activePhoto)}
@@ -429,7 +430,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                             fill
                                             priority={activePhotoIdx === 0}
                                             unoptimized
-                                            className="object-cover transition-transform duration-700"
+                                            className="object-contain"
                                             sizes="(max-width: 1200px) 100vw, 1200px"
                                         />
                                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
@@ -470,10 +471,10 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                         </div>
                                     </div>
                                 ) : walkthroughVideo ? (
-                                    <div className="relative w-full aspect-[16/9] lg:aspect-[21/9] bg-zinc-900">
+                                    <div className="relative w-full aspect-[4/5] sm:aspect-[4/3] max-h-[80vh] bg-zinc-950">
                                         <video
                                             src={resolveMediaUrl(walkthroughVideo)}
-                                            className="w-full h-full object-cover"
+                                            className="w-full h-full object-contain"
                                             controls
                                             playsInline
                                             preload="metadata"
@@ -515,38 +516,20 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                 </div>
                             )}
 
-                            {/* Walkthrough Video Download Section */}
-                            {walkthroughVideo && (
-                                <motion.div 
-                                    initial={{ y: 20, opacity: 0 }}
-                                    whileInView={{ y: 0, opacity: 1 }}
-                                    viewport={{ once: true }}
-                                    className="glass-card !p-8 rounded-[3rem] border-zinc-100 bg-zinc-900 text-white flex flex-col sm:flex-row items-center justify-between gap-6 shadow-2xl"
-                                >
-                                    <div className="flex items-center gap-6">
-                                        <div className="w-16 h-16 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0">
-                                            <Video className="w-8 h-8 text-white" />
-                                        </div>
-                                        <div>
-                                            <div className="text-xs font-black uppercase tracking-[0.3em] text-zinc-400 mb-1">
-                                                {t('property.videoWalkthrough', undefined, 'Accommodation Walkthrough Video')}
-                                            </div>
-                                            <div className="text-lg font-black uppercase tracking-tight text-white">
-                                                {t('property.videoDownloadHint', undefined, 'Filmed by the owner')}
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <a
-                                        href={resolveMediaUrl(walkthroughVideo)}
-                                        download={`roomivo_walkthrough_${property.id}.mp4`}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="px-8 py-5 bg-white text-zinc-900 font-black text-xs uppercase tracking-[0.3em] rounded-2xl flex items-center gap-3 shadow-xl hover:scale-105 active:scale-95 transition-all shrink-0"
-                                    >
-                                        <Download className="w-4 h-4 text-zinc-900" />
-                                        {t('property.downloadVideo', undefined, 'Download Walkthrough')}
-                                    </a>
-                                </motion.div>
+                            {/* The owner's filmed tour, under the photos (it takes their place when there are none) */}
+                            {walkthroughVideo && galleryPhotos.length > 0 && (
+                                <section className="space-y-4">
+                                    <h2 className="font-display text-2xl text-zinc-950">{t('property.videoTour')}</h2>
+                                    <video
+                                        src={resolveMediaUrl(walkthroughVideo)}
+                                        aria-label={t('property.videoTour')}
+                                        className="w-full aspect-[4/5] sm:aspect-[4/3] max-h-[80vh] rounded-[2rem] bg-zinc-950 object-contain"
+                                        controls
+                                        playsInline
+                                        preload="metadata"
+                                    />
+                                    <p className="text-sm text-zinc-600">{t('property.videoDownloadHint')}</p>
+                                </section>
                             )}
 
                             {/* Core Identity */}
@@ -1072,7 +1055,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                     {[
                                         { label: t('property.price.deposit', undefined, 'Security Deposit'), value: property.deposit == null ? t('property.price.notGiven') : euros(property.deposit, language) },
                                         ...(property.by_agency ? agencyPriceRows(property, t, language) : [
-                                            { label: t('property.price.charges', undefined, 'Monthly Charges'), value: property.charges == null ? t('property.price.notGiven') : euros(property.charges, language) },
+                                            { label: t('property.price.charges', undefined, 'Monthly Charges'), value: property.charges_included && !property.charges ? t('property.create.pricing.included') : property.charges == null ? t('property.price.notGiven') : euros(property.charges, language) },
                                         ]),
                                         { label: t('property.guarantor.title', undefined, 'Guarantor Protocol'), value: property.guarantor_required ? t('property.guarantor.required', undefined, 'Required') : t('property.guarantor.notRequired', undefined, 'Flexible') },
                                         { label: t(availableOn ? 'property.status.available' : 'property.available'), value: availableOn ? longDate(availableOn, language) : t('property.now') }

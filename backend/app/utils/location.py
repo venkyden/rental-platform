@@ -218,7 +218,7 @@ def parse_overpass_results(
                     transport_name = f"🚉 {station_name}"
 
                 if line_info:
-                    transport_name += f" (Line {line_info})"
+                    transport_name += f" ({line_info})"
 
                 transport_items.append(
                     {"label": transport_name, "distance": distance}
@@ -228,14 +228,14 @@ def parse_overpass_results(
                 tram_name = name if name else "Tram Stop"
                 ref = tags.get("ref", "")
                 transport_items.append(
-                    {"label": f"🚊 {tram_name}" + (f" (Line {ref})" if ref else ""), "distance": distance}
+                    {"label": f"🚊 {tram_name}" + (f" ({ref})" if ref else ""), "distance": distance}
                 )
 
         elif "highway" in tags and tags["highway"] == "bus_stop":
             bus_name = name if name else "Bus Stop"
             route_ref = tags.get("route_ref", tags.get("ref", ""))
             if route_ref:
-                bus_name += f" — Lines {route_ref}"
+                bus_name += f" — {route_ref}"
             transport_items.append(
                 {"label": f"🚌 {bus_name}", "distance": distance}
             )

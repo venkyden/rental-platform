@@ -59,4 +59,32 @@ test.describe('Capture page room tagging (WP5)', () => {
         await expect(page.getByRole('button', { name: /Room 1 — 12m²/ })).toBeVisible();
         await expect(page.getByRole('button', { name: /Room 2 — 9m²/ })).toBeVisible();
     });
+
+    test('one video is enough: it is sent once, privately, and a second is not offered', async ({ page }) => {
+        const sent: string[] = [];
+        await page.route('**/properties/media/upload**', async (route) => {
+            sent.push(route.request().url());
+            await route.fulfill({ json: { gps_verified: false } });
+        });
+        await page.locator('input[accept="video/*"]').setInputFiles({ name: 'tour.mp4', mimeType: 'video/mp4', buffer: Buffer.from('film') });
+        await expect(page.getByRole('button', { name: '+ Video' })).toBeDisabled();
+        await page.getByRole('button', { name: 'Send media files' }).click();
+        await page.getByRole('button', { name: /more|another|add/i }).first().click();
+        await expect(page.getByRole('button', { name: 'Video added' })).toBeDisabled();
+        expect(sent).toHaveLength(1);
+        expect(sent[0]).not.toContain('?'); // the position and the code stay out of the address
+    });
+
+    test('a refused file is not sent again and again', async ({ page }) => {
+        let tries = 0;
+        await page.route('**/properties/media/upload**', async (route) => {
+            tries += 1;
+            await route.fulfill({ status: 400, json: { detail: 'Verification code has expired' } });
+        });
+        await page.locator('input[accept="video/*"]').setInputFiles({ name: 'tour.mp4', mimeType: 'video/mp4', buffer: Buffer.from('film') });
+        await page.getByRole('button', { name: 'Send media files' }).click();
+        await expect(page.getByText('Verification code has expired').first()).toBeVisible();
+        await page.waitForTimeout(3000);
+        expect(tries).toBe(1);
+    });
 });
