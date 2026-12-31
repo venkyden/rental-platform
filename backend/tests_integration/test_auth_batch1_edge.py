@@ -51,29 +51,6 @@ def _expired(data: dict) -> str:
     return create_access_token(data=data, expires_delta=timedelta(seconds=-10))
 
 
-@pytest.fixture
-def fake_cache(monkeypatch):
-    """In-memory async cache so lockout state is observable and isolated."""
-    from app.core import cache as cache_mod
-    store: dict = {}
-
-    async def _get(k):
-        return store.get(k)
-
-    async def _set(k, v, ttl=300):
-        store[k] = v
-        return True
-
-    async def _delete(k):
-        store.pop(k, None)
-        return True
-
-    monkeypatch.setattr(cache_mod.cache, "get", _get)
-    monkeypatch.setattr(cache_mod.cache, "set", _set)
-    monkeypatch.setattr(cache_mod.cache, "delete", _delete)
-    return store
-
-
 # ── token-type guard edges ─────────────────────────────────────────────────
 
 @pytest.mark.asyncio

@@ -1089,7 +1089,7 @@ export const translations = {
             sections: {
                 used: {
                     title: "What we keep on your device",
-                    content: "A cookie that keeps you signed in, your language, the listing you are writing, and the fact that you closed the cookie notice. The site needs them to work, so the law does not require us to ask your permission. If you sign in with Google, Google sets its own cookies.",
+                    content: "A cookie that keeps you signed in, your language, the listing you are writing, and the fact that you closed the cookie notice. The site needs them to work, so the law does not require us to ask your permission. We also keep the time of your last activity and the identifier of the account that is open, so we can end your session after an hour without activity. If you sign in with Google, Google sets its own cookies.",
                 },
                 management: {
                     title: "Blocking cookies",
@@ -2955,6 +2955,15 @@ export const translations = {
                 }
             },
             login: {
+                stay: "Stay signed in on this device. Leave this off on a shared computer.",
+                idle: "You were signed out after an hour without activity.",
+                already: {
+                    lead: "You're already",
+                    accent: "signed in.",
+                    sub: "With {{email}}.",
+                    continue: "Continue with this account",
+                    change: "Use another account",
+                },
                 forgotWhichEmail: "I don't remember which email I used",
                 newHere: "New here?",
                 forgotIt: "Forgot it?",
@@ -5967,7 +5976,7 @@ export const translations = {
             sections: {
                 used: {
                     title: "Ce que nous gardons sur votre appareil",
-                    content: "Un cookie qui vous garde connecté, votre langue, l'annonce que vous rédigez et le fait que vous avez fermé le message sur les cookies. Le site en a besoin pour fonctionner : la loi ne nous impose donc pas de vous demander votre accord. Si vous vous connectez avec Google, Google dépose ses propres cookies.",
+                    content: "Un cookie qui vous garde connecté, votre langue, l'annonce que vous rédigez et le fait que vous avez fermé le message sur les cookies. Le site en a besoin pour fonctionner : la loi ne nous impose donc pas de vous demander votre accord. Nous y gardons aussi l'heure de votre dernière activité et l'identifiant du compte ouvert, pour fermer votre session après une heure d'inactivité. Si vous vous connectez avec Google, Google dépose ses propres cookies.",
                 },
                 management: {
                     title: "Bloquer les cookies",
@@ -7668,6 +7677,15 @@ export const translations = {
                 }
             },
             login: {
+                stay: "Rester connecté sur cet appareil. À éviter sur un ordinateur partagé.",
+                idle: "Votre session s'est terminée après une heure sans activité.",
+                already: {
+                    lead: "Votre session",
+                    accent: "est ouverte.",
+                    sub: "Avec {{email}}.",
+                    continue: "Continuer avec ce compte",
+                    change: "Changer de compte",
+                },
                 forgotWhichEmail: "Je ne sais plus quel e-mail j'ai utilisé",
                 newHere: "Nouveau ici ?",
                 forgotIt: "Oublié ?",

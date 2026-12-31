@@ -27,7 +27,7 @@ function LoginContent() {
     const { t, language } = useLanguage();
     const router = useRouter();
     const searchParams = useSearchParams();
-    const { checkAuth } = useAuth();
+    const { user, checkAuth, logout } = useAuth();
 
     const [email, setEmail] = useState(() => searchParams.get('email') ?? '');
     const [password, setPassword] = useState('');
@@ -36,6 +36,10 @@ function LoginContent() {
     const [loading, setLoading] = useState(false);
     const [googleLoading, setGoogleLoading] = useState(false);
     const inFlight = useRef(false);
+    const [stay, setStay] = useState(false);
+    const stayRef = useRef(false);
+    // Signing in on this page also sets `user`; only someone already signed in is asked who they are.
+    const [entering, setEntering] = useState(false);
 
     const returnUrl = searchParams.get('returnUrl');
     // Where to go after signing in: a safe returnUrl wins, then the server's
@@ -48,24 +52,19 @@ function LoginContent() {
         [returnUrl],
     );
 
-    /* Already signed in: go straight on. */
-    useEffect(() => {
-        if (apiClient.getToken() && searchParams.get('expired') !== '1') {
-            router.replace(destination());
-        }
-    }, [router, searchParams, destination]);
-
     const handleGoogleResponse = useCallback(
         async (credential: string) => {
             if (inFlight.current) return;
             inFlight.current = true;
             setError('');
             setGoogleLoading(true);
+            setEntering(true);
             try {
-                const result = await apiClient.googleLogin(credential);
+                const result = await apiClient.googleLogin(credential, undefined, stayRef.current);
                 await checkAuth();
                 router.push(destination(result.redirect_path));
             } catch (err) {
+                setEntering(false);
                 setError(apiErrorMessage(err, t, t('auth.login.error.googleFail', undefined, 'Google sign-in failed. Please try again.')));
             } finally {
                 inFlight.current = false;
@@ -107,11 +106,13 @@ function LoginContent() {
 
         inFlight.current = true;
         setLoading(true);
+        setEntering(true);
         try {
-            const response = await apiClient.login(email.trim(), password);
+            const response = await apiClient.login(email.trim(), password, stay);
             await checkAuth();
             router.push(destination(response.redirect_path));
         } catch (err) {
+            setEntering(false);
             setError(apiErrorMessage(err, t, t('auth.login.error.loginFail', undefined, 'Login failed. Please try again.')));
         } finally {
             inFlight.current = false;
@@ -121,6 +122,16 @@ function LoginContent() {
 
     const safeReturn = returnUrl ? safeRedirectPath(returnUrl, '') : '';
     const registerHref = safeReturn ? `/auth/register?returnUrl=${encodeURIComponent(safeReturn)}` : '/auth/register';
+
+    if (user && !entering) {
+        return (
+            <div className="flex flex-col">
+                <AuthHeading lead={t('auth.login.already.lead')} accent={t('auth.login.already.accent')} sub={t('auth.login.already.sub', { email: user.email })} />
+                <Button arrow className="mt-7 h-[54px] w-full text-[15px]" onClick={() => router.replace(destination())}>{t('auth.login.already.continue')}</Button>
+                <Button variant="secondary" className="mt-3 h-[54px] w-full text-[15px]" onClick={() => void logout('/auth/login')}>{t('auth.login.already.change')}</Button>
+            </div>
+        );
+    }
 
     return (
         <div className="flex flex-col">
@@ -144,6 +155,8 @@ function LoginContent() {
                     sub={t('auth.login.sub', undefined, "You'll land right where you left off.")}
                 />
             </div>
+
+            {searchParams.get('idle') === '1' && <p role="status" className="mt-5 text-center text-[15px] text-zinc-700">{t('auth.login.idle')}</p>}
 
             {googleEnabled && (
                 <div className="mt-7">
@@ -186,6 +199,11 @@ function LoginContent() {
                     onChange={(e) => setPassword(e.target.value)}
                     aria-invalid={invalidField === 'password' || undefined}
                 />
+
+                <label className="mt-4 flex min-h-11 items-center gap-3 text-sm text-zinc-700">
+                    <input type="checkbox" checked={stay} onChange={(e) => { setStay(e.target.checked); stayRef.current = e.target.checked; }} className="h-5 w-5 shrink-0 accent-[#92670a]" />
+                    <span>{t('auth.login.stay')}</span>
+                </label>
 
                 <Button type="submit" arrow disabled={loading} aria-busy={loading} className="mt-6 h-[54px] w-full text-[15px]">
                     {loading ? t('auth.login.signingIn', undefined, 'Signing in...') : t('auth.login.signIn', undefined, 'Sign in')}
