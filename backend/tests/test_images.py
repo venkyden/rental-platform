@@ -4,9 +4,9 @@ import struct
 import zlib
 
 import pytest
-from PIL import Image
+from PIL import Image, ImageChops
 
-from app.utils.images import small_jpeg
+from app.utils.images import small_jpeg, without_place
 
 
 def _saved(image, kind="JPEG", **options) -> bytes:
@@ -66,3 +66,21 @@ def test_a_photo_taken_sideways_is_turned_upright():
 def test_a_file_that_is_not_a_photo_is_refused():
     with pytest.raises(ValueError):
         small_jpeg(b"not a photo")
+
+
+@pytest.mark.parametrize("size", [(1350, 1800), (1800, 1350), (60, 40)])
+@pytest.mark.parametrize("wall", ["white", "black"])
+def test_the_mark_shows_in_the_top_right_corner_only(size, wall):
+    plain, marked = (Image.open(io.BytesIO(small_jpeg(_saved(Image.new("RGB", size, wall)), 1800, mark)))
+                     for mark in ("", "roomivo.eu"))
+    left, top, right, bottom = ImageChops.difference(plain, marked).convert("L").point(lambda v: 255 * (v > 24)).getbbox()
+    assert marked.size == size
+    assert right <= size[0] and bottom < size[1] * 0.5 and (size[0] < 100 or left > size[0] * 0.6)
+
+
+@pytest.mark.parametrize("place", [b"+48.8577+002.2950/", b"+48.8577+002.2950+035.120/", b"-33.8568+151.2153+004.0CRSWGS_84/"])
+def test_a_video_forgets_where_it_was_filmed(place):
+    video = b"ftypmp42" + b"\x00" * 9 + b"\xa9xyz" + place + b"mdat" + bytes(range(256))
+    clean = without_place(video)
+    assert len(clean) == len(video) and b"8577" not in clean and b"8568" not in clean
+    assert clean.endswith(b"mdat" + bytes(range(256)))
