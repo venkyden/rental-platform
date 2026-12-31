@@ -3189,6 +3189,10 @@ export const translations = {
             media: {
                 previous: "Previous photo",
                 next: "Next photo",
+                enlarge: "Enlarge the photo",
+                zoomIn: "Zoom in",
+                zoomOut: "Zoom out",
+                close: "Close",
                 noMedia: "No photos yet",
                 gpsVerified: "Taken on site",
             },
@@ -7876,6 +7880,10 @@ export const translations = {
             media: {
                 previous: "Photo précédente",
                 next: "Photo suivante",
+                enlarge: "Agrandir la photo",
+                zoomIn: "Zoom avant",
+                zoomOut: "Zoom arrière",
+                close: "Fermer",
                 noMedia: "Pas encore de photos",
                 gpsVerified: "Pris sur place",
             },

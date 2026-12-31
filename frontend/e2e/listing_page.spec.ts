@@ -74,3 +74,26 @@ test('photos are shown whole and large, the video plays on the page, and the map
     await expect(main).not.toContainText(/Room 2|Walkthrough|Immédiatement|Non précisé/i);
     await expect(page.locator('.leaflet-marker-icon')).toHaveAttribute('src', /marker-icon.*\.png/);
 });
+
+test('a photo opens on the whole screen, and zooms in and out', async ({ page }) => {
+    const photo = (colour: string) => ({ url: `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200"><rect width="900" height="1200" fill="${colour}"/></svg>`)}`, media_type: 'photo' });
+    const main = await visit(page, { photos: [photo('teal'), photo('navy')] });
+    await main.getByRole('button', { name: 'Agrandir la photo' }).click();
+    const viewer = page.getByRole('dialog', { name: HOME.title });
+    const image = viewer.getByRole('img');
+    const width = async () => (await image.boundingBox())!.width;
+    const whole = await width();
+    await expect(viewer.getByRole('button', { name: 'Zoom arrière' })).toBeDisabled();
+    await viewer.getByRole('button', { name: 'Zoom avant' }).click();
+    await expect.poll(width).toBeCloseTo(whole * 1.5, -1);
+    await viewer.getByRole('button', { name: 'Zoom arrière' }).click();
+    await expect.poll(width).toBeCloseTo(whole, -1);
+    await image.click();
+    await expect.poll(width).toBeGreaterThan(whole * 1.5);
+    await viewer.getByRole('button', { name: 'Photo suivante' }).click();
+    await expect(image).toHaveAttribute('src', /navy/);
+    await expect.poll(width).toBeCloseTo(whole, -1);
+    await page.keyboard.press('Escape');
+    await expect(viewer).toHaveCount(0);
+    await expect(main).toContainText('2 / 2');
+});
