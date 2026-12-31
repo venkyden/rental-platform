@@ -26,7 +26,8 @@ from app.services import admin_access, listing_closure
 
 router = APIRouter(prefix="/admin", tags=["Admin"])
 
-_ERASED = "deleted\\_%@anonymised.roomivo.internal"
+# Set by account deletion only. The address can't tell: anyone may sign up with one that looks erased.
+_KEPT = or_(User.is_active.is_(True), func.coalesce(User.identity_status, "") != "deleted")
 
 
 class Code(BaseModel):
@@ -81,8 +82,8 @@ async def overview(_: User = Depends(require_admin), db: AsyncSession = Depends(
         return await db.scalar(select(func.count()).select_from(model).where(*where))
 
     return {
-        "accounts": await counts(User.role, User.email.not_like(_ERASED)),
-        "suspended": await count(User, User.is_active.is_(False), User.email.not_like(_ERASED)),
+        "accounts": await counts(User.role, _KEPT),
+        "suspended": await count(User, User.is_active.is_(False), _KEPT),
         "listings": await counts(Property.status, Property.status != "deleted"),
         "reports_waiting": await count(ContentReport, ContentReport.status == "received"),
         "agencies_waiting": await count(Agency, Agency.status == "pending"),
@@ -103,7 +104,7 @@ async def find_accounts(q: str = Query(min_length=3, max_length=200), _: User = 
                         db: AsyncSession = Depends(get_db)):
     people = await db.scalars(
         select(User).where(or_(User.email.ilike(_contains(q)), User.full_name.ilike(_contains(q)),
-                               cast(User.id, String) == q.strip()), User.email.not_like(_ERASED))
+                               cast(User.id, String) == q.strip()), _KEPT)
         .order_by(User.created_at.desc()).limit(50))
     return [{"id": str(p.id), "name": p.full_name, "email": p.email, "role": p.role, "active": p.is_active,
              "email_confirmed": bool(p.email_verified), "identity_checked": bool(p.identity_verified),
@@ -111,7 +112,7 @@ async def find_accounts(q: str = Query(min_length=3, max_length=200), _: User = 
 
 
 async def _account(db: AsyncSession, user_id: UUID) -> User:
-    person = await db.scalar(select(User).where(User.id == user_id, User.email.not_like(_ERASED)).with_for_update())
+    person = await db.scalar(select(User).where(User.id == user_id, _KEPT).with_for_update())
     if person is None:
         raise HTTPException(404, "account_not_found")
     return person

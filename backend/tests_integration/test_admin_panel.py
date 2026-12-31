@@ -181,3 +181,12 @@ async def test_taking_a_listing_down(client, sessionmaker_, mail):
     assert [a["action"] for a in log[:2]] == ["report_reversed", "report_upheld"]
     seen = (await client.get("/admin/overview", headers=auth(admin))).json()
     assert seen["listings"] == {"inactive": 1} and seen["accounts"]["landlord"] == 1
+
+
+async def test_nobody_hides_behind_an_address_that_looks_erased(client, sessionmaker_, mail):
+    admin = await _admin(sessionmaker_)
+    hidden = await make_user(sessionmaker_, email="deleted_1@anonymised.roomivo.internal")
+    assert len((await client.get("/admin/accounts", params={"q": "deleted_1"}, headers=auth(admin))).json()) == 1
+    for act in ("suspend", "restore"):
+        r = await client.post(f"/admin/accounts/{hidden.id}/{act}", headers=auth(admin), json={"reason": WHY})
+        assert r.status_code == 200, r.text
