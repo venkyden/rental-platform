@@ -205,7 +205,7 @@ async def test_what_the_phone_wrote_about_the_place_is_not_stored(client, sessio
     photo = BytesIO()
     Image.new("RGB", (400, 300), "white").save(photo, "JPEG", exif=exif)
     assert Image.open(photo).getexif().get_ifd(0x8825)
-    video = b"\x00\x00\x00\x18ftypmp42" + b"\xa9xyz+47.2100-001.5500/"
+    video = b"\x00\x00\x00\x0cftypmp42" + b"\x00\x00\x00\x1emdat+47.2100-001.5500/end."
     for name, content, mime in (("p.jpg", photo.getvalue(), "image/jpeg"), ("v.mp4", video, "video/mp4")):
         r = await client.post("/properties/media/upload", data={"metadata": "{}", "verification_code": code},
                               files={"file": (name, content, mime)})

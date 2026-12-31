@@ -51,10 +51,34 @@ def _write(image, mark: str) -> None:
     image.paste(layer, mask=layer)
 
 
-# How phones write where a video was filmed, e.g. "+48.8577+002.2950+035.0/".
+# Where an MP4 or QuickTime file keeps notes about the filming (place, device), and what holds such boxes.
+_NOTES = (b"udta", b"meta", b"uuid")
+_HOLDERS = (b"moov", b"trak")
+# The place as text, wherever else a phone writes it: "+48.8577+002.2950+035.0/".
 _FILMED_AT = re.compile(rb"[+-]\d{2,6}\.\d+[+-]\d{3,7}\.\d+(?:[+-]\d+(?:\.\d+)?)?(?:CRS[\w-]+)?/")
 
 
 def without_place(video: bytes) -> bytes:
-    """The same video with its coordinates set to zero. The length can't change: the file holds offsets."""
-    return _FILMED_AT.sub(lambda found: re.sub(rb"\d", b"0", found[0]), video)
+    """The same video without the notes about where it was filmed. Its length can't change (the file
+    holds offsets), so they are blanked and marked as free space. ValueError if it can't be read."""
+    clean = bytearray(video)
+    if video[4:8] in (b"ftyp", b"moov", b"wide", b"mdat"):
+        _blank_notes(clean, 0, len(clean))
+    return _FILMED_AT.sub(lambda found: re.sub(rb"\d", b"0", found[0]), bytes(clean))
+
+
+def _blank_notes(clean: bytearray, start: int, end: int) -> None:
+    while start + 8 <= end:
+        size, name, header = int.from_bytes(clean[start:start + 4], "big"), bytes(clean[start + 4:start + 8]), 8
+        if size == 1:  # the real size follows
+            size, header = int.from_bytes(clean[start + 8:start + 16], "big"), 16
+        elif size == 0:  # up to the end
+            size = end - start
+        if size < header or start + size > end:
+            raise ValueError("unreadable video")
+        if name in _NOTES:
+            clean[start + 4:start + 8] = b"free"
+            clean[start + header:start + size] = bytes(size - header)
+        elif name in _HOLDERS:
+            _blank_notes(clean, start + header, start + size)
+        start += size

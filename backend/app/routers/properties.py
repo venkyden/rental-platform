@@ -1529,14 +1529,14 @@ async def upload_media(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="unreadable_media")
     # A listing hides its address: what the phone wrote about the place must not be published.
     # Photos carry the site's name, so that a copy in a false advert shows where it was taken from.
-    if kind.is_video:
-        content = await asyncio.to_thread(without_place, content)
-    else:
-        try:
+    try:
+        if kind.is_video:
+            content = await asyncio.to_thread(without_place, content)
+        else:
             content = await asyncio.to_thread(small_jpeg, content, 1800, "roomivo.eu")
-        except ValueError:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="unreadable_media")
-        kind = kind_of(content)
+            kind = kind_of(content)
+    except ValueError:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="unreadable_media")
     safe_filename = f"{secrets.token_urlsafe(16)}{kind.extension}"
 
     try:
