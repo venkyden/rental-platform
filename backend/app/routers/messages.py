@@ -22,7 +22,6 @@ from app.services.listing_privacy import landlords_known_to, name_shown, place_o
 from app.services.message_safety import scan_message
 from app.services.notification_service import NotificationService
 
-from app.core.emails import LowercaseEmailText
 
 logger = logging.getLogger(__name__)
 
@@ -63,7 +62,7 @@ class MessageResponse(BaseModel):
 
 class ConversationCreate(BaseModel):
     property_id: UUID
-    tenant_email: LowercaseEmailText
+    tenant_id: UUID
     subject: Optional[str] = None
     initial_message: str = Field(min_length=1, max_length=_MAX_MESSAGE_LEN)
 
@@ -349,14 +348,12 @@ async def create_conversation(
         )
 
     # A landlord may only write to someone tied to this property: an applicant,
-    # a visitor or a tenant on a lease. An unknown email and a stranger get the
+    # a visitor or a tenant on a lease. An unknown id and a stranger get the
     # same answer, so this can't be used to learn who has an account.
-    tenant = (
-        await db.execute(select(User).where(User.email == data.tenant_email))
-    ).scalar_one_or_none()
+    tenant = await db.get(User, data.tenant_id)
     if not tenant or not await _tied_to_property(db, tenant.id, prop.id):
         raise HTTPException(
-            status_code=404, detail="No applicant, visitor or tenant with that email for this property"
+            status_code=404, detail="No applicant, visitor or tenant with that id for this property"
         )
 
     # Check if conversation already exists

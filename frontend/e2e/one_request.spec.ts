@@ -102,7 +102,7 @@ test('the landlord confirms the visit next to the application', async ({ page })
     await page.route(/\/api\/v1\/applications\/received/, r => r.fulfill({ json: [{
         id: 'a1', property_id: HOME, status: 'pending', cover_letter: 'Bonjour, je cherche pour un an.', created_at: '2026-12-31T10:00:00',
         property: { id: HOME, title: LISTING.title, city: 'Nantes' },
-        tenant: { id: 's1', full_name: 'Arjun Mehta', email: 'arjun@example.com', bio: BIO, identity_verified: true },
+        tenant: { id: 's1', full_name: 'Arjun Mehta', bio: BIO, identity_verified: true },
         visit: { ...TIME, property_title: LISTING.title, is_host: true, is_booked: true, confirmed, visitor_name: 'Arjun', address: null, meeting_link: null },
     }] }));
     await page.route(/\/api\/v1\/visits\/slots\/v1\/confirm/, r => { confirmed = true; return r.fulfill({ json: {} }); });
@@ -111,4 +111,12 @@ test('the landlord confirms the visit next to the application', async ({ page })
     await page.getByRole('button', { name: 'Confirmer la visite' }).click();
     await expect(page.getByRole('button', { name: 'Confirmer la visite' })).toHaveCount(0);
     await expect(page.getByText('Confirmée', { exact: false }).first()).toBeVisible();
+
+    // Writing to the applicant needs their id only: their email address never reaches this page.
+    let sent = {};
+    await page.route(/\/api\/v1\/conversations$/, r => { sent = r.request().postDataJSON(); return r.fulfill({ json: { id: 'c1' } }); });
+    await page.getByRole('button', { name: /question/ }).click();
+    await page.getByLabel(/question/).fill('Quand arrivez-vous ?');
+    await page.getByRole('button', { name: 'Envoyer' }).click();
+    await expect.poll(() => sent).toEqual({ property_id: HOME, tenant_id: 's1', initial_message: 'Quand arrivez-vous ?' });
 });

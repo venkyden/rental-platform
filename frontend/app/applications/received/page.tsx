@@ -36,9 +36,9 @@ function AskQuestion({ app, name, t }: { app: ReceivedApplication; name: string;
     const fieldId = useId();
     const [state, setState] = useState<AskState>('closed');
     const [text, setText] = useState('');
-    const email = app.tenant?.email;
+    const tenantId = app.tenant?.id;
 
-    if (!email) return null;
+    if (!tenantId) return null;
 
     if (state === 'closed') {
         return (
@@ -63,7 +63,7 @@ function AskQuestion({ app, name, t }: { app: ReceivedApplication; name: string;
         try {
             await apiClient.client.post('/conversations', {
                 property_id: app.property_id,
-                tenant_email: email,
+                tenant_id: tenantId,
                 initial_message: text.trim(),
             });
             setState('sent');
