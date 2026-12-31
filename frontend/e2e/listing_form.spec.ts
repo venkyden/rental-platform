@@ -206,3 +206,11 @@ test('the form reads in English, and works where scrollTo returns a promise', as
     await expect(page.getByText('What are you letting?')).toBeVisible({ timeout: 45_000 });
     await expect(page.locator('main').last()).not.toContainText(/properties\.new|Logement|Loyer/);
 });
+
+test('a crafted draft link reaches nothing but a home', async ({ page }) => {
+    const asked: string[] = [];
+    page.on('request', request => { if (request.url().includes('/api/v1/')) asked.push(request.url()); });
+    await open(page, { path: '/properties/new?draft=..%2Fauth%2Fsessions' });
+    await step(page, 'Logement');
+    expect(asked.filter(url => /auth\/sessions|media-session/.test(url))).toEqual([]);
+});

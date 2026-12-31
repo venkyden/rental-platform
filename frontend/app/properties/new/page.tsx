@@ -38,7 +38,8 @@ export default function NewPropertyPage() {
 /** A listing in four short screens. It is saved as a draft after the second. */
 function NewListing() {
     const router = useRouter();
-    const draftId = useSearchParams().get('draft');
+    // An id and nothing else: anyone can write a link, and this becomes part of a signed-in request.
+    const draftId = /^[\w-]+$/.exec(useSearchParams().get('draft') ?? '')?.[0];
     const { user, checkAuth } = useAuth();
     const { t, language } = useLanguage();
     const toast = useToast();

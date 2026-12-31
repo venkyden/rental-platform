@@ -56,8 +56,10 @@ test('the shortest stay is set on the edit page', async ({ page }) => {
         if (route.request().method() === 'PUT') sent = route.request().postDataJSON();
         return route.fulfill({ json: HOME });
     });
-    await page.getByRole('button', { name: 'Tarification', exact: true }).click();
+    await page.getByRole('button', { name: 'Loyer', exact: true }).click();
     await page.getByLabel('Durée de location minimale').fill('9');
-    await page.getByRole('button', { name: /^Enregistrer/ }).first().click();
+    await page.getByRole('button', { name: 'Récapitulatif', exact: true }).click();
+    await page.getByText(/^Je déclare que les informations/).click();
+    await page.getByRole('button', { name: /^Enregistrer/ }).click();
     await expect.poll(() => sent.lease_duration_months).toBe(9);
 });
