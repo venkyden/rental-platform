@@ -197,6 +197,8 @@ class CloudStorageService:
                     Key=key,
                     Body=content,
                     ContentType=content_type,
+                    # The page still plays it; the link offered to a browser that can't saves it.
+                    **({"ContentDisposition": "attachment"} if content_type.startswith("video/") else {}),
                 )
 
                 # Generate public URL

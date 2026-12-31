@@ -19,6 +19,7 @@ import { agencyPriceRows } from '@/lib/agencyAdvert';
 import { useToast } from '@/lib/ToastContext';
 import { usePublishListing } from '@/lib/usePublishListing';
 import PhotoViewer from '@/components/property/PhotoViewer';
+import TourVideo from '@/components/property/TourVideo';
 import PublishPreview from '@/components/property/PublishPreview';
 import VisitScheduler from '@/components/VisitScheduler';
 import VisitBookingWizard from '@/components/VisitBookingWizard';
@@ -490,13 +491,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                     </div>
                                 ) : walkthroughVideo ? (
                                     <div className="relative w-full aspect-[3/4] sm:aspect-square max-h-[80vh] bg-zinc-950">
-                                        <video
-                                            src={resolveMediaUrl(walkthroughVideo)}
-                                            className="w-full h-full object-contain"
-                                            controls
-                                            playsInline
-                                            preload="metadata"
-                                        />
+                                        <TourVideo src={resolveMediaUrl(walkthroughVideo)} className="w-full h-full object-contain" />
                                     </div>
                                 ) : (
                                     <div className="aspect-[16/9] bg-zinc-100 flex items-center justify-center">
@@ -547,14 +542,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                             {walkthroughVideo && galleryPhotos.length > 0 && (
                                 <section className="space-y-4">
                                     <h2 className="font-display text-2xl text-zinc-950">{t('property.videoTour')}</h2>
-                                    <video
-                                        src={resolveMediaUrl(walkthroughVideo)}
-                                        aria-label={t('property.videoTour')}
-                                        className="w-full aspect-[3/4] sm:aspect-square max-h-[80vh] rounded-[2rem] bg-zinc-950 object-contain"
-                                        controls
-                                        playsInline
-                                        preload="metadata"
-                                    />
+                                    <TourVideo src={resolveMediaUrl(walkthroughVideo)} className="w-full aspect-[3/4] sm:aspect-square max-h-[80vh] rounded-[2rem] bg-zinc-950 object-contain" />
                                     <p className="text-sm text-zinc-600">{t('property.videoDownloadHint')}</p>
                                 </section>
                             )}

@@ -92,3 +92,17 @@ def test_upload_media_form_folder(tenant_client):
         assert response.status_code == 200
         assert mock_upload.call_args[1]["folder"] == "incidents"
 
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("kind, expected", [("video/mp4", "attachment"), ("image/jpeg", None)])
+async def test_only_videos_are_stored_as_downloads(monkeypatch, kind, expected):
+    """The page plays a video all the same; the link offered to a browser that can't saves it."""
+    import io
+    from unittest.mock import MagicMock
+    from app.services.storage import CloudStorageService
+    monkeypatch.setattr(CloudStorageService, "__init__", lambda self: None)
+    storage = CloudStorageService()
+    storage.client, storage.is_local, storage.bucket_name, storage.public_url = MagicMock(), False, "b", "https://media.test"
+    storage._is_production = False
+    await storage.upload_file(io.BytesIO(b"x"), "a.bin", kind)
+    assert storage.client.put_object.call_args.kwargs.get("ContentDisposition") == expected
