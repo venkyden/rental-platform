@@ -266,6 +266,10 @@ class NotificationService:
         """Notify a party that a lease is uploaded and awaiting their e-signature."""
         await self._tell(recipient_id, "lease_ready", f"/leases/{lease_id}/sign", NotificationType.LEASE)
 
+    async def notify_lease_your_turn(self, recipient_id: UUID, lease_id: UUID):
+        """The other party has just signed: this one's signature completes the lease."""
+        await self._tell(recipient_id, "lease_your_turn", f"/leases/{lease_id}/sign", NotificationType.LEASE)
+
     async def notify_lease_corrected(self, recipient_id: UUID, lease_id: UUID):
         await self._tell(recipient_id, "lease_corrected", f"/leases/{lease_id}/sign", NotificationType.LEASE)
 

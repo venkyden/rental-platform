@@ -9,6 +9,8 @@ import pytest
 from app.models.user import User
 from app.models.visits_and_leases import Lease
 from app.routers import esign as esign_router
+from app.services import notification_service
+from app.services.notification_texts import text_of
 from tests_integration.conftest import auth, make_property, make_user
 from tests_integration.test_lease_create_deposit_cap import _payload, _setup
 
@@ -134,6 +136,33 @@ async def test_signing_at_the_same_moment_keeps_both_signatures(client, files, c
     status = (await client.get(f"/esign/leases/{lease_id}/status", headers=auth(tenant))).json()
     assert status["fully_signed"] is True
     assert sorted(status["signed_parties"]) == ["landlord", "tenant"]
+
+
+@pytest.mark.parametrize("first", ["landlord", "tenant"])
+async def test_the_other_party_is_told_it_is_their_turn(client, files, codes, monkeypatch, first):
+    emails = []
+
+    async def send(to, subject, *_):
+        emails.append((to, subject))
+        return True
+
+    monkeypatch.setattr(notification_service.email_service, "send_notification", send)
+    landlord, tenant, lease_id = await _lease(client)
+    signer, other = (landlord, tenant) if first == "landlord" else (tenant, landlord)
+    await _upload(client, landlord, lease_id, FIRST)
+    for user in (signer, other):
+        await _ask_code(client, user, lease_id)
+    emails.clear()
+
+    assert (await _sign(client, signer, lease_id, codes)).status_code == 200
+    title = {text_of("lease_your_turn", language, {})[0] for language in ("fr", "en")}
+    assert [to for to, subject in emails if subject in title] == [other.email]
+    told = (await client.get("/notifications", headers=auth(other))).json()
+    assert f"/leases/{lease_id}/sign" in str(told)
+
+    emails.clear()
+    assert (await _sign(client, other, lease_id, codes)).json()["fully_signed"] is True
+    assert not [to for to, subject in emails if subject in title]  # nobody's turn any more
 
 
 async def test_replacing_the_file_while_the_tenant_signs_never_moves_the_signature(client, files, codes):
