@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 from app.models.user import User
 from app.routers.auth import get_current_user
 from app.services import ademe_dpe
+from app.services.official_lease import answers_from_register
 from app.utils.location import enrich_property_location
 
 router = APIRouter(prefix="/location", tags=["Location"])
@@ -54,6 +55,7 @@ async def energy_certificate(request: Request, number: str, _: User = Depends(ge
         "number": found.dpe_number, "dpe_rating": found.energy_class, "dpe_value": found.energy_use,
         "ges_rating": found.ghg_class, "ges_value": found.ghg_emissions,
         "address": found.address_line, "expired": found.expired,
+        "lease": answers_from_register(found),
     }
 
 
