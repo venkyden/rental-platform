@@ -45,7 +45,7 @@ test('an agency sends its card for review instead of an owner’s tax notice', a
 test('an agency reaches its listings, and is told why one cannot go online', async ({ page }) => {
     await signIn(page);
     const draft = {
-        id: 'annonce-1', landlord_id: 'test-user-id', title: 'Studio près du canal', property_type: 'studio', status: 'draft', by_agency: true,
+        id: 'annonce-1', landlord_id: 'test-user-id', title: 'Studio près du canal', property_type: 'studio', status: 'inactive', by_agency: true,
         city: 'Nantes', postal_code: '44000', bedrooms: 0, monthly_rent: '540.00', photos: [{ url: '/x.jpg' }], amenities: [], created_at: '2026-12-01T00:00:00',
         room_details: [], custom_amenities: [], public_transport: [], nearby_landmarks: [], views_count: 0,
     };
@@ -109,33 +109,31 @@ test('the new listing form will not go past prices without legal fees', async ({
     await signIn(page);
     await page.route('**/location/enrich', route => route.fulfill({ json: { latitude: 47.21, longitude: -1.55, places_available: true, public_transport: [], nearby_landmarks: [] } }));
     await page.route(/photon\.komoot\.io/, route => route.fulfill({ json: { features: [] } }));
+    await page.route(/\/api\/v1\/properties(\/|$)/, route => route.fulfill({ json: { id: 'home-1', photos: [], verification_code: 'CODE-1', expires_at: '2030-01-01T00:00:00' } }));
     const next = () => page.getByRole('button', { name: 'Continuer', exact: true }).click();
+    const answer = (question: RegExp, reply: string) => page.getByRole('group', { name: question }).getByRole('button', { name: reply, exact: true }).click();
+    const now = page.locator('[aria-current="step"]');
     await page.goto('/properties/new');
-    await page.getByPlaceholder(/Titre de l.annonce/).fill('Studio près du canal', { timeout: 45_000 });
-    await next();
-    await page.locator('#address-autocomplete-input').fill('12 rue des Essais');
+    await page.locator('#address-autocomplete-input').fill('12 rue des Essais', { timeout: 45_000 });
     await page.locator('#city-input').fill('Nantes');
     await page.locator('#zip-input').fill('44000');
+    await page.getByLabel('Surface habitable').fill('20');
+    await answer(/meublé/, 'Oui');
     await next();
-    await page.getByLabel('Surface habitable (m²)').fill('20');
-    await page.getByRole('button', { name: 'Classe C', exact: true }).click();
-    await page.getByLabel(/Valeur DPE/).fill('150');
-    await page.getByLabel(/Valeur GES/).fill('25');
-    await next();
-    await next();
-    await page.getByLabel('Loyer de base mensuel').fill('540');
+    await page.getByLabel('Loyer mensuel').fill('540');
+    await answer(/charges sont-elles comprises/, 'Non');
     await page.getByLabel('Zone du logement').selectOption('tendue');
     await page.getByLabel('Visites, dossier et bail (€)').fill('201.81');
     await page.getByLabel("État des lieux d'entrée (€)").fill('60.6');
     await expect(page.getByText(/Au-dessus du plafond légal de 201,80/)).toBeVisible();
     await next();
-    await expect(page.getByText(/Étape 5 sur 8/)).toBeVisible();
+    await expect(now).toHaveText('Loyer');
     await page.getByLabel('Visites, dossier et bail (€)').fill('201.8');
     await next();
     await expect(page.getByText(/Indiquez comment le locataire règle les charges/)).toBeVisible();
     await page.getByLabel('Règlement des charges par le locataire').selectOption('provisions');
     await next();
-    await expect(page.getByText(/Étape 6 sur 8/)).toBeVisible();
+    await expect(now).toHaveText('Photos');
 });
 
 const LEASE = {

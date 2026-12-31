@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect, use } from 'react';
 import { apiClient } from '@/lib/api';
 import { apiErrorMessage } from '@/lib/apiError';
+import { compressImage, isVideoFile } from '@/lib/mediaFile';
 import { useToast } from '@/lib/ToastContext';
 import { useLanguage } from '@/lib/LanguageContext';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -261,44 +262,6 @@ export default function CapturePage({ params }: { params: Promise<{ code: string
 
     const [uploadProgress, setUploadProgress] = useState(0);
 
-    const compressImage = async (f: File): Promise<File> => {
-        if (f.type.startsWith('video')) return f;
-        return new Promise((resolve) => {
-            const reader = new FileReader();
-            reader.readAsDataURL(f);
-            reader.onload = ev => {
-                const img = new Image();
-                img.src = ev.target?.result as string;
-                img.onload = () => {
-                    const MAX = 1800;
-                    let w = img.width, h = img.height;
-                    if (w > MAX || h > MAX) {
-                        if (w > h) { h = Math.round(h * MAX / w); w = MAX; }
-                        else       { w = Math.round(w * MAX / h); h = MAX; }
-                    }
-                    const canvas = document.createElement('canvas');
-                    canvas.width = w; canvas.height = h;
-                    canvas.getContext('2d', { willReadFrequently: true })?.drawImage(img, 0, 0, w, h);
-                    canvas.toBlob(b => {
-                        if (b) {
-                            resolve(new File([b], f.name.replace(/\.[^/.]+$/, ".jpg"), { type: 'image/jpeg' }));
-                        } else {
-                            resolve(f);
-                        }
-                    }, 'image/jpeg', 0.88);
-                };
-                img.onerror = () => resolve(f);
-            };
-            reader.onerror = () => resolve(f);
-        });
-    };
-
-    const checkIsVideo = (f: File) => {
-        if (f.type && f.type.toLowerCase().startsWith('video')) return true;
-        const name = (f.name || '').toLowerCase();
-        return name.endsWith('.mp4') || name.endsWith('.mov') || name.endsWith('.webm') || name.endsWith('.m4v') || name.endsWith('.avi') || name.endsWith('.3gp');
-    };
-
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files.length > 0) {
             const rawFiles = Array.from(e.target.files);
@@ -306,9 +269,9 @@ export default function CapturePage({ params }: { params: Promise<{ code: string
 
 
             for (const f of rawFiles) {
-                const isVideo = checkIsVideo(f);
+                const isVideo = isVideoFile(f);
                 if (isVideo) {
-                    if (hasVideo || validFiles.some(vf => checkIsVideo(vf))) {
+                    if (hasVideo || validFiles.some(vf => isVideoFile(vf))) {
                         showToast(
                             fr ? 'Une seule vidéo de présentation est autorisée par annonce.' : 'Only 1 video walkthrough allowed per listing.',
                             'error'
@@ -345,7 +308,7 @@ export default function CapturePage({ params }: { params: Promise<{ code: string
         if (e.target) e.target.value = '';
     };
 
-    const hasVideo = !!sessionDetails?.has_video || files.some(checkIsVideo);
+    const hasVideo = !!sessionDetails?.has_video || files.some(isVideoFile);
 
     const handleUpload = async () => {
         if (files.length === 0 || !code) return;
@@ -356,7 +319,7 @@ export default function CapturePage({ params }: { params: Promise<{ code: string
 
         for (let idx = 0; idx < total; idx++) {
             const file = files[idx];
-            const isVideo = checkIsVideo(file);
+            const isVideo = isVideoFile(file);
             const metadataObj = {
                 latitude: location?.lat || null,
                 longitude: location?.lng || null,

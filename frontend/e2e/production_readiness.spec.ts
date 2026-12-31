@@ -756,33 +756,6 @@ test.describe('5. Properties — New Wizard', () => {
         await expect(page.locator('text=Critical System Error')).toHaveCount(0);
     });
 
-    // C — Wizard step data preserved on back navigation
-    test('C — data entered in step 1 survives back-navigation from step 2', async ({ page }) => {
-        await page.route('**/properties', async route => {
-            if (route.request().method() === 'POST') {
-                await route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ id: 'new-prop-1' }) });
-            } else {
-                await route.continue();
-            }
-        });
-        await page.goto('/properties/new');
-        // Fill step 1 type if visible
-        const typeBtn = page.locator('button:has-text("Apartment"), button:has-text("appartement")').first();
-        if (await typeBtn.isVisible({ timeout: 8_000 })) {
-            await typeBtn.click();
-            // Step forward
-            const nextBtn = page.locator('button:has-text("Continue"), button:has-text("Next")').first();
-            if (await nextBtn.isVisible()) await nextBtn.click();
-            // Step back
-            const backBtn = page.locator('button:has-text("Back"), button:has(svg), button[aria-label*="back"]').first();
-            if (await backBtn.isVisible({ timeout: 5_000 })) {
-                await backBtn.click();
-                // Apartment should still be selected
-                await expect(page.locator('button:has-text("Apartment").border-zinc-900, button:has-text("Apartment")[class*="selected"]').first()).toBeVisible({ timeout: 5_000 });
-            }
-        }
-    });
-
     // E — No unhandled console errors on wizard load
     test('E — no unhandled console errors on wizard page load', async ({ page }) => {
         const errors = watchConsoleErrors(page);

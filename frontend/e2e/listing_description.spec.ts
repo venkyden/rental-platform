@@ -48,3 +48,16 @@ test('a failure leaves the text alone', async ({ page }) => {
     await expect(page.getByText(/Réessayez dans un instant|n'a pas changé/).first()).toBeVisible();
     await expect(page.locator('textarea')).toHaveValue('Mes propres mots.');
 });
+
+test('the shortest stay is set on the edit page', async ({ page }) => {
+    await open(page, { json: {} });
+    let sent: Record<string, unknown> = {};
+    await page.route(/\/api\/v1\/properties\/brouillon-1$/, route => {
+        if (route.request().method() === 'PUT') sent = route.request().postDataJSON();
+        return route.fulfill({ json: HOME });
+    });
+    await page.getByRole('button', { name: 'Tarification', exact: true }).click();
+    await page.getByLabel('Durée de location minimale').fill('9');
+    await page.getByRole('button', { name: /^Enregistrer/ }).first().click();
+    await expect.poll(() => sent.lease_duration_months).toBe(9);
+});

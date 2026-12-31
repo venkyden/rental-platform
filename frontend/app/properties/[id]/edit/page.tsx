@@ -87,6 +87,7 @@ type PropertyFormData = {
     charges_included: boolean;
     charges_description?: string;
     available_from?: string;
+    lease_duration_months?: number | null; // empty: flexible
     caf_eligible: boolean;
     guarantor_required: boolean;
     accepted_guarantor_types: string[];
@@ -270,6 +271,7 @@ export default function EditPropertyPage() {
                     charges_included: property.charges_included ?? false,
                     charges_description: property.charges_description,
                     available_from: property.available_from,
+                    lease_duration_months: property.lease_duration_months,
                     caf_eligible: property.caf_eligible ?? false,
                     guarantor_required: property.guarantor_required ?? false,
                     accepted_guarantor_types: property.accepted_guarantor_types || [],
@@ -1179,6 +1181,15 @@ export default function EditPropertyPage() {
                                                     className="w-full bg-zinc-50 p-6 rounded-2xl border-none font-black text-lg"
                                                 />
                                             </div>
+
+                                            <label className="block space-y-4">
+                                                <span className="block text-xs font-black uppercase tracking-[0.4em] text-zinc-400">{t('property.criteria.minLeaseDuration')}</span>
+                                                <input
+                                                    type="number" min={1} value={formData.lease_duration_months ?? ''} placeholder={t('property.criteria.flexible')}
+                                                    onChange={(e) => updateFormData({ lease_duration_months: parseInt(e.target.value) || null })}
+                                                    className="w-full bg-zinc-50 p-6 rounded-2xl border-none font-black text-lg"
+                                                />
+                                            </label>
 
                                             {/* Guarantor */}
                                             <div className="space-y-6">

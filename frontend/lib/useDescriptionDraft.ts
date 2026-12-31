@@ -10,10 +10,10 @@ interface HomeFacts {
     city: string;
     size_sqm: number;
     bedrooms: number;
-    bathrooms: number;
+    bathrooms?: number;
     furnished: boolean;
-    amenities: string[];
-    custom_amenities: string[];
+    amenities?: string[];
+    custom_amenities?: string[];
     public_transport: string[];
     nearby_landmarks: string[];
 }
