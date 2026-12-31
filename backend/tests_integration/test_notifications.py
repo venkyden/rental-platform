@@ -160,7 +160,7 @@ async def test_withdrawing_and_deleting_a_listing_are_told_by_email(client, sess
 async def chat(client, sm):
     landlord, student, prop, _ = await rental(sm)
     r = await client.post("/conversations", headers=auth(landlord), json={
-        "property_id": str(prop.id), "tenant_email": student.email, "initial_message": "Bonjour Arjun"})
+        "property_id": str(prop.id), "tenant_id": str(student.id), "initial_message": "Bonjour Arjun"})
     assert r.status_code == 200, r.text
     return landlord, student, r.json()["id"]
 

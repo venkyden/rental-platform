@@ -14,5 +14,3 @@ def normalize_email(value: str) -> str:
 
 # For request fields: a valid address, stored and compared in lowercase.
 NormalizedEmail = Annotated[EmailStr, AfterValidator(normalize_email)]
-# For fields that were plain strings: lowercased, not validated as addresses.
-LowercaseEmailText = Annotated[str, AfterValidator(normalize_email)]

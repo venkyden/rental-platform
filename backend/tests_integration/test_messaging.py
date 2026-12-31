@@ -21,7 +21,7 @@ async def _conversation(client, sm):
         headers=auth(landlord),
         json={
             "property_id": str(prop.id),
-            "tenant_email": tenant.email,
+            "tenant_id": str(tenant.id),
             "initial_message": "Hi, the flat is available — happy to arrange a viewing.",
         },
     )
@@ -113,7 +113,7 @@ async def test_no_message_response_carries_the_other_persons_email(client):
     prop = await make_property(client._sessionmaker, landlord)
     await make_application(client._sessionmaker, other_tenant, prop)
     created = await client.post("/conversations", headers=auth(landlord), json={
-        "property_id": str(prop.id), "tenant_email": other_tenant.email, "initial_message": "Hello",
+        "property_id": str(prop.id), "tenant_id": str(other_tenant.id), "initial_message": "Hello",
     })
     assert created.status_code == 200, created.text
     assert other_tenant.email not in created.text

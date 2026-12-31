@@ -211,11 +211,10 @@ class ApplicationCreate(BaseModel):
 
 
 class TenantSummary(BaseModel):
-    """Minimal tenant profile exposed in application responses."""
+    """Minimal tenant profile exposed in application responses. No email: they talk on Roomivo."""
     id: UUID
     full_name: Optional[str] = None
     bio: Optional[str] = None
-    email: str
     profile_picture_url: Optional[str] = None
     trust_score: int = 0
     identity_verified: bool = False

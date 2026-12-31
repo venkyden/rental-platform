@@ -3,7 +3,7 @@
 Applicants are told their checks are shared only with landlords whose own
 identity has been checked: an unchecked landlord sees that an application
 exists, never who sent it. A landlord may write to, or make a lease for, only
-someone tied to the property, and an unknown email gets the same answer as a
+someone tied to the property, and an unknown id gets the same answer as a
 stranger's, so neither endpoint reveals who has an account.
 """
 import uuid
@@ -51,9 +51,10 @@ async def test_only_a_checked_landlord_sees_who_applied(client, checked):
     for row in (listed, r.json()):
         assert row["id"] == str(app_.id)
         if checked:
-            assert row["tenant"]["email"] == tenant.email and row["cover_letter"] == LETTER
+            assert row["tenant"]["id"] == str(tenant.id) and row["cover_letter"] == LETTER
         else:
             assert row["tenant"] is None and row["cover_letter"] is None
+        assert tenant.email not in str(row)  # they talk on Roomivo
 
 
 async def test_the_applicant_always_sees_their_own_application(client):
@@ -88,9 +89,9 @@ async def test_new_application_notice_names_the_applicant_only_to_a_checked_land
     assert tenant.email not in bell
 
 
-async def _open(client, landlord, prop, email):
+async def _open(client, landlord, prop, tenant_id):
     return await client.post("/conversations", headers=auth(landlord), json={
-        "property_id": str(prop.id), "tenant_email": email, "initial_message": "Hello"})
+        "property_id": str(prop.id), "tenant_id": str(tenant_id), "initial_message": "Hello"})
 
 
 @pytest.mark.parametrize("tie", ["application", "visit", "lease"])
@@ -112,26 +113,26 @@ async def test_landlord_can_write_to_someone_tied_to_the_property(client, tie):
                         start_date=date(2027, 1, 1), rent_amount=900, deposit_amount=900,
                         charges_amount=0, lease_type="vide", status="generated"))
             await s.commit()
-    r = await _open(client, landlord, prop, tenant.email)
+    r = await _open(client, landlord, prop, tenant.id)
     assert r.status_code == 200, r.text
 
 
 async def test_unchecked_landlord_cannot_open_a_conversation(client):
     landlord, tenant, prop, _ = await _setup(client, checked=False)
-    a = await _open(client, landlord, prop, tenant.email)
-    b = await _open(client, landlord, prop, "nobody@test.com")
+    a = await _open(client, landlord, prop, tenant.id)
+    b = await _open(client, landlord, prop, uuid.uuid4())
     assert a.status_code == b.status_code == 403
     assert a.json() == b.json()
 
 
-async def test_stranger_and_unknown_email_get_the_same_answer(client):
+async def test_stranger_and_unknown_id_get_the_same_answer(client):
     sm = client._sessionmaker
     landlord = await _landlord(sm, True)
     stranger = await make_user(sm, "tenant")
     prop = await make_property(sm, landlord, status="active")
     # Applied to another of the landlord's homes: still a stranger to this one.
     await make_application(sm, stranger, await make_property(sm, landlord, status="active"), status="approved")
-    a = await _open(client, landlord, prop, stranger.email)
-    b = await _open(client, landlord, prop, f"nobody-{uuid.uuid4().hex[:6]}@test.com")
+    a = await _open(client, landlord, prop, stranger.id)
+    b = await _open(client, landlord, prop, uuid.uuid4())
     assert a.status_code == b.status_code == 404
     assert a.json() == b.json()
