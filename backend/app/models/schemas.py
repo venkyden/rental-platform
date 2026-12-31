@@ -48,6 +48,7 @@ class UserLogin(BaseModel):
 class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"
+    stay: bool = False
     redirect_path: Optional[str] = None
     segment: Optional[str] = None
     segment_name: Optional[str] = None
@@ -181,6 +182,7 @@ class GoogleAuthRequest(BaseModel):
     role: Optional[str] = Field(
         default=None, pattern="^(tenant|landlord|property_manager)$"
     )
+    stay: bool = False
 
 
 class ResetPasswordRequest(BaseModel):

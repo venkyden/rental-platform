@@ -4,7 +4,7 @@ import uuid
 from datetime import timedelta
 from app.core.timeutils import naive_utcnow
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Request, Response, status
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
@@ -100,6 +100,27 @@ async def _refresh_token_replayed(payload: dict) -> bool:
     if not await cache.set(key, {"at": time.time()}, ttl=settings.REFRESH_TOKEN_EXPIRE_DAYS * 24 * 3600):
         audit_logger.warning("REFRESH_REPLAY_CHECK_UNAVAILABLE cache write failed")
     return False
+
+
+# Without "stay signed in", the session ends when the browser closes or after an hour
+# without activity: the website counts the hour, and the token outlives it just enough.
+_IDLE_SESSION_MINUTES = 75
+_LONGEST_STAY_DAYS = 30
+
+
+def _start_session(response: Response, user: User, stay: bool, since: float | None = None) -> bool:
+    """Sets the refresh cookie. `since` is the first sign-in, kept through renewals."""
+    stay = stay and not admin_access.is_admin_account(user)
+    lifetime = timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS) if stay else timedelta(minutes=_IDLE_SESSION_MINUTES)
+    token = create_refresh_token(
+        {"sub": user.email, "user_id": str(user.id), "version": user.refresh_token_version, "stay": stay,
+         "since": since or time.time()}, lifetime)
+    # SameSite=None: the website and the API may sit on different sites. It requires Secure.
+    response.set_cookie(
+        key="refresh_token", value=token, httponly=True, samesite="none", secure=True,
+        max_age=int(lifetime.total_seconds()) if stay else None,
+        domain=settings.COOKIE_DOMAIN if settings.ENVIRONMENT == "production" else None)
+    return stay
 
 
 async def _user_for_token(db: AsyncSession, payload: dict):
@@ -306,6 +327,7 @@ async def login(
     request: Request,
     response: Response,
     form_data: OAuth2PasswordRequestForm = Depends(),
+    stay: bool = Form(False),
     db: AsyncSession = Depends(get_db),
 ):
     """Login and get JWT token"""
@@ -357,25 +379,7 @@ async def login(
         expires_delta=access_token_expires,
     )
 
-    # Create refresh token
-    refresh_token = create_refresh_token(
-        data={"sub": user.email, "user_id": str(user.id), "version": user.refresh_token_version}
-    )
-
-    # Set refresh token cookie
-    # SameSite=None is required for cross-origin POST (frontend and backend on
-    # different subdomains of onrender.com). SameSite=Lax blocks cookies on
-    # cross-site non-navigation requests. SameSite=None requires Secure=True.
-    response.set_cookie(
-        key="refresh_token",
-        value=refresh_token,
-        httponly=True,
-        max_age=settings.REFRESH_TOKEN_EXPIRE_DAYS * 24 * 3600,
-        expires=settings.REFRESH_TOKEN_EXPIRE_DAYS * 24 * 3600,
-        samesite="none",
-        secure=True,
-        domain=settings.COOKIE_DOMAIN if settings.ENVIRONMENT == "production" else None,
-    )
+    stay = _start_session(response, user, stay)
 
     # Update last login
     user.last_login = naive_utcnow()
@@ -399,6 +403,7 @@ async def login(
     return {
         "access_token": access_token,
         "token_type": "bearer",
+        "stay": stay,
         "redirect_path": redirect_path,
         "segment": user.segment,
         "segment_name": segment_config.segment_name if segment_config else None,
@@ -448,6 +453,9 @@ async def refresh_token(
             detail="User not found, inactive, or session revoked",
         )
 
+    if time.time() - payload.get("since", time.time()) > _LONGEST_STAY_DAYS * 24 * 3600:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Session too old. Please log in again.")
+
     if await _refresh_token_replayed(payload):
         user.refresh_token_version += 1  # revoke every session, thief's and owner's
         await db.commit()
@@ -464,22 +472,7 @@ async def refresh_token(
         expires_delta=access_token_expires,
     )
     
-    # Issue new refresh token (rotation)
-    new_refresh_token = create_refresh_token(
-        data={"sub": user.email, "user_id": str(user.id), "version": user.refresh_token_version}
-    )
-
-    # Set new refresh token cookie (SameSite=None for cross-origin frontend↔backend)
-    response.set_cookie(
-        key="refresh_token",
-        value=new_refresh_token,
-        httponly=True,
-        max_age=settings.REFRESH_TOKEN_EXPIRE_DAYS * 24 * 3600,
-        expires=settings.REFRESH_TOKEN_EXPIRE_DAYS * 24 * 3600,
-        samesite="none",
-        secure=True,
-        domain=settings.COOKIE_DOMAIN if settings.ENVIRONMENT == "production" else None,
-    )
+    stay = _start_session(response, user, bool(payload.get("stay")), payload.get("since"))  # rotation
     
     from app.core.segment_routing import get_redirect_path, get_segment_config
     role_value = user.role.value if hasattr(user.role, "value") else user.role
@@ -489,6 +482,7 @@ async def refresh_token(
     return {
         "access_token": access_token,
         "token_type": "bearer",
+        "stay": stay,
         "redirect_path": redirect_path,
         "segment": user.segment,
         "segment_name": segment_config.segment_name if segment_config else None,
@@ -500,12 +494,13 @@ async def refresh_token(
 async def logout(
     request: Request,
     response: Response,
+    this_browser: bool = False,
     current_user: User = Depends(get_current_user_optional),
     db: AsyncSession = Depends(get_db)
 ):
-    """Logout user and revoke sessions"""
-    user = current_user
-    if user is None:
+    """Logout user and revoke sessions. `this_browser`: after an hour without activity, other devices stay in."""
+    user = None if this_browser else current_user
+    if user is None and not this_browser:
         # The access token is short-lived; a tab left open longer logs out
         # without a valid one. The refresh cookie still names the session, so
         # revoke through it (other sites are refused by _require_trusted_origin).
@@ -655,7 +650,7 @@ async def upload_avatar(
 @router.post("/change-password")
 @limiter.limit("10/minute")  # old-password check is a brute-force oracle for a stolen session
 async def change_password(
-    request: Request,  # noqa: ARG001 — consumed by @limiter
+    request: Request,
     response: Response,
     payload: ChangePasswordRequest,
     db: AsyncSession = Depends(get_db),
@@ -680,19 +675,7 @@ async def change_password(
     current_user.refresh_token_version += 1
     await db.commit()
 
-    new_refresh = create_refresh_token(
-        data={"sub": current_user.email, "user_id": str(current_user.id), "version": current_user.refresh_token_version}
-    )
-    response.set_cookie(
-        key="refresh_token",
-        value=new_refresh,
-        httponly=True,
-        max_age=settings.REFRESH_TOKEN_EXPIRE_DAYS * 24 * 3600,
-        expires=settings.REFRESH_TOKEN_EXPIRE_DAYS * 24 * 3600,
-        samesite="none",
-        secure=True,
-        domain=settings.COOKIE_DOMAIN if settings.ENVIRONMENT == "production" else None,
-    )
+    _start_session(response, current_user, bool((verify_token(request.cookies.get("refresh_token") or "") or {}).get("stay")))
     audit_logger.info(f"PASSWORD_CHANGE email={current_user.email} sessions_revoked=true")
     # The version bump ended this session's access token too; hand back a new one
     # so the client does not depend on the cross-site refresh cookie.
@@ -976,22 +959,7 @@ async def google_auth(
             expires_delta=access_token_expires,
         )
 
-        # Create refresh token
-        refresh_token = create_refresh_token(
-            data={"sub": user.email, "user_id": str(user.id), "version": user.refresh_token_version}
-        )
-
-        # Set refresh token cookie (SameSite=None for cross-origin frontend↔backend)
-        response.set_cookie(
-            key="refresh_token",
-            value=refresh_token,
-            httponly=True,
-            max_age=settings.REFRESH_TOKEN_EXPIRE_DAYS * 24 * 3600,
-            expires=settings.REFRESH_TOKEN_EXPIRE_DAYS * 24 * 3600,
-            samesite="none",
-            secure=True,
-            domain=settings.COOKIE_DOMAIN if settings.ENVIRONMENT == "production" else None,
-        )
+        stay = _start_session(response, user, auth_data.stay)
 
         # Get segment-based redirect
         from app.core.segment_routing import get_redirect_path, get_segment_config
@@ -1010,6 +978,7 @@ async def google_auth(
         return {
             "access_token": access_token,
             "token_type": "bearer",
+            "stay": stay,
             "redirect_path": redirect_path,
             "segment": user.segment,
             "segment_name": segment_config.segment_name if segment_config else None,

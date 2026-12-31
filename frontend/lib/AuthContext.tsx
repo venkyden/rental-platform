@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { apiClient, SESSION_ENDED_EVENT } from './api';
 import { safeRedirectPath } from './safeRedirect';
 import { useLanguageSync } from './useLanguageSync';
+import { useSessionWatch } from './useSessionWatch';
 
 interface User {
     id: string;
@@ -33,7 +34,8 @@ interface AuthContextType {
     loading: boolean;
     login: (email: string, password: string) => Promise<void>;
     register: (data: any) => Promise<void>;
-    logout: () => Promise<void>;
+    /** Where to land afterwards; the home page unless a path is given. */
+    logout: (to?: unknown) => Promise<void>;
     checkAuth: () => Promise<void>;
     switchRole: (targetRole: string, options?: SwitchRoleOptions) => Promise<any>;
     isAuthenticated: boolean;
@@ -91,6 +93,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return () => window.removeEventListener(SESSION_ENDED_EVENT, ended);
     }, []);
 
+    useSessionWatch(user?.id, async () => {
+        const returnUrl = window.location.pathname + window.location.search;
+        await apiClient.logout(true);
+        setUser(null);
+        router.replace(`/auth/login?idle=1&returnUrl=${encodeURIComponent(returnUrl)}`);
+    }, () => { if (user) window.location.reload(); else void checkAuth(); });
+
     const login = async (email: string, password: string) => {
         setLoading(true);
         try {
@@ -116,12 +125,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     // Revoke the session on the server, forget the user here, then land on the
     // landing page. replace() so Back does not return to a signed-in screen.
-    const logout = async () => {
+    const logout = async (to?: unknown) => {
         try {
             await apiClient.logout();
         } finally {
             setUser(null);
-            router.replace('/');
+            router.replace(typeof to === 'string' ? to : '/');
         }
     };
 

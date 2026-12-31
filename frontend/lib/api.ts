@@ -1,4 +1,5 @@
 import axios, { AxiosInstance, AxiosError } from 'axios';
+import { accountOf, announceAccount, markActive, setSignOutPending, signOutPending } from './session';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
 const API_URL = API_BASE_URL.endsWith('/api/v1') ? API_BASE_URL : `${API_BASE_URL}/api/v1`;
@@ -15,13 +16,24 @@ class ApiClient {
     // the user out across tabs/requests. This promise serialises them.
     private refreshPromise: Promise<string | null> | null = null;
 
+    /** The person chose to stay signed in, so silence doesn't sign them out. */
+    stay = false;
+    renewedAt = Date.now();
+
     refreshAccessToken(): Promise<string | null> {
         if (!this.refreshPromise) {
-            this.refreshPromise = axios
-                .post(`${API_URL}/auth/refresh`, {}, { withCredentials: true, timeout: 10000 })
+            this.refreshPromise = this.finishSignOut()
+                .then((signedOut) => signedOut ? null : axios.post(`${API_URL}/auth/refresh`, {}, { withCredentials: true, timeout: 10000 }))
                 .then((res) => {
-                    const newAccessToken = res.data?.access_token ?? null;
-                    if (newAccessToken) this.setToken(newAccessToken);
+                    const newAccessToken = res?.data?.access_token ?? null;
+                    if (!newAccessToken) return null;
+                    const before = _accessToken && accountOf(_accessToken);
+                    if (before && accountOf(newAccessToken) !== before) {
+                        // Someone else signed in from another tab. Nothing begun here may be sent as them.
+                        window.location.reload();
+                        return null;
+                    }
+                    this.keepSession(res?.data);
                     return newAccessToken;
                 })
                 .catch(() => null)
@@ -30,6 +42,26 @@ class ApiClient {
                 });
         }
         return this.refreshPromise;
+    }
+
+    /** Ends a session whose sign-out never reached the server. True while the person is signed out. */
+    private async finishSignOut(): Promise<boolean> {
+        if (!signOutPending()) return false;
+        await axios.post(`${API_URL}/auth/logout`, {}, { withCredentials: true, timeout: 10000 });
+        setSignOutPending(false);
+        return true;
+    }
+
+    private keepSession(data: { access_token?: string; stay?: boolean } | undefined, signedIn = false) {
+        if (!data?.access_token) return;
+        this.setToken(data.access_token);
+        this.stay = Boolean(data.stay);
+        this.renewedAt = Date.now();
+        if (signedIn) {
+            setSignOutPending(false);
+            markActive();
+            announceAccount(accountOf(data.access_token) ?? '');
+        }
     }
 
     constructor() {
@@ -183,20 +215,18 @@ class ApiClient {
         return response.data;
     }
 
-    async login(email: string, password: string) {
+    async login(email: string, password: string, stay = false) {
         const formData = new URLSearchParams();
         formData.append('username', email);
         formData.append('password', password);
+        if (stay) formData.append('stay', 'true');
 
         const response = await this.client.post('/auth/login', formData, {
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded',
             },
         });
-
-        if (response.data.access_token) {
-            this.setToken(response.data.access_token);
-        }
+        this.keepSession(response.data, true);
 
         return response.data;
     }
@@ -206,15 +236,13 @@ class ApiClient {
         return response.data;
     }
 
-    async googleLogin(credential: string, role?: string) {
+    async googleLogin(credential: string, role?: string, stay = false) {
         const response = await this.client.post('/auth/google', {
             credential,
             role,
+            stay,
         });
-
-        if (response.data.access_token) {
-            this.setToken(response.data.access_token);
-        }
+        this.keepSession(response.data, true);
 
         return response.data;
     }
@@ -249,14 +277,19 @@ class ApiClient {
         return response.data;
     }
 
-    async logout(): Promise<void> {
+    /** `thisBrowser`: other devices stay signed in (after an hour without activity here). */
+    async logout(thisBrowser = false): Promise<void> {
+        // Until the server has answered, a reload must not sign the person back in.
+        setSignOutPending(true);
         // Send the access token: the server only revokes a session it can identify.
         try {
-            await this.client.post('/auth/logout');
+            await this.client.post('/auth/logout', undefined, thisBrowser ? { params: { this_browser: true } } : undefined);
+            setSignOutPending(false);
         } catch (e) {
             console.error('Logout error', e);
         } finally {
             this.clearToken();
+            announceAccount('');
         }
         // Navigation is the caller's responsibility.
     }
