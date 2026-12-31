@@ -127,7 +127,7 @@ export default function RequestPanel({ propertyId, times, rooms, firstPick, lett
                     <Button className="w-full" disabled={sending || !ready} onClick={send}>
                         {t(sending ? 'property.request.sending' : user ? 'property.request.send' : 'property.request.signIn')}
                     </Button>
-                    <p className="mt-2 text-center text-[13px] text-zinc-600">{t('property.request.payNothing')}</p>
+                    <p className="mt-2 text-center text-[13px] text-zinc-600">{t('conversation.payNothing')}</p>
                 </div>
             </div>
         </div>

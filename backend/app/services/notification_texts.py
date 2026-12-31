@@ -37,10 +37,10 @@ _TEXTS = {
     "application_approved": {
         "fr": ("Votre candidature est acceptée",
                "Bonne nouvelle ! Le propriétaire a accepté votre candidature pour « {home} ». "
-               "Ne payez rien avant d'avoir vu le logement, au moins en vidéo, et signé le bail."),
+               "Ne payez rien avant d'avoir signé le bail. Vous êtes loin ? Demandez une visite en vidéo."),
         "en": ("Your application was accepted",
                "Good news! The landlord accepted your application for “{home}”. "
-               "Pay nothing before you have seen the home, at least by video, and signed the lease."),
+               "Pay nothing before you have signed the lease. Too far away to visit? Ask for a video visit."),
     },
     "application_rejected": {
         "fr": ("Votre candidature n'a pas été retenue",
@@ -81,10 +81,10 @@ _TEXTS = {
     "visit_confirmed": {
         "fr": ("Votre visite est confirmée",
                "Le propriétaire vous attend pour « {home} » le {when}. L'adresse ou le lien vidéo est dans Roomivo. "
-               "Ne payez rien avant d'avoir vu le logement et signé le bail."),
+               "Ne payez rien avant d'avoir signé le bail."),
         "en": ("Your visit is confirmed",
                "The landlord expects you for “{home}” on {when}. The address or the video link is in Roomivo. "
-               "Pay nothing before you have seen the home and signed the lease."),
+               "Pay nothing before you have signed the lease."),
     },
     "visit_cancelled": {
         "fr": ("Visite annulée", "La visite de « {home} » prévue le {when} n'aura pas lieu."),
