@@ -30,6 +30,7 @@ from app.main import app as asgi_app, fastapi_app
 from app.core.database import get_db
 from app.core.security import create_access_token, get_password_hash
 from app.models.user import User
+from app.services import admin_access
 from app.models.property import Property
 from app.models.application import Application
 from app.models.visits_and_leases import VisitSlot
@@ -217,4 +218,7 @@ async def make_application(sm, tenant, prop, status="pending") -> Application:
 
 def auth(user) -> dict:
     token = create_access_token(data={"sub": user.email, "user_id": str(user.id)})
-    return {"Authorization": f"Bearer {token}"}
+    headers = {"Authorization": f"Bearer {token}"}
+    if admin_access.is_admin_account(user):  # as if they had typed the emailed code
+        headers["Cookie"] = f"{admin_access.COOKIE}={admin_access.new_pass(user)}"
+    return headers

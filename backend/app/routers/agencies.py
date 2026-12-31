@@ -18,7 +18,7 @@ from app.models.user import User
 from app.routers.admin import require_admin
 from app.routers.auth import get_current_user
 from app.routers.reports import _send
-from app.services import listing_closure
+from app.services import admin_access, listing_closure
 from app.services.agency_closure import take_offline
 from app.services.agency_rules import is_agency
 from app.services.fr_2ddoc import name_matches_any
@@ -141,6 +141,7 @@ async def decide(agency_id: UUID, body: AgencyDecision, admin: User = Depends(re
 
     agency.status, agency.decision_reason = body.decision, None if approved else body.reason
     agency.decided_at, agency.decided_by = naive_utcnow(), admin.id
+    admin_access.note(db, admin, f"agency_{body.decision}", agency.user_id, body.reason)
     visits = []
     if approved:
         agency.approved_until = agency.card_expires_on

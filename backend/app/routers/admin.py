@@ -6,6 +6,7 @@ from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
+from app.services import admin_access
 from app.services.feature_flag_service import feature_flag_service
 from app.models.user import User, UserRole
 from app.models.property import Property
@@ -260,7 +261,7 @@ async def reset_verification(
     id: str,
     type: str,
     db: AsyncSession = Depends(get_db),
-    _: User = Depends(require_admin),
+    admin: User = Depends(require_admin),
 ):
     """
     Reset a stalled identity verification so the user can restart the upload flow.
@@ -282,6 +283,7 @@ async def reset_verification(
             )
         user.identity_status = "unverified"
         user.identity_data = None  # type: ignore
+        admin_access.note(db, admin, "id_check_reset", user.id)
         await db.commit()
         return {"status": "reset", "user_id": id}
 
@@ -293,7 +295,7 @@ async def approve_verification(
     id: str,
     type: str,  # identity, employment, property
     db: AsyncSession = Depends(get_db),
-    _: User = Depends(require_admin),
+    admin: User = Depends(require_admin),
 ):
     """Manually approve a verification"""
     if type == "identity":
@@ -322,6 +324,7 @@ async def approve_verification(
         if prop:
             prop.ownership_verified = True
             prop.ownership_status = "verified"
-    
+
+    admin_access.note(db, admin, f"{type}_approved"[:40], uid)
     await db.commit()
     return {"status": "approved"}

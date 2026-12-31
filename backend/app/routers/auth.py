@@ -25,6 +25,7 @@ from app.models.property import Property
 from app.models.user import User
 from app.services.email import email_service
 from app.services.file_kind import kind_of
+from app.services import admin_access
 from app.services.name_lock import may_rename
 from app.core.cache import cache
 
@@ -166,7 +167,7 @@ def _name_is_bound(user: User) -> bool:
 
 
 async def get_current_user(
-    token: str = Depends(oauth2_scheme), db: AsyncSession = Depends(get_db)
+    request: Request, token: str = Depends(oauth2_scheme), db: AsyncSession = Depends(get_db)
 ) -> User:
     """Get current authenticated user from JWT token"""
     credentials_exception = HTTPException(
@@ -189,6 +190,8 @@ async def get_current_user(
     user = await _user_for_token(db, payload)
     if user is None or not user.is_active:
         raise credentials_exception
+    if not admin_access.may_proceed(request, user):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="admin_code_required")
 
     return user
 
@@ -198,7 +201,7 @@ oauth2_scheme_optional = OAuth2PasswordBearer(tokenUrl="/auth/login", auto_error
 
 
 async def get_current_user_optional(
-    token: str = Depends(oauth2_scheme_optional), db: AsyncSession = Depends(get_db)
+    request: Request, token: str = Depends(oauth2_scheme_optional), db: AsyncSession = Depends(get_db)
 ) -> User | None:
     """Get current user if authenticated, otherwise return None."""
     if not token:
@@ -210,7 +213,7 @@ async def get_current_user_optional(
         if payload.get("type") != "access":
             return None
         user = await _user_for_token(db, payload)
-        if user is None or not user.is_active:
+        if user is None or not user.is_active or not admin_access.may_proceed(request, user):
             return None
         return user
     except Exception:

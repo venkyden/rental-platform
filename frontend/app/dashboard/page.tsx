@@ -10,7 +10,7 @@ import TenantHome, { QuietSkeleton } from '@/components/tenant/TenantHome';
 const ROLE_HOME: Record<string, string> = {
     landlord: '/dashboard/landlord',
     property_manager: '/dashboard/landlord',
-    admin: '/admin/reports',
+    admin: '/admin',
 };
 
 export default function DashboardPage() {
