@@ -117,7 +117,7 @@ test('leaving while the move-in is unsigned says so, and leaves a way forward', 
 test('the help page answers and gives a real address, with no promised advisor', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('app-language', 'fr'));
     await page.goto('/support');
-    await page.getByText('Dois-je payer avant de visiter ?').click({ timeout: 45_000 });
+    await page.getByText('Dois-je payer avant de signer ?').click({ timeout: 45_000 });
     await expect(page.getByText(/Ne versez ni dépôt de garantie/)).toBeVisible();
     await expect(page.locator('main').getByRole('link', { name: 'contact@roomivo.eu' })).toHaveAttribute('href', /^mailto:contact@roomivo\.eu/);
     await expect(page.getByText(/conseiller|advisor/i)).toHaveCount(0);
