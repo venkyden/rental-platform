@@ -50,7 +50,7 @@ interface PropertyPhoto {
 }
 
 interface RoomDetail {
-    // written by the property wizard (Step4Layout / properties/new/steps/types.ts)
+    // written by the property wizard (properties/new/steps/types.ts)
     surface?: number;
     surface_sqm?: number;
     size_sqm?: number;

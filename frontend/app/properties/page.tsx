@@ -286,10 +286,10 @@ export default function PropertiesPage() {
                                         <div className="mt-auto flex flex-col gap-2">
                                             {['draft', 'inactive', 'archived'].includes(property.status) && (
                                                 <button
-                                                    onClick={() => router.push(`/properties/${property.id}`)}
+                                                    onClick={() => router.push(property.status === 'draft' ? `/properties/new?draft=${property.id}` : `/properties/${property.id}`)}
                                                     className="btn-primary w-full mb-1"
                                                 >
-                                                    {t('property.actions.previewAndPublish')}
+                                                    {t(property.status === 'draft' ? 'properties.new.finish' : 'property.actions.previewAndPublish')}
                                                 </button>
                                             )}
                                             <div className="grid grid-cols-2 gap-4">

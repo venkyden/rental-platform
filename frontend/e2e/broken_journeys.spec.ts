@@ -70,17 +70,13 @@ test('the cookie question stays off the sign-in form and comes on the next page'
 test('refreshing the listing form keeps what was filled in, until "start over"', async ({ page }) => {
     await signIn(page, { role: 'landlord', available_roles: ['landlord'], bio: 'Je loue un studio.' });
     await page.goto('/properties/new');
-    const title = page.getByPlaceholder(/Titre de l.annonce/);
-    await title.fill('Studio près du canal', SLOW);
-    await page.getByRole('button', { name: 'Continuer', exact: true }).click();
-    await expect(page.getByText(/Étape 2 sur 8/)).toBeVisible();
-    await page.locator('#city-input').fill('Nantes');
+    await page.locator('#city-input').fill('Nantes', SLOW);
+    await page.getByLabel('Surface habitable').fill('20');
     await page.reload();
     await expect(page.getByText('Nous avons gardé ce que vous aviez rempli.')).toBeVisible(SLOW);
     await expect(page.locator('#city-input')).toHaveValue('Nantes');
     await page.getByRole('button', { name: 'Recommencer à zéro' }).click();
-    await expect(page.getByText(/Étape 1 sur 8/)).toBeVisible(SLOW);
-    await expect(title).toHaveValue('');
+    await expect(page.locator('#city-input')).toHaveValue('', SLOW);
     await expect(page.getByText('Nous avons gardé')).toHaveCount(0);
 });
 

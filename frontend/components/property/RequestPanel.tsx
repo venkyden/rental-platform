@@ -9,6 +9,7 @@ import { useLanguage } from '@/lib/LanguageContext';
 import { useToast } from '@/lib/ToastContext';
 import type { FreeTime } from '@/lib/visits';
 import { Button } from '@/components/ui/Button';
+import { BioField, bioIsValid } from '@/components/profile/BioField';
 import { VisitTimes } from '@/components/visits/VisitTimes';
 
 interface Props {
@@ -43,8 +44,7 @@ export default function RequestPanel({ propertyId, times, rooms, firstPick, lett
     const time = times.some((slot) => slot.id === picked) ? picked : null; // it may just have been taken
     const applying = !applied && (wantsToApply || times.length === 0);
     const needsBio = applying && !!user && !user.bio?.trim();
-    const bioLength = bio.trim().length;
-    const ready = (applying || !!time) && (!needsBio || (bioLength >= 40 && bioLength <= 300));
+    const ready = (applying || !!time) && (!needsBio || bioIsValid(bio));
 
     const send = async () => {
         if (!user) return onSignIn();
@@ -119,14 +119,7 @@ export default function RequestPanel({ propertyId, times, rooms, firstPick, lett
                         </label>
                     )}
                     {needsBio && (
-                        <div className="space-y-2">
-                            <label htmlFor="request-bio" className="block text-sm font-semibold text-zinc-950">{t('property.request.bio')}</label>
-                            <textarea id="request-bio" aria-describedby="request-bio-help" value={bio} onChange={(e) => setBio(e.target.value)} rows={3} maxLength={300} placeholder={t('property.request.bioExample')} className={field} />
-                            <p id="request-bio-help" className="flex justify-between gap-4 text-[13px] text-zinc-600">
-                                <span>{t('property.request.bioHelp')}</span>
-                                <span className="shrink-0">{bioLength}/300</span>
-                            </p>
-                        </div>
+                        <BioField value={bio} onChange={setBio} label={t('property.request.bio')} example={t('property.request.bioExample')} />
                     )}
                 </div>
 

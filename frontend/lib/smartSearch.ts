@@ -52,7 +52,7 @@ const DISTRICTS: Record<string, { max: number; base: number }> = {
     Marseille: { max: 16, base: 13000 },
 };
 
-/** Must equal STANDARD_AMENITIES in app/properties/new/steps/types.ts. */
+/** Must equal STANDARD_AMENITIES in app/properties/[id]/edit/page.tsx. */
 export const AMENITY_KEYS = ['elevator', 'balcony', 'parking', 'garden', 'terrace', 'cellar', 'pool', 'gym', 'security'];
 
 /** Unaccented lower case, one character for one character, so positions line up with the original. */
