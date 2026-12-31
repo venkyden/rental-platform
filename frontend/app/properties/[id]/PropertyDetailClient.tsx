@@ -1164,6 +1164,21 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                 </main>
             </div>
 
+            {/* On a phone the price card comes after the whole page: keep the price and the button in reach. */}
+            {!isOwner && property.status === 'active' && (<>
+                <div aria-hidden className="h-24 lg:hidden" />
+                <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-t border-zinc-200 bg-white/95 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
+                    <p className="min-w-0 text-zinc-900">
+                        <span className="text-xl font-bold">{euros(price.amount, language)}</span>{' '}
+                        <span className="text-sm text-zinc-600">{t(property.by_agency ? 'property.price.perMonth' : 'search.property.mo')}</span>
+                        <span className="block text-xs text-zinc-600">{t(price.suffix === 'cc' ? 'property.price.included' : 'property.price.excluded')}</span>
+                    </p>
+                    {applied
+                        ? <Link href="/applications" className="btn-primary shrink-0">{t('property.actions.seeApplication')}</Link>
+                        : <button onClick={() => executeWithAuth(() => setIsApplying(true))} className="btn-primary shrink-0">{t('property.actions.apply')}</button>}
+                </div>
+            </>)}
+
             {/* Application Modal: outside the page's own layer, or the menu and the cookie banner cover it */}
             {isApplying && (
                 <div role="dialog" aria-modal="true" aria-labelledby="apply-title" className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6">

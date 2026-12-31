@@ -99,3 +99,31 @@ test('a photo opens on the whole screen, and zooms in and out', async ({ page })
     await expect(viewer).toHaveCount(0);
     await expect(main).toContainText('2 / 2');
 });
+
+test('on a phone the price and the button stay in reach', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.addInitScript(() => localStorage.setItem('cookie-consent', 'true'));
+    await visit(page);
+    const apply = page.getByRole('button', { name: 'Candidater' }).last();
+    await expect(apply).toBeInViewport();
+    await page.mouse.wheel(0, 3000);
+    await expect(apply).toBeInViewport();
+    await apply.click({ timeout: 5000 });
+    await expect(page.getByRole('dialog')).toContainText('Candidater pour ce logement');
+});
+
+test('the owner has no apply bar', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await visit(page, { landlord_id: 'test-user-id' }, { role: 'landlord', available_roles: ['landlord'] });
+    await expect(page.getByRole('button', { name: 'Candidater' })).toHaveCount(0);
+});
+
+test('a search result shows a photo, even when the filmed tour comes first', async ({ page }) => {
+    const photo = 'https://media.test/room.jpg';
+    await page.addInitScript(() => localStorage.setItem('app-language', 'fr'));
+    await mockAuthSession(page);
+    await page.route(/\/api\/v1\/properties(\?|$)/, route => route.fulfill({ json: [{ ...HOME, photos: [{ url: 'https://media.test/tour.mp4', media_type: 'video' }, { url: photo, media_type: 'photo' }] }] }));
+    await page.goto('/search');
+    await expect(page.getByRole('img', { name: HOME.title })).toHaveAttribute('src', new RegExp(encodeURIComponent(photo).replace(/[.]/g, '\\.') + '|' + photo), { timeout: 45_000 });
+    await expect(page.getByRole('button', { name: 'Ajouter aux favoris' })).toBeVisible();
+});

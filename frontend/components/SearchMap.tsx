@@ -4,7 +4,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import 'leaflet/dist/leaflet.css';
 import { useLanguage } from '@/lib/LanguageContext';
-import { resolveMediaUrl } from '@/lib/mediaUrl';
+import { coverUrl } from '@/lib/mediaUrl';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { euros } from '@/lib/format';
@@ -113,7 +113,7 @@ export default function SearchMap({ properties, center = [48.8566, 2.3522] }: Se
                                 <div className="p-1 w-64 flex flex-col gap-4">
                                     <div className="aspect-[16/10] rounded-[1.5rem] overflow-hidden bg-zinc-100 relative group/img">
                                         <img 
-                                            src={resolveMediaUrl(property.photos?.[0]?.url)} 
+                                            src={coverUrl(property.photos)} 
                                             className="w-full h-full object-cover group-hover/img:scale-110 transition-transform duration-700" 
                                             alt={property.title}
                                         />
