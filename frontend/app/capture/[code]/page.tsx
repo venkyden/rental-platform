@@ -663,6 +663,11 @@ export default function CapturePage({ params }: { params: Promise<{ code: string
                                 <div className="text-xs font-black uppercase tracking-[0.4em] text-zinc-400">
                                     {fr ? 'Vérifiez vos photos et vidéos' : 'Check your media'}
                                 </div>
+                                <p className="text-sm text-zinc-600">
+                                    {fr
+                                        ? 'Nous ajoutons « roomivo.eu » en petit sur vos photos, pour décourager ceux qui les copieraient dans de fausses annonces.'
+                                        : 'We add a small “roomivo.eu” to your photos, to discourage people from copying them into fake listings.'}
+                                </p>
                                 <div className="grid grid-cols-1 gap-6">
                                     {previewUrls.map((url, i) => (
                                         <div key={i} className="aspect-[3/4] rounded-[2rem] overflow-hidden bg-zinc-950 relative">

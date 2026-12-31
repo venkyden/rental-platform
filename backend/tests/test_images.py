@@ -4,9 +4,9 @@ import struct
 import zlib
 
 import pytest
-from PIL import Image
+from PIL import Image, ImageChops
 
-from app.utils.images import small_jpeg
+from app.utils.images import small_jpeg, without_place
 
 
 def _saved(image, kind="JPEG", **options) -> bytes:
@@ -66,3 +66,42 @@ def test_a_photo_taken_sideways_is_turned_upright():
 def test_a_file_that_is_not_a_photo_is_refused():
     with pytest.raises(ValueError):
         small_jpeg(b"not a photo")
+
+
+@pytest.mark.parametrize("size", [(1350, 1800), (1800, 1350), (60, 40)])
+@pytest.mark.parametrize("wall", ["white", "black"])
+def test_the_mark_shows_in_the_top_right_corner_only(size, wall):
+    plain, marked = (Image.open(io.BytesIO(small_jpeg(_saved(Image.new("RGB", size, wall)), 1800, mark)))
+                     for mark in ("", "roomivo.eu"))
+    left, top, right, bottom = ImageChops.difference(plain, marked).convert("L").point(lambda v: 255 * (v > 24)).getbbox()
+    assert marked.size == size
+    assert right <= size[0] and bottom < size[1] * 0.5 and (size[0] < 100 or left > size[0] * 0.6)
+
+
+def _box(name: bytes, *inside: bytes) -> bytes:
+    content = b"".join(inside)
+    return struct.pack(">I", 8 + len(content)) + name + content
+
+
+@pytest.mark.parametrize("notes", [
+    _box(b"udta", _box(b"\xa9xyz", b"\x00\x12\x15\xc7+48.8577+002.2950/")),
+    _box(b"udta", _box(b"loci", b"\x00" * 6 + struct.pack(">ii", 0x00024B80, 0x0030DB90))),
+    _box(b"meta", b"com.apple.quicktime.location.ISO6709", b"+48.8577+002.2950+035.120/"),
+    _box(b"uuid", b"\xbe\x7a\xcf\xcb" * 4, b"<exif:GPSLatitude>48,51.46N</exif:GPSLatitude>"),
+])
+def test_a_video_forgets_where_it_was_filmed(notes):
+    start, film = _box(b"ftyp", b"mp42" + b"\x00" * 4), _box(b"mdat", bytes(range(256)))
+    video = start + _box(b"moov", _box(b"mvhd", b"h" * 20), notes, _box(b"trak", _box(b"tkhd", b"t" * 9), notes)) + film
+    clean = without_place(video + notes)
+    kept = _box(b"free", b"\x00" * (len(notes) - 8))
+    assert clean == start + _box(b"moov", _box(b"mvhd", b"h" * 20), kept, _box(b"trak", _box(b"tkhd", b"t" * 9), kept)) + film + kept
+
+
+def test_a_place_written_in_the_film_itself_is_zeroed():
+    clean = without_place(_box(b"ftyp", b"qt  ") + _box(b"mdat", b"abc-33.8568+151.2153+004.0CRSWGS_84/def"))
+    assert clean.endswith(b"abc-00.0000+000.0000+000.0CRSWGS_00/def")
+
+
+def test_a_video_that_cannot_be_read_is_refused():
+    with pytest.raises(ValueError, match="unreadable video"):
+        without_place(_box(b"ftyp", b"mp42") + struct.pack(">I", 9999) + b"moov")

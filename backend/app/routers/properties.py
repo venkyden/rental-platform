@@ -2,6 +2,7 @@
 Property listing API endpoints.
 """
 
+import asyncio
 import os
 import secrets
 import logging
@@ -31,6 +32,7 @@ from app.models.user import User
 from app.models.visits_and_leases import Lease
 from app.services import listing_closure
 from app.services.file_kind import kind_of
+from app.utils.images import small_jpeg, without_place
 from app.services.storage import storage
 from app.services.walkthrough_catalogue import (bedroom_count, clean_flatmates,
                                                clean_space_answers, furnished_gaps,
@@ -1524,6 +1526,16 @@ async def upload_media(
     content = await file.read()
     kind = kind_of(content)
     if kind is None or kind.is_video != is_video or not (kind.is_video or kind.is_image):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="unreadable_media")
+    # A listing hides its address: what the phone wrote about the place must not be published.
+    # Photos carry the site's name, so that a copy in a false advert shows where it was taken from.
+    try:
+        if kind.is_video:
+            content = await asyncio.to_thread(without_place, content)
+        else:
+            content = await asyncio.to_thread(small_jpeg, content, 1800, "roomivo.eu")
+            kind = kind_of(content)
+    except ValueError:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="unreadable_media")
     safe_filename = f"{secrets.token_urlsafe(16)}{kind.extension}"
 

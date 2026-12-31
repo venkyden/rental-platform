@@ -185,3 +185,34 @@ async def test_a_late_energy_lookup_does_not_write_on_a_changed_home(client, ses
     assert await after(other) == other
     waiting = {"dpe_assurance": "PENDING", "dpe_number": "2344E0000000A"}
     assert (await after(waiting))["dpe_assurance"] == ("HIGH" if found else "UNVERIFIED")
+
+
+@pytest.mark.asyncio
+async def test_what_the_phone_wrote_about_the_place_is_not_stored(client, sessionmaker_, geocoder, monkeypatch):
+    from app.services.storage import storage
+    stored = []
+
+    async def kept(file_data, filename, content_type, folder):
+        stored.append(file_data.read())
+        return {"url": f"/uploads/{folder}/{filename}", "key": filename}
+    monkeypatch.setattr(storage, "upload_file", kept)
+    landlord = await make_user(sessionmaker_, role="landlord")
+    prop_id = (await client.post("/properties", json=HOME, headers=auth(landlord))).json()["id"]
+    code = (await client.post(f"/properties/{prop_id}/media-session", headers=auth(landlord))).json()["verification_code"]
+
+    exif = Image.Exif()
+    exif.get_ifd(0x8825).update({1: "N", 2: (47.0, 12.0, 36.0), 3: "W", 4: (1.0, 33.0, 0.0)})
+    photo = BytesIO()
+    Image.new("RGB", (400, 300), "white").save(photo, "JPEG", exif=exif)
+    assert Image.open(photo).getexif().get_ifd(0x8825)
+    video = b"\x00\x00\x00\x0cftypmp42" + b"\x00\x00\x00\x1emdat+47.2100-001.5500/end."
+    for name, content, mime in (("p.jpg", photo.getvalue(), "image/jpeg"), ("v.mp4", video, "video/mp4")):
+        r = await client.post("/properties/media/upload", data={"metadata": "{}", "verification_code": code},
+                              files={"file": (name, content, mime)})
+        assert r.status_code == 200, r.text
+    assert not Image.open(BytesIO(stored[0])).getexif()
+    assert b"+00.0000-000.0000/" in stored[1] and b"47.21" not in stored[1]
+
+    broken = await client.post("/properties/media/upload", data={"metadata": "{}", "verification_code": code},
+                               files={"file": ("p.jpg", b"\xff\xd8\xff" + b"\x00" * 40, "image/jpeg")})
+    assert (broken.status_code, broken.json()["detail"]) == (400, "unreadable_media")
