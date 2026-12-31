@@ -39,7 +39,8 @@ export default function NewPropertyPage() {
 
     // ── Wizard navigation ──────────────────────────────────────────────
     const [currentStep, setCurrentStep] = useState(1);
-    useEffect(() => window.scrollTo(0, 0), [currentStep]);
+    // Braces: newer browsers return a promise here, which React would call as a cleanup.
+    useEffect(() => { window.scrollTo(0, 0); }, [currentStep]);
 
     // ── Async operation flags ──────────────────────────────────────────
     const [loading, setLoading] = useState(false);

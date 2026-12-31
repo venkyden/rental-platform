@@ -51,6 +51,19 @@ test.describe('Listing form', () => {
         await expect(page.getByText(/Étape 1 sur 8/)).toBeVisible();
     });
 
+    test('the steps work in a browser whose scrollTo returns a promise', async ({ page }) => {
+        // Chrome 158 does. An effect that returned it crashed the page at every step.
+        await page.addInitScript(() => {
+            const scrollTo = window.scrollTo.bind(window) as (x: number, y: number) => void;
+            window.scrollTo = ((x: number, y: number) => { scrollTo(x, y); return Promise.resolve(); }) as unknown as typeof window.scrollTo;
+        });
+        await open(page);
+        await page.getByPlaceholder(/Titre de l.annonce/).fill('Studio meublé calme');
+        await next(page);
+        await expect(page.locator('#city-input')).toBeVisible();
+        await expect(page.getByText('Une erreur est survenue')).toHaveCount(0);
+    });
+
     test('the short bio is asked for at the start, only when it is missing', async ({ page }) => {
         await open(page, { bio: null });
         const link = page.getByRole('link', { name: 'Me présenter' });
