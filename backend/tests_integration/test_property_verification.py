@@ -553,7 +553,7 @@ async def test_the_listing_form_can_look_a_certificate_up(client, monkeypatch):
     assert r.status_code == 200, r.text
     assert r.json() == {
         "number": "1234567890123", "dpe_rating": "C", "dpe_value": 139, "ges_rating": "A", "ges_value": 5,
-        "address": "1 rue Test 75001 Paris", "expired": False}
+        "address": "1 rue Test 75001 Paris", "expired": False, "lease": {"dpe_class": "C"}}
 
 
 @pytest.mark.parametrize("error, status, code", [

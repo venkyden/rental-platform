@@ -112,3 +112,38 @@ test('the landlord cancels a lease after confirming', async ({ page }) => {
     await page.waitForURL('**/applications/app-1/lease');
     expect(cancelled).toBe(1);
 });
+
+test('a room with its charges included: the lease is for that room, and the rent is worked out', async ({ page }) => {
+    const room = (n: number, area: number) => ({ room: n, room_surface: area, listed_total: 480, deposit: 480 });
+    const { rent, charges, deposit, ...known } = START.answers;
+    await mockAuthSession(page, { role: 'landlord', available_roles: ['landlord'], full_name: 'Priya Sharma' });
+    await page.route('**/api/v1/leases/official/form**', (route) => route.fulfill(json({ ...START, answers: { ...known, surface: 74, charges_mode: 'forfait' }, rooms: [room(1, 12), room(3, 10)] })));
+    await page.goto('/applications/app-1/lease');
+    await page.locator('#lease-room').selectOption('1');
+    await expect(page.locator('#lease-room_surface')).toHaveValue('12');
+    await expect(page.getByText(/charges comprises|charges included/)).toBeVisible();
+    await page.locator('#lease-charges').fill('60');
+    await expect(page.locator('#lease-rent')).toHaveValue('420');
+    await expect(page.locator('#lease-deposit')).toHaveValue('480');
+    await page.locator('#lease-room').selectOption('3');
+    await expect(page.locator('#lease-room_surface')).toHaveValue('10');
+    await expect(page.locator('#lease-rent')).toHaveValue('420');
+
+    let sent: any;
+    await page.route('**/api/v1/leases/official/preview', (route) => { sent = route.request().postDataJSON(); return route.fulfill(json({ pdf: '', missing: [] })); });
+    await page.getByRole('button', { name: /See a draft|Voir un projet/ }).click();
+    await expect.poll(() => sent?.terms.room).toBe(3);
+    expect(sent.terms).not.toHaveProperty('listed_total');
+});
+
+test('the energy certificate answers what is still empty', async ({ page }) => {
+    await open(page);
+    await page.route('**/api/v1/location/energy-certificate/**', (route) => route.fulfill(json({
+        number: '2644E0031228S', dpe_rating: 'D', address: '1 rue de Test', expired: false,
+        lease: { building: 'collectif', heating: 'individuel', hot_water: 'individuelle', built: 'de 1949 à 1974', surface: 66.8 } })));
+    await page.locator('#dpe-number').fill('2644E0031228S');
+    await page.getByRole('button', { name: /Look it up|Rechercher/ }).click();
+    await expect(page.locator('#lease-heating')).toHaveValue('individuel');
+    await expect(page.locator('#lease-built')).toHaveValue('de 1949 à 1974');
+    await expect(page.locator('#lease-surface')).toHaveValue('21'); // the listing's own answer stays
+});

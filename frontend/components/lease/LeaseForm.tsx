@@ -8,16 +8,19 @@ import { apiErrorMessage } from '@/lib/apiError';
 import { euros } from '@/lib/format';
 import { useLanguage } from '@/lib/LanguageContext';
 import { Button, ButtonLink } from '@/components/ui/Button';
+import EnergyLookup from '@/components/EnergyLookup';
 import { Card } from '@/components/ui/Card';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { LeaseAnnexes } from './LeaseAnnexes';
 import { LeaseQuestion } from './LeaseQuestion';
 import { OwnLease } from './OwnLease';
-import { FURNISHED_ITEMS, LEASE_DEFAULTS, LEASE_SECTIONS, toSend, withAnswer, type Answer, type Answers } from './leaseFields';
+import { FURNISHED_ITEMS, LEASE_DEFAULTS, LEASE_SECTIONS, toSend, withAnswer, withFound, withRoom, type Answer, type Answers, type LeaseField } from './leaseFields';
 
 interface FormStart {
     application_id: string; lease_id: string | null; tenant_name: string; tenant_checked: boolean;
     landlord_name: string; home_title: string; address: string; answers: Answers; annexes: string[];
+    /** Only for a home let by the room: what the listing says of each one. */
+    rooms?: Answers[];
     agency?: { name: string; fee: string; inventory_fee: string } | null; agency_problem?: string | null;
 }
 
@@ -61,7 +64,7 @@ function Filling({ start }: { start: FormStart }) {
     const correcting = !!start.lease_id;
     // A refresh or a trip to another page keeps what was typed, in this tab only.
     const draftKey = `lease-draft-${start.lease_id ?? start.application_id}`;
-    const [answers, setAnswers] = useState<Answers>(() => ({ ...LEASE_DEFAULTS, ...start.answers, ...readDraft(draftKey), by_agency: !!start.agency }));
+    const [answers, setAnswers] = useState<Answers>(() => ({ ...LEASE_DEFAULTS, ...start.answers, ...readDraft(draftKey), by_agency: !!start.agency, by_room: !!start.rooms?.length }));
     const [files, setFiles] = useState<Record<string, File>>({});
     const [wrong, setWrong] = useState<string[]>([]);
     const [reasons, setReasons] = useState<string[]>([]);
@@ -76,7 +79,8 @@ function Filling({ start }: { start: FormStart }) {
     const answer = (name: string, value: Answer) => {
         setPreview(null);
         setWrong((w) => w.filter((f) => f !== name));
-        setAnswers((a) => withAnswer(a, name, value));
+        const room = name === 'room' && start.rooms?.find((r) => String(r.room) === value);
+        setAnswers((a) => (room ? withRoom(a, room) : withAnswer(a, name, value)));
     };
 
     const send = async (request: () => Promise<void>) => {
@@ -122,6 +126,10 @@ function Filling({ start }: { start: FormStart }) {
         router.push(`/leases/${data.lease_id}/sign`);
     });
 
+    const question = (f: LeaseField) => (
+        <LeaseQuestion key={f.name} field={f.name === 'room' ? { ...f, choices: start.rooms?.map((r) => String(r.room)) } : f}
+            value={answers[f.name]} wrong={wrong.includes(f.name)} onChange={(v) => answer(f.name, v)} />
+    );
     const items = (answers.furnished_items ?? []) as string[];
     return (
         <div className="mx-auto max-w-3xl space-y-8">
@@ -149,11 +157,19 @@ function Filling({ start }: { start: FormStart }) {
                         {key === 'agency' && start.agency && (
                             <p className="mt-1.5">{t('agency.lease.fees', { fee: euros(start.agency.fee, language), inventory: euros(start.agency.inventory_fee, language) })}</p>
                         )}
+                        {key === 'home' && <div className="mt-5"><EnergyLookup onFound={(_, home) => { setPreview(null); setAnswers((a) => withFound(a, home)); }} /></div>}
+                        {key === 'money' && !!answers.listed_total && (
+                            <p className="mt-1.5">{t('leaseForm.listedTotal', { total: euros(Number(answers.listed_total), language) })}</p>
+                        )}
                         <div className="mt-5 grid gap-5 sm:grid-cols-2">
-                            {fields.filter((f) => !f.when || f.when(answers)).map((f) => (
-                                <LeaseQuestion key={f.name} field={f} value={answers[f.name]} wrong={wrong.includes(f.name)} onChange={(v) => answer(f.name, v)} />
-                            ))}
+                            {fields.filter((f) => !f.extra && (!f.when || f.when(answers))).map(question)}
                         </div>
+                        {fields.some((f) => f.extra) && (
+                            <details className="mt-5">
+                                <summary className="min-h-11 cursor-pointer font-semibold text-zinc-950">{t('leaseForm.moreDetails')}</summary>
+                                <div className="mt-2 grid gap-5 sm:grid-cols-2">{fields.filter((f) => f.extra).map(question)}</div>
+                            </details>
+                        )}
                     </Card>
                 ))}
                 {answers.lease_type !== 'vide' && (

@@ -25,7 +25,7 @@ export async function keepEnergyCertificate(propertyId: string, number?: string)
 }
 
 /** Fills the energy figures in from the certificate's number. */
-export default function EnergyLookup({ onFound }: { onFound: (fields: EnergyFields) => void }) {
+export default function EnergyLookup({ onFound }: { onFound: (fields: EnergyFields, lease: Record<string, string | number>) => void }) {
     const { t } = useLanguage();
     const [number, setNumber] = useState('');
     const [busy, setBusy] = useState(false);
@@ -39,9 +39,9 @@ export default function EnergyLookup({ onFound }: { onFound: (fields: EnergyFiel
         try {
             const { data } = await apiClient.client.get(`/location/energy-certificate/${encodeURIComponent(number.trim())}`);
             // Only what the register gives: a figure it lacks doesn't wipe one already typed.
-            const { address, expired, number: dpe_number, ...figures } = data;
+            const { address, expired, number: dpe_number, lease, ...figures } = data;
             const known = Object.fromEntries(Object.entries(figures).filter(([, value]) => value !== null));
-            onFound({ ...(known as unknown as EnergyFields), dpe_number });
+            onFound({ ...(known as unknown as EnergyFields), dpe_number }, lease ?? {});
             setFound({ dpe_rating: data.dpe_rating, address, expired });
         } catch (error: any) {
             const code = error?.response?.data?.detail;

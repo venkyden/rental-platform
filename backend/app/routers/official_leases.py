@@ -127,6 +127,7 @@ async def lease_form(application_id: Optional[UUID] = None, lease_id: Optional[U
         "agency_problem": agency_problem,
         "address": official_lease.address_of(home),
         "answers": kept.get("answers") or official_lease.answers_from_listing(home),
+        "rooms": official_lease.rooms_to_let(home, (kept.get("answers") or {}).get("room")),
         "annexes": list(kept.get("annexes", {})),
     }
 

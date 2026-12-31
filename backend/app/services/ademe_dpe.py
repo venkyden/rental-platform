@@ -63,6 +63,11 @@ class DPEResult:
     energy_use: Optional[int] = None     # kWh/m²/year, primary energy
     ghg_class: Optional[str] = None      # A–G
     ghg_emissions: Optional[int] = None  # kg CO₂/m²/year
+    building_type: Optional[str] = None  # "maison", "appartement" or "immeuble"
+    heating: Optional[str] = None        # "individuel", "collectif" or a mix
+    hot_water: Optional[str] = None
+    construction_year: Optional[int] = None
+    surface: Optional[float] = None      # m², the home alone
 
 
 # ── helpers ──────────────────────────────────────────────────────────────────
@@ -117,7 +122,9 @@ async def lookup_dpe(
         "qs": f"numero_dpe:{clean}",
         "size": 1,
         "select": "numero_dpe,etiquette_dpe,date_etablissement_dpe,date_fin_validite_dpe,adresse_ban,"
-                  "etiquette_ges,conso_5_usages_par_m2_ep,emission_ges_5_usages_par_m2",
+                  "etiquette_ges,conso_5_usages_par_m2_ep,emission_ges_5_usages_par_m2,"
+                  "type_batiment,type_installation_chauffage,type_installation_ecs,annee_construction,"
+                  "surface_habitable_logement",
     }
 
     own_client = http_client is None
@@ -167,4 +174,9 @@ async def lookup_dpe(
         energy_use=_whole(row.get("conso_5_usages_par_m2_ep")),
         ghg_class=ghg_class if ghg_class in _VALID_CLASSES else None,
         ghg_emissions=_whole(row.get("emission_ges_5_usages_par_m2")),
+        building_type=row.get("type_batiment"),
+        heating=row.get("type_installation_chauffage"),
+        hot_water=row.get("type_installation_ecs"),
+        construction_year=_whole(row.get("annee_construction")),
+        surface=row.get("surface_habitable_logement"),
     )

@@ -46,6 +46,10 @@ class LeaseTerms(BaseModel):
     owner_fee: Optional[Money] = None
     owner_inventory_fee: Optional[Money] = None
     owner_other_fees: Text = ""
+    # Only when the home is let by the room: this lease is then for one of them.
+    room: Optional[Annotated[int, Field(ge=1, le=50)]] = None
+    room_surface: Optional[Annotated[float, Field(gt=0, le=2000, allow_inf_nan=False)]] = None
+    shared_rooms: Text = ""
     # The home
     address_details: Text = ""  # building, floor, door
     fiscal_id: Annotated[str, Field(pattern=r"^(\d{2}|2[AB])\d{10}$")]
@@ -94,6 +98,10 @@ class LeaseTerms(BaseModel):
     def _complete(self) -> "LeaseTerms":
         needed = [
             (self.landlord_kind != "personne_physique" and not self.company_name, "Indiquez le nom de la société."),
+            (bool(self.room) and not (self.room_surface and self.shared_rooms),
+             "Indiquez la surface de la chambre et les pièces partagées."),
+            (bool(self.room_surface) and self.room_surface > self.surface,
+             "La chambre ne peut pas être plus grande que le logement."),
             (self.heating == "collectif" and not self.heating_split,
              "Chauffage collectif : indiquez comment la consommation est répartie."),
             (self.hot_water == "collective" and not self.hot_water_split,
@@ -126,7 +134,7 @@ class LeaseTerms(BaseModel):
         found = [f"Une de vos réponses contient une clause interdite : {note}." for _, note in forbidden_clauses(typed)]
         if has_disguised_word(CONTROLS_RE.sub(" ", typed)):
             found.append("Une de vos réponses contient des caractères inhabituels : écrivez-la en alphabet latin.")
-        if self.lease_type == "vide" and self.charges_mode == "forfait":
+        if self.lease_type == "vide" and self.charges_mode == "forfait" and not self.room:
             found.append("Un forfait de charges n'est possible en location nue que pour une colocation (loi 89, art. 23).")
         if self.dpe_class in "FG":
             if self.previous_rent is not None and self.rent > self.previous_rent:
@@ -153,23 +161,30 @@ class LeaseTerms(BaseModel):
         duration = {"meuble": "un an", "etudiant": "neuf mois",
                     "vide": "six ans" if self.landlord_kind == "personne_morale" else "trois ans"}[self.lease_type]
         review = self.rent_review
+        room = f"chambre {self.room}" if self.room else ""
+        area, rooms = f"{self.surface:g}".replace(".", ","), str(self.rooms)
+        if room:  # the model prints "m2" after the area
+            own = f"{self.room_surface:g}".replace(".", ",")
+            area = f"{own} m² pour la {room}, dans un logement de {area}"
+            rooms = f"1 ({room}), dans un logement de {rooms} pièces"
         return {
             "bailleur_designation": f"{name}, {self.landlord_address}, {kind}",
             "locataire_designation": parties.tenant,
-            "logement_localisation": ", ".join(p for p in (parties.address, self.address_details) if p),
+            "logement_localisation": ", ".join(p for p in (parties.address, self.address_details, room) if p),
             "logement_id_fiscal": self.fiscal_id,
             "logement_type_habitat": f"immeuble {self.building}",
             "logement_regime": "copropriété" if self.ownership == "copropriete" else "mono propriété",
             "logement_periode_construction": self.built,
-            "logement_surface_habitable": f"{self.surface:g}".replace(".", ","),
-            "logement_nb_pieces": str(self.rooms),
-            "autres_parties": self.other_parts or NONE,
+            "logement_surface_habitable": area,
+            "logement_nb_pieces": rooms,
+            "autres_parties": " ; ".join(p for p in (
+                room and f"pièces partagées avec les autres occupants : {self.shared_rooms}", self.other_parts) if p) or NONE,
             "equipements": self.equipment or NONE,
             "chauffage_modalite": ", ".join(p for p in (self.heating, self.heating_split) if p),
             "ecs_modalite": ", ".join(p for p in (self.hot_water, self.hot_water_split) if p),
             "logement_dpe_classe": self.dpe_class,
             "destination_locaux": "usage d'habitation",
-            "locaux_privatifs": self.private_areas or NONE,
+            "locaux_privatifs": " ; ".join(p for p in (room, self.private_areas) if p) or NONE,
             "locaux_communs": self.shared_areas or NONE,
             "equipement_tic": self.telecoms or NONE,
             "date_prise_effet": long_date(self.start_date),

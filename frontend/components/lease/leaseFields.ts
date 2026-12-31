@@ -15,12 +15,15 @@ export interface LeaseField {
     /** Choices printed as they are, without a translation. */
     asIs?: boolean;
     optional?: boolean;
+    /** Folded away: the lease can stand without it. */
+    extra?: boolean;
     when?: (a: Answers) => boolean;
 }
 
 const YEAR = new Date().getFullYear();
 const QUARTERS = [YEAR - 1, YEAR].flatMap((y) => ['1er', '2e', '3e', '4e'].map((q) => `${q} trimestre ${y}`));
 const optional = true;
+const byRoom = (a: Answers) => !!a.by_room;
 
 export const LEASE_SECTIONS: { key: string; fields: LeaseField[] }[] = [
     {
@@ -48,6 +51,9 @@ export const LEASE_SECTIONS: { key: string; fields: LeaseField[] }[] = [
     {
         key: 'home',
         fields: [
+            { name: 'room', kind: 'choice', when: byRoom },
+            { name: 'room_surface', kind: 'number', when: byRoom },
+            { name: 'shared_rooms', kind: 'text', when: byRoom },
             { name: 'address_details', kind: 'text', optional },
             { name: 'fiscal_id', kind: 'text' },
             { name: 'building', kind: 'choice', choices: ['collectif', 'individuel'] },
@@ -59,11 +65,11 @@ export const LEASE_SECTIONS: { key: string; fields: LeaseField[] }[] = [
             { name: 'heating_split', kind: 'text', when: (a) => a.heating === 'collectif' },
             { name: 'hot_water', kind: 'choice', choices: ['individuelle', 'collective'] },
             { name: 'hot_water_split', kind: 'text', when: (a) => a.hot_water === 'collective' },
-            { name: 'equipment', kind: 'long', optional },
-            { name: 'other_parts', kind: 'text', optional },
-            { name: 'private_areas', kind: 'text', optional },
-            { name: 'shared_areas', kind: 'text', optional },
-            { name: 'telecoms', kind: 'text', optional },
+            { name: 'equipment', kind: 'long', optional, extra: true },
+            { name: 'other_parts', kind: 'text', optional, extra: true },
+            { name: 'private_areas', kind: 'text', optional, extra: true },
+            { name: 'shared_areas', kind: 'text', optional, extra: true },
+            { name: 'telecoms', kind: 'text', optional, extra: true },
             { name: 'old_wiring', kind: 'yes' },
             { name: 'main_residence_only', kind: 'yes' },
         ],
@@ -85,7 +91,7 @@ export const LEASE_SECTIONS: { key: string; fields: LeaseField[] }[] = [
             { name: 'deposit', kind: 'number' },
             { name: 'payment_day', kind: 'number' },
             { name: 'payment_in_advance', kind: 'yes' },
-            { name: 'payment_place', kind: 'text', optional },
+            { name: 'payment_place', kind: 'text', optional, extra: true },
             { name: 'rent_review', kind: 'yes', when: (a) => a.dpe_class !== 'F' && a.dpe_class !== 'G' },
             { name: 'irl_quarter', kind: 'choice', choices: QUARTERS, asIs: true, when: (a) => !!a.rent_review && a.dpe_class !== 'F' && a.dpe_class !== 'G' },
             { name: 'previous_rent', kind: 'number', optional },
@@ -105,7 +111,7 @@ export const LEASE_SECTIONS: { key: string; fields: LeaseField[] }[] = [
 /** What the server assumes when nothing is said; shown already chosen. */
 export const LEASE_DEFAULTS: Answers = {
     landlord_kind: 'personne_physique', payment_day: 1, payment_in_advance: true, other_termination_reasons: true,
-    charges: 0, furnished_items: [],
+    furnished_items: [],
 };
 
 export const FURNISHED_ITEMS = [
@@ -135,7 +141,24 @@ export function withAnswer(before: Answers, name: string, value: Answer): Answer
         const deposit = Number(before.deposit || 0);
         if (deposit === depositCap(before) || deposit > depositCap(after)) after.deposit = depositCap(after);
     }
+    // The listing gives one price with the charges in it: their share gives the rent.
+    const total = Number(before.listed_total || 0);
+    if (name === 'charges' && Number(value) > 0 && Number(value) < total) {
+        return withAnswer(after, 'rent', Math.round((total - Number(value)) * 100) / 100);
+    }
     return after;
+}
+
+/** Another room: its own area, price and date take the place of the last one's. */
+export function withRoom(before: Answers, room: Answers): Answers {
+    const after = { ...before, rent: undefined, room_surface: undefined, ...room };
+    return room.listed_total ? withAnswer(after, 'charges', before.charges) : after;
+}
+
+/** Fills in what is still empty, and leaves what the landlord or the listing said. */
+export function withFound(before: Answers, found: Answers): Answers {
+    const missing = Object.entries(found).filter(([name]) => before[name] === undefined || before[name] === null || before[name] === '');
+    return { ...before, ...Object.fromEntries(missing) };
 }
 
 /** Only the questions that apply, without the empty ones: the server knows what to say of those. */

@@ -39,7 +39,7 @@ export function LeaseQuestion({ field, value, wrong, onChange, idPrefix = 'lease
                 <select {...shared} value={text} onChange={(e) => onChange(e.target.value)}>
                     <option value="" disabled>{t('leaseForm.choose')}</option>
                     {field.choices!.map((c) => (
-                        <option key={c} value={c}>{field.asIs ? c : t(`leaseForm.choices.${c}`)}</option>
+                        <option key={c} value={c}>{field.asIs ? c : field.name === 'room' ? t('property.create.layout.bedroomTitle', { number: c }) : t(`leaseForm.choices.${c}`)}</option>
                     ))}
                 </select>
             )}
