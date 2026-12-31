@@ -113,3 +113,18 @@ for (const screen of [{ name: 'phone', width: 390, height: 844, least: 300 }, { 
         expect((await date.boundingBox())!.height).toBeLessThan(25);
     });
 }
+
+test('the browser may play a listing video, stored or just filmed', async ({ page }) => {
+    await page.route(/cdn\.example/, route => route.fulfill({ status: 404 }));
+    await page.goto('/auth/login');
+    const refused = await page.evaluate(async () => {
+        const seen: string[] = [];
+        document.addEventListener('securitypolicyviolation', e => seen.push(e.effectiveDirective));
+        for (const src of ['https://cdn.example/tour.mp4', URL.createObjectURL(new Blob(['x'], { type: 'video/mp4' }))]) {
+            const video = document.createElement('video');
+            await new Promise(done => { video.onerror = done; video.src = src; });
+        }
+        return seen;
+    });
+    expect(refused).toEqual([]);
+});
