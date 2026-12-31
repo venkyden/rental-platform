@@ -439,7 +439,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                 className="glass-card !p-0 rounded-[3.5rem] shadow-[0_60px_120px_-20px_rgba(0,0,0,0.15)] border-zinc-100 overflow-hidden group relative"
                             >
                                 {galleryPhotos && galleryPhotos.length > 0 && activePhoto ? (
-                                    <div className="relative w-full aspect-[4/5] sm:aspect-[4/3] max-h-[80vh] bg-zinc-950">
+                                    <div className="relative w-full aspect-[3/4] sm:aspect-square max-h-[80vh] bg-zinc-950">
                                         <Image
                                             key={activePhotoIdx}
                                             src={resolveMediaUrl(activePhoto)}
@@ -489,7 +489,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                         </div>
                                     </div>
                                 ) : walkthroughVideo ? (
-                                    <div className="relative w-full aspect-[4/5] sm:aspect-[4/3] max-h-[80vh] bg-zinc-950">
+                                    <div className="relative w-full aspect-[3/4] sm:aspect-square max-h-[80vh] bg-zinc-950">
                                         <video
                                             src={resolveMediaUrl(walkthroughVideo)}
                                             className="w-full h-full object-contain"
@@ -550,7 +550,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                     <video
                                         src={resolveMediaUrl(walkthroughVideo)}
                                         aria-label={t('property.videoTour')}
-                                        className="w-full aspect-[4/5] sm:aspect-[4/3] max-h-[80vh] rounded-[2rem] bg-zinc-950 object-contain"
+                                        className="w-full aspect-[3/4] sm:aspect-square max-h-[80vh] rounded-[2rem] bg-zinc-950 object-contain"
                                         controls
                                         playsInline
                                         preload="metadata"
@@ -1087,9 +1087,9 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                         { label: t('property.guarantor.title', undefined, 'Guarantor Protocol'), value: property.guarantor_required ? t('property.guarantor.required', undefined, 'Required') : t('property.guarantor.notRequired', undefined, 'Flexible') },
                                         { label: t(availableOn ? 'property.status.available' : 'property.available'), value: availableOn ? longDate(availableOn, language) : t('property.now') }
                                     ].map((item, i) => (
-                                        <div key={i} className="flex justify-between items-center pb-3 border-b border-zinc-100 last:border-0 last:pb-0 gap-2">
+                                        <div key={i} className="flex flex-wrap justify-between items-center pb-3 border-b border-zinc-100 last:border-0 last:pb-0 gap-x-2 gap-y-1">
                                             <span className="text-xs font-bold text-zinc-400 uppercase tracking-wider shrink-0">{item.label}</span>
-                                            <span className="text-xs sm:text-sm font-black text-zinc-900 uppercase tracking-tight text-right">{item.value}</span>
+                                            <span className="text-xs sm:text-sm font-black text-zinc-900 uppercase tracking-tight text-right ml-auto">{item.value}</span>
                                         </div>
                                     ))}
                                 </div>
