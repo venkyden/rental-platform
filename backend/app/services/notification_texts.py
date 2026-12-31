@@ -24,6 +24,12 @@ _TEXTS = {
         "fr": ("Nouvelle candidature", "{name} a postulé pour « {home} ». Vous pouvez répondre dans Roomivo."),
         "en": ("New application", "{name} applied for “{home}”. You can answer in Roomivo."),
     },
+    "application_with_visit": {
+        "fr": ("Nouvelle candidature, avec une demande de visite",
+               "{name} a postulé pour « {home} » et souhaite visiter le {when}. Confirmez la visite dans Roomivo."),
+        "en": ("New application, with a visit request",
+               "{name} applied for “{home}” and would like to visit on {when}. Confirm the visit in Roomivo."),
+    },
     "application_reviewing": {
         "fr": ("Votre candidature est à l'étude", "Le propriétaire étudie votre candidature pour « {home} »."),
         "en": ("Your application is being reviewed", "The landlord is looking at your application for “{home}”."),

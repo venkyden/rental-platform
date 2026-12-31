@@ -207,6 +207,7 @@ class ResetPasswordRequest(BaseModel):
 class ApplicationCreate(BaseModel):
     property_id: UUID
     cover_letter: Optional[str] = None
+    visit_slot_id: Optional[UUID] = None  # ask for this visit in the same request
 
 
 class TenantSummary(BaseModel):

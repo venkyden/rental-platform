@@ -4,7 +4,7 @@ API endpoints for managing Rental Applications (Candidatures).
 
 from datetime import datetime
 from app.core.timeutils import naive_utcnow
-from typing import List
+from typing import List, Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -20,10 +20,16 @@ from app.models.property import Property
 from app.models.schemas import ApplicationCreate, ApplicationResponse
 from app.models.user import LOAN_BAND, User
 from app.routers.auth import get_current_user
+from app.routers.visits import VisitResponse, ask_for_time, visits_waiting_for
 from app.services.guarantor_compliance import rent_within_limits
-from app.services.notification_service import NotificationService
+from app.services.listing_closure import free_visit
+from app.services.notification_service import NotificationService, tell_about_visit
 
 router = APIRouter(prefix="/applications", tags=["Applications"])
+
+
+class ReceivedApplicationResponse(ApplicationResponse):
+    visit: Optional[VisitResponse] = None  # asked for by the same student, for the same home
 
 
 def _for_landlord(application: Application, landlord: User) -> ApplicationResponse:
@@ -140,6 +146,10 @@ async def create_application(
 
     db.add(new_app)
     try:
+        await db.flush()
+        # Both or neither: a time taken meanwhile leaves no application behind.
+        visit = (await ask_for_time(db, application_in.visit_slot_id, property_obj, current_user)
+                 if application_in.visit_slot_id else None)
         await db.commit()
     except IntegrityError:
         # Concurrent duplicate beat the pre-check to the unique constraint.
@@ -168,6 +178,7 @@ async def create_application(
         landlord_id=new_app.property.landlord_id,
         tenant=current_user if landlord and landlord.identity_verified else None,
         property_title=new_app.property.title,
+        visit_start=visit.start_time if visit else None,
     )
 
     return _for_tenant(new_app)
@@ -190,7 +201,7 @@ async def list_my_applications(
     return [_for_tenant(a) for a in result.scalars().all()]
 
 
-@router.get("/received", response_model=List[ApplicationResponse])
+@router.get("/received", response_model=List[ReceivedApplicationResponse])
 async def list_received_applications(
     current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
 ):
@@ -210,7 +221,12 @@ async def list_received_applications(
         )
         .order_by(Application.created_at.desc())
     )
-    return [_for_landlord(a, current_user) for a in result.scalars().all()]
+    visits = await visits_waiting_for(db, current_user)
+    return [
+        ReceivedApplicationResponse(
+            **_for_landlord(a, current_user).model_dump(), visit=visits.get((a.property_id, a.tenant_id)))
+        for a in result.scalars().all()
+    ]
 
 
 @router.get("/{application_id}", response_model=ApplicationResponse)
@@ -307,6 +323,8 @@ async def update_application_status(
     # 4. Update
     application.status = update_data.status
     application.updated_at = naive_utcnow()
+    visit = (await free_visit(db, application.property, application.tenant_id)
+             if update_data.status == ApplicationStatus.REJECTED else None)
 
     await db.commit()
     await db.refresh(application)
@@ -317,6 +335,8 @@ async def update_application_status(
             property_title=application.property.title,
             new_status=update_data.status.value,
         )
+    if visit:
+        await tell_about_visit(db, visit, "visit_cancelled", application.tenant_id, "/visits")
 
     return _for_landlord(application, current_user)
 
@@ -360,6 +380,7 @@ async def withdraw_application(
         return _for_tenant(application)
     application.status = ApplicationStatus.WITHDRAWN
     application.updated_at = naive_utcnow()
+    visit = await free_visit(db, application.property, application.tenant_id)
 
     await db.commit()
     await db.refresh(application)
@@ -367,5 +388,7 @@ async def withdraw_application(
     if before not in ("rejected", "closed"):  # already over for the landlord
         await NotificationService(db).notify_application_withdrawn(
             landlord_id=application.property.landlord_id, property_title=application.property.title)
+    if visit:
+        await tell_about_visit(db, visit, "visit_cancelled", application.property.landlord_id, "/visits")
 
     return _for_tenant(application)

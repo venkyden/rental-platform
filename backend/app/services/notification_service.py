@@ -6,6 +6,7 @@ Respects user contact preferences and verification status.
 import json
 import logging
 import re
+from datetime import datetime
 from app.core.config import settings
 from app.core.timeutils import naive_utcnow
 from typing import List, Optional
@@ -167,10 +168,14 @@ class NotificationService:
         landlord_id: UUID,
         tenant: Optional[User],
         property_title: str,
+        visit_start: Optional[datetime] = None,
     ):
-        """`tenant` is None when the landlord may not see who applied yet."""
-        await self._tell(landlord_id, "application_received", "/applications/received",
-                         NotificationType.APPLICATION, person=tenant, home=property_title)
+        """`tenant` is None when the landlord may not see who applied yet. One message
+        when a visit is asked for in the same request; that one never waits for a summary."""
+        kind, facts = ("application_with_visit", {"start": visit_start.isoformat()}) if visit_start else (
+            "application_received", {})
+        await self._tell(landlord_id, kind, "/applications/received",
+                         NotificationType.APPLICATION, person=tenant, home=property_title, **facts)
 
     async def notify_application_status_changed(self, tenant_id: UUID, property_title: str, new_status: str):
         """The landlord's answer goes by email too; that they are looking stays in the app."""

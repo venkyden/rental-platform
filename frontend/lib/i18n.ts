@@ -763,7 +763,6 @@ export const translations = {
             saveFailed: "Could not save your profile. Bio must be 40–300 characters.",
             noContactDetails: "Your bio must not contain an email address or phone number.",
             landlordRequired: "Add a short bio to your profile before publishing — tenants need to know who they are dealing with.",
-            tenantRequired: "Add a short bio to your profile before applying — landlords need to know who they are dealing with.",
             landlordCard: {
                 title: "Who offers this home",
                 identityVerified: "Checked identity",
@@ -1718,7 +1717,6 @@ export const translations = {
             ask: "Visit this home",
             yours: "Your visit",
             askHelp: "Choose a time (Paris time). The landlord then answers you.",
-            askThis: "Ask for this time",
             noTimes: "No visit times yet. You can ask the landlord for one in a message.",
             times: "Visit times",
             timesHelp: "Each visit lasts 30 minutes. Times are in Paris time.",
@@ -3408,6 +3406,7 @@ export const translations = {
                 delete: "Delete Property",
                 deleteConfirm: "Are you sure you want to delete this property? This action cannot be undone.",
                 apply: "Apply to Rent",
+                visitOrApply: "Visit or apply",
                 message: "Message Landlord"
             },
             status: {
@@ -3421,16 +3420,26 @@ export const translations = {
                 listed: "Listed On",
                 publishedAt: "Published On"
             },
-            apply: {
+            request: {
+                title: "Visit or apply",
+                titleApply: "Apply for this home",
+                close: "Close",
+                pickTime: "Choose a time (Paris time).",
+                applyToo: "Send my application too",
+                letter: "Your message to the landlord",
+                draft: "Hello,\n\nI am interested in your home “{{home}}”. I am happy to answer any question.\n\nThank you.",
+                bio: "A few words about you",
+                bioExample: "Master's student in Nantes, calm, looking for a home for one year.",
+                bioHelp: "40 to 300 characters, asked only once. Leave out origin, religion, family, health and contact details.",
+                bioRefused: "Your presentation needs 40 to 300 characters, without an email address or phone number.",
+                send: "Send",
+                signIn: "Sign in to send",
+                sending: "Sending…",
+                payNothing: "Pay nothing before you have visited the home and signed the lease.",
+                sentBoth: "Application and visit request sent",
+                sentApplication: "Application sent",
                 already: "You have already applied for this home.",
-                title: "Apply for this Property",
-                desc: "Send an application to the landlord. Make sure your profile and dossier are complete for better chances.",
-                placeholder: "Tell the landlord about yourself and why you're interested...",
-                cancel: "Cancel",
-                send: "Send Application",
-                sending: "Sending...",
-                success: "Application sent successfully!",
-                error: "Failed to send application"
+                error: "Your request could not be sent. Try again."
             },
             detailsTitle: "Property Details",
             bedrooms: "Bedrooms",
@@ -5651,7 +5660,6 @@ export const translations = {
             saveFailed: "Impossible d'enregistrer. La bio doit faire entre 40 et 300 caractères.",
             noContactDetails: "Votre bio ne doit pas contenir d'email ni de numéro de téléphone.",
             landlordRequired: "Ajoutez une courte bio à votre profil avant de publier — les locataires doivent savoir à qui ils ont affaire.",
-            tenantRequired: "Ajoutez une courte bio à votre profil avant de candidater — les propriétaires doivent savoir à qui ils ont affaire.",
             landlordCard: {
                 title: "Qui propose ce logement",
                 identityVerified: "Identité contrôlée",
@@ -6444,7 +6452,6 @@ export const translations = {
             ask: "Visiter ce logement",
             yours: "Votre visite",
             askHelp: "Choisissez un créneau (heure de Paris). Le propriétaire vous répond ensuite.",
-            askThis: "Demander ce créneau",
             noTimes: "Pas encore de créneau de visite. Vous pouvez en demander un au propriétaire par message.",
             times: "Créneaux de visite",
             timesHelp: "Chaque visite dure 30 minutes. Les horaires sont à l'heure de Paris.",
@@ -8096,6 +8103,7 @@ export const translations = {
                 delete: "Supprimer le bien",
                 deleteConfirm: "Voulez-vous vraiment supprimer ce bien ? Cette action est irréversible.",
                 apply: "Candidater",
+                visitOrApply: "Visiter ou candidater",
                 message: "Contacter le propriétaire"
             },
             status: {
@@ -8109,16 +8117,26 @@ export const translations = {
                 listed: "Mis en ligne le",
                 publishedAt: "Publié le"
             },
-            apply: {
-                already: "Vous avez déjà candidaté pour ce logement.",
-                title: "Candidater pour ce logement",
-                desc: "Envoyez une candidature au propriétaire. Assurez-vous que votre profil et votre dossier sont complets pour augmenter vos chances.",
-                placeholder: "Présentez-vous au propriétaire et dites-lui ce qui vous plaît dans ce logement…",
-                cancel: "Annuler",
-                send: "Envoyer ma candidature",
+            request: {
+                title: "Visiter ou candidater",
+                titleApply: "Candidater pour ce logement",
+                close: "Fermer",
+                pickTime: "Choisissez un créneau (heure de Paris).",
+                applyToo: "Envoyer aussi ma candidature",
+                letter: "Votre message au propriétaire",
+                draft: "Bonjour,\n\nVotre logement « {{home}} » m'intéresse. Je réponds volontiers à vos questions.\n\nMerci d'avance pour votre réponse.",
+                bio: "Quelques mots sur vous",
+                bioExample: "Étudiant·e en master à Nantes, calme, je cherche un logement pour un an.",
+                bioHelp: "De 40 à 300 caractères, à remplir une seule fois. Sans origine, religion, situation familiale, santé ni coordonnées.",
+                bioRefused: "Votre présentation doit faire de 40 à 300 caractères, sans adresse e-mail ni numéro de téléphone.",
+                send: "Envoyer",
+                signIn: "Se connecter pour envoyer",
                 sending: "Envoi en cours…",
-                success: "Candidature envoyée !",
-                error: "La candidature n'a pas pu être envoyée"
+                payNothing: "Ne versez rien avant d'avoir visité le logement et signé le bail.",
+                sentBoth: "Candidature et demande de visite envoyées",
+                sentApplication: "Candidature envoyée",
+                already: "Vous avez déjà candidaté pour ce logement.",
+                error: "Votre demande n'a pas pu être envoyée. Réessayez."
             },
             detailsTitle: "Détails du bien",
             bedrooms: "Chambres",

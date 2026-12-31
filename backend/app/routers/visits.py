@@ -171,24 +171,39 @@ async def book_visit(
     property_id = await db.scalar(select(VisitSlot.property_id).where(VisitSlot.id == slot_id))
     # The home first, then the time: the order used when a listing closes.
     home = await lock_listing(db, property_id) if property_id else None
-    slot = await _slot(db, VisitSlot.id == slot_id)
-    if home.landlord_id == current_user.id:
+    if home is None:
+        raise HTTPException(status_code=404, detail="Visit not found")
+    seen = await ask_for_time(db, slot_id, home, current_user)
+    landlord = await db.get(User, home.landlord_id)
+    visitor = current_user if landlord.identity_verified else None
+    await db.commit()
+    await tell_about_visit(db, seen, "visit_asked", home.landlord_id, "/visits", visitor=visitor)
+    return seen
+
+
+async def ask_for_time(db: AsyncSession, slot_id: UUID, home: Property, student: User) -> VisitResponse:
+    """Hold a free time of this home, which the caller has locked. Doesn't commit, tells nobody."""
+    slot = await _slot(db, VisitSlot.id == slot_id, VisitSlot.property_id == home.id)
+    if home.landlord_id == student.id:
         raise HTTPException(status_code=403, detail="You cannot visit your own home")
     if slot.is_booked or slot.start_time <= utcnow() or home.status != "active":
         raise HTTPException(status_code=409, detail="visit_time_taken")
     if await db.scalar(select(VisitSlot.id).where(
-        VisitSlot.property_id == property_id, VisitSlot.tenant_id == current_user.id,
+        VisitSlot.property_id == home.id, VisitSlot.tenant_id == student.id,
         VisitSlot.is_booked, VisitSlot.end_time > utcnow(),
     ).limit(1)):
         raise HTTPException(status_code=409, detail="visit_already_asked")
 
-    slot.is_booked, slot.tenant = True, current_user
-    landlord = await db.get(User, home.landlord_id)
-    visitor = current_user if landlord.identity_verified else None
-    seen = _as_seen_by(slot, current_user)
-    await db.commit()
-    await tell_about_visit(db, seen, "visit_asked", home.landlord_id, "/visits", visitor=visitor)
-    return seen
+    slot.is_booked, slot.tenant = True, student
+    return _as_seen_by(slot, student)
+
+
+async def visits_waiting_for(db: AsyncSession, landlord: User) -> dict[tuple[UUID, UUID], VisitResponse]:
+    """The visits asked for or confirmed, still to come, by (home, student)."""
+    slots = await db.scalars(
+        select(VisitSlot).where(VisitSlot.landlord_id == landlord.id, VisitSlot.is_booked, VisitSlot.end_time > utcnow())
+        .options(selectinload(VisitSlot.property), selectinload(VisitSlot.tenant)))
+    return {(slot.property_id, slot.tenant_id): _as_seen_by(slot, landlord) for slot in slots}
 
 
 @router.post("/visits/slots/{slot_id}/confirm", response_model=VisitResponse)

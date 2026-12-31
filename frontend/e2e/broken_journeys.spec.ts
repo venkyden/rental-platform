@@ -67,37 +67,6 @@ test('the cookie question stays off the sign-in form and comes on the next page'
     await expect(banner).toBeVisible(SLOW);
 });
 
-test('applying on a small phone: the letter survives the presentation we ask for', async ({ page }) => {
-    await page.setViewportSize(PHONE);
-    await signIn(page);
-    let bio = false;
-    await page.route(/\/api\/v1\/applications\/me/, r => r.fulfill({ json: [] }));
-    await page.route(new RegExp(`/api/v1/properties/${HOME}$`), r => r.fulfill({ json: LISTING }));
-    await page.route(/\/api\/v1\/visits\//, r => r.fulfill({ json: [] }));
-    const letters: string[] = [];
-    await page.route(/\/api\/v1\/applications$/, r => {
-        letters.push(r.request().postDataJSON().cover_letter);
-        return bio ? r.fulfill({ status: 201, json: {} }) : r.fulfill({ status: 422, json: { detail: 'tenant_bio_required' } });
-    });
-    await page.goto(`/properties/${HOME}`);
-    await page.getByRole('button', { name: /^(Postuler|Candidater|Je postule)/ }).first().click(SLOW);
-    const dialog = page.getByRole('dialog', { name: 'Candidater pour ce logement' });
-    await dialog.getByRole('textbox').fill('Bonjour, je suis étudiante à Nantes.');
-    const send = dialog.getByRole('button', { name: 'Envoyer ma candidature' });
-    await expect(send).toBeInViewport({ ratio: 1 });
-    await send.click();
-    await expect(page).toHaveURL(/\/profile\?returnTo=/, SLOW);
-    bio = true;
-    await page.goto(`/properties/${HOME}`);
-    await expect(dialog.getByRole('textbox')).toHaveValue('Bonjour, je suis étudiante à Nantes.', SLOW);
-    await send.click();
-    await expect(dialog).toHaveCount(0);
-    expect(letters).toEqual(Array(2).fill('Bonjour, je suis étudiante à Nantes.'));
-    await page.reload();
-    await expect(page.getByRole('heading', { name: LISTING.title }).first()).toBeVisible(SLOW);
-    await expect(dialog).toHaveCount(0);
-});
-
 test('refreshing the listing form keeps what was filled in, until "start over"', async ({ page }) => {
     await signIn(page, { role: 'landlord', available_roles: ['landlord'], bio: 'Je loue un studio.' });
     await page.goto('/properties/new');

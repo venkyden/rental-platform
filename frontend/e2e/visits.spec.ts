@@ -16,12 +16,12 @@ const LISTING = {
     photos: [], room_details: [], amenities: [], custom_amenities: [], public_transport: [], nearby_landmarks: [], created_at: '2026-12-01T00:00:00',
 };
 
-async function open(page: Page, path: string, mine: unknown[], role = 'tenant', checked = true) {
+async function open(page: Page, path: string, mine: unknown[], role = 'tenant', checked = true, applications: unknown[] = []) {
     const calls: { method: string; path: string; body: unknown }[] = [];
     let visits = mine;
     await page.addInitScript(() => localStorage.setItem('app-language', 'fr'));
     await mockAuthSession(page, { role, available_roles: [role], identity_verified: checked });
-    await page.route(/\/api\/v1\/applications\/me/, r => r.fulfill({ json: [] }));
+    await page.route(/\/api\/v1\/applications\/me/, r => r.fulfill({ json: applications }));
     await page.route(new RegExp(`/api/v1/properties/${HOME}$`), r => r.fulfill({ json: { ...LISTING, landlord_id: role === 'landlord' ? 'test-user-id' : 'someone-else' } }));
     await page.route(/\/api\/v1\/visits\//, async r => {
         const { pathname } = new URL(r.request().url());
@@ -37,13 +37,14 @@ async function open(page: Page, path: string, mine: unknown[], role = 'tenant', 
     return calls;
 }
 
-test('a student asks for a time and still sees the visit after a reload', async ({ page }) => {
-    const calls = await open(page, `/properties/${HOME}`, []);
+test('someone who has applied asks for a time and still sees the visit after a reload', async ({ page }) => {
+    const calls = await open(page, `/properties/${HOME}`, [], 'tenant', true, [{ id: 'a1', property_id: HOME }]);
     const panel = page.getByRole('region', { name: 'Visiter ce logement' });
     await expect(panel).toContainText('mardi 8 juin', { timeout: 45_000 });
-    await expect(panel.getByRole('button', { name: 'Demander ce créneau' })).toBeDisabled();
     await panel.getByRole('button', { name: '11:00 · En vidéo' }).click();
-    await panel.getByRole('button', { name: 'Demander ce créneau' }).click();
+    const request = page.getByRole('dialog', { name: 'Visiter ou candidater' });
+    await expect(request.getByRole('textbox')).toHaveCount(0);
+    await request.getByRole('button', { name: 'Envoyer' }).click();
     await expect(page.getByText('Demande envoyée au propriétaire')).toBeVisible();
     await expect(page.getByRole('region', { name: 'Votre visite' })).toContainText('En attente de réponse');
     expect(calls).toEqual([{ method: 'POST', path: '/visits/book/v2', body: null }]);

@@ -75,6 +75,21 @@ async def give_back_visits(db: AsyncSession, tenant_id: UUID) -> list[tuple[Canc
     return expected
 
 
+async def free_visit(db: AsyncSession, listing: Property, tenant_id: UUID) -> CancelledVisit | None:
+    """Give back the time a student holds for this home, their application being over.
+    Returns the visit if it was confirmed: the other side still expects it. Doesn't commit."""
+    slot = await db.scalar(
+        select(VisitSlot).where(
+            VisitSlot.property_id == listing.id, VisitSlot.tenant_id == tenant_id,
+            VisitSlot.is_booked, VisitSlot.end_time > utcnow())
+        .limit(1).with_for_update())
+    if slot is None:
+        return None
+    expected = CancelledVisit(tenant_id, slot.start_time, str(listing.title)) if slot.confirmed_at else None
+    slot.tenant_id, slot.is_booked, slot.confirmed_at, slot.meeting_link = None, False, None, None
+    return expected
+
+
 async def tell_visitors(db: AsyncSession, visits: list[CancelledVisit]) -> None:
     for visit in visits:
         await tell_about_visit(db, visit, "visit_cancelled", visit.tenant_id, "/visits")
