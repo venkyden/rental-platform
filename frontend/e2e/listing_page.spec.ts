@@ -60,6 +60,8 @@ test('the landlord adds visit times in French', async ({ page }) => {
 
 test('photos are shown whole and large, the video plays on the page, and the map pin is an image', async ({ page }) => {
     const photo = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200"><rect width="900" height="1200" fill="teal"/></svg>')}`;
+    // Still loading: a video that fails is replaced by a download link.
+    await page.route('https://media.test/**', () => {});
     const main = await visit(page, {
         property_type: 'apartment', bedrooms: 2, latitude: '47.2', longitude: '-1.5', is_colocation: true, charges_included: true, charges: null,
         photos: [{ url: photo, room_index: 1, room_label: 'Room 2', media_type: 'photo' }, { url: 'https://media.test/tour.mp4', media_type: 'video' }],
