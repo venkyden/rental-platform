@@ -350,7 +350,7 @@ export default function IncidentReportingPage() {
                                 )}
                             </button>
                             <p className="text-xs text-zinc-400 text-center mt-4 font-bold uppercase tracking-widest">
-                                Report is legally watermarked, timestamped and shared with the landlord.
+                                {t('disputes.incident.sent')}
                             </p>
                         </div>
                     </main>

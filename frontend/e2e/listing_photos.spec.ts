@@ -128,3 +128,12 @@ test('the browser may play a listing video, stored or just filmed', async ({ pag
     });
     expect(refused).toEqual([]);
 });
+
+test('a video the browser cannot play is offered as a download', async ({ page }) => {
+    const video = 'https://cdn.example/tour.mp4';
+    await owner(page);
+    await page.route(new RegExp(`/api/v1/properties/${ID}$`), route => route.fulfill({ json: { ...HOME, photos: [...HOME.photos, { url: video, media_type: 'video' }] } }));
+    await page.goto(`/properties/${ID}`);
+    await expect(page.getByText('Votre navigateur ne peut pas lire cette vidéo.')).toBeVisible({ timeout: 45_000 });
+    await expect(page.getByRole('link', { name: 'Télécharger la vidéo' })).toHaveAttribute('href', video);
+});

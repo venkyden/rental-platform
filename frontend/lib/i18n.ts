@@ -1249,8 +1249,7 @@ export const translations = {
                         step1: "Open the link on your mobile phone",
                         step2: "Allow camera and location permissions",
                         step3: "Take the photos at the property itself",
-                        step4: "Take photos of each room",
-                        step5: "Photos will be automatically watermarked with the address"
+                        step4: "Take photos of each room"
                     },
                     toast: {
                         copied: "Link copied to clipboard!"
@@ -3159,6 +3158,8 @@ export const translations = {
             locationApproximate: "The map shows the area only. You see the exact address once the landlord accepts you.",
             videoTour: "Filmed tour",
             videoDownloadHint: "Filmed by the owner",
+            videoUnplayable: "Your browser can't play this video.",
+            videoDownload: "Download the video",
             criteria: {
                 title: "Landlord criteria",
                 whatLandlordRequires: "What this landlord requires",
@@ -4400,6 +4401,7 @@ export const translations = {
                 }
             },
             incident: {
+                sent: "Your report is dated and sent to the other party to the lease.",
                 messages: {
                     success: "Incident reported",
                 },
@@ -5629,8 +5631,7 @@ export const translations = {
                         step1: "Ouvrez le lien sur votre téléphone",
                         step2: "Autorisez l'accès à l'appareil photo et à la localisation",
                         step3: "Prenez les photos dans le logement lui-même",
-                        step4: "Prenez des photos de chaque pièce",
-                        step5: "L'adresse est ajoutée automatiquement à chaque photo"
+                        step4: "Prenez des photos de chaque pièce"
                     },
                     toast: {
                         copied: "Lien copié dans le presse-papiers !"
@@ -8259,6 +8260,8 @@ export const translations = {
             locationApproximate: "La carte montre seulement le quartier. L'adresse exacte s'affiche quand le propriétaire vous accepte.",
             videoTour: "Visite filmée",
             videoDownloadHint: "Filmée par le propriétaire",
+            videoUnplayable: "Votre navigateur ne peut pas lire cette vidéo.",
+            videoDownload: "Télécharger la vidéo",
             criteria: {
                 title: "Critères du bailleur",
                 whatLandlordRequires: "Ce que demande le bailleur",
@@ -9153,6 +9156,7 @@ export const translations = {
                 }
             },
             incident: {
+                sent: "Votre signalement est daté et envoyé à l'autre partie du bail.",
                 messages: {
                     success: "Incident signalé",
                 },
