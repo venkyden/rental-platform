@@ -19,11 +19,13 @@ const httpApi = API_URL.startsWith('http://');
 // - frame-src: allow Google Sign-In and accounts popup
 // - style-src: allow inline styles required by Tailwind/framer-motion
 // - img-src: allow blob/data URIs for image previews
+// - media-src: listing videos come from the media storage, previews from the device (blob)
 const csp = [
   `default-src 'self'`,
   `script-src 'self' 'unsafe-inline'${isProd ? '' : " 'unsafe-eval'"} https://accounts.google.com`,
   `style-src 'self' 'unsafe-inline' https://accounts.google.com`,
   `img-src 'self' data: blob: https://*.googleapis.com https://*.gstatic.com http://localhost:* http://127.0.0.1:*${isProd ? ' https:' : ''}`,
+  `media-src 'self' blob: http://localhost:* http://127.0.0.1:* https:`,
   `font-src 'self' data:`,
   `connect-src 'self' https://accounts.google.com https://oauth2.googleapis.com https://*.googleapis.com https://photon.komoot.io${isProd && !httpApi ? ` https://${apiHostname}` : ` http://localhost:* http://127.0.0.1:*`}`,
   `frame-src https://accounts.google.com`,
