@@ -1,4 +1,5 @@
 import { fullDate } from '../tenant/journey';
+import type { Visit } from '@/lib/visits';
 
 // Applicant data as `/applications/received` returns it, and the honest
 // "What we checked" rows built from it. Only results and bands: the backend
@@ -39,6 +40,7 @@ export interface ReceivedApplication {
     created_at: string;
     tenant?: ApplicantSummary | null;
     property?: { id: string; title: string; city: string } | null;
+    visit?: Visit | null; // asked for by the same student
 }
 
 export type Translate = (key: string, params?: Record<string, string | number>, fallback?: string) => string;

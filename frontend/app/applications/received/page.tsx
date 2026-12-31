@@ -13,6 +13,7 @@ import { useToast } from '@/lib/ToastContext';
 import { useLanguage } from '@/lib/LanguageContext';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Card } from '@/components/ui/Card';
+import { VisitCard } from '@/components/visits/VisitCard';
 import { Chip } from '@/components/ui/Chip';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { TickList, TickRow } from '@/components/ui/Tick';
@@ -134,7 +135,7 @@ function ApplicantDetails({ app, headingId, t }: { app: ReceivedApplication; hea
     );
 }
 
-function ApplicantCard({ app, t, language }: { app: ReceivedApplication; t: Translate; language: string }) {
+function ApplicantCard({ app, t, language, onChange }: { app: ReceivedApplication; t: Translate; language: string; onChange: () => void }) {
     const toast = useToast();
     const [decision, setDecision] = useState<Decision>('open');
     const [busy, setBusy] = useState(false);
@@ -160,6 +161,7 @@ function ApplicantCard({ app, t, language }: { app: ReceivedApplication; t: Tran
                 {t('applicants.appliedFor', { place: app.property?.title || t('applicants.aPlace'), date: formatDate(app.created_at, language) })}
             </p>
 
+            {app.visit && <div className="mt-5"><VisitCard visit={app.visit} onChange={onChange} /></div>}
             <ApplicantDetails app={app} headingId={headingId} t={t} />
 
             <div className="mt-6" aria-live="polite">
@@ -326,7 +328,7 @@ function Applicants() {
                         {t('applicants.waiting')} · {open.length}
                     </p>
                     <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
-                        {open.map((a) => <ApplicantCard key={a.id} app={a} t={t} language={language} />)}
+                        {open.map((a) => <ApplicantCard key={a.id} app={a} t={t} language={language} onChange={() => mutate()} />)}
                     </div>
                 </section>
             )}
