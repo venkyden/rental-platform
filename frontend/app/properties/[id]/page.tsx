@@ -1,3 +1,4 @@
+import { coverUrl } from '@/lib/mediaUrl';
 import { Metadata } from 'next';
 import { euros } from '@/lib/format';
 import { notFound } from 'next/navigation';
@@ -50,19 +51,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     const description = descriptionIn(property.description, 'fr') || `${property.city}, ${euros(property.monthly_rent, 'fr')} / mois`;
     
     // Resolve cover photo
-    let ogImage = '';
-    const photos = Array.isArray(property.photos) ? property.photos : property.photos?.urls ? property.photos.urls.map((url: string) => ({ url })) : [];
-    if (photos.length > 0) {
-        const firstPhoto = photos[0];
-        const rawUrl = firstPhoto.url || firstPhoto;
-        if (rawUrl) {
-            if (rawUrl.startsWith('http')) {
-                ogImage = rawUrl;
-            } else {
-                ogImage = `${API_URL}${rawUrl.startsWith('/') ? '' : '/'}${rawUrl}`;
-            }
-        }
-    }
+    const ogImage = coverUrl(property.photos);
 
     return {
         title,
@@ -97,7 +86,7 @@ export default async function PropertyDetailPage({ params }: PageProps) {
     let jsonLdPhotos: string[] = [];
     const photos = Array.isArray(property.photos) ? property.photos : property.photos?.urls ? property.photos.urls.map((url: string) => ({ url })) : [];
     if (photos.length > 0) {
-        jsonLdPhotos = photos.map((p: any) => {
+        jsonLdPhotos = photos.filter((p: any) => p.media_type !== 'video').map((p: any) => {
             const rawUrl = p.url || p;
             return rawUrl.startsWith('http') ? rawUrl : `${API_URL}${rawUrl.startsWith('/') ? '' : '/'}${rawUrl}`;
         }).filter(Boolean);

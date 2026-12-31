@@ -27,3 +27,8 @@ export function resolveMediaUrl(input: any): string {
     return `${API_URL}${url.startsWith('/') ? '' : '/'}${url}`;
 }
 
+/** The picture that stands for a listing: its first photo, never the filmed tour. */
+export function coverUrl(photos: any): string {
+    const list: any[] = Array.isArray(photos) ? photos : photos?.urls ?? [];
+    return resolveMediaUrl(list.find((item) => item?.media_type !== 'video' && !/\.(mp4|mov|webm|avi|m4v)$/i.test(resolveMediaUrl(item))));
+}

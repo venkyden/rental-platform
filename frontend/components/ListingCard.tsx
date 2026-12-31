@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { Heart, MapPin, ShieldCheck, BadgeCheck, Camera } from 'lucide-react';
 import { useLanguage } from '@/lib/LanguageContext';
-import { resolveMediaUrl } from '@/lib/mediaUrl';
+import { coverUrl } from '@/lib/mediaUrl';
 import { decodeHtmlEntities } from '@/lib/textUtils';
 import { euros } from '@/lib/format';
 import {
@@ -36,7 +36,7 @@ export default function ListingCard({ property, onToggleSave, index = 0 }: Listi
     const preview = getDescriptionPreview(property.description);
     const availability = getAvailability(availableFrom(property));
     const differentiatorKey = getDifferentiatorKey(property.amenities);
-    const cover = property.photos?.[0];
+    const cover = coverUrl(property.photos);
 
     const specParts: string[] = [];
     if (property.size_sqm) specParts.push(`${Math.round(Number(property.size_sqm))} m²`);
@@ -71,7 +71,7 @@ export default function ListingCard({ property, onToggleSave, index = 0 }: Listi
             <Link href={`/properties/${property.id}`} className="relative aspect-[4/3] block overflow-hidden bg-zinc-100">
                 {cover ? (
                     <Image
-                        src={resolveMediaUrl(cover)}
+                        src={cover}
                         alt={property.title}
                         fill
                         sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
@@ -98,7 +98,7 @@ export default function ListingCard({ property, onToggleSave, index = 0 }: Listi
                 </div>
                 {onToggleSave && (
                     <button
-                        aria-label="save"
+                        aria-label={t(property.is_saved ? 'property.wishlist.remove' : 'property.wishlist.add')}
                         onClick={(e) => {
                             e.preventDefault();
                             onToggleSave(property.id);
