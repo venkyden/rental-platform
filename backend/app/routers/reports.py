@@ -23,7 +23,7 @@ from app.models.content_report import GROUNDS, REASONS, ContentReport
 from app.models.property import Property
 from app.models.user import User
 from app.routers.admin import require_admin
-from app.services import listing_closure
+from app.services import admin_access, listing_closure
 from app.services.email import _render, email_service
 
 logger = logging.getLogger(__name__)
@@ -137,6 +137,32 @@ async def decide_report(
     admin: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
 ):
+    return await _decide(db, admin, report_id, body)
+
+
+class TakeDown(BaseModel):
+    category: Literal[REASONS]  # type: ignore[valid-type]
+    ground: Literal[GROUNDS]  # type: ignore[valid-type]
+    reason: str = Field(..., min_length=20, max_length=3000)
+
+
+@router.post("/admin/listings/{property_id}/take-down")
+async def take_down(property_id: UUID, body: TakeDown, admin: User = Depends(require_admin),
+                    db: AsyncSession = Depends(get_db)):
+    """Roomivo's own check, with nobody reporting. Kept as a report so it is contested and reversed the same way."""
+    prop = await listing_closure.lock_listing(db, property_id)
+    if prop is None or prop.status == "deleted":
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Listing not found")
+    if await listing_is_taken_down(db, property_id):
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="listing_already_taken_down")
+    report = ContentReport(property_id=prop.id, reason=body.category, explanation=body.reason.strip(), good_faith=True)
+    db.add(report)
+    await db.flush()
+    return await _decide(db, admin, report.id, Decision(decision="upheld", reason=body.reason, ground=body.ground),
+                         own_check=True)
+
+
+async def _decide(db: AsyncSession, admin: User, report_id: UUID, body: Decision, own_check: bool = False):
     if body.decision == "upheld" and body.ground is None:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -171,6 +197,7 @@ async def decide_report(
     # The reporter's details only serve to send the decision.
     report.notifier_name = None
     report.notifier_email = None
+    admin_access.note(db, admin, f"report_{body.decision}", prop.id, report.decision_reason)
     await db.commit()
 
     if body.decision in ("upheld", "rejected") and notifier_email:
@@ -194,17 +221,19 @@ async def decide_report(
                      else "contenu contraire aux conditions d'utilisation de Roomivo")
         ground_en = ("illegal content" if report.ground == "illegal"
                      else "content that breaks Roomivo's terms of use")
+        after_fr, after_en = (("d'un contrôle de Roomivo", "a check by Roomivo") if own_check
+                              else ("d'un signalement", "a report"))
         await _send(
             owner.email,
             "Votre annonce a été retirée / Your listing was taken down — Roomivo",
-            f"Votre annonce « {prop.title} » a été retirée de Roomivo à la suite d'un signalement "
+            f"Votre annonce « {prop.title} » a été retirée de Roomivo à la suite {after_fr} "
             f"(motif : {_reason_label(report.reason)}). La décision a été prise par une personne, "
             f"sans outil automatisé, au motif de : {ground_fr}.\n\n"
             f"Faits retenus : {report.decision_reason}\n\n"
             "Vous ne pourrez pas la republier tant que cette décision est en vigueur. Pour la contester, "
             "répondez à cet e-mail ou écrivez à contact@roomivo.eu en citant la référence ci-dessous ; "
             "une personne réexaminera la décision. Vous pouvez aussi saisir la justice.\n\n"
-            f"Your listing \"{prop.title}\" was taken down from Roomivo after a report "
+            f"Your listing \"{prop.title}\" was taken down from Roomivo after {after_en} "
             f"(reason: {REASON_LABELS[report.reason][1]}). A person took this decision, without an "
             f"automated tool, on the ground of: {ground_en}.\n\n"
             f"Facts: {report.decision_reason}\n\n"

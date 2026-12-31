@@ -33,6 +33,7 @@ from app.models.property import Property
 from app.models.user import User
 from app.models.visits_and_leases import Lease
 from app.routers.auth import get_current_user
+from app.services import admin_access
 from app.services.notification_service import NotificationService
 
 router = APIRouter(prefix="/disputes", tags=["Disputes"])
@@ -565,6 +566,7 @@ async def admin_update_dispute(
     else:
         dispute.closed_at = None
 
+    admin_access.note(db, current_user, "incident_updated", dispute.id)
     await db.commit()
     await db.refresh(dispute)
     return dispute

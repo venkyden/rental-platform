@@ -136,6 +136,7 @@ function asAdmin(decisions: unknown[], listStatus = 200) {
         if (path.startsWith('/auth/refresh')) return route.fulfill({ json: { access_token: 't', token_type: 'bearer' } });
         if (path.startsWith('/auth/me/segment-config')) return route.fulfill({ json: { segment: 'admin', dashboard_path: '/dashboard', verification_status: {} } });
         if (path.startsWith('/auth/me')) return route.fulfill({ json: ADMIN });
+        if (path === '/admin/access') return route.fulfill({ status: listStatus, json: { open: true } });
         if (path === '/reports/admin') return route.fulfill({ status: listStatus, json: listStatus === 200 ? REPORTS : { detail: 'Admin access required' } });
         if (path.startsWith('/reports/admin/') && method === 'POST') {
             decisions.push({ path, body: route.request().postDataJSON() });
