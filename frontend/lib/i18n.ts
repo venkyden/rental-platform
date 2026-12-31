@@ -2640,6 +2640,16 @@ export const translations = {
                     narrative: "Description",
                     review: "Review"
                 },
+                paste: {
+                    title: "Already have an ad? Paste its text",
+                    label: "The text of your own ad",
+                    help: "Rent, size, bedrooms and the rest are filled in for you. Your text is read on your device, without any outside service.",
+                    fill: "Fill in the form",
+                    found: "Filled in from your ad",
+                    check: "Check each answer: what was unclear is left empty.",
+                    nothing: "Nothing could be read in this text. Fill in the form below.",
+                    trimmed: "Phone numbers, e-mail addresses, links and the street were left out of the description. Students write to you on Roomivo."
+                },
                 type: "What are you letting?",
                 surface: "Living area",
                 furnished: "Is it furnished?",
@@ -7393,6 +7403,16 @@ export const translations = {
                     features: "Équipements",
                     narrative: "Description",
                     review: "Récapitulatif"
+                },
+                paste: {
+                    title: "Vous avez déjà une annonce ? Collez son texte",
+                    label: "Le texte de votre propre annonce",
+                    help: "Loyer, surface, chambres : le formulaire se remplit tout seul. Votre texte est lu sur votre appareil, sans service extérieur.",
+                    fill: "Remplir le formulaire",
+                    found: "Repris de votre annonce",
+                    check: "Vérifiez chaque réponse : ce qui n'était pas clair reste vide.",
+                    nothing: "Nous n'avons rien pu lire dans ce texte. Remplissez le formulaire ci-dessous.",
+                    trimmed: "Les numéros de téléphone, adresses e-mail, liens et la rue ne figurent pas dans la description. Les étudiants vous écrivent sur Roomivo."
                 },
                 type: "Que louez-vous ?",
                 surface: "Surface habitable",

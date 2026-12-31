@@ -214,3 +214,31 @@ test('a crafted draft link reaches nothing but a home', async ({ page }) => {
     await step(page, 'Logement');
     expect(asked.filter(url => /auth\/sessions|media-session/.test(url))).toEqual([]);
 });
+
+test('a pasted ad fills the form in, and only what it says', async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    const server = await open(page);
+    await page.getByText('Vous avez déjà une annonce ?').click();
+    await page.getByLabel('Le texte de votre propre annonce').fill('Bonjour');
+    await page.getByRole('button', { name: 'Remplir le formulaire' }).click();
+    await expect(page.getByText(/rien pu lire dans ce texte/)).toBeVisible();
+    await page.getByLabel('Le texte de votre propre annonce').fill('');
+    // As a real paste: no button to press.
+    await page.getByLabel('Le texte de votre propre annonce').evaluate((box) => {
+        const clipboardData = new DataTransfer();
+        clipboardData.setData('text/plain', 'Studio meublé de 21,5 m²\n44000 Nantes\nLoyer 540 € HC + 40 € de charges, caution 540 €\nAppelez-moi au 06 12 34 56 78.');
+        box.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }));
+    });
+    const summary = page.getByRole('status').filter({ hasText: 'Repris de votre annonce' });
+    await expect(summary).toContainText(/540\s€/);
+    await expect(summary).toContainText('numéros de téléphone');
+    await expect(page.getByLabel('Surface habitable')).toHaveValue('21.5');
+    await expect(page.locator('#city-input')).toHaveValue('Nantes');
+    await page.locator('#address-autocomplete-input').fill('12 rue des Essais');
+    await next(page);
+    await expect(page.getByText(/Le locataire paie 580\s€ par mois/)).toBeVisible();
+    await next(page);
+    await step(page, 'Photos');
+    expect(server.home).toMatchObject({ property_type: 'studio', furnished: true, monthly_rent: 540, charges: 40, charges_included: false, deposit: 540 });
+    expect(server.home.description).not.toMatch(/06 12|Appelez/);
+});
