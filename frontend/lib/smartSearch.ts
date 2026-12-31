@@ -60,7 +60,7 @@ const foldChar = (ch: string) => {
     const base = (ch.normalize('NFD')[0] ?? ch).toLowerCase();
     return base.length === 1 ? base : ch;
 };
-const fold = (s: string) => Array.from({ length: s.length }, (_, i) => foldChar(s[i])).join('');
+export const fold = (s: string) => Array.from({ length: s.length }, (_, i) => foldChar(s[i])).join('');
 
 const NEGATION = /\b(?:no|not|without|sans|pas|non|aucune?|ni)\s+(?:de\s+|d')?$/;
 const UPPER_BOUND = /\b(?:max(?:imum)?|less than|under|up to|at most|moins de|jusqu'?a|au plus)\s*$/;
@@ -103,7 +103,7 @@ const SURFACE = /\b\d{1,3}\s?(?:m2|m²|sqm|sq\.?\s?m|metres? carres?|square met(
 // "for 9 months", "sept mois", "one year", "un semestre". "a month" is left alone: "€600 a month" is a price.
 const DURATION =
     /\b(?:(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|deux|trois|quatre|cinq|sept|huit|neuf|dix|onze|douze)\s?(months?|mois|years?|ans?|annees?|semesters?|semestres?)|(a|an|un|une)\s(years?|an|annee|semesters?|semestres?))\b/;
-const MONTH_NAMES: [string, number][] = [
+export const MONTH_NAMES: [string, number][] = [
     ['january|janvier|janv', 1], ['february|fevrier|fevr|fev', 2], ['march|mars', 3], ['april|avril|avr', 4],
     ['may|mai', 5], ['june|juin', 6], ['july|juillet|juil', 7], ['august|aout', 8],
     ['september|septembre|sept', 9], ['october|octobre', 10], ['november|novembre', 11], ['december|decembre', 12],

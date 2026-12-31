@@ -3,6 +3,7 @@
 import AddressAutocomplete from '@/components/AddressAutocomplete';
 import { useLanguage } from '@/lib/LanguageContext';
 import { Choice, Hint, inputClass, NumberField, YesNo } from './fields';
+import { PasteAd } from './PasteAd';
 import { PROPERTY_TYPES, type StepProps } from './types';
 
 const round = 'flex h-12 w-12 items-center justify-center rounded-full border border-zinc-300 text-2xl hover:border-gold';
@@ -15,6 +16,7 @@ export default function HomeStep({ formData, updateFormData }: StepProps) {
 
     return (
         <div className="space-y-8">
+            <PasteAd formData={formData} updateFormData={updateFormData} />
             <div className="space-y-3">
                 <p className="text-sm font-semibold text-zinc-950">{t('properties.new.steps.geolocation.label')}</p>
                 <AddressAutocomplete
