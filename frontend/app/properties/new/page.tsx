@@ -11,7 +11,6 @@ import { useLanguage } from '@/lib/LanguageContext';
 import { useToast } from '@/lib/ToastContext';
 import { useDescriptionDraft } from '@/lib/useDescriptionDraft';
 import { useListingDraft } from '@/lib/useListingDraft';
-import { usePublishListing } from '@/lib/usePublishListing';
 import { apiClient } from '@/lib/api';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 
@@ -34,7 +33,6 @@ export default function NewPropertyPage() {
     const { user } = useAuth();
     const { t, language } = useLanguage();
     const toast = useToast();
-    const publishListing = usePublishListing();
     const reduceMotion = useReducedMotion() ?? false;
 
     // ── Wizard navigation ──────────────────────────────────────────────
@@ -45,7 +43,6 @@ export default function NewPropertyPage() {
     // ── Async operation flags ──────────────────────────────────────────
     const [loading, setLoading] = useState(false);
     const [enriching, setEnriching] = useState(false);
-    const [publishing, setPublishing] = useState(false);
     const { draft, drafting: generatingAi } = useDescriptionDraft();
 
     // ── Post-submit state ──────────────────────────────────────────────
@@ -237,15 +234,6 @@ export default function NewPropertyPage() {
         } finally {
             setLoading(false);
         }
-    };
-
-    const handlePublish = async () => {
-        if (!propertyId) return;
-        setPublishing(true);
-        if (await publishListing(propertyId)) {
-            router.push('/properties');
-        }
-        setPublishing(false);
     };
 
     // ── Step validation ────────────────────────────────────────────────
@@ -445,7 +433,7 @@ export default function NewPropertyPage() {
                                         <Step8Review formData={formData} t={t} declared={declared} setDeclared={setDeclared} loading={loading} onSubmit={handleSubmit} onBack={prevStep} />
                                     )}
                                     {currentStep === 9 && (
-                                        <Step9Success formData={formData} t={t} language={language} propertyId={propertyId} mediaSession={mediaSession} publishing={publishing} onPublish={handlePublish} onReturn={() => router.push('/properties')} onBack={prevStep} />
+                                        <Step9Success formData={formData} t={t} language={language} propertyId={propertyId} mediaSession={mediaSession} onPreview={() => router.push(`/properties/${propertyId}`)} onReturn={() => router.push('/properties')} onBack={prevStep} />
                                     )}
                                 </motion.div>
                             </AnimatePresence>

@@ -14,7 +14,6 @@ import { resolveMediaUrl } from '@/lib/mediaUrl';
 import VerificationUpload from '@/components/VerificationUpload';
 import { useLanguage } from '@/lib/LanguageContext';
 import { useToast } from '@/lib/ToastContext';
-import { usePublishListing } from '@/lib/usePublishListing';
 import PremiumEmptyState from '@/components/PremiumEmptyState';
 import { PropertyCardSkeleton } from '@/components/SkeletonLoaders';
 import { Building } from 'lucide-react';
@@ -54,7 +53,6 @@ export default function PropertiesPage() {
     const router = useRouter();
     const { t, language } = useLanguage();
     const toast = useToast();
-    const publishListing = usePublishListing();
     const [properties, setProperties] = useState<Property[]>([]);
     const [loading, setLoading] = useState(true);
     const [filter, setFilter] = useState<'all' | 'draft' | 'active' | 'archived'>('all');
@@ -138,10 +136,6 @@ export default function PropertiesPage() {
         } catch (error) {
             toast.error('Error unarchiving property');
         }
-    };
-
-    const handlePublishProperty = async (id: string) => {
-        if (await publishListing(id)) loadProperties(false);
     };
 
     return (
@@ -290,12 +284,12 @@ export default function PropertiesPage() {
                                         </div>
 
                                         <div className="mt-auto flex flex-col gap-2">
-                                            {['draft', 'inactive'].includes(property.status) && (
+                                            {['draft', 'inactive', 'archived'].includes(property.status) && (
                                                 <button
-                                                    onClick={() => handlePublishProperty(property.id)}
+                                                    onClick={() => router.push(`/properties/${property.id}`)}
                                                     className="btn-primary w-full mb-1"
                                                 >
-                                                    {t('property.actions.publishNow', undefined, 'Publish listing')}
+                                                    {t('property.actions.previewAndPublish')}
                                                 </button>
                                             )}
                                             <div className="grid grid-cols-2 gap-4">
@@ -313,14 +307,14 @@ export default function PropertiesPage() {
                                                 </button>
                                             </div>
                                             <div className="grid grid-cols-2 gap-4">
-                                                {['archived', 'rented'].includes(property.status) ? (
+                                                {property.status === 'rented' ? (
                                                     <button
                                                         onClick={() => handleUnarchive(property.id)}
                                                         className="py-3 bg-zinc-50 text-zinc-600 rounded-[1.5rem] font-black text-xs uppercase tracking-[0.3em] hover:bg-zinc-200 transition-all duration-500 shadow-sm"
                                                     >
                                                         {t('property.actions.unarchive', undefined, 'Unarchive')}
                                                     </button>
-                                                ) : (
+                                                ) : property.status === 'active' && (
                                                     <button
                                                         onClick={() => handleArchive(property.id)}
                                                         className="py-3 bg-zinc-50 text-zinc-600 rounded-[1.5rem] font-black text-xs uppercase tracking-[0.3em] hover:bg-zinc-200 transition-all duration-500 shadow-sm"

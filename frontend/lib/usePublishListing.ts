@@ -28,6 +28,12 @@ export function usePublishListing() {
             if (detail === 'landlord_bio_required') {
                 toast.error(t('bio.landlordRequired'));
                 router.push(`/profile?returnTo=${encodeURIComponent('/properties')}`);
+            } else if (detail === 'landlord_identity_required') {
+                toast.error(t('properties.preview.identity'));
+                router.push('/verification');
+            } else if (detail === 'no_room_free') {
+                toast.error(t('properties.noRoomFree'));
+                router.push(`/properties/${id}/edit`);
             } else if (/^Missing media|at least 1 photo/.test(detail)) {
                 toast.error(t('properties.new.steps.success.mediaRequired'));
             } else if (/^agency_/.test(detail)) {

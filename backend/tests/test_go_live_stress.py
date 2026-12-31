@@ -98,6 +98,7 @@ def test_publish_without_bio_fails(landlord_client):
     no_bio_user = make_mock_user("landlord", "nobio@test.com")
     no_bio_user.bio = ""
     no_bio_user.id = MOCK_LANDLORD.id
+    no_bio_user.identity_verified = True
     prop.landlord = no_bio_user
 
     mock_db = MagicMock()
@@ -129,6 +130,7 @@ def test_publish_without_media_fails(landlord_client):
     bio_user = make_mock_user("landlord", "landlord@test.com")
     bio_user.bio = "Experienced landlord in Paris"
     bio_user.id = MOCK_LANDLORD.id
+    bio_user.identity_verified = True
     prop.landlord = bio_user
 
     mock_db = MagicMock()
@@ -166,6 +168,7 @@ def test_publish_missing_room_media_fails(landlord_client):
     bio_user = make_mock_user("landlord", "landlord@test.com")
     bio_user.bio = "Colocation Specialist Landlord"
     bio_user.id = MOCK_LANDLORD.id
+    bio_user.identity_verified = True
     prop.landlord = bio_user
 
     mock_db = MagicMock()
@@ -255,6 +258,7 @@ def test_dpe_acknowledgment_flow(landlord_client):
     bio_user = make_mock_user("landlord", "landlord@test.com")
     bio_user.bio = "Certified Landlord"
     bio_user.id = MOCK_LANDLORD.id
+    bio_user.identity_verified = True
     prop.landlord = bio_user
 
     mock_db = MagicMock()
@@ -441,6 +445,7 @@ def test_publish_blocks_when_media_uploaded_but_untagged(landlord_client):
     bio_user = make_mock_user("landlord", "landlord@test.com")
     bio_user.bio = "Landlord with a complete profile bio for publishing"
     bio_user.id = MOCK_LANDLORD.id
+    bio_user.identity_verified = True
     prop.landlord = bio_user
 
     # Three uploaded photos, every one of them untagged (room_index=None).

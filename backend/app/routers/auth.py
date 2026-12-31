@@ -6,7 +6,7 @@ from app.core.timeutils import naive_utcnow
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response, status
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -21,6 +21,7 @@ from app.models.schemas import (ForgotPasswordRequest, ForgotEmailRequest, Googl
                                 ChangePasswordRequest, RequestEmailChangeRequest,
                                 ConfirmEmailChangeRequest, ContactPreferencesUpdate,
                                 SwitchRoleRequest)
+from app.models.property import Property
 from app.models.user import User
 from app.services.email import email_service
 from app.services.file_kind import kind_of
@@ -578,7 +579,11 @@ async def update_me(
         current_user.first_name = new_first
     if user_update.bio is not None:
         current_user.bio = user_update.bio or None
-        
+    if renaming and not current_user.identity_verified:
+        # Published under a checked name: offline until the new one is checked.
+        await db.execute(update(Property).where(Property.landlord_id == current_user.id, Property.status == "active")
+                         .values(status="archived"))
+
     await db.commit()
     await db.refresh(current_user)
     return current_user

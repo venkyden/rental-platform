@@ -614,8 +614,8 @@ export default function CapturePage({ params }: { params: Promise<{ code: string
                                     {!selectedRoom && (
                                         <p className="text-xs font-bold text-amber-600">
                                             {fr
-                                                ? 'Choisissez une pièce avant de photographier — chaque chambre doit avoir sa propre photo pour publier.'
-                                                : 'Pick a room before shooting — each bedroom needs its own photo before you can publish.'}
+                                                ? 'Choisissez une pièce avant de photographier — chaque chambre à louer doit avoir sa propre photo pour publier.'
+                                                : 'Pick a room before shooting — each room to let needs its own photo before you can publish.'}
                                         </p>
                                     )}
                                 </div>

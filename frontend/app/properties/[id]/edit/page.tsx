@@ -399,9 +399,10 @@ export default function EditPropertyPage() {
             }
             if (walkDirty.flatmates && walkShared) walkPayload.flatmates = walkFlatmates;
 
-            await apiClient.client.put(`/properties/${propertyId}`, { ...payload, ...walkPayload });
+            const saved = await apiClient.client.put(`/properties/${propertyId}`, { ...payload, ...walkPayload });
             await keepEnergyCertificate(propertyId, formData.dpe_number);
-            toast.success(t('properties.edit.saveSuccess', undefined, 'Property updated successfully'));
+            const paused = isPublished && saved.data?.status === 'archived';
+            toast.success(t(paused ? 'properties.pausedFull' : 'properties.edit.saveSuccess'));
             router.push(`/properties/${propertyId}`);
         } catch (error: any) {
             console.error('Update error:', error);
