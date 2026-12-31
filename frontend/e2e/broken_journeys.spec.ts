@@ -118,13 +118,9 @@ test('refreshing the listing form keeps what was filled in, until "start over"',
 test('a listing put back after a report can be published; refused papers say why', async ({ page }) => {
     await signIn(page, { role: 'landlord', available_roles: ['landlord'], bio: 'Je loue un studio.' });
     await page.route(/\/api\/v1\/properties(\?.*)?$/, r => r.fulfill({ json: [{ ...LISTING, landlord_id: 'test-user-id', status: 'inactive', ownership_verified: false }] }));
-    let published = 0;
-    await page.route(new RegExp(`/api/v1/properties/${HOME}/publish$`), r => { published += 1; return r.fulfill({ json: {} }); });
     await page.route(/\/verification\/property\/upload/, r => r.fulfill({ json: { property_control: false, address_match: false } }));
     await page.goto('/properties');
-    await page.getByRole('button', { name: /Publier/ }).first().click(SLOW);
-    await expect.poll(() => published).toBe(1);
-
+    await expect(page.getByRole('button', { name: /aperçu et publier/ })).toBeVisible(SLOW);
     await page.getByRole('button', { name: /propriété|justificatif|papiers|Contrôler/i }).first().click();
     const form = page.locator('form').last();
     await form.locator('label:has(input[name="vu-document-type"])').first().click();

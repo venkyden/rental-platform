@@ -18,6 +18,7 @@ import type { ChargesMode } from '@/lib/agencyFees';
 import { agencyPriceRows } from '@/lib/agencyAdvert';
 import { useToast } from '@/lib/ToastContext';
 import { usePublishListing } from '@/lib/usePublishListing';
+import PublishPreview from '@/components/property/PublishPreview';
 import VisitScheduler from '@/components/VisitScheduler';
 import VisitBookingWizard from '@/components/VisitBookingWizard';
 import { useLanguage } from '@/lib/LanguageContext';
@@ -229,6 +230,16 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
         setPublishing(false);
     };
 
+    const handlePause = async () => {
+        try {
+            await apiClient.archiveProperty(propertyId);
+            toast.success(t('property.success.archive'));
+            loadProperty();
+        } catch {
+            toast.error(t('property.error.archiveFail'));
+        }
+    };
+
     const handleApply = async () => {
         setSubmittingApp(true);
         try {
@@ -386,6 +397,9 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                 </header>
 
                 <main>
+                    {isOwner && ['draft', 'inactive', 'archived'].includes(property.status) && (
+                        <PublishPreview onPublish={handlePublish} publishing={publishing} />
+                    )}
                     {/* Status Grid */}
                     <motion.div 
                         initial={{ y: 20, opacity: 0 }}
@@ -1097,10 +1111,8 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                             <div className="text-3xl font-black text-zinc-900 tracking-tighter mb-0.5">{property.views_count}</div>
                                             <div className="text-[10px] font-black text-zinc-400 uppercase tracking-widest">{t('property.status.views', undefined, 'Global Views')}</div>
                                         </div>
-                                        {['draft', 'inactive'].includes(property.status) && (
-                                            <button onClick={handlePublish} disabled={publishing} className="btn-primary w-full">
-                                                {t('property.actions.publishNow')}
-                                            </button>
+                                        {property.status === 'active' && (
+                                            <button onClick={handlePause} className="btn-primary w-full">{t('property.actions.archive')}</button>
                                         )}
                                         <button 
                                             onClick={() => router.push(`/properties/${propertyId}/edit`)}

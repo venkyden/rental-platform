@@ -103,6 +103,17 @@ def _refuse_unrentable_class(assessment) -> None:
                 "code": "dpe_class_not_rentable", "en": warning.en, "fr": warning.fr})
 
 
+def _nothing_to_let(listing: Property) -> bool:
+    """A home let by the room, with every room taken."""
+    return bool(listing.is_colocation and listing.room_details) and all(map(listing_closure.room_is_taken, listing.room_details))
+
+
+def _pause_if_full(listing: Property) -> None:
+    """Students must not write for a room that isn't free. The landlord publishes again when one is."""
+    if listing.status == "active" and _nothing_to_let(listing):
+        listing.status = "archived"  # type: ignore
+
+
 def refuse_if_not_lawful_online(listing: Property) -> None:
     """A listing changed while online must remain compliant with French law."""
     from app.services.french_compliance import validate_property_compliance
@@ -220,12 +231,14 @@ def _pagination(params: dict) -> tuple[int, int]:
 
 
 def _rooms_for_capture(room_details) -> Optional[list]:
-    """Room list for the capture-page selector: index + surface only — no
-    hardcoded label text, so the capture page can localize it (FR/EN)."""
+    """Rooms to photograph: index + surface only — no hardcoded label text, so the
+    capture page can localize it (FR/EN). People live in the occupied ones."""
     if not room_details:
         return None
     rooms = []
     for i, room in enumerate(room_details):
+        if listing_closure.room_is_taken(room):
+            continue
         surface = None
         if isinstance(room, dict):
             surface = room.get("surface") or room.get("surface_sqm") or room.get("size_sqm")
@@ -844,6 +857,7 @@ async def update_property(
 
     if property_obj.status == "active":
         refuse_if_not_lawful_online(property_obj)
+    _pause_if_full(property_obj)
 
     property_obj.updated_at = naive_utcnow()  # type: ignore
 
@@ -1006,6 +1020,12 @@ async def publish_property(
         if problem := publish_problem(property_obj, agency):
             raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=problem)
 
+    if not property_obj.landlord or not property_obj.landlord.identity_verified:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="landlord_identity_required")
+
+    if _nothing_to_let(property_obj):
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="no_room_free")
+
     # WP3 gate: a listing without a landlord bio ships an anonymous counterparty.
     if not ((property_obj.landlord.bio if property_obj.landlord else "") or "").strip():
         raise HTTPException(
@@ -1033,10 +1053,10 @@ async def publish_property(
             else:
                 has_common_media = True
 
-        # Check each room has at least 1 photo or video
+        # Each room to let has at least 1 photo or video; people live in the others.
         missing_rooms = []
         for i, room in enumerate(room_details):
-            if i not in rooms_with_media:
+            if i not in rooms_with_media and not listing_closure.room_is_taken(room):
                 label = room.get("label", f"Room {i + 1}")
                 missing_rooms.append(label)
 
@@ -1632,6 +1652,7 @@ async def update_room_status(
     room_details[room_index] = room
     property_obj.room_details = room_details  # type: ignore
     flag_modified(property_obj, "room_details")
+    _pause_if_full(property_obj)
 
     await db.commit()
     await db.refresh(property_obj)

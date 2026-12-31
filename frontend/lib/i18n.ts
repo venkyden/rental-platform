@@ -2353,7 +2353,7 @@ export const translations = {
                     active: "Live",
                     draft: "Draft",
                     rented: "Let",
-                    inactive: "Archived",
+                    inactive: "Paused",
                 },
             },
             count: {
@@ -2578,7 +2578,15 @@ export const translations = {
             }
         },
         properties: {
-            filters: { all: "All", draft: "Drafts", active: "Live", archived: "Archived", rented: "Let", inactive: "Archived" },
+            preview: {
+                title: "This is what students will see",
+                body: "Check the photos: no people, no papers, no screens. Nothing is online until you publish.",
+                identity: "Your ID needs to be checked before you publish, so students know who they are dealing with.",
+                identityAction: "Check my ID",
+            },
+            noRoomFree: "Every room is marked as taken. Mark one as free to publish.",
+            pausedFull: "Saved. Every room is taken, so the listing is paused.",
+            filters: { all: "All", draft: "Drafts", active: "Live", archived: "Paused", rented: "Let", inactive: "Paused" },
             addProperty: "Add a property",
             dpeAcknowledgePrompt: "Publish the listing anyway?",
             takenDown: "This listing was taken down after a report, so it cannot be published again. Write to us if you think this is a mistake.",
@@ -2741,9 +2749,7 @@ export const translations = {
                     success: {
                         title: "Draft Created",
                         description: "Your listing is saved as a draft. Finish by adding photos from your phone.",
-                        forcePublish: "Publish listing",
-                        synchronizing: "Publishing...",
-                        mediaRequired: "Photos or videos are required before publishing — at least one per room.",
+                        mediaRequired: "Photos or videos are required before publishing — at least one per room to let.",
                         photos: "Photos and videos",
                         scanPrompt: "Scan the QR code with your phone to capture photos and videos",
                         gpsTrust: "Photos taken with your phone through this QR code record where they were taken. A photo taken at the address shows a location mark on the listing.",
@@ -3136,7 +3142,7 @@ export const translations = {
                 },
             },
             landlord: {
-                archiveConfirm: "Archive this property?",
+                archiveConfirm: "Pause this listing? Students will no longer see it.",
                 deleteConfirm: "Delete this property? This cannot be undone.",
                 portfolio: "Property management",
             },
@@ -3182,8 +3188,8 @@ export const translations = {
                 copied: "Link copied to clipboard",
             },
             success: {
-                archive: "Property archived",
-                unarchive: "Property restored",
+                archive: "Listing paused: students no longer see it",
+                unarchive: "Listing back in your drafts",
             },
             wishlist: {
                 add: "Add to favourites",
@@ -3369,6 +3375,7 @@ export const translations = {
             error: {
                 notFound: "Property not found",
                 deleteSuccess: "Property deleted successfully",
+                archiveFail: "Could not pause the listing. Please try again.",
                 deleteFail: "Failed to delete property",
                 publishSuccess: "Property published successfully!",
                 publishFail: "Failed to publish property"
@@ -3376,9 +3383,10 @@ export const translations = {
             actions: {
                 seeApplication: "See my application",
                 publishNow: "Publish listing",
-                archive: "Archive",
+                previewAndPublish: "Preview and publish",
+                archive: "Pause the listing",
                 preview: "Preview",
-                unarchive: "Unarchive",
+                unarchive: "Back to draft",
                 back: "Back to listings",
                 edit: "Edit Property",
                 publishing: "Publishing...",
@@ -6978,7 +6986,7 @@ export const translations = {
                     active: "En ligne",
                     draft: "Brouillon",
                     rented: "Loué",
-                    inactive: "Archivé",
+                    inactive: "En pause",
                 },
             },
             count: {
@@ -7203,7 +7211,15 @@ export const translations = {
             }
         },
         properties: {
-            filters: { all: "Tous", draft: "Brouillons", active: "En ligne", archived: "Archivés", rented: "Loué", inactive: "Archivé" },
+            preview: {
+                title: "Voici ce que verront les étudiants",
+                body: "Vérifiez les photos : ni personne, ni papiers, ni écran visible. Rien n'est en ligne tant que vous n'avez pas publié.",
+                identity: "Votre pièce d'identité doit être contrôlée avant la publication, pour que les étudiants sachent à qui ils ont affaire.",
+                identityAction: "Faire contrôler mon identité",
+            },
+            noRoomFree: "Toutes les chambres sont indiquées comme occupées. Indiquez-en une comme disponible pour publier.",
+            pausedFull: "Modifications enregistrées. Toutes les chambres sont occupées : l'annonce est en pause.",
+            filters: { all: "Tous", draft: "Brouillons", active: "En ligne", archived: "En pause", rented: "Loué", inactive: "En pause" },
             addProperty: "Ajouter un bien",
             dpeAcknowledgePrompt: "Publier l'annonce quand même ?",
             takenDown: "Cette annonce a été retirée après un signalement et ne peut pas être remise en ligne. Écrivez-nous si vous pensez que c'est une erreur.",
@@ -7366,9 +7382,7 @@ export const translations = {
                     success: {
                         title: "Brouillon créé",
                         description: "Votre annonce est enregistrée comme brouillon. Terminez en ajoutant des photos depuis votre téléphone.",
-                        forcePublish: "Publier l'annonce",
-                        synchronizing: "Publication…",
-                        mediaRequired: "Des photos ou vidéos sont requises avant publication — au moins une par pièce.",
+                        mediaRequired: "Des photos ou vidéos sont requises avant publication — au moins une par chambre à louer.",
                         photos: "Photos et vidéos",
                         scanPrompt: "Scannez le QR code avec votre téléphone pour capturer photos et vidéos",
                         gpsTrust: "Les photos prises avec votre téléphone via ce QR code enregistrent l'endroit où elles ont été prises. Une photo prise à l'adresse affiche une marque de localisation sur l'annonce.",
@@ -7761,7 +7775,7 @@ export const translations = {
                 },
             },
             landlord: {
-                archiveConfirm: "Archiver ce bien ?",
+                archiveConfirm: "Mettre cette annonce en pause ? Les étudiants ne la verront plus.",
                 deleteConfirm: "Supprimer ce bien ? Cette action est irréversible.",
                 portfolio: "Gestion de vos biens",
             },
@@ -7773,8 +7787,8 @@ export const translations = {
             },
             size: "Surface",
             success: {
-                archive: "Bien archivé",
-                unarchive: "Bien désarchivé",
+                archive: "Annonce en pause : les étudiants ne la voient plus",
+                unarchive: "Annonce remise en brouillon",
             },
             wishlist: {
                 add: "Ajouter aux favoris",
@@ -7960,6 +7974,7 @@ export const translations = {
             error: {
                 notFound: "Bien introuvable",
                 deleteSuccess: "Bien supprimé",
+                archiveFail: "Impossible de mettre l'annonce en pause. Réessayez.",
                 deleteFail: "Impossible de supprimer le bien",
                 publishSuccess: "Bien publié !",
                 publishFail: "Impossible de publier le bien"
@@ -7967,9 +7982,10 @@ export const translations = {
             actions: {
                 seeApplication: "Voir ma candidature",
                 publishNow: "Publier l’annonce",
-                archive: "Archiver",
+                previewAndPublish: "Voir l’aperçu et publier",
+                archive: "Mettre en pause",
                 preview: "Aperçu",
-                unarchive: "Désarchiver",
+                unarchive: "Remettre en brouillon",
                 back: "Retour aux annonces",
                 edit: "Modifier le bien",
                 publishing: "Publication…",

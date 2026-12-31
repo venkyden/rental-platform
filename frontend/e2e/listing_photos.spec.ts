@@ -14,11 +14,11 @@ const HOME = {
     created_at: '2026-12-01T00:00:00', photos: [1, 2, 3].map(n => ({ url: PHOTO(n), media_type: 'photo' })),
 };
 
-async function owner(page: Page, home: Record<string, unknown> = {}) {
+async function owner(page: Page, home: Record<string, unknown> = {}, checked = true) {
     const calls: { method: string; path: string; body: unknown }[] = [];
     let photos = HOME.photos;
     await page.addInitScript(() => localStorage.setItem('app-language', 'fr'));
-    await mockAuthSession(page, { role: 'landlord', available_roles: ['landlord'], bio: 'Une présentation.' });
+    await mockAuthSession(page, { role: 'landlord', available_roles: ['landlord'], bio: 'Une présentation.', identity_verified: checked });
     await page.route(/cdn\.example/, route => route.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg"/>' }));
     await page.route(new RegExp(`/api/v1/properties/${ID}`), route => {
         const url = new URL(route.request().url());
@@ -70,6 +70,23 @@ test('the owner can open a draft, and a refused publication says why', async ({ 
     await expect(page.getByRole('heading', { name: HOME.title })).toBeVisible({ timeout: 45_000 });
     await page.getByRole('button', { name: /^Publier l.annonce$/ }).click();
     await expect(page.getByText('Ce logement est classé G.')).toBeVisible();
+});
+
+test('a draft is previewed, and waits for the ID check', async ({ page }) => {
+    const calls = await owner(page, {}, false);
+    await page.goto(`/properties/${ID}`);
+    await expect(page.getByRole('heading', { name: 'Voici ce que verront les étudiants' })).toBeVisible({ timeout: 45_000 });
+    await expect(page.getByRole('link', { name: 'Faire contrôler mon identité' })).toHaveAttribute('href', '/verification');
+    await expect(page.getByRole('button', { name: /^Publier/ })).toHaveCount(0);
+    expect(calls).toEqual([]);
+});
+
+test('a live listing can be paused', async ({ page }) => {
+    const calls = await owner(page, { status: 'active' });
+    await page.goto(`/properties/${ID}`);
+    await page.getByRole('button', { name: 'Mettre en pause' }).click({ timeout: 45_000 });
+    await expect(page.getByText(/Annonce en pause/)).toBeVisible();
+    expect(calls).toMatchObject([{ method: 'PUT', path: '/archive' }]);
 });
 
 test('someone else gets the usual page for a listing that is not there', async ({ page }) => {

@@ -13,13 +13,12 @@ interface Props {
     language: string;
     propertyId: string | null;
     mediaSession: { verification_code: string; id: string; expires_at: string } | null;
-    publishing: boolean;
-    onPublish: () => void;
+    onPreview: () => void;
     onReturn: () => void;
     onBack: () => void;
 }
 
-export default function Step9Success({ formData, t, language, propertyId, mediaSession, publishing, onPublish, onReturn, onBack }: Props) {
+export default function Step9Success({ formData, t, language, propertyId, mediaSession, onPreview, onReturn, onBack }: Props) {
     const [dpeAcknowledged, setDpeAcknowledged] = useState(false);
     const [capturedPhotos, setCapturedPhotos] = useState<ListingPhoto[]>([]);
     const [isPolling, setIsPolling] = useState(false);
@@ -45,14 +44,6 @@ export default function Step9Success({ formData, t, language, propertyId, mediaS
             if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
         };
     }, [propertyId]);
-
-    // Stop polling once publishing starts
-    useEffect(() => {
-        if (publishing && pollIntervalRef.current) {
-            clearInterval(pollIntervalRef.current);
-            setIsPolling(false);
-        }
-    }, [publishing]);
 
     const hasMedia = capturedPhotos.length > 0;
 
@@ -166,13 +157,11 @@ export default function Step9Success({ formData, t, language, propertyId, mediaS
                     </p>
                 )}
                 <button
-                    onClick={() => onPublish()}
-                    disabled={publishing || hasHardComplianceErrors || !hasMedia}
+                    onClick={onPreview}
+                    disabled={hasHardComplianceErrors || !hasMedia}
                     className="px-16 py-6 bg-zinc-900 text-white text-xs font-black uppercase tracking-[0.4em] rounded-[2rem] shadow-2xl hover:scale-105 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
                 >
-                    {publishing
-                        ? t('properties.new.steps.success.synchronizing')
-                        : t('properties.new.steps.success.forcePublish', undefined, 'Publish listing')}
+                    {t('property.actions.previewAndPublish')}
                 </button>
                 {hasHardComplianceErrors && (
                     <button

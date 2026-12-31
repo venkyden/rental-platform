@@ -19,6 +19,10 @@ logger = logging.getLogger(__name__)
 _STILL_OPEN = ("pending", "reviewing", "approved")
 
 
+def room_is_taken(room) -> bool:
+    return isinstance(room, dict) and room.get("status") == "occupied"
+
+
 async def lock_listing(db: AsyncSession, property_id: UUID) -> Property | None:
     """Hold the listing while it closes, so nobody applies in between. key_share:
     a lease being created only references the row and must not wait (deadlock)."""

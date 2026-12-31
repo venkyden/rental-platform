@@ -44,15 +44,19 @@ test('an agency sends its card for review instead of an owner’s tax notice', a
 
 test('an agency reaches its listings, and is told why one cannot go online', async ({ page }) => {
     await signIn(page);
-    await page.route(/\/api\/v1\/properties(\?|$)/, route => route.fulfill({ json: [{
+    const draft = {
         id: 'annonce-1', landlord_id: 'test-user-id', title: 'Studio près du canal', property_type: 'studio', status: 'draft', by_agency: true,
         city: 'Nantes', postal_code: '44000', bedrooms: 0, monthly_rent: '540.00', photos: [{ url: '/x.jpg' }], amenities: [], created_at: '2026-12-01T00:00:00',
-    }] }));
+        room_details: [], custom_amenities: [], public_transport: [], nearby_landmarks: [], views_count: 0,
+    };
+    await page.route(/\/api\/v1\/properties(\?|$)/, route => route.fulfill({ json: [draft] }));
+    await page.route(/\/api\/v1\/properties\/annonce-1$/, route => route.fulfill({ json: draft }));
     await page.route('**/properties/annonce-1/publish', route => route.fulfill({ status: 422, json: { detail: 'agency_not_approved' } }));
     await page.goto('/properties');
     await expect(page.getByRole('heading', { name: 'Studio près du canal' })).toBeVisible({ timeout: 45_000 });
     await expect(page.getByRole('button', { name: /papiers du bien/ })).toHaveCount(0); // the owner's, not theirs
-    await page.getByRole('button', { name: /Publier l.annonce/ }).first().click();
+    await page.getByRole('button', { name: /aperçu et publier/ }).click();
+    await page.getByRole('button', { name: /^Publier l.annonce/ }).click({ timeout: 45_000 });
     await expect(page.getByText(/Votre agence doit être validée/)).toBeVisible();
     await expect(page).toHaveURL(/\/verification/);
 });

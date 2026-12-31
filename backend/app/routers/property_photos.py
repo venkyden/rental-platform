@@ -11,6 +11,7 @@ from app.core.database import get_db
 from app.models.property import Property, PropertyMedia
 from app.models.user import User
 from app.routers.auth import get_current_user
+from app.services.listing_closure import room_is_taken
 from app.services.storage import storage
 
 router = APIRouter(prefix="/properties", tags=["Properties"])
@@ -57,9 +58,9 @@ async def remove_photo(property_id: UUID, url: str = Query(...), user: User = De
     gone = [m for m in media if m.file_url == url]
     if not gone:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Photo not found")
-    # Publishing asks for a photo of each room; a published listing keeps to it.
+    # Publishing asks for a photo of each room to let; a published listing keeps to it.
     left = {m.room_index for m in media if m.file_url != url}
-    rooms = range(len(listing.room_details or []))
+    rooms = [i for i, room in enumerate(listing.room_details or []) if not room_is_taken(room)]
     if listing.status == "active" and (not left or (gone[0].room_index in rooms and gone[0].room_index not in left)):
         raise HTTPException(status.HTTP_409_CONFLICT, "last_photo_of_published_listing")
 

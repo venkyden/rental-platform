@@ -188,7 +188,7 @@ function NextStepPanel({ places, received, verified, t }: { places: Place[]; rec
                 label={t('landlordHome.next.label')}
                 title={t('landlordHome.next.publishTitle', { place: draft.title })}
                 body={t('landlordHome.next.publishBody')}
-                action={<ButtonLink href="/properties" arrow>{t('landlordHome.next.publishAction')}</ButtonLink>}
+                action={<ButtonLink href={`/properties/${draft.id}`} arrow>{t('landlordHome.next.publishAction')}</ButtonLink>}
             />
         );
     }
@@ -298,7 +298,7 @@ function PlaceCard({ place, t }: { place: Place; t: Translate }) {
                     </TickRow>
                     <TickRow
                         done={place.status === 'active' || place.status === 'rented'}
-                        action={place.status === 'draft' ? <Link href="/properties" className={rowLink}>{t('landlordHome.places.publish')}</Link> : undefined}
+                        action={place.status === 'draft' ? <Link href={`/properties/${place.id}`} className={rowLink}>{t('landlordHome.places.publish')}</Link> : undefined}
                     >
                         {place.status === 'active'
                             ? t('landlordHome.places.published')
