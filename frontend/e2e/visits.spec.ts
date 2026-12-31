@@ -59,7 +59,7 @@ test('a confirmed visit shows the address or the video link, and can be cancelle
     ]);
     const onSite = page.getByRole('article', { name: 'Studio près du canal' });
     await expect(onSite).toContainText('4 rue des Lilas, 44000 Nantes', { timeout: 45_000 });
-    await expect(onSite).toContainText('Ne payez rien avant');
+    await expect(onSite).toContainText("Ne payez rien avant d'avoir signé le bail.");
     await expect(page.getByRole('link', { name: "Rejoindre l'appel vidéo" })).toHaveAttribute('href', 'https://meet.jit.si/roomivo-x');
     await onSite.getByRole('button', { name: 'Annuler la visite' }).click();
     expect(calls).toEqual([]);
@@ -103,7 +103,7 @@ test('a conversation warns about payments and helps ask for a video visit', asyn
         } : [],
     }));
     await open(page, '/inbox?conversation=c1', []);
-    await expect(page.getByText('Ne payez rien avant d\'avoir vu le logement, au moins en vidéo')).toBeVisible({ timeout: 45_000 });
+    await expect(page.getByText('Ne payez rien avant d\'avoir signé le bail.')).toBeVisible({ timeout: 45_000 });
     await page.getByRole('button', { name: 'Demander une visite vidéo' }).click();
     await expect(page.getByPlaceholder('Écrire un message…')).toHaveValue(/visiter le logement en vidéo/);
 });

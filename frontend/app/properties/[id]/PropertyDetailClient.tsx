@@ -680,7 +680,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                             {!property.landlord_identity_verified && (
                                                 <p className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
                                                     <strong>{t('bio.landlordCard.identityNotChecked')}</strong>{' '}
-                                                    {t('bio.landlordCard.payNothing')}
+                                                    {t('conversation.payNothing')}
                                                 </p>
                                             )}
                                         </div>
