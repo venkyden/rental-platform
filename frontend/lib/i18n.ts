@@ -3142,6 +3142,7 @@ export const translations = {
             },
             locationTitle: "Location",
             locationApproximate: "The map shows the area only. You see the exact address once the landlord accepts you.",
+            videoTour: "Filmed tour",
             videoDownloadHint: "Filmed by the owner",
             criteria: {
                 title: "Landlord criteria",
@@ -8138,6 +8139,7 @@ export const translations = {
             loginToView: "Connectez-vous pour voir les détails",
             locationTitle: "Emplacement",
             locationApproximate: "La carte montre seulement le quartier. L'adresse exacte s'affiche quand le propriétaire vous accepte.",
+            videoTour: "Visite filmée",
             videoDownloadHint: "Filmée par le propriétaire",
             criteria: {
                 title: "Critères du bailleur",

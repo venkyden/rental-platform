@@ -304,12 +304,11 @@ export default function CapturePage({ params }: { params: Promise<{ code: string
             const rawFiles = Array.from(e.target.files);
             const validFiles: File[] = [];
 
-            const hasExistingVideo = sessionDetails?.has_video || files.some(f => checkIsVideo(f));
 
             for (const f of rawFiles) {
                 const isVideo = checkIsVideo(f);
                 if (isVideo) {
-                    if (hasExistingVideo || validFiles.some(vf => checkIsVideo(vf))) {
+                    if (hasVideo || validFiles.some(vf => checkIsVideo(vf))) {
                         showToast(
                             fr ? 'Une seule vidéo de présentation est autorisée par annonce.' : 'Only 1 video walkthrough allowed per listing.',
                             'error'
@@ -345,6 +344,8 @@ export default function CapturePage({ params }: { params: Promise<{ code: string
         }
         if (e.target) e.target.value = '';
     };
+
+    const hasVideo = !!sessionDetails?.has_video || files.some(checkIsVideo);
 
     const handleUpload = async () => {
         if (files.length === 0 || !code) return;
@@ -391,6 +392,7 @@ export default function CapturePage({ params }: { params: Promise<{ code: string
             try {
                 const response = await apiClient.uploadPropertyMedia(file, JSON.stringify(metadataObj), code);
                 if (response.gps_verified) setIsSessionVerified(true);
+                if (isVideo) setSessionDetails((prev: any) => ({ ...prev, has_video: true }));
                 successCount++;
             } catch (err: any) {
                 const detail = err?.response?.data?.detail;
@@ -421,6 +423,7 @@ export default function CapturePage({ params }: { params: Promise<{ code: string
                 }
 
                 showToast(userMsg, 'error');
+                if (failureOf(err?.response?.status) !== 'retry-later') continue; // refused: sending it again would not help
                 // Queue for offline retry — best-effort, never crash on queue failure
                 try {
                     const { backgroundSyncManager } = await import('@/lib/backgroundSync');
@@ -564,10 +567,11 @@ export default function CapturePage({ params }: { params: Promise<{ code: string
                                 </p>
                                 <button
                                     onClick={() => videoInputRef.current?.click()}
-                                    className="w-full py-4 bg-white text-zinc-900 text-xs font-black uppercase tracking-[0.3em] rounded-2xl hover:bg-zinc-100 transition-all flex items-center justify-center gap-3 shadow-lg active:scale-95"
+                                    disabled={hasVideo}
+                                    className="w-full py-4 disabled:opacity-60 disabled:active:scale-100 bg-white text-zinc-900 text-xs font-black uppercase tracking-[0.3em] rounded-2xl hover:bg-zinc-100 transition-all flex items-center justify-center gap-3 shadow-lg active:scale-95"
                                 >
                                     <Video className="w-4 h-4 text-zinc-900" />
-                                    {fr ? 'Enregistrer une vidéo' : 'Record Video Tour'}
+                                    {hasVideo ? (fr ? 'Vidéo ajoutée' : 'Video added') : fr ? 'Enregistrer une vidéo' : 'Record Video Tour'}
                                 </button>
                             </div>
 
@@ -659,13 +663,13 @@ export default function CapturePage({ params }: { params: Promise<{ code: string
                                 <div className="text-xs font-black uppercase tracking-[0.4em] text-zinc-400">
                                     {fr ? 'Vérifiez vos photos et vidéos' : 'Check your media'}
                                 </div>
-                                <div className="grid grid-cols-1 gap-6 max-h-[60vh] overflow-y-auto pr-2 custom-scrollbar">
+                                <div className="grid grid-cols-1 gap-6">
                                     {previewUrls.map((url, i) => (
-                                        <div key={i} className="aspect-[4/3] rounded-[3rem] overflow-hidden bg-zinc-100 relative">
+                                        <div key={i} className="aspect-[3/4] rounded-[2rem] overflow-hidden bg-zinc-950 relative">
                                             {files[i].type.startsWith('video') ? (
-                                                <video src={url} className="w-full h-full object-cover" controls playsInline muted />
+                                                <video src={url} className="w-full h-full object-contain" controls playsInline muted />
                                             ) : (
-                                                <img src={url} className="w-full h-full object-cover" alt={fr ? 'Aperçu' : 'Preview'} />
+                                                <img src={url} className="w-full h-full object-contain" alt={fr ? 'Aperçu' : 'Preview'} />
                                             )}
                                             <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent pointer-events-none" />
                                             <div className="absolute bottom-6 left-6 text-white text-xs font-black uppercase tracking-widest pointer-events-none flex items-center gap-2">
@@ -701,7 +705,8 @@ export default function CapturePage({ params }: { params: Promise<{ code: string
                                     </button>
                                     <button
                                         onClick={() => videoInputRef.current?.click()}
-                                        className="py-4 bg-zinc-100 text-zinc-900 text-xs font-black uppercase tracking-[0.2em] rounded-2xl hover:bg-zinc-200 transition-all flex items-center justify-center gap-2"
+                                        disabled={hasVideo}
+                                        className="py-4 disabled:opacity-40 bg-zinc-100 text-zinc-900 text-xs font-black uppercase tracking-[0.2em] rounded-2xl hover:bg-zinc-200 transition-all flex items-center justify-center gap-2"
                                     >
                                         <Video className="w-4 h-4" />
                                         {fr ? "+ Vidéo" : '+ Video'}

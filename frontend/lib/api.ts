@@ -275,15 +275,11 @@ class ApiClient {
         formData.append('file', file, filename);
 
         const metadataStr = typeof metadata === 'string' ? metadata : JSON.stringify(metadata);
+        // In the body only: an address ends up in server logs, and this holds the home's position.
         formData.append('metadata', metadataStr);
         formData.append('verification_code', verificationCode);
 
-        const response = await this.client.post('/properties/media/upload', formData, {
-            params: {
-                metadata: metadataStr,
-                verification_code: verificationCode,
-            },
-        });
+        const response = await this.client.post('/properties/media/upload', formData);
         return response.data;
     }
 
