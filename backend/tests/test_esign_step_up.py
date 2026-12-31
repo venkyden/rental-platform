@@ -59,6 +59,7 @@ def sent_codes(monkeypatch):
 @pytest.fixture
 def client(tenant, lease, monkeypatch, sent_codes):
     monkeypatch.setattr(esign_router.storage, "download_file", AsyncMock(return_value=PDF))
+    monkeypatch.setattr(esign_router, "tell_quietly", AsyncMock())  # needs a real database; see test_lease_file.py
     limiter.reset()
 
     async def db_with_lease():
