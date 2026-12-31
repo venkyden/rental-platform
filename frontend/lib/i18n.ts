@@ -177,7 +177,7 @@ export const translations = {
             subtitle: "Answers to the questions people ask most. If yours is not here, write to us.",
             questions: "Common questions",
             q: {
-                pay: { q: "Should I pay before I visit?", a: "No. Never pay a deposit, a booking fee or rent before you have signed the lease. Still abroad? Ask for a live video visit, and check that the landlord's identity has been checked on Roomivo. If someone asks for money before the lease is signed, report the listing." },
+                pay: { q: "Should I pay before I sign?", a: "No. Never pay a deposit, a booking fee or rent before you have signed the lease. Before you sign, look at whether the landlord's identity has been checked on Roomivo. If someone asks for money before the lease is signed, report the listing." },
                 id: { q: "My identity check does not go through. What can I do?", a: "Take the photo in daylight, with the whole document in the frame and no reflection. The name on your account must be the one on the document. If it still fails, write to us and tell us the message you see." },
                 papers: { q: "What happens to the papers I send?", a: "We read them for the check, then delete them. We keep the result, not the document. The lease, its annexes and the home inventories are the exception: they are kept, because you both need them." },
                 guarantor: { q: "I have no guarantor in France.", a: "Look at Visale, the free guarantee from Action Logement. Many students are eligible. Once you have your visa number from Visale, add it to your checks." },
@@ -1691,7 +1691,6 @@ export const translations = {
             },
             checkIdentity: "Check my identity",
             with: "With {{name}}",
-            payNothing: "Pay nothing before you have signed the lease.",
             join: "Join the video call",
             confirm: "Confirm the visit",
             decline: "Decline",
@@ -3725,7 +3724,7 @@ export const translations = {
                 "downloadLease": "Download Lease",
                 "writeMessage": "Write a message...",
                 "archivedNotice": "This conversation is archived",
-                payNothing: "Pay nothing before you have signed the lease. Too far away to visit? Ask for a video visit.",
+                payNothing: "Pay nothing before you have signed the lease.",
                 askVideo: "Ask for a video visit",
                 askVideoText: "Hello, could you show me the home by video? You can add video visit times on the page of your listing.",
                 offerVisit: "Offer visit times"
@@ -4943,7 +4942,7 @@ export const translations = {
             subtitle: "Les réponses aux questions les plus fréquentes. La vôtre n'y est pas ? Écrivez-nous.",
             questions: "Questions fréquentes",
             q: {
-                pay: { q: "Dois-je payer avant de visiter ?", a: "Non. Ne versez ni dépôt de garantie, ni frais de réservation, ni loyer avant d'avoir signé le bail. Vous êtes encore à l'étranger ? Demandez une visite en vidéo, en direct, et regardez si l'identité du propriétaire a été contrôlée sur Roomivo. Si quelqu'un vous demande de l'argent avant la signature du bail, signalez l'annonce." },
+                pay: { q: "Dois-je payer avant de signer ?", a: "Non. Ne versez ni dépôt de garantie, ni frais de réservation, ni loyer avant d'avoir signé le bail. Avant de signer, regardez si l'identité du propriétaire a été contrôlée sur Roomivo. Si quelqu'un vous demande de l'argent avant la signature du bail, signalez l'annonce." },
                 id: { q: "Mon contrôle d'identité n'aboutit pas. Que faire ?", a: "Prenez la photo à la lumière du jour, avec le document entier dans le cadre et sans reflet. Le nom de votre compte doit être celui du document. Si cela ne marche toujours pas, écrivez-nous en indiquant le message affiché." },
                 papers: { q: "Que deviennent les documents que j'envoie ?", a: "Nous les lisons pour le contrôle, puis nous les supprimons. Nous gardons le résultat, pas le document. Seuls le bail, ses annexes et les états des lieux sont conservés, car vous en avez besoin tous les deux." },
                 guarantor: { q: "Je n'ai pas de garant en France.", a: "Regardez du côté de Visale, la garantie gratuite d'Action Logement. Beaucoup d'étudiants y ont droit. Une fois votre visa Visale obtenu, ajoutez son numéro à vos contrôles." },
@@ -6455,7 +6454,6 @@ export const translations = {
             },
             checkIdentity: "Faire contrôler mon identité",
             with: "Avec {{name}}",
-            payNothing: "Ne payez rien avant d'avoir signé le bail.",
             join: "Rejoindre l'appel vidéo",
             confirm: "Confirmer la visite",
             decline: "Refuser",
@@ -8518,7 +8516,7 @@ export const translations = {
                 "downloadLease": "Télécharger le bail",
                 "writeMessage": "Écrire un message…",
                 "archivedNotice": "Cette conversation est archivée",
-                payNothing: "Ne payez rien avant d'avoir signé le bail. Vous êtes loin ? Demandez une visite en vidéo.",
+                payNothing: "Ne payez rien avant d'avoir signé le bail.",
                 askVideo: "Demander une visite vidéo",
                 askVideoText: "Bonjour, pourriez-vous me faire visiter le logement en vidéo ? Vous pouvez ajouter des créneaux de visite vidéo sur la page de votre annonce.",
                 offerVisit: "Proposer des créneaux de visite"

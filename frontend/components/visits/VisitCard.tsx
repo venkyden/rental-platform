@@ -60,7 +60,7 @@ export function VisitCard({ visit, onChange }: { visit: Visit; onChange: () => v
             {!confirmed && (
                 <p className="mt-2 text-[14px] text-zinc-600">{t(checkFirst ? 'visits.waiting.checkFirst' : host && visit.is_video ? 'visits.waiting.hostVideo' : `visits.waiting.${side}`)}</p>
             )}
-            {!host && <p className="mt-2 text-[14px] text-zinc-600">{t('visits.payNothing')}</p>}
+            {!host && <p className="mt-2 text-[14px] text-zinc-600">{t('conversation.payNothing')}</p>}
 
             <div className="mt-4 flex flex-wrap items-center gap-2">
                 {visit.meeting_link && (

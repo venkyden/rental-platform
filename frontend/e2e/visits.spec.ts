@@ -103,7 +103,7 @@ test('a conversation warns about payments and helps ask for a video visit', asyn
         } : [],
     }));
     await open(page, '/inbox?conversation=c1', []);
-    await expect(page.getByText('Vous êtes loin ? Demandez une visite en vidéo.')).toBeVisible({ timeout: 45_000 });
+    await expect(page.getByText('Ne payez rien avant d\'avoir signé le bail.')).toBeVisible({ timeout: 45_000 });
     await page.getByRole('button', { name: 'Demander une visite vidéo' }).click();
     await expect(page.getByPlaceholder('Écrire un message…')).toHaveValue(/visiter le logement en vidéo/);
 });

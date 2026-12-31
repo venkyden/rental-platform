@@ -37,10 +37,10 @@ _TEXTS = {
     "application_approved": {
         "fr": ("Votre candidature est acceptée",
                "Bonne nouvelle ! Le propriétaire a accepté votre candidature pour « {home} ». "
-               "Ne payez rien avant d'avoir signé le bail. Vous êtes loin ? Demandez une visite en vidéo."),
+               "Ne payez rien avant d'avoir signé le bail."),
         "en": ("Your application was accepted",
                "Good news! The landlord accepted your application for “{home}”. "
-               "Pay nothing before you have signed the lease. Too far away to visit? Ask for a video visit."),
+               "Pay nothing before you have signed the lease."),
     },
     "application_rejected": {
         "fr": ("Votre candidature n'a pas été retenue",
