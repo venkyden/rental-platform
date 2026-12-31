@@ -161,3 +161,16 @@ async def test_an_edit_pauses_a_shared_home_once_it_is_full(client, sessionmaker
 
 def test_the_phone_only_asks_for_rooms_to_let():
     assert [room["index"] for room in _rooms_for_capture(ROOMS[::-1])] == [1]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("change, after", [({"full_name": "Someone Else"}, "archived"), ({"bio": "Je loue un studio au calme, près du canal, à Nantes."}, "active")])
+async def test_an_unchecked_new_name_takes_listings_offline(client, sessionmaker_, change, after):
+    # Not checked any more: they sent a new ID, which frees the name until it is read.
+    landlord, prop_id, _ = await _listing(sessionmaker_, status="active")
+    _, other_id, _ = await _listing(sessionmaker_, status="active")
+    r = await client.patch("/auth/me", json=change, headers=auth(landlord))
+    assert r.status_code == 200, r.text
+    async with sessionmaker_() as s:
+        assert (await s.get(Property, prop_id)).status == after
+        assert (await s.get(Property, other_id)).status == "active"
