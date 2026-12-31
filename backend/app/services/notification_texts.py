@@ -94,6 +94,10 @@ _TEXTS = {
         "fr": ("Votre bail est prêt à signer", "Un bail attend votre signature électronique. Relisez-le avant de signer."),
         "en": ("Your lease is ready to sign", "A lease is waiting for your electronic signature. Read it before you sign."),
     },
+    "lease_your_turn": {
+        "fr": ("À vous de signer le bail", "L'autre partie a signé le bail. Relisez-le, puis signez-le à votre tour."),
+        "en": ("Your turn to sign the lease", "The other party has signed the lease. Read it, then sign it too."),
+    },
     "lease_corrected": {
         "fr": ("Votre bail a été modifié",
                "Le propriétaire a modifié le bail. Relisez-le : si vous l'aviez signé, il faut le signer à nouveau."),

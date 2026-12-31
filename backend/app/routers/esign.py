@@ -370,6 +370,9 @@ async def sign_lease(
         "signed_parties": [e["party"] for e in audit],
         "fully_signed": finalised,
     }
+    if not finalised:
+        other_party = lease.tenant_id if party == "landlord" else lease.landlord_id
+        await tell_quietly(db, "notify_lease_your_turn", other_party, lease_id)
     await listing_closure.tell_applicants(db, applicants, title)
     await listing_closure.tell_visitors(db, visits)
     return response
