@@ -4233,7 +4233,7 @@ export const translations = {
                         content: 'Rental decisions rest solely with the parties involved. Roomivo is not liable for transaction outcomes or user disputes.'
                     }
                 },
-                lastUpdated: 'Last updated: October 2026'
+                lastUpdated: 'Last updated: December 2026'
             },
             privacy: {
                 title: "Privacy Policy",
@@ -8988,7 +8988,7 @@ export const translations = {
                         content: 'Les décisions de location incombent exclusivement aux parties concernées. Roomivo n\'est pas responsable des issues de transactions ou des litiges.'
                     }
                 },
-                lastUpdated: 'Dernière mise à jour : Octobre 2026'
+                lastUpdated: 'Dernière mise à jour : décembre 2026'
             },
             privacy: {
                 title: "Confidentialité",
