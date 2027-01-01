@@ -1868,6 +1868,11 @@ export const translations = {
                 link: "Open messages",
             },
             applied: {
+                visit: {
+                    confirmed: "Visit confirmed: {{day}}, {{time}} (Paris time).",
+                    asked: "Visit requested: {{day}}, {{time}} (Paris time). The landlord hasn't answered yet.",
+                    link: "See the visit",
+                },
                 back: "Back to home",
                 title: "Your",
                 accent: "applications.",
@@ -6637,6 +6642,11 @@ export const translations = {
                 link: "Ouvrir la messagerie",
             },
             applied: {
+                visit: {
+                    confirmed: "Visite confirmée : {{day}}, {{time}} (heure de Paris).",
+                    asked: "Visite demandée : {{day}}, {{time}} (heure de Paris). Le propriétaire n'a pas encore répondu.",
+                    link: "Voir la visite",
+                },
                 back: "Retour à l'accueil",
                 title: "Vos",
                 accent: "candidatures.",

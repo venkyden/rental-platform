@@ -52,7 +52,10 @@ export default function IncidentReportingPage() {
     };
 
     useEffect(() => {
-        document.title = "Report an Incident | Roomivo";
+        document.title = `${t('disputes.incident.title')} | Roomivo`;
+    }, [t]);
+
+    useEffect(() => {
         let metaDesc = document.querySelector('meta[name="description"]');
         if (!metaDesc) {
             metaDesc = document.createElement('meta');

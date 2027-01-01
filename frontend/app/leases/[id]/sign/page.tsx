@@ -15,8 +15,8 @@ export default function LeaseSignPage() {
     const leaseId = params.id as string;
 
     useEffect(() => {
-        document.title = 'Sign Lease | Roomivo';
-    }, []);
+        document.title = `${t('esign.title')} | Roomivo`;
+    }, [t]);
 
     return (
         <ProtectedRoute>

@@ -21,7 +21,7 @@ export default function LeasesListPage() {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        document.title = 'My Leases | Roomivo';
+        document.title = `${t('esign.list.title')} | Roomivo`;
         (async () => {
             try {
                 setLeases(await leaseApi.list());

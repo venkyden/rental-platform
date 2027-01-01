@@ -10,6 +10,7 @@ import { leaseApi } from '@/app/lib/api/lease';
 import { useAuth } from '@/lib/useAuth';
 import { useToast } from '@/lib/ToastContext';
 import { useLanguage } from '@/lib/LanguageContext';
+import { visitClock, visitDay, type Visit } from '@/lib/visits';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { NextStep } from '@/components/ui/NextStep';
 import { StepBar, type Step } from '@/components/ui/StepBar';
@@ -57,6 +58,7 @@ function Applications() {
     const [load, setLoad] = useState<Load>('loading');
     const [applications, setApplications] = useState<TenantApplication[]>([]);
     const [leases, setLeases] = useState<TenantLease[]>([]);
+    const [visits, setVisits] = useState<Visit[]>([]);
     /** lease id → whether this tenant has already signed it. */
     const [youSigned, setYouSigned] = useState<Record<string, boolean>>({});
     const [confirming, setConfirming] = useState<TenantApplication | null>(null);
@@ -71,10 +73,12 @@ function Applications() {
         if (!userId) return;
         if (!quiet) setLoad('loading');
         try {
-            // Leases are optional here: without them the accepted card says the lease is being prepared.
-            const [appsRes, leaseList] = await Promise.all([
+            // Leases and visits are optional here: without them the accepted card says the lease
+            // is being prepared, and no card mentions a visit.
+            const [appsRes, leaseList, visitList] = await Promise.all([
                 apiClient.client.get('/applications/me'),
                 leaseApi.list().catch((): TenantLease[] => []),
+                apiClient.client.get<Visit[]>('/visits/mine').then((r) => r.data, (): Visit[] => []),
             ]);
             const apps: TenantApplication[] = appsRes.data ?? [];
             const pending = apps
@@ -88,6 +92,7 @@ function Applications() {
             });
             setApplications(apps);
             setLeases(leaseList);
+            setVisits(visitList);
             setYouSigned(signedMap);
             setLoad('ready');
         } catch {
@@ -120,6 +125,12 @@ function Applications() {
     const waiting = applications.filter((a) => isOpen(a.status) || !known(a.status)).sort(newest);
     const closed = applications.filter((a) => CLOSED_COPY[a.status]).sort(newest);
     const title = (a: TenantApplication) => a.property?.title || t('tenantHome.applied.untitled');
+    const visitLine = (a: TenantApplication) => {
+        const visit = visits.find((v) => v.property_id === a.property_id && !v.is_host);
+        return visit && t(`tenantHome.applied.visit.${visit.confirmed ? 'confirmed' : 'asked'}`, {
+            day: visitDay(visit.start_time, language), time: visitClock(visit.start_time, language),
+        });
+    };
 
     return (
         <div className="mx-auto max-w-3xl space-y-8 pb-6">
@@ -185,6 +196,7 @@ function Applications() {
                               : youSigned[lease.id]
                                 ? t('tenantHome.applied.accepted.youSigned')
                                 : t('tenantHome.applied.accepted.ready');
+                        const visit = visitLine(app);
                         const actions = (
                             <>
                                 {lease && hasDocument && (
@@ -192,6 +204,7 @@ function Applications() {
                                         {t('tenantHome.applied.accepted.cta')}
                                     </ButtonLink>
                                 )}
+                                {visit && <ButtonLink href="/visits" variant={i === 0 ? 'onInk' : 'secondary'}>{t('tenantHome.applied.visit.link')}</ButtonLink>}
                                 <ButtonLink href={`/properties/${app.property_id}`} variant={i === 0 ? 'onInk' : 'secondary'}>
                                     {t('tenantHome.applied.listing')}
                                 </ButtonLink>
@@ -210,19 +223,22 @@ function Applications() {
                                 }
                                 body={signed ? body : `${body} ${t('conversation.payNothing')}`}
                                 action={actions}
-                            />
+                            >
+                                {visit && <p className="mt-3 text-[15px] font-semibold text-white">{visit}</p>}
+                            </NextStep>
                         ) : (
                             <article key={app.id} className="rounded-[1.5rem] border border-gold-line bg-gold-wash p-5 sm:p-6">
                                 <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-gold-text">{t('tenantHome.applied.accepted.also')}</p>
                                 <h2 className="mt-1 text-[1.3rem] text-zinc-950">{title(app)}</h2>
                                 <p className="mt-1 text-[15px] text-zinc-700">{signed ? body : `${body} ${t('conversation.payNothing')}`}</p>
+                                {visit && <p className="mt-2 text-[15px] font-semibold text-zinc-950">{visit}</p>}
                                 <div className="mt-4 flex flex-wrap gap-2">{actions}</div>
                             </article>
                         );
                     })}
 
                     {waiting.map((app) => (
-                        <WaitingCard key={app.id} app={app} title={title(app)} onWithdraw={() => setConfirming(app)} />
+                        <WaitingCard key={app.id} app={app} title={title(app)} visit={visitLine(app)} onWithdraw={() => setConfirming(app)} />
                     ))}
 
                     {closed.map((app) => (
@@ -254,7 +270,7 @@ function Applications() {
     );
 }
 
-function WaitingCard({ app, title, onWithdraw }: { app: TenantApplication; title: string; onWithdraw: () => void }) {
+function WaitingCard({ app, title, visit, onWithdraw }: { app: TenantApplication; title: string; visit?: string; onWithdraw: () => void }) {
     const { t, language } = useLanguage();
     const reviewing = app.status === 'reviewing';
     // No screen marks an application as under review any more; the step shows
@@ -279,6 +295,7 @@ function WaitingCard({ app, title, onWithdraw }: { app: TenantApplication; title
             <div className="mt-4">
                 <StepBar steps={steps} label={t('tenantHome.applied.steps.label')} />
             </div>
+            {visit && <p className="mt-4 text-[15px] font-semibold text-zinc-950">{visit}</p>}
 
             {me && (
                 <div className="mt-4">
@@ -295,6 +312,7 @@ function WaitingCard({ app, title, onWithdraw }: { app: TenantApplication; title
             )}
 
             <div className="mt-3 flex flex-wrap items-center gap-2">
+                {visit && <ButtonLink href="/visits" variant="secondary">{t('tenantHome.applied.visit.link')}</ButtonLink>}
                 <ButtonLink href={`/properties/${app.property_id}`} variant="secondary">
                     {t('tenantHome.applied.listing')}
                 </ButtonLink>
