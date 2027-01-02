@@ -4486,7 +4486,7 @@ export const translations = {
                     form: 'Private company limited by shares, incorporated in India (Companies Act 2013)',
                     capital: 'CIN U58200PY2026PTC009828 (Registrar of Companies, India). No French SIRET.',
                     hq: 'Contact: contact@roomivo.eu',
-                    note: 'Roomivo is run by its founders, student-entrepreneurs under the SNEE (Statut National Étudiant-Entrepreneur), incubated by Audencia Pôle Entrepreneuriat and PÉPITE Pays de la Loire (French Ministry of Higher Education).',
+                    note: 'Roomivo is run by its founders, with the support of Audencia Pôle Entrepreneuriat and PÉPITE Pays de la Loire.',
                     labels: {
                         company: 'Publisher',
                         form: 'Legal Status',
@@ -9436,7 +9436,7 @@ export const translations = {
                     form: 'Société de droit indien (private company limited by shares, Companies Act 2013)',
                     capital: 'CIN U58200PY2026PTC009828 (registre des sociétés, Inde). Pas de SIRET en France.',
                     hq: 'Contact : contact@roomivo.eu',
-                    note: 'Roomivo est animé par ses fondateurs, étudiants-entrepreneurs (Statut National Étudiant-Entrepreneur), incubés par Audencia Pôle Entrepreneuriat et PÉPITE Pays de la Loire (Ministère de l\'Enseignement supérieur et de la Recherche).',
+                    note: 'Roomivo est animé par ses fondateurs, avec le soutien d\'Audencia Pôle Entrepreneuriat et de PÉPITE Pays de la Loire.',
                     labels: {
                         company: 'Éditeur',
                         form: 'Statut Juridique',
