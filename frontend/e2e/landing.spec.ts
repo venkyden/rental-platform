@@ -257,7 +257,7 @@ test.describe('Search page: filters from the sentence search', () => {
         expect(params.getAll('amenities')).toEqual(['balcony', 'parking']);
     });
 
-    test('Reset clears the chips and the filters behind them', async ({ page }) => {
+    test('Clear filters removes the chips and the filters behind them', async ({ page }) => {
         await prepare(page);
         const first = page.waitForRequest((r) => isListCall(r.url()) && query(r.url()).has('bathrooms_min'));
         await page.goto(SENTENCE_URL);
@@ -267,7 +267,7 @@ test.describe('Search page: filters from the sentence search', () => {
             const params = query(r.url());
             return !['bathrooms_min', 'min_duration_months', 'available_by', 'amenities', 'city', 'property_type'].some((k) => params.has(k));
         });
-        await page.getByRole('button', { name: /^Reset/ }).first().click();
+        await page.getByRole('button', { name: 'Clear filters' }).first().click();
         await cleared;
         await expect(page.getByTestId('smart-filters')).toHaveCount(0);
     });
