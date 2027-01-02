@@ -106,3 +106,10 @@ async def test_a_passage_read_correctly_stays_stopped(client, stopped):
     assert await _ask_code(client, landlord, lease_id, digest) == 409
     async with client._sessionmaker() as s:
         assert (await s.get(Lease, lease_id)).status == "awaiting_signatures"
+
+
+async def test_a_list_too_long_to_show_whole_is_never_lifted(client, files, codes, mail):  # noqa: F811
+    landlord, _, lease_id = await _lease(client)
+    assert (await _upload(client, landlord, lease_id, _pdf("Clause penale. " * 60))).status_code == 201
+    assert len((await _status(client, landlord, lease_id))["blocked"]) == 20
+    assert (await client.post(f"/esign/leases/{lease_id}/reading-error", headers=auth(landlord))).status_code == 409

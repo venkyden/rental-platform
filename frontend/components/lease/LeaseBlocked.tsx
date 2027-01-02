@@ -6,6 +6,8 @@ import { Button, buttonClasses } from '@/components/ui/Button';
 
 export type ForbiddenPassage = { code: string; note: string; passage: string };
 
+const MAX_PASSAGES = 20; // as on the server: a longer list can't be checked by a person
+
 /** The landlord's own lease holds a wording the law forbids: what was read, and the ways on. */
 export function LeaseBlocked({ leaseId, passages, review, isLandlord, busy, replace, reload }: {
     leaseId: string; passages: ForbiddenPassage[]; review?: string | null; isLandlord: boolean; busy: boolean;
@@ -50,7 +52,7 @@ export function LeaseBlocked({ leaseId, passages, review, isLandlord, busy, repl
                         <input type="file" accept="application/pdf" className="sr-only" name="corrected-lease" disabled={busy}
                             onChange={(e) => { const f = e.target.files?.[0]; if (f) replace(f); e.target.value = ''; }} />
                     </label>
-                    {!review && <Button variant="secondary" disabled={busy || asking} onClick={reportReading}>{t('esign.blocked.misread')}</Button>}
+                    {!review && passages.length < MAX_PASSAGES && <Button variant="secondary" disabled={busy || asking} onClick={reportReading}>{t('esign.blocked.misread')}</Button>}
                 </div>
             )}
         </section>

@@ -46,6 +46,8 @@ async def report_reading_error(request: Request, lease_id: UUID, user: User = De
     legality = (lease.signature_data or {}).get("legality")
     if lease.status in ("signed", "cancelled") or not lease_legality.is_blocked(legality) or legality.get("review"):
         raise HTTPException(409, "Il n'y a pas de passage à relire pour ce bail.")
+    if len(legality["blocked"]) >= lease_legality.MAX_PASSAGES:
+        raise HTTPException(409, "Trop de passages sont concernés pour une relecture. Ajoutez un document corrigé.")
     _set_review(lease, "asked")
     await db.commit()
     await tell_admins(db, "Passage de bail à relire / Lease passage to check — Roomivo",

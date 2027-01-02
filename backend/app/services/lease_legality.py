@@ -227,10 +227,12 @@ _SHOWN_ONLY = {"art4_assurance_imposee"}
 # negation must touch the wording. Anything less clear stops the signature and goes to a person.
 _NEGATED_RE = re.compile(r"\b(aucune?|sans|pas de|ni)( autres?)? $")
 
+MAX_PASSAGES = 20  # with a full list, only a corrected file can be signed: see lease_reviews
+
 
 def blocking_passages(text: str) -> list[dict]:
     """The listed wordings that stop the signature, each with the passage where it was read.
-    Every occurrence is listed: a person who lifts the stop must have seen them all."""
+    Every occurrence is listed, up to MAX_PASSAGES: a person who lifts the stop must have seen them all."""
     norm, found = _normalise(text), []
     for code, (note, pattern) in _PROHIBITED_CLAUSES.items():
         if code in _SHOWN_ONLY:
@@ -239,6 +241,8 @@ def blocking_passages(text: str) -> list[dict]:
             start, end = match.span()
             if not _NEGATED_RE.search(norm[max(0, start - 60):start]):
                 found.append({"code": code, "note": note, "passage": norm[max(0, start - 80):end + 80].strip()})
+                if len(found) == MAX_PASSAGES:
+                    return found
     return found
 
 
