@@ -87,6 +87,8 @@ def answers_from_listing(home: Property) -> dict:
         "furnished_items": _items_confirmed(home) if home.furnished else [],
         "previous_rent": float(home.previous_tenant_rent) if home.previous_tenant_rent else None,
     }
+    if home.owner and not home.by_agency:  # an agency names its client in the lease form
+        known |= {"landlord_kind": home.owner["kind"], "company_name": home.owner.get("company_name")}
     if home.loyer_reference and home.loyer_reference_majore:
         known |= {"reference_rent_applies": True, "reference_rent": float(home.loyer_reference),
                   "reference_rent_max": float(home.loyer_reference_majore),

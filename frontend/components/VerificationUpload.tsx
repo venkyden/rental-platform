@@ -15,6 +15,7 @@ import { RefusalNote, refusalText } from '@/components/verification/RefusalNote'
 import { Card } from '@/components/ui/Card';
 import { Chip } from '@/components/ui/Chip';
 import { localeOf } from '@/lib/format';
+import { SITUATIONS } from '@/lib/situations';
 
 // Quiet form parts in the landing look: a small sentence-case label over a
 // white field with a gold focus ring.
@@ -50,16 +51,6 @@ const IDENTITY_DOC_TYPES = [
     { value: 'id_card',          label: 'National ID Card',            icon: '🆔' },
     { value: 'drivers_license',  label: "Driver's License",            icon: '🚗' },
     { value: 'residence_permit', label: 'Residence Permit / Receipt',  icon: '🏠' },
-];
-
-// Drives getEmploymentDocumentTypes() branching below — kept in sync with the
-// 'situation' question in frontend/components/onboarding/onboardingQuestions.ts
-const SITUATION_OPTIONS = [
-    { value: 'student', label: 'Student' },
-    { value: 'young_professional', label: 'Young Professional' },
-    { value: 'self_employed', label: 'Self-Employed' },
-    { value: 'retired', label: 'Retired' },
-    { value: 'other', label: 'Other' },
 ];
 
 // ─── Inline selfie-with-ID guide illustration ────────────────────────────────
@@ -390,14 +381,14 @@ export default function VerificationUpload({ verificationType, propertyId, onSuc
                 <h3 className="text-zinc-950">{t('verification.upload.situationTitle')}</h3>
                 <p className="mt-1 text-[15px] text-zinc-600">{t('verification.upload.situationDesc')}</p>
                 <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
-                    {SITUATION_OPTIONS.map(opt => (
+                    {SITUATIONS.map(value => (
                         <button
-                            key={opt.value}
+                            key={value}
                             type="button"
                             disabled={savingSituation}
-                            onClick={() => handleSituationChange(opt.value)}
+                            onClick={() => handleSituationChange(value)}
                             className="flex min-h-12 items-center rounded-[1.25rem] border border-zinc-200 bg-white px-5 py-3 text-left text-[15px] font-semibold text-zinc-950 transition-colors hover:border-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold disabled:opacity-50">
-                            {t(`verification.upload.situations.${opt.value}`, undefined, opt.label)}
+                            {t(`verification.upload.situations.${value}`)}
                         </button>
                     ))}
                 </div>
@@ -562,9 +553,9 @@ export default function VerificationUpload({ verificationType, propertyId, onSuc
                             disabled={savingSituation}
                             required>
                             <option value="">{t('verification.upload.situationPlaceholder')}</option>
-                            {SITUATION_OPTIONS.map(opt => (
-                                <option key={opt.value} value={opt.value}>
-                                    {t(`verification.upload.situations.${opt.value}`, undefined, opt.label)}
+                            {SITUATIONS.map(value => (
+                                <option key={value} value={value}>
+                                    {t(`verification.upload.situations.${value}`)}
                                 </option>
                             ))}
                         </SelectField>

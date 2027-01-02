@@ -1,6 +1,7 @@
 'use client';
 
 import AddressAutocomplete from '@/components/AddressAutocomplete';
+import { OwnerQuestion } from '@/components/property/OwnerQuestion';
 import { useLanguage } from '@/lib/LanguageContext';
 import { Choice, Hint, inputClass, NumberField, YesNo } from './fields';
 import { PasteAd } from './PasteAd';
@@ -8,7 +9,7 @@ import { PROPERTY_TYPES, type StepProps } from './types';
 
 const round = 'flex h-12 w-12 items-center justify-center rounded-full border border-zinc-300 text-2xl hover:border-gold';
 
-export default function HomeStep({ formData, updateFormData }: StepProps) {
+export default function HomeStep({ formData, updateFormData, homeId, byAgency }: StepProps & { homeId: string | null; byAgency: boolean }) {
     const { t } = useLanguage();
     const { property_type: type, bedrooms } = formData;
     const setBedrooms = (count: number) => updateFormData({ bedrooms: count, ...(count < 2 && { is_colocation: false }) });
@@ -70,6 +71,8 @@ export default function HomeStep({ formData, updateFormData }: StepProps) {
             {bedrooms > 1 && (
                 <YesNo label={t('property.create.layout.colocationToggle')} value={formData.is_colocation} onChange={(is_colocation) => updateFormData({ is_colocation })} />
             )}
+            {/* An agency names its client in the lease. */}
+            {!byAgency && <OwnerQuestion homeId={homeId} value={formData.owner} onChange={(owner) => updateFormData({ owner })} />}
         </div>
     );
 }

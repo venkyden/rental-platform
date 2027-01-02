@@ -37,7 +37,7 @@ class LeaseTerms(BaseModel):
     lease_type: Literal["vide", "meuble", "etudiant"]
     start_date: date
     landlord_address: Annotated[str, Field(min_length=5, max_length=500)]
-    landlord_kind: Literal["personne_physique", "sci_familiale", "personne_morale"] = "personne_physique"
+    landlord_kind: Literal["personne_physique", "sci_familiale", "personne_morale"]
     company_name: Text = ""
     # Only when an agency lets the home for its owner; `lease_agency` says what must be filled in.
     owner_name: Text = ""

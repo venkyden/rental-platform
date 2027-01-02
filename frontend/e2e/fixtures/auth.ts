@@ -26,6 +26,7 @@ export async function mockAuthSession(page: Page, overrides: Record<string, unkn
                 employment_verified: true,
                 trust_score: 95,
                 onboarding_completed: true,
+                preferences: { tenant: { situation: 'student' } }, // else the application form asks
                 available_roles: ['tenant'],
                 ...overrides,
             }),

@@ -40,6 +40,8 @@
   "GET /api/v1/esign/leases/{lease_id}/evidence.pdf",
   "GET /api/v1/esign/leases/{lease_id}/status",
   "GET /api/v1/gdpr/export",
+  "GET /api/v1/home-owners",
+  "GET /api/v1/home-owners/company/{siren}",
   "GET /api/v1/inbox",
   "GET /api/v1/inbox/unread-count",
   "GET /api/v1/inventory/lease/{lease_id}",

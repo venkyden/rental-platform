@@ -23,6 +23,7 @@ import { euros } from '@/lib/format';
 import { splitDescription } from '@/lib/textUtils';
 import { apiErrorMessage } from '@/lib/apiError';
 import { serverSentence } from '@/lib/usePublishListing';
+import { OwnerQuestion, ownerProblem, type HomeOwner } from '@/components/property/OwnerQuestion';
 import PhotoManager, { listingPhotos, type ListingPhoto } from '@/components/property/PhotoManager';
 
 const containerVariants: Variants = {
@@ -41,6 +42,7 @@ const itemVariants: Variants = {
 };
 
 type PropertyFormData = {
+    owner?: HomeOwner;
     by_agency?: boolean;
     agency_fee_zone?: FeeZone;
     agency_fee?: number;
@@ -421,7 +423,11 @@ export default function EditPropertyPage() {
 
     const validateStep = (step: number): boolean => {
         switch (step) {
-            case 1: return !!formData.title;
+            case 1: {
+                const problem = formData.owner && ownerProblem(formData.owner);
+                if (problem) toast.error(t(problem));
+                return !!formData.title && !problem;
+            }
             case 2: return !!(formData.address_line1 && formData.city && formData.postal_code);
             case 3: {
                 const isValid = formData.bedrooms >= 0 && formData.size_sqm > 0 && !!formData.dpe_rating;
@@ -580,6 +586,7 @@ export default function EditPropertyPage() {
                                                     </button>
                                                 ))}
                                             </div>
+                                            {!formData.by_agency && <OwnerQuestion homeId={propertyId} value={formData.owner} onChange={(owner) => updateFormData({ owner })} />}
                                         </div>
                                     )}
 

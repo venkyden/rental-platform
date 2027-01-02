@@ -155,6 +155,7 @@ test('the lease asks an agency for the owner, their fees and the mandate', async
     await page.getByRole('radio', { name: /^Bail meublé/ }).check({ timeout: 45_000 });
     await expect(page.getByRole('heading', { name: 'Votre agence et ses honoraires' })).toBeVisible({ timeout: 45_000 });
     await expect(page.getByText(/le locataire paie 201,80\s€ .* et 60,60\s€/)).toBeVisible();
+    await page.locator('#lease-landlord_kind').selectOption('personne_physique');
     await page.getByLabel('Nom complet du propriétaire').fill('Anil Sharma');
     await page.getByLabel('Adresse du propriétaire').fill('3 quai de Test, 44000 Nantes');
     await page.getByLabel("Adresse de l'agence").fill('2 rue de Test, 44000 Nantes');

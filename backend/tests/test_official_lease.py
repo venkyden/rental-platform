@@ -18,7 +18,7 @@ from app.services.lease_terms import LeaseTerms, Parties
 
 PARTIES = Parties(landlord="Priya Sharma", tenant="Łukasz Mehta <b>", address="12 rue Kervégan, 44000 Nantes")
 BASE = dict(
-    lease_type="meuble", start_date="2027-02-01", landlord_address="3 quai de la Fosse, 44000 Nantes",
+    lease_type="meuble", start_date="2027-02-01", landlord_kind="personne_physique", landlord_address="3 quai de la Fosse, 44000 Nantes",
     fiscal_id="441090123456", building="collectif", ownership="copropriete", built="de 1949 à 1974",
     surface=21.5, rooms=1, heating="individuel", hot_water="individuelle", dpe_class="D",
     energy_cost="entre 480 € et 700 €", energy_year="2021, 2022 et 2023",

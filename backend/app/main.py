@@ -293,6 +293,9 @@ if settings.ENABLE_AGENCY_TOOLING:  # FREEZE 2026-07-04: agency tooling
 from app.routers import agencies
 api_v1_router.include_router(agencies.router)
 
+from app.routers import home_owners
+api_v1_router.include_router(home_owners.router)
+
 from app.routers import listing_import
 api_v1_router.include_router(listing_import.router)
 

@@ -43,6 +43,15 @@ test('starts from the listing and asks only what applies', async ({ page }) => {
     await expect(page.locator('#lease-rent')).toHaveValue('600');
 });
 
+test('the kind of landlord is never assumed, and comes from the listing when known', async ({ page }) => {
+    await open(page);
+    await expect(page.locator('#lease-landlord_kind')).toHaveValue('');
+    await expect(page.locator('#lease-company_name')).toHaveCount(0);
+    await open(page, { application_id: 'app-2', answers: { ...START.answers, landlord_kind: 'sci_familiale', company_name: 'SCI des Essais' } }, '/applications/app-2/lease');
+    await expect(page.locator('#lease-landlord_kind')).toHaveValue('sci_familiale');
+    await expect(page.locator('#lease-company_name')).toHaveValue('SCI des Essais');
+});
+
 test('a draft says what is missing', async ({ page }) => {
     await open(page);
     let sent: any;

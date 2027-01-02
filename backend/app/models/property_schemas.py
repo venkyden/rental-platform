@@ -9,6 +9,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field, field_validator, model_validator, computed_field
 
+from app.models.home_owner import HomeOwner
 
 
 # Occupations only. Family situation and nationality are protected grounds
@@ -94,6 +95,8 @@ class PropertyCreate(BaseModel):
     charges_mode: Optional[Literal["provisions", "forfait", "reel"]] = None
     agency_fee: Optional[Decimal] = Field(None, ge=Decimal("0"), le=Decimal("99999"))
     agency_inventory_fee: Optional[Decimal] = Field(None, ge=Decimal("0"), le=Decimal("99999"))
+    # Written here, read only through routers/home_owners.py: a listing is public.
+    owner: Optional[HomeOwner] = None
 
     @field_validator("title", "description", "charges_description", mode="before")
     @classmethod
@@ -179,6 +182,8 @@ class PropertyUpdate(BaseModel):
     charges_mode: Optional[Literal["provisions", "forfait", "reel"]] = None
     agency_fee: Optional[Decimal] = Field(None, ge=Decimal("0"), le=Decimal("99999"))
     agency_inventory_fee: Optional[Decimal] = Field(None, ge=Decimal("0"), le=Decimal("99999"))
+    # Written here, read only through routers/home_owners.py: a listing is public.
+    owner: Optional[HomeOwner] = None
     # Walk-through answers as {space: {item: state}}; checked against the catalogue
     # and dated by the update handler, not stored as sent.
     walkthrough_answers: Optional[dict] = None

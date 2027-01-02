@@ -32,7 +32,7 @@ export const LEASE_SECTIONS: { key: string; fields: LeaseField[] }[] = [
             { name: 'start_date', kind: 'date' },
             { name: 'landlord_kind', kind: 'choice', choices: ['personne_physique', 'sci_familiale', 'personne_morale'] },
             { name: 'owner_name', kind: 'text', when: (a) => !!a.by_agency && a.landlord_kind === 'personne_physique' },
-            { name: 'company_name', kind: 'text', when: (a) => a.landlord_kind !== 'personne_physique' },
+            { name: 'company_name', kind: 'text', when: (a) => !!a.landlord_kind && a.landlord_kind !== 'personne_physique' },
             { name: 'landlord_address', kind: 'text', when: (a) => !a.by_agency },
             { name: 'landlord_address', label: 'owner_address', kind: 'text', when: (a) => !!a.by_agency },
         ],
@@ -109,7 +109,7 @@ export const LEASE_SECTIONS: { key: string; fields: LeaseField[] }[] = [
 
 /** What the server assumes when nothing is said; shown already chosen. */
 export const LEASE_DEFAULTS: Answers = {
-    landlord_kind: 'personne_physique', payment_day: 1, payment_in_advance: true, other_termination_reasons: true,
+    payment_day: 1, payment_in_advance: true, other_termination_reasons: true,
     furnished_items: [],
 };
 

@@ -1,3 +1,4 @@
+import type { HomeOwner } from '@/components/property/OwnerQuestion';
 import type { ChargesMode, FeeZone } from '@/lib/agencyFees';
 
 export interface RoomDetails {
@@ -16,6 +17,7 @@ export interface RoomDetails {
 /** What this form asks. The rest of a listing is added on its edit page, and never sent from here. */
 export interface PropertyFormData {
     title?: string; // until the landlord writes one, a title made from the answers
+    owner?: HomeOwner; // asked again only if the server doesn't know; never cleared from here
     property_type: string;
     address_line1: string;
     city: string;
