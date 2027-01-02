@@ -213,6 +213,8 @@ test.describe('legal pages', () => {
             await expect(page.getByText(editor.labels.director, { exact: true })).toBeVisible();
             await expect(page.getByText('Nallam Venkataramaya')).toBeVisible();
             await expect(page.getByText(/Audencia Pôle Entrepreneuriat/).first()).toBeVisible();
+            // Supported, but without the founders' student status (founder, 2 Jan 2027).
+            expect(await page.locator('main, body').first().innerText()).not.toMatch(/student-entrepreneur|étudiants?-entrepreneur|SNEE/i);
         });
     }
 

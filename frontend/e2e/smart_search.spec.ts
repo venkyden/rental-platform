@@ -163,7 +163,7 @@ test.describe('smart search parser', () => {
     test('the examples offered on the landing page are understood, in both languages', () => {
         for (const lang of ['en', 'fr'] as const) {
             const examples = Object.values(translations[lang].landing.home.hero.search.examples) as string[];
-            expect(examples).toHaveLength(3);
+            expect(examples).toHaveLength(8);
             for (const example of examples) {
                 const parsed = parse(example);
                 expect(KNOWN_CITIES, `${lang}: "${example}"`).toContain(parsed.city);
