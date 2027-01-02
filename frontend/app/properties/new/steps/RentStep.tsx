@@ -1,6 +1,7 @@
 'use client';
 
 import { AgencyFees } from '@/components/agency/AgencyFees';
+import { DepositDue } from '@/components/property/DepositDue';
 import { maxDeposit, rentExcludingCharges } from '@/lib/deposit';
 import { euros } from '@/lib/format';
 import { useLanguage } from '@/lib/LanguageContext';
@@ -53,6 +54,7 @@ export default function RentStep({ formData, updateFormData }: StepProps) {
                 )}
             </div>
 
+            {(formData.deposit ?? 0) > 0 && <DepositDue value={formData.deposit_due} onChange={(deposit_due) => updateFormData({ deposit_due })} />}
             {formData.is_colocation && <RoomFields formData={formData} updateFormData={updateFormData} />}
             {isAgencyAccount(user) && <AgencyFees fees={formData} home={home} onChange={updateFormData} />}
             <RentControl formData={formData} updateFormData={updateFormData} />

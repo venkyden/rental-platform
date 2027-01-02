@@ -61,6 +61,7 @@ class Property(Base):
     # Pricing
     monthly_rent = Column(DECIMAL(10, 2), nullable=False)
     deposit = Column(DECIMAL(10, 2))
+    deposit_due = Column(String(10), default="signing", nullable=False, server_default="signing")  # or "keys"
     charges = Column(DECIMAL(10, 2))
     charges_included = Column(
         Boolean, default=False

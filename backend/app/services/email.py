@@ -246,6 +246,22 @@ class EmailService:
             to_email, subject, _render(body, "Your signing code"), text
         )
 
+    async def send_bank_code(self, to_email: str, code: str, full_name: str, last_figures: str) -> bool:
+        """Says which account is being added, so that nobody confirms someone else's."""
+        first = (full_name.split() or [""])[0]
+        why = ("If you did not ask for this, do not share the code: sign out everywhere and change your password. / "
+               "Si vous n'êtes pas à l'origine de cette demande, ne transmettez ce code à personne : "
+               "déconnectez-vous partout et changez votre mot de passe.")
+        body = f"""
+          <h1>Your bank details</h1>
+          <p>Hi {escape(first)}, here is the code to confirm the account ending in {last_figures} on Roomivo. / Voici le code pour confirmer le compte qui se termine par {last_figures} sur Roomivo.</p>
+          <div class="code-box" style="font-size:28px;letter-spacing:6px;text-align:center"><strong>{code}</strong></div>
+          <p style="font-size:13px;color:#888">It expires in 10 minutes. / Il expire dans 10 minutes. {why}</p>
+        """
+        text = f"Code: {code}\n\nAccount ending in / Compte se terminant par : {last_figures}\n\n{why}\n\n© Roomivo"
+        return await self.send_email(to_email, "Confirm your bank details / Confirmez vos coordonnées bancaires",
+                                     _render(body, "Your bank details"), text)
+
     # ── Forgot email reminder ─────────────────────────────────────────────────
     async def send_forgot_email_reminder(
         self, to_email: str, full_name: str

@@ -7,6 +7,7 @@ import { downloadPdf, sha256Hex } from '@/lib/downloadPdf';
 import { useLanguage } from '@/lib/LanguageContext';
 import { Button } from '@/components/ui/Button';
 import { TallLink } from '@/components/tenant/TallLink';
+import { FirstPayment } from '@/components/lease/FirstPayment';
 import { LeaseBlocked, RedoLease, type ForbiddenPassage } from '@/components/lease/LeaseBlocked';
 import { LeaseChanges } from '@/components/lease/LeaseChanges';
 import { LeaseFiles } from '@/components/lease/LeaseFiles';
@@ -436,6 +437,7 @@ export default function EsignManager({ leaseId }: EsignManagerProps) {
                     <TallLink href={`/leases/${leaseId}/inventory`} className="ml-0 mt-3 sm:ml-5 sm:mt-0">{t('inventory.link')}</TallLink>
                 </div>
             )}
+            {status.fully_signed && <FirstPayment leaseId={leaseId} />}
         </div>
     );
 }

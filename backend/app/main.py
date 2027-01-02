@@ -322,6 +322,9 @@ from app.routers import inventory, inventory_signing
 api_v1_router.include_router(inventory.router)
 api_v1_router.include_router(inventory_signing.router)
 
+from app.routers import lease_payment
+api_v1_router.include_router(lease_payment.router)
+
 from app.routers import dispute
 api_v1_router.include_router(dispute.router)
 

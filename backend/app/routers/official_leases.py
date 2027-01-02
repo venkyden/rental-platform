@@ -256,7 +256,7 @@ async def create_official_lease(
     agency = await _agency_for(db, home, landlord)
     lease = Lease(property_id=home.id, landlord_id=landlord.id, tenant_id=tenant.id, start_date=answers.start_date,
                   rent_amount=answers.rent, deposit_amount=answers.deposit, charges_amount=answers.charges,
-                  lease_type=answers.lease_type)
+                  lease_type=answers.lease_type, deposit_due=home.deposit_due)
     db.add(lease)
     await db.flush()
     await _pin(lease, answers, home, landlord, tenant, new, {}, agency)

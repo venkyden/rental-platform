@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from app.core.timeutils import naive_utcnow
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import delete, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
@@ -149,6 +149,11 @@ async def delete_user_data(
     )
     await db.execute(delete(Application).where(Application.tenant_id == current_user.id))
     unsigned_inventories = await erase_person(db, current_user.id)
+    for lease in (await db.execute(select(Lease).where(
+            or_(Lease.landlord_id == current_user.id, Lease.tenant_id == current_user.id),
+            Lease.first_payment.is_not(None)).with_for_update())).scalars():
+        # The bank account goes; that a payment was made or received stays with the lease.
+        lease.first_payment = {part: mark for part, mark in (lease.first_payment or {}).items() if part in ("deposit", "rent")}
     given_back = await listing_closure.give_back_visits(db, current_user.id)
     for model, column in (
         (Agency, Agency.user_id),

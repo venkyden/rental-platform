@@ -88,6 +88,7 @@ interface Property {
     furnished: boolean;
     monthly_rent: number;
     deposit?: number;
+    deposit_due?: 'signing' | 'keys' | null;
     charges?: number;
     charges_included?: boolean;
     charges_description?: string;
@@ -1035,6 +1036,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                 <div className="space-y-4 mb-8">
                                     {[
                                         { label: t('property.price.deposit', undefined, 'Security Deposit'), value: property.deposit == null ? t('property.price.notGiven') : euros(property.deposit, language) },
+                                        ...(Number(property.deposit) > 0 && property.deposit_due ? [{ label: t('payment.when.label'), value: t(`payment.when.${property.deposit_due}`) }] : []),
                                         ...(property.by_agency ? agencyPriceRows(property, t, language) : [
                                             { label: t('property.price.charges', undefined, 'Monthly Charges'), value: property.charges_included && !property.charges ? t('property.create.pricing.included') : property.charges == null ? t('property.price.notGiven') : euros(property.charges, language) },
                                         ]),

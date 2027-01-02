@@ -36,6 +36,7 @@ export interface PropertyFormData {
     charges?: number;
     charges_included?: boolean; // no answer yet
     deposit?: number;
+    deposit_due?: 'signing' | 'keys';
     available_from?: string;
     loyer_reference?: number;
     loyer_reference_majore?: number;
@@ -75,7 +76,7 @@ export const EMPTY: PropertyFormData = {
 };
 
 const OPTIONAL = [
-    'title', 'latitude', 'longitude', 'furnished', 'charges_included', 'charges', 'deposit', 'available_from', 'loyer_reference', 'loyer_reference_majore',
+    'title', 'latitude', 'longitude', 'furnished', 'charges_included', 'charges', 'deposit', 'deposit_due', 'available_from', 'loyer_reference', 'loyer_reference_majore',
     'complement_de_loyer', 'complement_de_loyer_justification', 'agency_fee_zone', 'agency_fee', 'agency_inventory_fee', 'charges_mode',
     'dpe_value', 'ges_value',
 ] as const;

@@ -69,6 +69,8 @@ class Lease(Base):
     end_date = Column(Date, nullable=True)  # Null for CDI 3-year renewable
     rent_amount = Column(Numeric(10, 2), nullable=False)
     deposit_amount = Column(Numeric(10, 2), nullable=False)
+    # Copied from the listing when the lease is created: "signing" or "keys".
+    deposit_due = Column(String(10), default="signing", nullable=False, server_default="signing")
     charges_amount = Column(Numeric(10, 2), nullable=False)
     lease_type = Column(
         SQLEnum(
@@ -96,6 +98,7 @@ class Lease(Base):
     from app.utils.encryption import EncryptedJSON
     terms = Column(EncryptedJSON, nullable=True)  # {"answers": LeaseTerms, "annexes": {name: storage key}}
     template_version = Column(String(20), nullable=True)
+    first_payment = Column(EncryptedJSON, nullable=True)  # bank details and marks (routers/lease_payment.py)
 
     # Metadata
     created_at = Column(DateTime(timezone=True), server_default=func.now())

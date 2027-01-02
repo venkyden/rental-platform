@@ -119,6 +119,27 @@ _TEXTS = {
         "fr": ("Le bail est signé", "Les deux parties ont signé le bail. La preuve de signature est disponible."),
         "en": ("The lease is signed", "Both parties signed the lease. The proof of signature is available."),
     },
+    "bank_ready": {
+        "fr": ("Les coordonnées bancaires sont prêtes",
+               "Le propriétaire a indiqué le compte pour le premier versement. Consultez-le uniquement dans Roomivo."),
+        "en": ("The bank details are ready",
+               "The landlord gave the account for the first payment. Only rely on the one shown in Roomivo."),
+    },
+    "bank_changed": {
+        "fr": ("Les coordonnées bancaires ont changé",
+               "Le propriétaire a modifié le compte pour le premier versement. Vérifiez-le dans Roomivo avant de payer."),
+        "en": ("The bank details have changed",
+               "The landlord changed the account for the first payment. Check it in Roomivo before you pay."),
+    },
+    "payment_sent": {
+        "fr": ("Votre locataire indique avoir payé",
+               "Vérifiez votre compte bancaire, puis confirmez la réception dans Roomivo."),
+        "en": ("Your tenant says the payment was made", "Check your bank account, then confirm in Roomivo that it arrived."),
+    },
+    "payment_received": {
+        "fr": ("Votre paiement est bien arrivé", "Le propriétaire confirme avoir reçu votre virement."),
+        "en": ("Your payment has arrived", "The landlord confirms that your transfer arrived."),
+    },
     "inventory_ready": {
         "fr": ("Un état des lieux à signer",
                "L'état des lieux est rempli et attend votre signature. Relisez-le bien : vous pouvez encore le corriger."),
