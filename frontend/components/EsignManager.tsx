@@ -7,7 +7,7 @@ import { downloadPdf, sha256Hex } from '@/lib/downloadPdf';
 import { useLanguage } from '@/lib/LanguageContext';
 import { Button } from '@/components/ui/Button';
 import { TallLink } from '@/components/tenant/TallLink';
-import { LeaseBlocked, type ForbiddenPassage } from '@/components/lease/LeaseBlocked';
+import { LeaseBlocked, RedoLease, type ForbiddenPassage } from '@/components/lease/LeaseBlocked';
 import { LeaseChanges } from '@/components/lease/LeaseChanges';
 import { LeaseFiles } from '@/components/lease/LeaseFiles';
 import { Loader2, FileText, ShieldCheck, UploadCloud, PenLine, Clock, Download, AlertTriangle, BadgeCheck } from 'lucide-react';
@@ -27,6 +27,7 @@ interface EsignStatus {
     legality_notes: string[];
     blocked?: ForbiddenPassage[];
     review?: string | null;
+    lease_type?: string;
     signed_parties: string[];
     fully_signed: boolean;
 }
@@ -201,6 +202,8 @@ export default function EsignManager({ leaseId }: EsignManagerProps) {
     const missing = status.reports_missing ?? [];
     const blocked = status.blocked ?? [];
     const canSignNow = blocked.length === 0 && status.document_present && !status.you_signed && !status.fully_signed;
+    // The official model exists for every type but the mobility lease.
+    const redo = isLandlord && !status.fully_signed && status.document_source === 'uploaded' && status.lease_type !== 'mobilite';
     const waitingForOther = blocked.length === 0 && status.you_signed && !status.fully_signed;
 
     return (
@@ -236,7 +239,7 @@ export default function EsignManager({ leaseId }: EsignManagerProps) {
             </div>
 
             {blocked.length > 0 && (
-                <LeaseBlocked leaseId={leaseId} passages={blocked} review={status.review} isLandlord={isLandlord} busy={busy} replace={handleUpload} reload={loadStatus} />
+                <LeaseBlocked leaseId={leaseId} passages={blocked} review={status.review} isLandlord={isLandlord} redo={redo} busy={busy} replace={handleUpload} reload={loadStatus} />
             )}
 
             {/* Legality red-line result (§5.6): both people see the points before they sign (LU-6) */}
@@ -258,6 +261,7 @@ export default function EsignManager({ leaseId }: EsignManagerProps) {
                     <ul className="list-disc pl-5 space-y-1">
                         {status.legality_notes?.map((note, i) => (<li key={i}>{note}</li>))}
                     </ul>
+                    {redo && <RedoLease leaseId={leaseId} />}
                 </div>
             )}
 
