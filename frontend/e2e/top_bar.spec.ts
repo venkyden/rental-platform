@@ -4,7 +4,7 @@
 import { test, expect } from '@playwright/test';
 import { mockAuthSession } from './fixtures/auth';
 
-const WIDTHS = [360, 390, 639, 640, 700, 768, 820, 1023, 1024, 1180, 1280, 1440];
+const WIDTHS = [320, 344, 360, 390, 639, 640, 700, 768, 820, 1023, 1024, 1180, 1280, 1440];
 
 for (const who of ['signed out', 'signed in']) {
     for (const lang of ['en', 'fr']) {

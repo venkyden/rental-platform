@@ -25,10 +25,10 @@ export default function RoomivoBrand({
     const sizes = {
         sm: {
             iconSize: 56,
-            iconClass: 'w-[44px] h-[44px] sm:w-[56px] sm:h-[56px]',
-            textSize: 'text-2xl sm:text-4xl',
+            iconClass: 'w-[44px] h-[44px] max-[359px]:w-8 max-[359px]:h-8 sm:w-[56px] sm:h-[56px]',
+            textSize: 'text-2xl max-[359px]:text-lg sm:text-4xl',
             taglineSize: 'text-xs',
-            gap: 'gap-2 sm:gap-3'
+            gap: 'gap-2 max-[359px]:gap-1.5 sm:gap-3'
         },
         md: {
             iconSize: 72,
