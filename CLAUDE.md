@@ -20,9 +20,9 @@ they disagree with the roadmap, ask the founder (roadmap open decision 6).
   an estate agency; licences and regulated partners are acceptable when needed.
 - **Build rule:** anything regulated or generic comes from a provider; everything else is
   native.
-- **Landing page (rebuilt 2026-10-06, PR #86):** `frontend/components/landing/home/`. One
-  page with an audience switch, a sentence search (`frontend/lib/smartSearch.ts`) and a
-  four-stop thread with phone wireframes. The `/trust` page (credential-layer explainer and
+- **Landing page (rebuilt 2027-01-02):** `frontend/components/landing/home/`. One
+  page with an audience switch, a headline that changes city, a sentence search
+  (`frontend/lib/smartSearch.ts`), the founders' story, the price, the limits and About us. The `/trust` page (credential-layer explainer and
   verify-by-code box) is parked with the credential layer. Dossier:
   `docs/features/landing/DOSSIER.md`.
 - **Credential layer parked (2026-12-23):** issue / public verify (`/c`) / evidence PDF / revoke,
@@ -31,16 +31,11 @@ they disagree with the roadmap, ask the founder (roadmap open decision 6).
   `services/credential.py` and `/credentials/public-key(s)`, because e-sign signs leases with the
   same key; the credential and dossier tables and their GDPR erasure. Sections below that
   describe the credential layer are dormant until it returns.
-- **Copy rules for marketing pages (home):**
-  - no claims about the market or competitors, and no brand-level promises;
-  - no "what we couldn't check" wording. This applies to marketing copy only: the
-    credential, verify and dossier pages keep their "does not prove" disclosure, and the
-    ownership limit in Phase 1 item 4 is still disclosed;
-  - never name the state tenant-file service; Visale may be mentioned as free guidance;
-  - no amount is shown, only the structure ("One small fee. Pay for nothing more.");
-  - the page describes only what the product does today, with one founder-approved
-    exception: the fee structure is shown although nothing is charged yet (free beta);
-  - do not change the Navbar or the landing footer unless asked.
+- **Copy rules for marketing pages (home), revised 2027-01-02:** no promises on Roomivo's
+  behalf; show what Roomivo does and does not do; EUR 99 for tenants and EUR 0 for landlords,
+  saying nothing is charged during the launch; never name the state tenant-file service or a
+  competitor; describe only what the product does today; do not change the Navbar or the
+  landing footer unless asked. Full list: `docs/features/landing/DOSSIER.md`.
 
 ### Decided, blocked until a new legal opinion (roadmap L-1) and the licensed set-up
 
