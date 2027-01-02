@@ -4595,13 +4595,13 @@ export const translations = {
                         content: 'Rental decisions rest solely with the parties involved. Roomivo is not liable for transaction outcomes or user disputes.'
                     }
                 },
-                lastUpdated: 'Last updated: December 2026'
+                lastUpdated: 'Last updated: January 2027'
             },
             privacy: {
                 title: "Privacy Policy",
                 subtitle: "Personal data",
                 description: "What Roomivo collects about you, why, who receives it, how long it is kept, and your rights.",
-                lastUpdated: "Last updated: December 2026",
+                lastUpdated: "Last updated: January 2027",
                 sections: {
                     controller: {
                         title: "1. Who is responsible",
@@ -4625,7 +4625,7 @@ export const translations = {
                     },
                     retention: {
                         title: "6. How long we keep it",
-                        content: "Identity document and selfie: deleted as soon as the check ends. If a check is interrupted before it ends, the file is deleted automatically within two hours.\n\nTax notices, payslips and bank statements sent for a solvency check: read, not stored; only the result is kept.\n\nCheck results: while your account is open.\n\nAgency details: until you delete your account.\n\nGuarantor papers: read, not stored. What we read is kept encrypted until all the papers are in, for 30 days at most. After that we keep only the guarantor's monthly income, encrypted, until you remove the guarantor or your account.\n\nDocuments you add to your rental file: until you delete them or your account.\n\nListings, photos, applications, messages, visits and leases: while your account is open. Applications that were rejected or withdrawn are deleted 30 days after their last change.\n\nMove-in and move-out inventories, with their photos: kept with the lease. If you delete your account, a signed inventory stays with the other person, like the lease. If it is not signed, your address is erased from it and the notes and photos about the home stay.\n\nReports of illegal content: the reporter's name and email are erased once the decision has been sent; the report itself is kept.\n\nWhen you delete your account, we erase your profile, your documents and your check results. What you sent to someone else (messages, applications, signed leases) stays with them, no longer linked to your name.",
+                        content: "Identity document and selfie: deleted as soon as the check ends. If a check is interrupted before it ends, the file is deleted automatically within two hours.\n\nTax notices, payslips and bank statements sent for a solvency check: read, not stored; only the result is kept.\n\nCheck results: while your account is open.\n\nAgency details: until you delete your account.\n\nGuarantor papers: read, not stored. What we read is kept encrypted until all the papers are in, for 30 days at most. After that we keep only the guarantor's monthly income, encrypted, until you remove the guarantor or your account.\n\nDocuments you add to your rental file: until you delete them or your account.\n\nListings, photos, applications, messages, visits and leases: while your account is open. Applications that were rejected or withdrawn are deleted 30 days after their last change.\n\nMove-in and move-out inventories, with their photos: kept with the lease. If you delete your account, a signed inventory stays with the other person, like the lease. If it is not signed, your address is erased from it and the notes and photos about the home stay.\n\nThe landlord's bank details for the first payment: shown only to the tenant of the signed lease, kept encrypted, and erased once the landlord has marked everything as received, or when one of the two accounts is deleted.\n\nReports of illegal content: the reporter's name and email are erased once the decision has been sent; the report itself is kept.\n\nWhen you delete your account, we erase your profile, your documents and your check results. What you sent to someone else (messages, applications, signed leases) stays with them, no longer linked to your name.",
                     },
                     automated: {
                         title: "7. Automated checks",
@@ -9709,13 +9709,13 @@ export const translations = {
                         content: 'Les décisions de location incombent exclusivement aux parties concernées. Roomivo n\'est pas responsable des issues de transactions ou des litiges.'
                     }
                 },
-                lastUpdated: 'Dernière mise à jour : décembre 2026'
+                lastUpdated: 'Dernière mise à jour : janvier 2027'
             },
             privacy: {
                 title: "Confidentialité",
                 subtitle: "Données personnelles",
                 description: "Ce que Roomivo collecte à votre sujet, pourquoi, qui le reçoit, combien de temps c'est conservé, et vos droits.",
-                lastUpdated: "Dernière mise à jour : décembre 2026",
+                lastUpdated: "Dernière mise à jour : janvier 2027",
                 sections: {
                     controller: {
                         title: "1. Responsable du traitement",
@@ -9739,7 +9739,7 @@ export const translations = {
                     },
                     retention: {
                         title: "6. Durées de conservation",
-                        content: "Pièce d'identité et selfie : supprimés dès la fin de la vérification. Si une vérification est interrompue avant sa fin, le fichier est supprimé automatiquement dans un délai de deux heures.\n\nAvis d'imposition, bulletins de salaire et relevés bancaires envoyés pour une vérification de solvabilité : lus, non stockés ; seul le résultat est conservé.\n\nRésultats des vérifications : tant que votre compte est ouvert.\n\nInformations sur l'agence : jusqu'à la suppression de votre compte.\n\nPapiers du garant : lus, non stockés. Ce que nous avons lu est conservé chiffré jusqu'à ce que tous les papiers soient là, 30 jours au maximum. Ensuite, nous ne conservons que le revenu mensuel du garant, chiffré, jusqu'à ce que vous supprimiez le garant ou votre compte.\n\nDocuments que vous ajoutez à votre dossier locatif : jusqu'à ce que vous les supprimiez, ou supprimiez votre compte.\n\nAnnonces, photos, candidatures, messages, visites et baux : tant que votre compte est ouvert. Les candidatures refusées ou retirées sont supprimées 30 jours après leur dernière modification.\n\nÉtats des lieux d'entrée et de sortie, avec leurs photos : conservés avec le bail. Si vous supprimez votre compte, un état des lieux signé reste chez l'autre personne, comme le bail. S'il n'est pas signé, votre adresse en est effacée ; les remarques et les photos du logement restent.\n\nSignalements de contenus illicites : le nom et l'e-mail de l'auteur du signalement sont effacés dès que la décision lui a été envoyée ; le signalement lui-même est conservé.\n\nLorsque vous supprimez votre compte, nous effaçons votre profil, vos documents et les résultats de vos vérifications. Ce que vous avez envoyé à d'autres personnes (messages, candidatures, baux signés) reste chez elles, sans lien avec votre nom.",
+                        content: "Pièce d'identité et selfie : supprimés dès la fin de la vérification. Si une vérification est interrompue avant sa fin, le fichier est supprimé automatiquement dans un délai de deux heures.\n\nAvis d'imposition, bulletins de salaire et relevés bancaires envoyés pour une vérification de solvabilité : lus, non stockés ; seul le résultat est conservé.\n\nRésultats des vérifications : tant que votre compte est ouvert.\n\nInformations sur l'agence : jusqu'à la suppression de votre compte.\n\nPapiers du garant : lus, non stockés. Ce que nous avons lu est conservé chiffré jusqu'à ce que tous les papiers soient là, 30 jours au maximum. Ensuite, nous ne conservons que le revenu mensuel du garant, chiffré, jusqu'à ce que vous supprimiez le garant ou votre compte.\n\nDocuments que vous ajoutez à votre dossier locatif : jusqu'à ce que vous les supprimiez, ou supprimiez votre compte.\n\nAnnonces, photos, candidatures, messages, visites et baux : tant que votre compte est ouvert. Les candidatures refusées ou retirées sont supprimées 30 jours après leur dernière modification.\n\nÉtats des lieux d'entrée et de sortie, avec leurs photos : conservés avec le bail. Si vous supprimez votre compte, un état des lieux signé reste chez l'autre personne, comme le bail. S'il n'est pas signé, votre adresse en est effacée ; les remarques et les photos du logement restent.\n\nCoordonnées bancaires du propriétaire pour le premier versement : visibles seulement par le locataire du bail signé, conservées chiffrées, et effacées dès que le propriétaire a indiqué avoir tout reçu, ou lorsque l'un des deux comptes est supprimé.\n\nSignalements de contenus illicites : le nom et l'e-mail de l'auteur du signalement sont effacés dès que la décision lui a été envoyée ; le signalement lui-même est conservé.\n\nLorsque vous supprimez votre compte, nous effaçons votre profil, vos documents et les résultats de vos vérifications. Ce que vous avez envoyé à d'autres personnes (messages, candidatures, baux signés) reste chez elles, sans lien avec votre nom.",
                     },
                     automated: {
                         title: "7. Vérifications automatisées",

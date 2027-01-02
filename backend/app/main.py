@@ -24,6 +24,9 @@ try:
             environment=settings.ENVIRONMENT,
             traces_sample_rate=0.1 if settings.ENVIRONMENT == "production" else 1.0,
             send_default_pii=False,
+            # A request or a variable can hold a bank account, a code or a password.
+            include_local_variables=False,
+            max_request_body_size="never",
         )
         logger.info(f"Sentry initialized for {settings.ENVIRONMENT}")
 except ImportError:

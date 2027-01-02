@@ -31,8 +31,9 @@ from app.routers.esign import _STEP_UP_TTL_SECONDS as CODE_LIFE
 from app.routers.esign import _step_up_digest as digest_of
 from app.routers.inventory import SIGNED_LEASE
 from app.services import esign
+from app.services.agency_rules import card_problem
 from app.services.email import email_service
-from app.services.fr_2ddoc import name_matches_any
+from app.services.fr_2ddoc import _strip_accents
 from app.services.notification_service import tell_quietly
 
 router = APIRouter(prefix="/leases/{lease_id}/first-payment", tags=["First payment"])
@@ -94,10 +95,23 @@ async def _names_on_the_lease(db: AsyncSession, lease: Lease) -> list[str]:
     """Only names fixed by the signature or checked by Roomivo: the landlord can edit the listing."""
     audit = (lease.signature_data or {}).get("esign_audit") or []
     names = [entry.get("display_name") for entry in audit if entry.get("party") == "landlord"]
-    names.append(((lease.terms or {}).get("answers") or {}).get("company_name"))
+    answers = (lease.terms or {}).get("answers") or {}
+    if answers.get("landlord_kind") in ("sci_familiale", "personne_morale"):  # otherwise the lease doesn't print it
+        names.append(answers.get("company_name"))
     if await db.scalar(select(Property.by_agency).where(Property.id == lease.property_id)):
-        names.append(await db.scalar(select(Agency.name).where(Agency.user_id == lease.landlord_id)))
+        agency = await db.scalar(select(Agency).where(Agency.user_id == lease.landlord_id))
+        if card_problem(agency) is None:
+            names.append(agency.name)
     return [name for name in names if name]
+
+
+def _words(name: str) -> set[str]:
+    return set(re.sub(r"[\W_]+", " ", _strip_accents(name)).split()) - {"m", "mr", "mme", "mlle", "monsieur", "madame"}
+
+
+def _same_name(holder: str, names: list[str]) -> bool:
+    """Every word, in any order: a shared surname is not the same person."""
+    return bool(_words(holder)) and any(_words(holder) == _words(name) for name in names)
 
 
 def _shown(lease: Lease, party: str) -> dict:
@@ -165,7 +179,7 @@ async def save(lease_id: UUID, body: ConfirmedBankDetails, user: User = Depends(
     changed = bool(record.get("iban")) and (record["iban"], record["holder"]) != (iban, holder)
     lease.first_payment = {
         **record, "iban": iban, "holder": holder,
-        "name_matches": name_matches_any(holder, await _names_on_the_lease(db, lease)),
+        "name_matches": _same_name(holder, await _names_on_the_lease(db, lease)),
         "changed_at": utcnow().isoformat() if changed else record.get("changed_at")}
     tenant_id = lease.tenant_id
     await db.commit()

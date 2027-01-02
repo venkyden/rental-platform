@@ -243,8 +243,9 @@ test('a pasted ad fills the form in, and only what it says', async ({ page }) =>
     await answer(page, 'À qui appartient le logement ?', 'À moi');
     await next(page);
     await expect(page.getByText(/Le locataire paie 580\s€ par mois/)).toBeVisible();
+    await answer(page, 'Quand le dépôt de garantie est-il versé ?', 'À la remise des clés');
     await next(page);
     await step(page, 'Photos');
-    expect(server.home).toMatchObject({ property_type: 'studio', furnished: true, monthly_rent: 540, charges: 40, charges_included: false, deposit: 540 });
+    expect(server.home).toMatchObject({ property_type: 'studio', furnished: true, monthly_rent: 540, charges: 40, charges_included: false, deposit: 540, deposit_due: 'keys' });
     expect(server.home.description).not.toMatch(/06 12|Appelez/);
 });

@@ -1,10 +1,14 @@
 """The first payment of a signed lease, on a real database. Every name and account here is invented."""
+from datetime import date, timedelta
+
 import pytest
 from sqlalchemy import select, text
 
+from app.models.agency import Agency
 from app.models.notification import Notification
 from app.models.property import Property
 from app.models.visits_and_leases import Lease
+from app.routers.lease_payment import _same_name
 from tests_integration.conftest import auth, make_user
 from tests_integration.test_inventories import _signed_lease as _lease_signed_by_both
 from tests_integration.test_lease_file import files  # noqa: F401 (fixture)
@@ -132,10 +136,31 @@ async def test_another_name_is_flagged_even_if_the_listing_says_so(client, bank_
     """The listing can still be edited after the signature; the signed lease can't."""
     landlord, tenant, lease_id = await _signed_lease(client, owner={"kind": "personne_morale", "company_name": "Zeta Immo"})
     assert (await _give(client, landlord, lease_id, bank_codes, holder="Zeta Immo")).json()["bank"]["name_matches"] is False
+    for kind, same in (("personne_physique", False), ("personne_morale", True)):  # a private landlord's lease prints no company
+        async with client._sessionmaker() as s:
+            (await s.get(Lease, lease_id)).terms = {"answers": {"company_name": "Zeta Immo", "landlord_kind": kind}}
+            await s.commit()
+        r = await _give(client, landlord, lease_id, bank_codes, holder="ZETA IMMO")
+        assert r.json()["bank"]["name_matches"] is same
+
+
+@pytest.mark.parametrize("holder, same", [
+    ("Mme DUPRÉ-Exemple Zoé", True), ("zoe dupre exemple", True), ("Zoé Exemple", False), ("Zoé Dupré Exemple Autre", False),
+    ("M. ou Mme Dupré Exemple", False), ("M.", False)])
+def test_only_the_whole_name_counts(holder, same):
+    assert _same_name(holder, ["Zoé Dupré-Exemple"]) is same
+
+
+@pytest.mark.parametrize("status, same", [("approved", True), ("pending", False)])
+async def test_an_agency_counts_only_while_approved(client, bank_codes, status, same):
+    landlord, _, lease_id = await _signed_lease(client, by_agency=True)
     async with client._sessionmaker() as s:
-        (await s.get(Lease, lease_id)).terms = {"answers": {"company_name": "Zeta Immo"}}
+        s.add(Agency(user_id=landlord.id, siren="123456789", name="Agence Exemple", card_number="CPI 0000",
+                     card_issuer="CCI", card_expires_on=date.today() + timedelta(days=30), status=status,
+                     run_by_user=True, guarantor="none"))
         await s.commit()
-    assert (await _give(client, landlord, lease_id, bank_codes, holder="ZETA IMMO")).json()["bank"]["name_matches"] is True
+    r = await _give(client, landlord, lease_id, bank_codes, holder="Agence Exemple")
+    assert r.json()["bank"]["name_matches"] is same
 
 
 async def test_a_change_warns_the_tenant_and_stops_once_paid(client, bank_codes):
