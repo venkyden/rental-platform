@@ -421,6 +421,7 @@ async def esign_status(
         "document_present": bool(lease.document_hash),
         "document_hash": lease.document_hash,
         "document_source": lease.document_source,
+        "lease_type": lease.lease_type,
         "files": [kind for kind in FILES if kind in ((lease.terms or {}).get("annexes") or {})],
         "reports_missing": (lease.terms or {}).get("missing", []),
         "legality_status": legality.get("status"),

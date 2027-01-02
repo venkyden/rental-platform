@@ -7,6 +7,7 @@ from app.models.visits_and_leases import Lease
 from app.services.email import email_service
 from tests_integration.conftest import auth, make_user
 from tests_integration.test_lease_file import _hash, _lease, _upload, codes, files  # noqa: F401 (fixtures)
+from tests_integration.test_official_leases import START, _form, _setup, _terms
 
 pytestmark = pytest.mark.asyncio
 BODY = "Contrat de location soumis a la loi du 6 juillet 1989 entre le bailleur et le locataire. " * 4
@@ -113,3 +114,25 @@ async def test_a_list_too_long_to_show_whole_is_never_lifted(client, files, code
     assert (await _upload(client, landlord, lease_id, _pdf("Frais de relance. " * 60))).status_code == 201
     assert len((await _status(client, landlord, lease_id))["blocked"]) == 20
     assert (await client.post(f"/esign/leases/{lease_id}/reading-error", headers=auth(landlord))).status_code == 409
+
+
+async def test_an_uploaded_lease_is_redone_with_what_was_agreed(client, files):  # noqa: F811
+    landlord, tenant, _, application = await _setup(client, size_sqm=21)
+    made = await client.post("/leases/create", headers=auth(landlord), json={
+        "application_id": str(application.id), "lease_type": "etudiant", "start_date": START,
+        "rent_override": 512, "charges_override": 33, "deposit_override": 700})
+    lease_id = made.json()["lease_id"]
+    assert (await _upload(client, landlord, lease_id, _pdf("Les frais de quittance sont payes par le locataire."))).status_code == 201
+    status = (await client.get(f"/esign/leases/{lease_id}/status", headers=auth(landlord))).json()
+    assert status["blocked"] and status["lease_type"] == "etudiant"
+
+    answers = (await client.get(f"/leases/official/form?lease_id={lease_id}", headers=auth(landlord))).json()["answers"]
+    assert {k: answers[k] for k in ("start_date", "rent", "charges", "deposit", "lease_type")} == {
+        "start_date": START, "rent": 512, "charges": 33, "deposit": 700, "lease_type": "etudiant"}
+    assert "listed_total" not in answers and answers["surface"]
+
+    redone = await client.put(f"/leases/official/{lease_id}", headers=auth(landlord),
+                              **_form(_terms(lease_type="etudiant"), {}))
+    assert redone.status_code == 200, redone.text
+    status = (await client.get(f"/esign/leases/{lease_id}/status", headers=auth(tenant))).json()
+    assert status["document_source"] == "generated" and status["blocked"] == []

@@ -3,12 +3,12 @@ import { mockAuthSession } from './fixtures/auth';
 
 const PASSAGE = { code: 'art4_recours', note: 'Le locataire ne pourrait plus mettre en cause le bailleur', passage: 'le locataire renonce a tout recours contre le bailleur' };
 
-async function open(page: Page, party: 'landlord' | 'tenant') {
+async function open(page: Page, party: 'landlord' | 'tenant', leaseType = 'meuble') {
     await page.addInitScript(() => localStorage.setItem('app-language', 'fr'));
     await mockAuthSession(page, { role: party, available_roles: [party] });
     let review: string | null = null;
     await page.route('**/api/v1/esign/leases/lease-1/status', (route) => route.fulfill({ json: {
-        lease_id: 'lease-1', status: 'awaiting_signatures', your_party: party, you_signed: false, document_present: true, document_source: 'uploaded',
+        lease_id: 'lease-1', status: 'awaiting_signatures', your_party: party, you_signed: false, document_present: true, document_source: 'uploaded', lease_type: leaseType,
         legality_status: 'ATTACHED_NOT_LEGALITY_VERIFIED', legality_flags: ['LU2_art4_recours'], legality_notes: ['note'],
         blocked: [PASSAGE], review, files: [], reports_missing: [], signed_parties: [], fully_signed: false } }));
     await page.route('**/api/v1/esign/leases/lease-1/reading-error', (route) => { review = 'asked'; return route.fulfill({ json: { review } }); });
@@ -24,6 +24,19 @@ test('the landlord replaces the file or reports a mistake', async ({ page }) => 
     await page.getByRole('button', { name: 'Signaler une erreur' }).click();
     await expect(page.getByText(/Une personne relit le passage/)).toBeVisible();
     await expect(page.getByRole('button', { name: 'Signaler une erreur' })).toHaveCount(0);
+});
+
+test('the landlord sees the real risk and redoes the lease with the official model', async ({ page }) => {
+    await open(page, 'landlord');
+    await expect(page.getByText(/Même signées, elles n'ont aucun effet/)).toBeVisible();
+    await expect(page.getByRole('link', { name: /service-public/ })).toBeVisible();
+    await expect(page.getByText(/amende de|€/)).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Refaire le bail avec le modèle officiel' })).toHaveAttribute('href', '/leases/lease-1/edit');
+});
+
+test('a mobility lease has no official model to start from', async ({ page }) => {
+    await open(page, 'landlord', 'mobilite');
+    await expect(page.getByRole('link', { name: 'Refaire le bail avec le modèle officiel' })).toHaveCount(0);
 });
 
 test('the tenant sees why and is asked nothing', async ({ page }) => {
