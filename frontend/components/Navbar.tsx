@@ -264,7 +264,7 @@ export default function Navbar() {
                             </Link>
                             <Link
                                 href="/auth/register"
-                                className="btn-primary !py-2.5 !px-4 sm:!px-6 text-sm !rounded-2xl shadow-zinc-900/10 whitespace-nowrap"
+                                className="btn-primary !py-2.5 !px-3 sm:!px-6 text-sm !rounded-2xl shadow-zinc-900/10 whitespace-nowrap"
                             >
                                 {t('landing.getStarted', undefined, 'Get Started')}
                             </Link>

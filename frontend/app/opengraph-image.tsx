@@ -84,7 +84,7 @@ export default async function Image() {
               textTransform: 'uppercase',
             }}
           >
-            Premium French Rentals
+            Homes to rent in France
           </div>
 
           {/* Title */}

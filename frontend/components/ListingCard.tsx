@@ -30,7 +30,7 @@ export default function ListingCard({ property, onToggleSave, index = 0 }: Listi
 
     const typology =
         getTypology(property) ??
-        t(`listing.type.${property.property_type}`, undefined, property.property_type);
+        (property.property_type && t(`listing.type.${property.property_type}`, undefined, property.property_type));
     const price = getDisplayPrice(property);
     const colocationPricing = getColocationPricing(property);
     const preview = getDescriptionPreview(property.description);
@@ -114,39 +114,24 @@ export default function ListingCard({ property, onToggleSave, index = 0 }: Listi
 
             {/* ── Content ── */}
             <div className="p-6 flex flex-col flex-1 gap-2">
-                <div className="flex items-start justify-between gap-4">
-                    <div className="min-w-0">
-                        <p className="text-xs font-bold uppercase tracking-[0.15em] text-zinc-500">
-                            {typology}
-                            {/* Not called furnished while the owner has marked a required item missing. */}
-                            {!(property.furnished && property.furnished_missing?.length) &&
-                                ` · ${property.furnished
-                                    ? t('listing.furnishedStated', undefined, "Furnished · owner's statement")
-                                    : t('listing.unfurnished', undefined, 'Vide')}`}
-                        </p>
-                        <Link href={`/properties/${property.id}`}>
-                            <h3 className="text-lg font-bold text-zinc-900 truncate group-hover:text-zinc-600 transition-colors">
-                                {decodeHtmlEntities(property.title)}
-                            </h3>
-                        </Link>
-                    </div>
-                    <div className="text-right shrink-0">
-                        {colocationPricing ? (
-                            <>
-                                <p className="text-xs font-bold text-zinc-500 uppercase">{t('listing.colocationFrom', undefined, 'À partir de')}</p>
-                                <p className="text-xl font-black text-zinc-900 tracking-tight">
-                                    {euros(Math.round(colocationPricing.fromPrice), language)}
-                                </p>
-                            </>
-                        ) : (
-                            <p className="text-xl font-black text-zinc-900 tracking-tight">
-                                {euros(Math.round(price.amount), language)}{' '}
-                                <span className="text-xs font-bold text-zinc-500 uppercase">{t(`listing.${price.suffix}`, undefined, price.suffix)}</span>
-                            </p>
-                        )}
-                        <p className="text-xs font-semibold text-zinc-400">{t('listing.perMonth', undefined, '/ mois')}</p>
-                    </div>
-                </div>
+                <p className="text-xs font-semibold text-zinc-600">
+                    {/* Not called furnished while the owner has marked a required item missing. */}
+                    {[typology, !(property.furnished && property.furnished_missing?.length) && (property.furnished
+                        ? t('listing.furnishedStated', undefined, "Furnished · owner's statement")
+                        : t('listing.unfurnished', undefined, 'Vide'))].filter(Boolean).join(' · ')}
+                </p>
+                <Link href={`/properties/${property.id}`}>
+                    <h3 className="text-lg font-bold text-zinc-900 line-clamp-2 break-words group-hover:text-zinc-600 transition-colors">
+                        {decodeHtmlEntities(property.title)}
+                    </h3>
+                </Link>
+                <p className="text-xl font-black text-zinc-900 tracking-tight">
+                    {colocationPricing && <span className="text-xs font-semibold text-zinc-600">{t('listing.colocationFrom', undefined, 'À partir de')} </span>}
+                    {euros(Math.round(colocationPricing ? colocationPricing.fromPrice : price.amount), language)}{' '}
+                    <span className="text-xs font-semibold text-zinc-600">
+                        {!colocationPricing && `${t(`listing.${price.suffix}`, undefined, price.suffix)} `}{t('listing.perMonth', undefined, '/ mois')}
+                    </span>
+                </p>
 
                 <p className="flex items-center gap-1.5 text-sm text-zinc-500">
                     <MapPin className="w-3.5 h-3.5 shrink-0" />

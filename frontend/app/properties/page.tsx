@@ -7,6 +7,8 @@ import { useAuth } from '@/lib/useAuth';
 import { useRouter } from 'next/navigation';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import PremiumLayout from '@/components/PremiumLayout';
+import { ButtonLink } from '@/components/ui/Button';
+import { PageHeader } from '@/components/ui/PageHeader';
 import EmptyState from '@/components/EmptyState';
 import { apiClient } from '@/lib/api';
 import { motion, Variants, AnimatePresence } from 'framer-motion';
@@ -112,7 +114,7 @@ export default function PropertiesPage() {
             loadProperties(false);
             toast.success(t('property.error.deleteSuccess', undefined, 'Property deleted successfully'));
         } catch (error) {
-            toast.error('Error deleting property');
+            toast.error(t('properties.changeFailed'));
         }
     };
 
@@ -124,7 +126,7 @@ export default function PropertiesPage() {
             loadProperties(false);
             toast.success(t('property.success.archive', undefined, 'Property archived successfully'));
         } catch (error) {
-            toast.error('Error archiving property');
+            toast.error(t('properties.changeFailed'));
         }
     };
 
@@ -134,67 +136,44 @@ export default function PropertiesPage() {
             loadProperties(false);
             toast.success(t('property.success.unarchive', undefined, 'Property unarchived successfully'));
         } catch (error) {
-            toast.error('Error unarchiving property');
+            toast.error(t('properties.changeFailed'));
         }
     };
 
     return (
         <ProtectedRoute>
             <PremiumLayout withNavbar={true}>
-                <div className="absolute inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] opacity-10 pointer-events-none"></div>
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-8 relative z-10">
+                    <PageHeader title={t('properties.yourProperties')} subtitle={t('properties.description')} className="mb-8" actions={<>
+                        <ButtonLink href="/properties/new">+ {t('properties.addProperty')}</ButtonLink>
+                        {isAgencyAccount(user) && <Link href="/properties/import" className="font-semibold underline underline-offset-4">{t('agency.import.link')}</Link>}
+                    </>} />
 
-                <div className="max-w-7xl mx-auto px-6 lg:px-12 py-20 relative z-10">
-                    {/* Header - Ultra Premium */}
-                    <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-12 mb-20">
-                        <div className="space-y-6">
-                            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-zinc-900/5 border border-zinc-900/10 text-zinc-900 text-xs font-black uppercase tracking-[0.2em]">
-                                {t('property.landlord.portfolio', undefined, 'Portfolio Management')}
-                            </div>
-                            <h1 className="text-6xl sm:text-8xl font-black tracking-tighter bg-clip-text text-transparent bg-gradient-to-b from-zinc-900 to-zinc-600 uppercase leading-[0.9]">
-                                {t('properties.yourProperties', undefined, 'Your Properties')}
-                            </h1>
-                            <p className="text-xl text-zinc-500 font-medium max-w-xl leading-relaxed">
-                                {t('properties.description', undefined, 'Manage your rental assets and track high-performance listing engagement across the platform.')}
-                            </p>
-                        </div>
-                        
-                        <div className="flex flex-col items-start gap-4 lg:items-end">
-                            <button
-                                onClick={() => router.push('/properties/new')}
-                                className="group flex items-center gap-4 px-12 py-5 bg-zinc-900 text-white text-xs font-black uppercase tracking-[0.4em] rounded-[2rem] shadow-2xl shadow-zinc-900/30 hover:scale-105 active:scale-95 transition-all self-start lg:self-end"
-                            >
-                                + {t('properties.addProperty', undefined, 'Add Property')}
-                            </button>
-                            {isAgencyAccount(user) && <Link href="/properties/import" className="font-semibold underline underline-offset-4">{t('agency.import.link')}</Link>}
-                        </div>
-                    </div>
-
-                    {/* Filters - High Fidelity */}
-                    <div className="flex items-center justify-between mb-16 px-2">
-                        <div className="flex p-2 bg-zinc-100/50 backdrop-blur-2xl rounded-[2.5rem] border border-zinc-200/50 shadow-inner">
+                    <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex flex-wrap gap-2">
                             {['all', 'draft', 'active', 'archived'].map((status) => (
                                 <button
                                     key={status}
                                     onClick={() => setFilter(status as any)}
-                                    className={`px-10 py-3 rounded-2xl text-xs font-black uppercase tracking-[0.2em] transition-all duration-700 ${
+                                    aria-pressed={filter === status}
+                                    className={`min-h-11 rounded-full border px-4 py-2 text-sm font-semibold ${
                                         filter === status 
-                                        ? 'bg-zinc-900 text-white shadow-2xl scale-100' 
-                                        : 'text-zinc-400 hover:text-zinc-600'
+                                        ? 'border-ink bg-ink text-white' 
+                                        : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-400'
                                     }`}
                                 >
                                     {t(`properties.filters.${status}`, undefined, status)}
                                 </button>
                             ))}
                         </div>
-                        <div className="hidden sm:flex items-center gap-2">
-                            <div className="w-2 h-2 rounded-full bg-zinc-900" />
-                            <span className="text-xs font-black text-zinc-400 uppercase tracking-widest">{t(properties.length === 1 ? 'properties.listingsOne' : 'properties.listingsCount', { count: properties.length })}</span>
+                        <div className="hidden sm:block">
+                            <span className="text-sm text-zinc-600">{t(properties.length === 1 ? 'properties.listingsOne' : 'properties.listingsCount', { count: properties.length })}</span>
                         </div>
                     </div>
 
                     {/* Content */}
                     {loading ? (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                             {[1, 2, 3, 4, 5, 6].map(i => <PropertyCardSkeleton key={i} />)}
                         </div>
                     ) : properties.length === 0 ? (
@@ -209,7 +188,7 @@ export default function PropertiesPage() {
                         <motion.div
                             variants={containerVariants}
                             initial="hidden" animate="show"
-                            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12"
+                            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
                         >
                             {properties.map((property) => {
                                 const thumbnail = property.photos?.find((p: any) => p.media_type !== 'video') || property.photos?.[0];
@@ -218,7 +197,7 @@ export default function PropertiesPage() {
                                 <motion.div
                                     variants={itemVariants}
                                     key={property.id}
-                                    className="group glass-card !p-0 overflow-hidden flex flex-col border-zinc-100 hover:shadow-[0_40px_80px_-20px_rgba(0,0,0,0.15)] transition-all duration-1000 rounded-[3rem] relative"
+                                    className="group glass-card !p-0 overflow-hidden flex flex-col rounded-[1.75rem] relative"
                                 >
                                     <div className="aspect-[16/11] bg-zinc-100 relative overflow-hidden">
                                         {thumbnail && isThumbnailVideo ? (
@@ -238,46 +217,38 @@ export default function PropertiesPage() {
                                                 className="object-cover group-hover:scale-110 transition-transform duration-1000"
                                             />
                                         ) : (
-                                            <div className="w-full h-full flex items-center justify-center text-zinc-300 font-black italic uppercase tracking-widest text-xs">{t('property.media.noMedia', undefined, 'No Imagery')}</div>
+                                            <div className="w-full h-full flex items-center justify-center text-sm text-zinc-600">{t('property.media.noMedia', undefined, 'No Imagery')}</div>
                                         )}
-                                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-1000" />
                                         <div className="absolute top-6 right-6">
                                             <div className={`px-3 py-1 rounded-full text-xs font-semibold ${property.status === 'active' ? 'bg-gold-ink text-white' : 'bg-white border border-zinc-200 text-zinc-700'}`}>
-                                                {t(`properties.filters.${property.status}`, undefined, property.status)}
-                                            </div>
-                                        </div>
-                                        <div className="absolute bottom-6 left-6 translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-700">
-                                            <div className="flex items-baseline gap-1">
-                                                <span className="text-3xl font-black text-white tracking-tighter">{euros(property.monthly_rent, language)}</span>
-                                                <span className="text-xs text-zinc-300 font-black uppercase tracking-widest">{t('search.property.mo', undefined, '/mo')}</span>
+                                                {t(property.status === 'draft' ? 'property.status.draft' : `properties.filters.${property.status}`, undefined, property.status)}
                                             </div>
                                         </div>
                                     </div>
 
-                                    <div className="p-10 flex flex-col flex-1">
-                                        <div className="mb-6">
-                                            <h3 className="text-2xl font-black text-zinc-900 truncate tracking-tighter uppercase group-hover:text-zinc-600 transition-colors duration-500">{property.title}</h3>
+                                    <div className="p-6 flex flex-col flex-1">
+                                        <div className="mb-1.5">
+                                            <h3 className="text-xl text-zinc-950 break-words">{property.title}</h3>
                                         </div>
                                         
-                                        <div className="flex items-center gap-3 mb-10">
-                                            <p className="text-xs font-black text-zinc-400 uppercase tracking-[0.2em]">{property.city}</p>
-                                            <div className="w-1 h-1 rounded-full bg-zinc-200" />
-                                            <p className="text-xs font-black text-zinc-400 uppercase tracking-[0.2em]">{property.bedrooms} {t('property.bedrooms', undefined, 'Bed')}</p>
-                                        </div>
-                                        
-                                        {/* Verification Status - Refined */}
-                                        <div className="mb-10">
+                                        <p className="mb-5 text-sm text-zinc-600">
+                                            {[property.city, property.bedrooms > 0 && `${property.bedrooms} ${t(property.bedrooms > 1 ? 'listing.bedrooms' : 'listing.bedroom')}`,
+                                                `${euros(property.monthly_rent, language)} ${t('listing.perMonth')}`].filter(Boolean).join(' · ')}
+                                        </p>
+
+                                        {/* Whether the papers of the home were checked */}
+                                        <div className="mb-5">
                                             {property.ownership_verified ? (
-                                                <div className="flex items-center gap-3 text-xs font-black text-zinc-900 bg-zinc-900/5 px-5 py-3 rounded-2xl border border-zinc-900/20 uppercase tracking-[0.2em] shadow-sm">
-                                                    <div className="w-2 h-2 rounded-full bg-zinc-900 shadow-[0_0_8px_rgba(0,0,0,0.2)]" />
+                                                <div className="flex items-center gap-2.5 text-sm font-semibold text-gold-text bg-gold-wash px-4 py-2.5 rounded-full border border-gold-line">
+                                                    <div className="w-2 h-2 rounded-full bg-gold" />
                                                     {t('property.status.verified', undefined, 'Property papers checked')}
                                                 </div>
                                             ) : !property.by_agency && (
                                                 <button 
                                                     onClick={() => setVerifyingProperty(property.id)}
-                                                    className="w-full flex items-center justify-center gap-3 text-xs font-black text-zinc-600 bg-zinc-100 px-5 py-3 rounded-2xl border border-zinc-200 uppercase tracking-[0.2em] hover:bg-zinc-200 transition-all group/btn shadow-inner"
+                                                    className="w-full flex items-center justify-center gap-2.5 min-h-11 text-sm font-semibold text-zinc-800 bg-white px-4 py-2.5 rounded-full border border-dashed border-zinc-400 hover:border-zinc-600"
                                                 >
-                                                    <div className="w-2 h-2 rounded-full bg-zinc-400 animate-pulse" />
+                                                    <div className="w-2 h-2 rounded-full bg-zinc-400" />
                                                     {t('verification.buttons.ownership', undefined, 'Validate Ownership')}
                                                 </button>
                                             )}
@@ -292,39 +263,39 @@ export default function PropertiesPage() {
                                                     {t(property.status === 'draft' ? 'properties.new.finish' : 'property.actions.previewAndPublish')}
                                                 </button>
                                             )}
-                                            <div className="grid grid-cols-2 gap-4">
+                                            <div className="grid grid-cols-2 gap-2">
                                                 <button
                                                     onClick={() => router.push(`/properties/${property.id}/edit`)}
-                                                    className="py-4 bg-zinc-50 text-zinc-900 rounded-[1.5rem] font-black text-xs uppercase tracking-[0.3em] hover:bg-zinc-900 hover:text-white transition-all duration-500 shadow-sm"
+                                                    className="min-h-11 rounded-full border border-zinc-300 bg-white px-3 py-2 text-sm font-semibold text-zinc-900 hover:border-zinc-500"
                                                 >
                                                     {t('property.actions.edit', undefined, 'Edit')}
                                                 </button>
                                                 <button
                                                     onClick={() => router.push(`/properties/${property.id}`)}
-                                                    className="py-4 bg-zinc-900 text-white rounded-[1.5rem] font-black text-xs uppercase tracking-[0.3em] hover:scale-105 active:scale-95 transition-all shadow-xl shadow-zinc-900/20"
+                                                    className="min-h-11 rounded-full bg-ink px-3 py-2 text-sm font-semibold text-white"
                                                 >
                                                     {t('property.actions.preview', undefined, 'Preview')}
                                                 </button>
                                             </div>
-                                            <div className="grid grid-cols-2 gap-4">
+                                            <div className="grid grid-cols-2 gap-2">
                                                 {property.status === 'rented' ? (
                                                     <button
                                                         onClick={() => handleUnarchive(property.id)}
-                                                        className="py-3 bg-zinc-50 text-zinc-600 rounded-[1.5rem] font-black text-xs uppercase tracking-[0.3em] hover:bg-zinc-200 transition-all duration-500 shadow-sm"
+                                                        className="min-h-11 rounded-full border border-zinc-300 bg-white px-3 py-2 text-sm font-semibold text-zinc-900 hover:border-zinc-500"
                                                     >
                                                         {t('property.actions.unarchive', undefined, 'Unarchive')}
                                                     </button>
                                                 ) : property.status === 'active' && (
                                                     <button
                                                         onClick={() => handleArchive(property.id)}
-                                                        className="py-3 bg-zinc-50 text-zinc-600 rounded-[1.5rem] font-black text-xs uppercase tracking-[0.3em] hover:bg-zinc-200 transition-all duration-500 shadow-sm"
+                                                        className="min-h-11 rounded-full border border-zinc-300 bg-white px-3 py-2 text-sm font-semibold text-zinc-900 hover:border-zinc-500"
                                                     >
                                                         {t('property.actions.archive', undefined, 'Archive')}
                                                     </button>
                                                 )}
                                                 <button
                                                     onClick={() => handleDelete(property.id)}
-                                                    className="py-3 bg-red-50 text-red-600 rounded-[1.5rem] font-black text-xs uppercase tracking-[0.3em] hover:bg-red-600 hover:text-white transition-all duration-500 shadow-sm"
+                                                    className="min-h-11 rounded-full border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700 hover:border-red-400"
                                                 >
                                                     {t('property.actions.delete', undefined, 'Delete')}
                                                 </button>
@@ -341,7 +312,7 @@ export default function PropertiesPage() {
                         <div className="mt-20 flex justify-center pb-20">
                             <button 
                                 onClick={handleLoadMore}
-                                className="px-16 py-6 bg-white text-zinc-900 border border-zinc-200 text-xs font-black uppercase tracking-[0.4em] rounded-[2rem] shadow-xl hover:bg-zinc-50 transition-all hover:scale-105 active:scale-95"
+                                className="btn-secondary"
                             >
                                 {t('search.loadMore', undefined, 'Discover More Listings')}
                             </button>
@@ -349,7 +320,7 @@ export default function PropertiesPage() {
                     )}
                 </div>
 
-                {/* Verification Modal - High Fidelity */}
+                {/* Papers of the home */}
                 <AnimatePresence>
                     {verifyingProperty && (
                         <div className="fixed inset-0 z-[100] flex items-center justify-center p-6">

@@ -113,7 +113,7 @@ export default function LandingFooter() {
         </div>
         
         <div className="border-t border-zinc-100 pt-12 flex flex-col md:flex-row items-center justify-between gap-8 text-zinc-400 text-xs font-black tracking-[0.2em] uppercase">
-          <span>© {new Date().getFullYear()} Roomivo Platform. {t('globalFooter.rights', undefined, 'All rights reserved.')}</span>
+          <span>© {new Date().getFullYear()} Roomivo. {t('globalFooter.rights', undefined, 'All rights reserved.')}</span>
           <div className="flex gap-8">
             <Link href="/legal/terms" className="hover:text-zinc-900 transition-colors">{t('landing.footer.termsLink', undefined, 'Terms')}</Link>
             <Link href="/legal/privacy" className="hover:text-zinc-900 transition-colors">{t('landing.footer.privacyLink', undefined, 'Privacy')}</Link>

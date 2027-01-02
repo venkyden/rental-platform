@@ -23,12 +23,12 @@ test('refreshing a page waits for the sign-in instead of showing nothing', async
         return r.fulfill({ json: { access_token: 'test-token', token_type: 'bearer' } });
     });
     const signedOut: string[] = [];
-    await page.route(/\/api\/v1\/leases\/lease-1$/, r => {
+    await page.route(/\/api\/v1\/esign\/leases\/lease-1\/status$/, r => {
         if (!r.request().headers().authorization) { signedOut.push(r.request().url()); return r.fulfill({ status: 401, json: {} }); }
-        return r.fulfill({ json: { id: 'lease-1', property_id: HOME, property: { title: 'Studio près du canal' } } });
+        return r.fulfill({ json: {} });
     });
-    const loaded = page.waitForResponse(r => /leases\/lease-1$/.test(r.url()) && r.request().method() === 'GET', SLOW);
-    await page.goto('/leases/lease-1/incident');
+    const loaded = page.waitForResponse(r => /lease-1\/status$/.test(r.url()) && r.request().method() === 'GET', SLOW);
+    await page.goto('/leases/lease-1/sign');
     expect((await loaded).status()).toBe(200);
     expect(signedOut).toEqual([]);
 });

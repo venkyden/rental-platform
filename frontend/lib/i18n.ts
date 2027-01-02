@@ -1284,7 +1284,7 @@ export const translations = {
         verify: {
             identity: {
                 title: "Identity Verification",
-                description: "Verify your identity in compliance with French regulations.",
+                description: "We read your ID once, compare it with a selfie, then delete it.",
                 selectDocType: "Select Document Type",
                 passport: "Passport",
                 idCard: "National Identity Card",
@@ -1309,8 +1309,8 @@ export const translations = {
                 error: "Could not record your consent. Please try again."
             },
             income: {
-                title: "Income & Resources Verification",
-                description: "To comply with French rental standards (rent should be max 33% of income), please verify your resources.",
+                title: "Your income",
+                description: "Landlords in France usually expect the rent to be a third of the income at most. We read your papers once, then delete them.",
                 docGuide: "Depending on your situation:",
                 studentGuide: "Student ID or enrollment certificate",
                 cdiGuide: "Last 3 payslips (bulletins de paie) + last tax return (avis d'imposition)",
@@ -1694,7 +1694,7 @@ export const translations = {
             alreadyVerified: "I've verified my email →",
             differentAccount: "Sign in with a different account",
             spamFolder: "Can't find the email? Check your spam folder or request a new one.",
-            bannerText: "Verify your email to secure your account and unlock all features. Link sent to",
+            bannerText: "Confirm your email to use Roomivo. We sent a link to",
             bannerResend: "Resend Link",
             bannerSending: "Sending...",
             bannerSuccess: "Sent!",
@@ -2007,7 +2007,7 @@ export const translations = {
                 title: "Roles",
                 currentSession: "Current Session",
                 switchTo: "Switch To",
-                unlockNew: "Unlock New Role",
+                unlockNew: "Use Roomivo this way too",
                 unlockWorkspace: "Unlock Workspace",
                 roles: {
                     tenant: "Tenant",
@@ -2574,8 +2574,7 @@ export const translations = {
             unverified: "Not checked"
         },
         guide: {
-            back: "Back",
-            resourceCenter: "Resource Center",
+            resourceCenter: "Guides",
             title: "Guides & Tips",
             subtitle: "How renting works on Roomivo, from each side.",
             tenant: {
@@ -2616,7 +2615,7 @@ export const translations = {
             addProperty: "Add a property",
             dpeAcknowledgePrompt: "Publish the listing anyway?",
             takenDown: "This listing was taken down after a report, so it cannot be published again. Write to us if you think this is a mistake.",
-            description: "Manage your listings and track how they perform.",
+            description: "Change a listing, pause it or add a home.",
             edit: {
                 acceptedTenants: "Accepted tenant profiles",
                 backToProperty: "Back to property",
@@ -2648,6 +2647,7 @@ export const translations = {
             errorLoading: "Your properties could not be loaded",
             listingsOne: "1 listing",
             listingsCount: "{{count}} listings",
+            changeFailed: "That did not work. Please try again.",
             yourProperties: "Your properties",
             new: {
                 title: "Create a listing",
@@ -2895,7 +2895,7 @@ export const translations = {
                 hidePassword: "Hide password"
             },
             modal: {
-                secure: "Roomivo Secure",
+                secure: "Roomivo",
                 close: "Close authentication modal"
             },
             layout: {
@@ -4212,9 +4212,8 @@ export const translations = {
                     floor: "Floor",
                 },
             },
-            discovery: "Marketplace Discovery",
             subtitle: "Find your next home",
-            welcome_user: "Your Next Home, {{name}}",
+            welcome_user: "Find your next home, {{name}}",
             resultsNone: "No listings found.",
             resultsOne: "1 listing found.",
             resultsCount: "{{count}} listings found.",
@@ -4227,7 +4226,7 @@ export const translations = {
                 remove: "Remove filter",
                 retry: "Try again"
             },
-            loadMore: "Discover More Listings",
+            loadMore: "See more homes",
             sort: {
                 label: "Sort by",
                 newest: "Newest",
@@ -4246,7 +4245,7 @@ export const translations = {
                 colocation: "Colocation",
                 caf: "CAF Eligible",
                 searchButton: "Search",
-                resetExploration: "Reset Exploration",
+                resetExploration: "Clear filters",
                 clearAll: "Clear filters",
                 highMatch: "High Match",
                 verified: "Checked",
@@ -4255,11 +4254,11 @@ export const translations = {
             },
             property: {
                 mo: "/ Month",
-                furnished: "Premium Furnished",
+                furnished: "Furnished",
                 viewDetails: "Explore"
             },
             status: {
-                loading: "Initializing Discovery...",
+                loading: "Loading homes…",
                 error: "Impossible to load listings.",
                 noResults: "No listings found",
                 noResultsDesc: "No listing fits these filters. Change or clear them to see more."
@@ -4432,7 +4431,7 @@ export const translations = {
             noReportsDesc: "You haven't filed any incident reports yet. These reports help protect your deposit by creating a timestamped record of issues.",
             evidence: "Evidence",
             responseReceived: "Response received",
-            platformRoleTitle: "Platform Role",
+            platformRoleTitle: "What Roomivo does",
             platformRoleDesc: "Roomivo acts as a neutral facilitator to collect and preserve timestamped evidence. We do not adjudicate disputes or render binding verdicts. For free help, you can turn to a conciliateur de justice or to the commission départementale de conciliation (CDC) in your département.",
             status: {
                 open: "Open",
@@ -4474,9 +4473,13 @@ export const translations = {
                     success: "Incident reported",
                 },
                 title: "Report an Incident",
-                desc: "Provide details about the issue to notify your landlord and our facilitation team.",
+                desc: "Describe the problem. The other party to the lease is told straight away.",
                 lease: "Select Lease",
                 noLease: "You do not have any active leases to report an incident on.",
+                leaseFrom: "Lease from {{date}}",
+                leasesFailed: "Your leases could not be loaded. Please try again.",
+                filesSkipped: "Not added: {{files}}. Use JPG, PNG or WebP photos up to 10 MB, or MP4 or MOV videos up to 100 MB.",
+                filesFailed: "Could not be sent: {{files}}. Remove these files or try again.",
                 selectLease: "Select your lease",
                 category: "Category",
                 selectCategory: "Select a category",
@@ -4499,13 +4502,6 @@ export const translations = {
                 submitBtn: "Submit Incident Report",
                 success: "Incident reported successfully",
                 error: "Failed to report incident",
-                step1: "1. Select Category",
-                step2: "2. Provide Incident Details",
-                step3: "3. Photo Evidence",
-                form: {
-                    title: "Issue Title",
-                    desc: "Detailed Description"
-                },
                 dutyTitle: "Report early, stay covered",
                 dutyDesc: "As a tenant, you answer for damage that happens during your tenancy (law of 6 July 1989, art. 7). Reporting a problem quickly, with dated photos, protects your deposit and stops the damage from getting worse."
             },
@@ -4565,7 +4561,7 @@ export const translations = {
 
         settings: {
             title: "Settings",
-            subtitle: "Manage your digital identity and security preferences.",
+            subtitle: "Your profile, your security and your preferences.",
             tabs: {
                 profile: "Profile",
                 notifications: "Notifications",
@@ -4577,7 +4573,7 @@ export const translations = {
                     passwordChange: "The password could not be changed",
                 },
                 profileDetails: "Profile Details",
-                avatarFormat: "Avatar Format",
+                avatarFormat: "Your photo",
                 avatarDesc: "Allowed: JPG, PNG, WEBP. Max size: 2MB.",
                 bio: "Bio",
                 saveChanges: "Save Changes",
@@ -4591,7 +4587,7 @@ export const translations = {
                 newEmail: "New Email",
                 requestEmailChange: "Request Email Change",
                 verifyEmail: "Verify Email",
-                verifyEmailDesc: "Unlock full platform access by verifying your email.",
+                verifyEmailDesc: "Confirm your email address to use all of Roomivo.",
                 resendLink: "Resend link",
                 sending: "Sending...",
                 general: "General",
@@ -4644,8 +4640,8 @@ export const translations = {
                 tenantCriteria: "Ideal tenant",
                 urgency: "Urgency",
                 urgencyLevel: "Timeline",
-                title: "Matching Preferences",
-                matchingCriteria: "Matching Criteria",
+                title: "My preferences",
+                matchingCriteria: "My criteria",
                 identity: "Identity",
                 housing: "Housing",
                 location: "Location",
@@ -6080,7 +6076,7 @@ export const translations = {
         verify: {
             identity: {
                 title: "Vérification d'identité",
-                description: "Vérifiez votre identité, conformément à la réglementation française.",
+                description: "Nous lisons votre pièce d'identité une fois, la comparons à un selfie, puis la supprimons.",
                 selectDocType: "Sélectionnez le type de document",
                 passport: "Passeport",
                 idCard: "Carte nationale d'identité",
@@ -6105,8 +6101,8 @@ export const translations = {
                 error: "Impossible d'enregistrer votre consentement. Veuillez réessayer."
             },
             income: {
-                title: "Vérification des revenus et ressources",
-                description: "En France, les bailleurs attendent en général un loyer qui ne dépasse pas 33 % des revenus : faites vérifier vos ressources.",
+                title: "Vos revenus",
+                description: "En France, les propriétaires attendent en général un loyer d'un tiers des revenus au plus. Nous lisons vos papiers une fois, puis nous les supprimons.",
                 docGuide: "Selon votre situation :",
                 studentGuide: "Carte d'étudiant ou certificat de scolarité",
                 cdiGuide: "3 derniers bulletins de paie + dernier avis d'imposition",
@@ -6489,7 +6485,7 @@ export const translations = {
             alreadyVerified: "J'ai vérifié mon e-mail →",
             differentAccount: "Se connecter avec un autre compte",
             spamFolder: "Vous ne trouvez pas l'e-mail ? Vérifiez vos spams ou demandez-en un nouveau.",
-            bannerText: "Vérifiez votre e-mail pour sécuriser votre compte et débloquer toutes les fonctionnalités. Lien envoyé à",
+            bannerText: "Confirmez votre adresse e-mail pour utiliser Roomivo. Nous avons envoyé un lien à",
             bannerResend: "Renvoyer",
             bannerSending: "Envoi…",
             bannerSuccess: "Envoyé !",
@@ -6782,7 +6778,7 @@ export const translations = {
                 title: "Rôles",
                 currentSession: "Session actuelle",
                 switchTo: "Changer pour",
-                unlockNew: "Débloquer un rôle",
+                unlockNew: "Utiliser aussi Roomivo ainsi",
                 unlockWorkspace: "Débloquer l'espace",
                 roles: {
                     tenant: "Locataire",
@@ -7366,8 +7362,7 @@ export const translations = {
             unverified: "Non contrôlé"
         },
         guide: {
-            back: "Retour",
-            resourceCenter: "Centre de ressources",
+            resourceCenter: "Guides",
             title: "Guides et conseils",
             subtitle: "Comment louer avec Roomivo, côté locataire et côté propriétaire.",
             tenant: {
@@ -7408,7 +7403,7 @@ export const translations = {
             addProperty: "Ajouter un bien",
             dpeAcknowledgePrompt: "Publier l'annonce quand même ?",
             takenDown: "Cette annonce a été retirée après un signalement et ne peut pas être remise en ligne. Écrivez-nous si vous pensez que c'est une erreur.",
-            description: "Gérez vos annonces et suivez leurs performances.",
+            description: "Modifiez une annonce, mettez-la en pause ou ajoutez un logement.",
             edit: {
                 acceptedTenants: "Profils de locataires acceptés",
                 backToProperty: "Retour au bien",
@@ -7440,6 +7435,7 @@ export const translations = {
             errorLoading: "Impossible de charger vos biens",
             listingsOne: "1 annonce",
             listingsCount: "{{count}} annonces",
+            changeFailed: "L'opération n'a pas abouti. Réessayez.",
             yourProperties: "Vos biens",
             new: {
                 title: "Créer une annonce",
@@ -7687,7 +7683,7 @@ export const translations = {
                 hidePassword: "Masquer le mot de passe"
             },
             modal: {
-                secure: "Roomivo sécurisé",
+                secure: "Roomivo",
                 close: "Fermer la fenêtre de connexion"
             },
             layout: {
@@ -9027,9 +9023,8 @@ export const translations = {
             },
         },
         search: {
-            discovery: "À découvrir",
             subtitle: "Trouvez votre futur chez-vous",
-            welcome_user: "Votre futur chez-vous, {{name}}",
+            welcome_user: "Trouvez votre logement, {{name}}",
             resultsNone: "Aucune annonce trouvée.",
             resultsOne: "1 annonce trouvée.",
             resultsCount: "{{count}} annonces trouvées.",
@@ -9061,7 +9056,7 @@ export const translations = {
                 colocation: "Colocation",
                 caf: "Éligible CAF",
                 searchButton: "Rechercher",
-                resetExploration: "Réinitialiser l'exploration",
+                resetExploration: "Effacer les filtres",
                 clearAll: "Effacer les filtres",
                 highMatch: "Très compatible",
                 verified: "Contrôlé",
@@ -9255,7 +9250,7 @@ export const translations = {
             noReportsDesc: "Vous n'avez encore signalé aucun incident. Chaque signalement est horodaté : cet historique protège votre dépôt de garantie.",
             evidence: "Preuve",
             responseReceived: "Réponse reçue",
-            platformRoleTitle: "Rôle de la plateforme",
+            platformRoleTitle: "Ce que fait Roomivo",
             platformRoleDesc: "Roomivo agit comme un facilitateur neutre pour collecter et préserver des preuves horodatées. Nous ne décidons pas qui a raison. Pour vous faire aider gratuitement, adressez-vous à un conciliateur de justice ou à la commission départementale de conciliation (CDC) de votre département.",
             status: {
                 open: "Ouvert",
@@ -9297,9 +9292,13 @@ export const translations = {
                     success: "Incident signalé",
                 },
                 title: "Signaler un incident",
-                desc: "Décrivez le problème pour prévenir votre propriétaire et notre équipe de facilitation.",
+                desc: "Décrivez le problème. L'autre partie du bail est prévenue aussitôt.",
                 lease: "Choisir le bail",
                 noLease: "Vous n'avez aucun bail en cours pour signaler un incident.",
+                leaseFrom: "Bail du {{date}}",
+                leasesFailed: "Vos baux n'ont pas pu être chargés. Réessayez.",
+                filesSkipped: "Non ajoutés : {{files}}. Photos JPG, PNG ou WebP de 10 Mo au plus, vidéos MP4 ou MOV de 100 Mo au plus.",
+                filesFailed: "Envoi impossible : {{files}}. Retirez ces fichiers ou réessayez.",
                 selectLease: "Sélectionnez votre bail",
                 category: "Catégorie",
                 selectCategory: "Sélectionnez une catégorie",
@@ -9322,13 +9321,6 @@ export const translations = {
                 submitBtn: "Envoyer le signalement",
                 success: "Incident signalé",
                 error: "L'incident n'a pas pu être signalé",
-                step1: "1. Sélectionner la catégorie",
-                step2: "2. Détails de l'incident",
-                step3: "3. Preuves photo",
-                form: {
-                    title: "Titre du problème",
-                    desc: "Description détaillée"
-                },
                 dutyTitle: "Signalez vite pour vous protéger",
                 dutyDesc: "En tant que locataire, vous répondez des dégradations survenues pendant la location (loi du 6 juillet 1989, art. 7). Signaler vite un problème, photos datées à l'appui, protège votre dépôt de garantie et évite que les dégâts ne s'aggravent."
             },
@@ -9400,7 +9392,7 @@ export const translations = {
                     passwordChange: "Le mot de passe n'a pas pu être modifié",
                 },
                 profileDetails: "Détails du profil",
-                avatarFormat: "Format d'avatar",
+                avatarFormat: "Votre photo",
                 avatarDesc: "Autorisés : JPG, PNG, WEBP. Taille max. : 2 Mo.",
                 bio: "Bio",
                 saveChanges: "Enregistrer les modifications",
@@ -9414,7 +9406,7 @@ export const translations = {
                 newEmail: "Nouvel e-mail",
                 requestEmailChange: "Changer d'adresse e-mail",
                 verifyEmail: "Vérifier l'e-mail",
-                verifyEmailDesc: "Vérifiez votre e-mail pour accéder à toute la plateforme.",
+                verifyEmailDesc: "Confirmez votre adresse e-mail pour utiliser tout Roomivo.",
                 resendLink: "Renvoyer le lien",
                 sending: "Envoi en cours…",
                 general: "Général",

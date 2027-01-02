@@ -301,10 +301,6 @@ export default function ProtectedRoute({
                                 <div className="w-48 h-12 bg-zinc-200/50 backdrop-blur-sm animate-pulse rounded-2xl" />
                                 <div className="w-full max-w-96 h-6 bg-zinc-200/50 backdrop-blur-sm animate-pulse rounded-xl mx-4" />
                             </div>
-                            <div className="flex justify-between items-center w-full max-w-7xl mx-auto text-xs text-zinc-400 font-bold uppercase tracking-wider relative z-10">
-                                <span>Roomivo &copy; 2026</span>
-                                <span>Secured by Roomivo</span>
-                            </div>
                         </div>
                     )}
                 </div>

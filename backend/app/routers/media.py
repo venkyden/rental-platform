@@ -12,6 +12,8 @@ from app.services.storage import storage
 
 router = APIRouter(prefix="/media", tags=["Media"])
 
+MAX_FILE_MB, MAX_VIDEO_MB = 10, 100  # the same limits as listing photos and videos
+
 
 @router.post("/upload")
 async def upload_media(
@@ -35,6 +37,9 @@ async def upload_media(
 
     if file_ext not in allowed_extensions:
         raise HTTPException(status_code=400, detail="Invalid file type")
+
+    if (file.size or 0) > (MAX_VIDEO_MB if file_ext in {".mov", ".mp4"} else MAX_FILE_MB) * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="File too large")
 
     # Read content
     content = await file.read()

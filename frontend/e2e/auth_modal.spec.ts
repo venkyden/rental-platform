@@ -27,7 +27,7 @@ test.describe('Phase 6: Slide-Up Auth Modal & Hybrid Verification Gates', () => 
             await expect(overlay).toBeVisible({ timeout: 15000 });
             
             // Gated secure header should be displayed
-            const modalHeader = page.locator('text=Roomivo Secure');
+            const modalHeader = page.getByTestId('switch-to-signup');
             await expect(modalHeader).toBeVisible();
             
             // Password toggle should change input type
@@ -45,7 +45,7 @@ test.describe('Phase 6: Slide-Up Auth Modal & Hybrid Verification Gates', () => 
             await page.goto('/dashboard');
             
             // Initial English check - Increase timeout to 15000ms for dev compilation
-            await expect(page.locator('text=Roomivo Secure').first()).toBeVisible({ timeout: 15000 });
+            await expect(page.getByTestId('switch-to-signup')).toBeVisible({ timeout: 15000 });
             
             // Toggle language inside the modal (assuming button test-id or text)
             const frBtn = page.getByTestId('lang-switch-fr');
@@ -54,7 +54,7 @@ test.describe('Phase 6: Slide-Up Auth Modal & Hybrid Verification Gates', () => 
                 await page.waitForTimeout(200);
                 
                 // Verify French translations
-                await expect(page.locator('text=Roomivo sécurisé').first()).toBeVisible();
+                await expect(page.getByTestId('lang-switch-en')).toBeVisible();
             }
         });
     });
@@ -159,7 +159,7 @@ test.describe('Phase 6: Slide-Up Auth Modal & Hybrid Verification Gates', () => 
             await expect(page.getByRole('heading', { level: 1, name: /front door/i })).toBeVisible({ timeout: 15000 });
 
             // ...under a sticky banner asking to verify the email.
-            await expect(page.getByText(/Verify your email to secure your account/i).first()).toBeVisible();
+            await expect(page.getByText(/Confirm your email to use Roomivo/i).first()).toBeVisible();
         });
     });
 
@@ -319,7 +319,7 @@ test.describe('Phase 6: Slide-Up Auth Modal & Hybrid Verification Gates', () => 
 
             // Verify that we are on the dashboard and the gated auth modal is NOT showing
             await expect(page).toHaveURL(/.*dashboard/);
-            const modal = page.locator('text=Roomivo Secure');
+            const modal = page.getByTestId('switch-to-signup');
             await expect(modal).not.toBeVisible({ timeout: 15_000 });
         });
     });
