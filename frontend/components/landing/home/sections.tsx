@@ -145,25 +145,30 @@ export function Price({ audience }: { audience: Audience }) {
 }
 
 /** What Roomivo does and does not do, and the steps to take when something goes wrong. */
-export function Limits() {
+export function Limits({ audience }: { audience: Audience }) {
   const { t } = useLanguage();
+  const tenant = audience === 'tenant';
   const lists = [
     {
-      title: t('landing.home.limits.do.title', undefined, 'We do'),
+      title: t('landing.home.limits.do.title', undefined, "Roomivo's part"),
       items: [
-        t('landing.home.limits.do.ads', undefined, "Publish landlords' ads."),
-        t('landing.home.limits.do.documents', undefined, 'Check the documents we are given.'),
-        t('landing.home.limits.do.lease', undefined, 'Prepare the lease on the official model and have it signed online.'),
-        t('landing.home.limits.do.reports', undefined, 'Read every report. We can remove an ad or suspend an account.'),
+        tenant ? t('landing.home.limits.do.ads', undefined, "Put landlords' ads online, with photos of the rooms.")
+          : t('landing.home.limits.do.adsLandlord', undefined, "Put your ad online, with photos of the rooms."),
+        tenant ? t('landing.home.limits.do.documents', undefined, 'Check the identity and income papers you send us.')
+          : t('landing.home.limits.do.documentsLandlord', undefined, "Check the identity and income papers applicants send us."),
+        t('landing.home.limits.do.lease', undefined, 'Prepare the official French lease, ready to sign online.'),
+        t('landing.home.limits.do.reports', undefined, 'Read the reports you send. An ad can come down, an account can be suspended.'),
       ],
     },
     {
-      title: t('landing.home.limits.dont.title', undefined, "We don't"),
+      title: t('landing.home.limits.dont.title', undefined, 'Your part'),
       items: [
-        t('landing.home.limits.dont.visit', undefined, 'Visit homes, or choose a tenant for you.'),
-        t('landing.home.limits.dont.vouch', undefined, 'Vouch for a person, a home or a payment. A check has its limits.'),
-        t('landing.home.limits.dont.money', undefined, "Receive rent or deposits. If someone asks you to pay them to Roomivo, it isn't us."),
-        t('landing.home.limits.dont.sign', undefined, 'Sign the lease. It binds the landlord and the tenant.'),
+        tenant ? t('landing.home.limits.dont.visit', undefined, "Ask your questions, then choose. We don't visit homes, and we don't choose for you.")
+          : t('landing.home.limits.dont.visitLandlord', undefined, "Answer questions, then choose your tenant. We don't visit homes, and we don't choose for you."),
+        t('landing.home.limits.dont.vouch', undefined, "Stay alert. We check papers, but we can't vouch for a person, a home or a payment."),
+        tenant ? t('landing.home.limits.dont.money', undefined, "Pay the rent and deposit to the landlord. If someone asks you to send them to Roomivo, it isn't us.")
+          : t('landing.home.limits.dont.moneyLandlord', undefined, "Receive the rent and deposit directly from your tenant. They don't go through Roomivo."),
+        t('landing.home.limits.dont.sign', undefined, 'Read the lease, then sign it. It is a contract between the two of you.'),
       ],
     },
   ];
@@ -175,8 +180,8 @@ export function Limits() {
   ];
   return (
     <section className={`${wrap} py-16 sm:py-28`}>
-      <h2 className={`${h2} max-w-[13em] text-[clamp(2.2rem,4.6vw,4.2rem)]`}>{t('landing.home.limits.title', undefined, 'What we do, and where we stop.')}</h2>
-      <p className={`${body} mt-4`}>{t('landing.home.limits.lead', undefined, 'Roomivo is a platform, not an agency. Better to be clear about it now.')}</p>
+      <h2 className={`${h2} max-w-[13em] text-[clamp(2.2rem,4.6vw,4.2rem)]`}>{t('landing.home.limits.title', undefined, 'Our part, and yours.')}</h2>
+      <p className={`${body} mt-4`}>{t('landing.home.limits.lead', undefined, 'Roomivo is a platform, not an agency. The home and the lease stay between tenant and landlord.')}</p>
       <div className="mt-12 grid gap-11 lg:grid-cols-2 lg:gap-20">
         {lists.map((list) => (
           <div key={list.title}>
@@ -202,27 +207,26 @@ export function Limits() {
   );
 }
 
-/** Who is behind the site, without names, and the last two doors. */
-export function About() {
+/** Why the site exists, without names, and the last two doors. */
+export function About({ audience }: { audience: Audience }) {
   const { t } = useLanguage();
   return (
     <section id="about" className={wrap}>
       <div className="border-t border-ink py-16 sm:py-28">
         <h2 className={`${h2} text-[clamp(2.6rem,6.6vw,6rem)]`}>{t('landing.home.about.title', undefined, 'About us')}</h2>
-        <div className="mt-7 grid gap-6 lg:grid-cols-2 lg:gap-20">
+        <div className="mt-7 grid gap-6 lg:grid-cols-[5fr_7fr] lg:gap-20">
           <p className="font-display text-[clamp(1.8rem,3vw,2.7rem)] leading-tight text-gold-ink">{t('landing.home.about.born', undefined, 'Roomivo was born in Nantes.')}</p>
           <div className={`${body} space-y-4`}>
-            <p className="text-zinc-700">{t('landing.home.about.who', undefined, 'We are student-entrepreneurs, supported by the entrepreneurship hub at Audencia and by Pépite. We looked for a home here, coming from somewhere else, and built the site we wish we had found.')}</p>
-            <p className="text-zinc-700">{t('landing.home.about.status', undefined, "We hold France's national student-entrepreneur status, created by the Ministry of Higher Education. Neither the school, nor Pépite, nor the ministry runs Roomivo, and they do not vouch for the ads.")}</p>
-            <p className="text-zinc-700">{t('landing.home.about.publisher', undefined, 'The site is published by Roomivo Technologies Private Limited. Write to us:')} {mail}.</p>
+            <p className="text-zinc-700">{t('landing.home.about.start', undefined, "Roomivo began with our own arrival in France: a home we could not find, a deposit that never came back, and nobody to tell us what to do next.")}</p>
+            <p className="text-zinc-700">{t('landing.home.about.cases', undefined, "We did not stop at our own case. We looked at real situations, on both sides. A tenant far away has to choose a home from a screen. A landlord has to hand the keys to someone they have never met. Both are asking the same question: who am I dealing with?")}</p>
+            <p className="text-zinc-700">{t('landing.home.about.build', undefined, "So we took a rental apart, step by step, and worked on each one with care. Photos taken room by room. Messages kept in one place. Identity and income checks. The official French lease, signed online. The inventories, when you move in and when you move out.")}</p>
+            <p className="text-zinc-700">
+              {audience === 'tenant'
+                ? t('landing.home.about.purposeTenant', undefined, "We built Roomivo to make finding a home from abroad simpler, with scams in mind at every step. A landlord's identity is checked before their ad goes online. The rooms are photographed on the spot. You can report an ad from its page. And the advice never changes: pay nothing before you have signed the lease.")
+                : t('landing.home.about.purposeLandlord', undefined, "Roomivo opens your home to people who are not in your town yet, including international and exchange students preparing their arrival. We built it to make letting your place simpler, with scams in mind at every step. Applicants can have their identity and income checked before they apply, and you see the result. The lease follows the official model and you both sign it online. Your messages, lease and inventories stay in one place.")}
+            </p>
+            <p className="text-zinc-700">{t('landing.home.about.publisher', undefined, "The site is in French and in English, and is published by Roomivo Technologies Private Limited. A question, an idea, something unclear? Write to us:")} {mail}.</p>
           </div>
-        </div>
-        <div className="mt-14 grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
-          <div className="space-y-6">
-            <Image src="/images/audencia.svg" alt="Audencia" width={316} height={65} unoptimized className="h-auto w-full" />
-            <Image src="/images/pepite-snee.jpg" alt="PÉPITE France, le réseau des Étudiants-Entrepreneurs" width={1280} height={720} sizes="(min-width: 1024px) 40vw, 90vw" className="h-auto w-full lg:w-4/5" />
-          </div>
-          <Image src="/images/ministere-esr.png" alt="Ministère de l'Enseignement supérieur et de la Recherche" width={1280} height={913} sizes="(min-width: 1024px) 40vw, 90vw" className="h-auto w-full" />
         </div>
         <div className="mt-12 flex flex-col gap-3 sm:flex-row">
           <Link href="/search" className="rounded-full bg-ink px-7 py-4 text-center text-base font-semibold text-white hover:bg-zinc-800">{t('landing.home.final.tenant', undefined, 'Show me homes')}</Link>

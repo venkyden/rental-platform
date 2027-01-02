@@ -958,21 +958,25 @@ export const translations = {
                 },
                 limits: {
                     do: {
-                        title: "We do",
-                        ads: "Publish landlords' ads.",
-                        documents: "Check the documents we are given.",
-                        lease: "Prepare the lease on the official model and have it signed online.",
-                        reports: "Read every report. We can remove an ad or suspend an account."
+                        title: "Roomivo's part",
+                        ads: "Put landlords' ads online, with photos of the rooms.",
+                        adsLandlord: "Put your ad online, with photos of the rooms.",
+                        documentsLandlord: "Check the identity and income papers applicants send us.",
+                        documents: "Check the identity and income papers you send us.",
+                        lease: "Prepare the official French lease, ready to sign online.",
+                        reports: "Read the reports you send. An ad can come down, an account can be suspended."
                     },
                     dont: {
-                        title: "We don't",
-                        visit: "Visit homes, or choose a tenant for you.",
-                        vouch: "Vouch for a person, a home or a payment. A check has its limits.",
-                        money: "Receive rent or deposits. If someone asks you to pay them to Roomivo, it isn't us.",
-                        sign: "Sign the lease. It binds the landlord and the tenant."
+                        title: "Your part",
+                        visit: "Ask your questions, then choose. We don't visit homes, and we don't choose for you.",
+                        visitLandlord: "Answer questions, then choose your tenant. We don't visit homes, and we don't choose for you.",
+                        moneyLandlord: "Receive the rent and deposit directly from your tenant. They don't go through Roomivo.",
+                        vouch: "Stay alert. We check papers, but we can't vouch for a person, a home or a payment.",
+                        money: "Pay the rent and deposit to the landlord. If someone asks you to send them to Roomivo, it isn't us.",
+                        sign: "Read the lease, then sign it. It is a contract between the two of you."
                     },
-                    title: "What we do, and where we stop.",
-                    lead: "Roomivo is a platform, not an agency. Better to be clear about it now."
+                    title: "Our part, and yours.",
+                    lead: "Roomivo is a platform, not an agency. The home and the lease stay between tenant and landlord."
                 },
                 help: {
                     doubt: {
@@ -996,9 +1000,12 @@ export const translations = {
                 about: {
                     title: "About us",
                     born: "Roomivo was born in Nantes.",
-                    who: "We are student-entrepreneurs, supported by the entrepreneurship hub at Audencia and by Pépite. We looked for a home here, coming from somewhere else, and built the site we wish we had found.",
-                    status: "We hold France's national student-entrepreneur status, created by the Ministry of Higher Education. Neither the school, nor Pépite, nor the ministry runs Roomivo, and they do not vouch for the ads.",
-                    publisher: "The site is published by Roomivo Technologies Private Limited. Write to us:"
+                    start: "Roomivo began with our own arrival in France: a home we could not find, a deposit that never came back, and nobody to tell us what to do next.",
+                    cases: "We did not stop at our own case. We looked at real situations, on both sides. A tenant far away has to choose a home from a screen. A landlord has to hand the keys to someone they have never met. Both are asking the same question: who am I dealing with?",
+                    build: "So we took a rental apart, step by step, and worked on each one with care. Photos taken room by room. Messages kept in one place. Identity and income checks. The official French lease, signed online. The inventories, when you move in and when you move out.",
+                    purposeTenant: "We built Roomivo to make finding a home from abroad simpler, with scams in mind at every step. A landlord's identity is checked before their ad goes online. The rooms are photographed on the spot. You can report an ad from its page. And the advice never changes: pay nothing before you have signed the lease.",
+                    purposeLandlord: "Roomivo opens your home to people who are not in your town yet, including international and exchange students preparing their arrival. We built it to make letting your place simpler, with scams in mind at every step. Applicants can have their identity and income checked before they apply, and you see the result. The lease follows the official model and you both sign it online. Your messages, lease and inventories stay in one place.",
+                    publisher: "The site is in French and in English, and is published by Roomivo Technologies Private Limited. A question, an idea, something unclear? Write to us:"
                 },
                 final: {
                     tenant: "Show me homes",
@@ -6033,21 +6040,25 @@ export const translations = {
                     }
                 },
                 limits: {
-                    title: "Ce que nous faisons, et là où nous nous arrêtons.",
-                    lead: "Roomivo est une plateforme, pas une agence. Autant que ce soit clair dès maintenant.",
+                    title: "Notre rôle, et le vôtre.",
+                    lead: "Roomivo est une plateforme, pas une agence. Le logement et le bail restent une affaire entre locataire et propriétaire.",
                     do: {
-                        title: "Nous le faisons",
-                        ads: "Publier les annonces des propriétaires.",
-                        documents: "Contrôler les documents qui nous sont confiés.",
-                        lease: "Préparer le bail sur le modèle officiel et le faire signer en ligne.",
-                        reports: "Lire chaque signalement. Nous pouvons retirer une annonce ou suspendre un compte."
+                        title: "Côté Roomivo",
+                        ads: "Mettre en ligne les annonces des propriétaires, avec les photos des pièces.",
+                        adsLandlord: "Mettre votre annonce en ligne, avec les photos des pièces.",
+                        documentsLandlord: "Contrôler les papiers d'identité et de revenus que les candidats nous envoient.",
+                        documents: "Contrôler les papiers d'identité et de revenus que vous nous envoyez.",
+                        lease: "Préparer le bail officiel, prêt à signer en ligne.",
+                        reports: "Lire vos signalements. Une annonce peut être retirée, un compte suspendu."
                     },
                     dont: {
-                        title: "Nous ne le faisons pas",
-                        visit: "Visiter les logements, ou choisir un locataire à votre place.",
-                        vouch: "Nous porter garants d'une personne, d'un logement ou d'un paiement. Un contrôle a ses limites.",
-                        money: "Recevoir un loyer ou un dépôt de garantie. Si quelqu'un vous demande de les verser à Roomivo, ce n'est pas nous.",
-                        sign: "Signer le bail. Il engage le propriétaire et le locataire."
+                        title: "De votre côté",
+                        visit: "Poser vos questions, puis choisir. Nous ne visitons pas les logements et ne choisissons pas à votre place.",
+                        visitLandlord: "Répondre aux questions, puis choisir votre locataire. Nous ne visitons pas les logements et ne choisissons pas à votre place.",
+                        moneyLandlord: "Recevoir le loyer et le dépôt de garantie directement de votre locataire. Ils ne passent pas par Roomivo.",
+                        vouch: "Rester attentif. Nous contrôlons des papiers, mais nous ne pouvons pas nous porter garants d'une personne, d'un logement ou d'un paiement.",
+                        money: "Verser le loyer et le dépôt de garantie au propriétaire. Si on vous demande de les envoyer à Roomivo, ce n'est pas nous.",
+                        sign: "Lire le bail, puis le signer. C'est un contrat entre vous deux."
                     }
                 },
                 help: {
@@ -6072,9 +6083,12 @@ export const translations = {
                 about: {
                     title: "À propos de nous",
                     born: "Roomivo est né à Nantes.",
-                    who: "Nous sommes des étudiants-entrepreneurs, accompagnés par le pôle entrepreneuriat d'Audencia et par Pépite. Nous avons cherché un logement ici en venant d'ailleurs, et nous avons construit le site que nous aurions voulu trouver.",
-                    status: "Nous avons le statut national d'étudiant-entrepreneur, créé par le ministère de l'Enseignement supérieur. Ni l'école, ni Pépite, ni le ministère ne gèrent Roomivo, et ils ne se portent pas garants des annonces.",
-                    publisher: "Le site est édité par Roomivo Technologies Private Limited. Pour nous écrire :"
+                    start: "Roomivo a commencé avec notre propre arrivée en France : un logement introuvable, un dépôt de garantie jamais rendu, et personne pour nous dire quoi faire ensuite.",
+                    cases: "Nous ne nous sommes pas arrêtés à notre cas. Nous avons regardé des situations réelles, des deux côtés. Un locataire qui vit loin doit choisir un logement sur un écran. Un propriétaire doit remettre ses clés à quelqu'un qu'il n'a jamais rencontré. Tous deux se posent la même question : à qui ai-je affaire ?",
+                    build: "Alors nous avons repris la location étape par étape, et soigné chacune d'elles. Des photos prises pièce par pièce. Des messages réunis au même endroit. Le contrôle de l'identité et des revenus. Le bail officiel, signé en ligne. L'état des lieux, à l'entrée comme à la sortie.",
+                    purposeTenant: "Nous avons construit Roomivo pour qu'il soit plus simple de trouver un logement depuis l'étranger, en pensant aux arnaques à chaque étape. L'identité du propriétaire est contrôlée avant la mise en ligne de son annonce. Les pièces sont photographiées sur place. Vous pouvez signaler une annonce depuis sa page. Et le conseil reste toujours le même : ne payez rien avant d'avoir signé le bail.",
+                    purposeLandlord: "Roomivo fait connaître votre logement à des personnes qui ne sont pas encore dans votre ville, dont des étudiants internationaux ou en échange qui préparent leur arrivée. Nous l'avons construit pour qu'il soit plus simple de louer, en pensant aux arnaques à chaque étape. Les candidats peuvent faire contrôler leur identité et leurs revenus avant de postuler, et vous voyez le résultat. Le bail suit le modèle officiel et vous le signez tous les deux en ligne. Vos messages, votre bail et vos états des lieux restent au même endroit.",
+                    publisher: "Le site existe en français et en anglais. Il est édité par Roomivo Technologies Private Limited. Une question, une idée, un point à éclaircir ? Écrivez-nous :"
                 },
                 final: {
                     tenant: "Voir les logements",

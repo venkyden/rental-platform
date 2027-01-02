@@ -44,7 +44,8 @@ Paths are relative to `frontend/` unless they start with `backend/`.
   one stable headline.
 - `components/landing/home/SmartSearch.tsx` — the sentence search.
 - `components/landing/home/sections.tsx` — story, photos, papers and lease, price, limits and
-  help, About us with the Audencia, Pépite and ministry logos (usage permission: founder).
+  help, About us. The founders' student status and their supporters (Audencia, Pépite, the
+  ministry) are not mentioned in these sections (founder, 2027-01-02).
 - `public/images/cities/` — CC0 photos from Wikimedia Commons: "Un tramway Allée d'Orléans à
   Nantes en mars 2023", "Rue Claude-Tillier (Paris) en février 2023", "Rue Tronchet à Lyon
   (juin 2019)" (Benoît Prieur); "Rue Basse, Lille, 2024", "Looking down Rue Lepelletier…

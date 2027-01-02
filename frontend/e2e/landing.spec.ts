@@ -77,15 +77,19 @@ test.describe('Landing page', () => {
     });
 
     test('the page says what Roomivo does not do, and what to do when something goes wrong', async ({ page }) => {
-        for (const name of ['We arrived. The home was nowhere to be found.', 'What we do, and where we stop.', 'If something goes wrong', 'About us']) {
+        for (const name of ['We arrived. The home was nowhere to be found.', 'Our part, and yours.', 'If something goes wrong', 'About us']) {
             await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
         }
-        await expect(home(page).getByText(/Vouch for a person, a home or a payment/)).toBeVisible();
-        await expect(home(page).getByText(/they do not vouch for the ads/)).toBeVisible();
+        await expect(home(page).getByText(/can't vouch for a person, a home or a payment/)).toBeVisible();
         await expect(home(page).locator('a[href="mailto:contact@roomivo.eu"]')).toHaveCount(3);
-        for (const name of ['Audencia', /^PÉPITE France/, /^Ministère de l'Enseignement supérieur/]) {
-            await expect(home(page).getByRole('img', { name })).toBeVisible();
-        }
+        await expect(home(page).getByText(/Pay the rent and deposit to the landlord/)).toBeVisible();
+        await expect(home(page).getByText(/to make finding a home from abroad simpler/)).toBeVisible();
+        await switchTo(page, /Letting a place/);
+        await expect(home(page).getByText(/to make letting your place simpler/)).toBeVisible();
+        await expect(home(page).getByText(/Receive the rent and deposit directly from your tenant/)).toBeVisible();
+        await expect(home(page).getByText(/Pay the rent and deposit to the landlord/)).toHaveCount(0);
+        // The founders' status and supporters stay out of the page (founder, 2 Jan 2027).
+        expect(await home(page).innerText()).not.toMatch(/student-entrepreneur|audencia|pépite|ministry of higher/i);
     });
 
     test('pricing copy: €99 for tenants, €0 for landlords, and no fee timing', async ({ page }) => {
@@ -454,7 +458,7 @@ test.describe('Landing page: stress', () => {
         await page.goto('/');
         // No script runs, so the stored language is not read: the server renders French.
         await expect(page.locator('h1')).toContainText('Prochain arrêt');
-        const headings = ['h1', ...['Nous sommes arrivés.', 'Regardez la chambre', 'Le bail officiel.', 'Pour une location', 'Ce que nous faisons', 'À propos de nous'].map((h) => `h2:has-text("${h}")`)];
+        const headings = ['h1', ...['Nous sommes arrivés.', 'Regardez la chambre', 'Le bail officiel.', 'Pour une location', 'Notre rôle, et le vôtre', 'À propos de nous'].map((h) => `h2:has-text("${h}")`)];
         for (const selector of headings) {
             const heading = page.locator(selector).first();
             await expect(heading).toBeVisible();

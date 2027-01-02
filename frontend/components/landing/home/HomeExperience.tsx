@@ -39,8 +39,8 @@ export default function HomeExperience({ children }: { children?: ReactNode }) {
       {children}
       <PapersAndLease audience={audience} />
       <Price audience={audience} />
-      <Limits />
-      <About />
+      <Limits audience={audience} />
+      <About audience={audience} />
     </div>
   );
 }
