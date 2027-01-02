@@ -80,8 +80,9 @@ def _open_annex(content: bytes) -> fitz.Document:
 
 
 def missing_reports(terms: LeaseTerms, annexes: Iterable[str]) -> list[str]:
-    """The diagnostics the law asks for that are not there yet. The lease can be written and
-    read without them; nobody signs it until they are in."""
+    """The diagnostics the law asks for that are not there yet. They never hold up a lease
+    (founder's decision, 2 January 2027): both parties see what is missing, and the landlord
+    adds it when it arrives."""
     needed = {**MANDATORY_ANNEXES, "plomb": terms.built == "avant 1949", "electricite_gaz": terms.old_wiring}
     return [kind for kind in ANNEXES if needed.get(kind) and kind not in annexes]
 
@@ -125,7 +126,8 @@ def _files_html(files: Mapping[str, bytes], missing: list[str]) -> str:
             html.append(f"<p><b>{escape(label)}</b>, {pages}</p>"
                         f"<p style='font-family: monospace; font-size: 7.5pt'>{mark[:32]} {mark[32:]}</p>")
     if missing:
-        html.append(f"<p><b>À joindre avant la signature :</b> {escape(', '.join(ANNEXES[kind] for kind in missing))}.</p>")
+        html.append(f"<p><b>Pas encore joints au jour de ce bail :</b> {escape(', '.join(ANNEXES[kind] for kind in missing))}. "
+                    "Le bailleur doit les remettre au locataire.</p>")
     return "".join(html)
 
 

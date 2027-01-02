@@ -104,6 +104,12 @@ _TEXTS = {
         "en": ("Your lease was changed",
                "The landlord changed the lease. Read it again: if you had signed it, you need to sign it again."),
     },
+    "lease_report_added": {
+        "fr": ("Un document a été ajouté à votre bail",
+               "Le propriétaire a joint un diagnostic au bail. Vous pouvez l'ouvrir depuis la page du bail."),
+        "en": ("A document was added to your lease",
+               "The landlord added a report to the lease. You can open it from the lease page."),
+    },
     "lease_cancelled": {
         "fr": ("Le bail est annulé", "Le propriétaire a annulé le bail avant la signature. Votre candidature reste acceptée."),
         "en": ("The lease is cancelled",

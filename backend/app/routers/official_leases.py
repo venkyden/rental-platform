@@ -240,7 +240,7 @@ async def create_official_lease(
     kinds: List[str] = Form([]), files: List[UploadFile] = File([]),
     landlord: User = Depends(_checked_landlord), db: AsyncSession = Depends(get_db),
 ):
-    """Write the lease. It opens for signature once the diagnostics the law asks for are with it."""
+    """Write the lease and open it for signature. The diagnostics may follow (`/files/{kind}`)."""
     answers, new = _read_terms(terms), await _read_annexes(kinds, files)
     application, home, tenant, _ = await _deal(db, landlord, application_id, None, lock=True)
     agency = await _agency_for(db, home, landlord)
@@ -252,16 +252,11 @@ async def create_official_lease(
     await _pin(lease, answers, home, landlord, tenant, new, {}, agency)
     application.status = "lease_created"
     await db.commit()
-    lease_id = lease.id
-    if not lease.terms["missing"]:
-        await _tell_ready(db, lease)
-    return {"lease_id": lease_id}
-
-
-async def _tell_ready(db: AsyncSession, lease: Lease) -> None:
-    await tell_quietly(db, "notify_lease_ready_to_sign", lease.tenant_id, lease.id)
+    lease_id, tenant_id = lease.id, tenant.id
+    await tell_quietly(db, "notify_lease_ready_to_sign", tenant_id, lease_id)
     await db.refresh(lease)
     await post_lease_ready_message(db, lease)
+    return {"lease_id": lease_id}
 
 
 @router.put("/official/{lease_id}")
@@ -278,15 +273,11 @@ async def correct_lease(
     agency = await _agency_for(db, home, landlord)
     stored = (lease.terms or {}).get("annexes") or {}
     kept = {kind: key for kind, key in stored.items() if kind in keep and kind not in new}
-    was_waiting = bool((lease.terms or {}).get("missing"))
     replaced = await _pin(lease, answers, home, landlord, tenant, new, kept, agency)
-    tenant_id, ready = tenant.id, not lease.terms["missing"]
+    tenant_id = tenant.id
     await db.commit()
     await _drop(replaced)
-    if not was_waiting:
-        await tell_quietly(db, "notify_lease_corrected", tenant_id, lease_id)
-    elif ready:  # the tenant hears of it now: until then there was nothing to sign
-        await _tell_ready(db, lease)
+    await tell_quietly(db, "notify_lease_corrected", tenant_id, lease_id)
     return {"lease_id": lease_id}
 
 

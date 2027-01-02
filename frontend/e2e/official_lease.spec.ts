@@ -53,7 +53,7 @@ test('a draft says what is missing', async ({ page }) => {
     await page.locator('input[name="annex-dpe"]').setInputFiles(PDF);
     await page.getByRole('button', { name: /See a draft|Voir un projet/ }).click();
     await expect(page.getByText('Choisissez une classe énergie.')).toBeVisible();
-    await expect(page.getByText(/(To add before you both sign|À ajouter avant de signer tous les deux).+risques/)).toBeVisible();
+    await expect(page.getByText(/(To add when you have them|À ajouter dès que vous les avez).+risques/)).toBeVisible();
     await expect(page.getByRole('link', { name: /Open the draft|Ouvrir le projet/ })).toHaveAttribute('href', /^blob:/);
     expect(sent.annexes).toEqual(['dpe']);
     expect(sent.terms.lease_type).toBe('meuble');
@@ -174,16 +174,22 @@ test('the landlord chooses the type of lease first, and a mobility lease is thei
 });
 
 for (const party of ['landlord', 'tenant']) {
-    test(`a lease without its reports can be read, not signed: ${party}`, async ({ page }) => {
+    test(`a missing report holds up no signature: ${party}`, async ({ page }) => {
         await mockAuthSession(page, { role: party, available_roles: [party] });
         await page.route('**/api/v1/esign/leases/lease-1/status', (route) => route.fulfill(json({
             lease_id: 'lease-1', status: 'awaiting_signatures', your_party: party, you_signed: false, document_present: true,
             document_source: 'generated', legality_status: 'OFFICIAL_MODEL', legality_flags: [], legality_notes: [],
             files: ['notice', 'dpe'], reports_missing: ['erp'], signed_parties: [], fully_signed: false })));
         await page.goto('/leases/lease-1/sign');
-        await expect(page.getByText(/the landlord needs to add: State of risks|le bailleur doit ajouter.+risques/i)).toBeVisible({ timeout: 15_000 });
+        await expect(page.getByText(/(Not added yet|Pas encore ajouté).+(State of risks|risques)/)).toBeVisible({ timeout: 15_000 });
         await expect(page.getByRole('button', { name: /Information notice|Notice d'information/ })).toBeVisible();
-        await expect(page.getByRole('button', { name: /^(Sign the lease|Signer le bail)$/ })).toHaveCount(0);
-        await expect(page.getByRole('link', { name: /Add the reports|Ajouter les documents/ })).toHaveCount(party === 'landlord' ? 1 : 0);
+        await expect(page.getByRole('button', { name: /^(Sign the lease|Signer le bail)$/ })).toBeVisible();
+        const add = page.locator('input[name="report-erp"]');
+        await expect(add).toHaveCount(party === 'landlord' ? 1 : 0);
+        if (party === 'tenant') return;
+        let posted = '';
+        await page.route('**/api/v1/leases/lease-1/files/erp', (route) => { posted = route.request().method(); return route.fulfill(json({ kind: 'erp' }, 201)); });
+        await add.setInputFiles(PDF);
+        await expect.poll(() => posted).toBe('POST');
     });
 }

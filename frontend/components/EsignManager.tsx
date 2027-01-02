@@ -195,7 +195,7 @@ export default function EsignManager({ leaseId }: EsignManagerProps) {
 
     const needsUpload = !status.document_present;
     const missing = status.reports_missing ?? [];
-    const canSignNow = status.document_present && !missing.length && !status.you_signed && !status.fully_signed;
+    const canSignNow = status.document_present && !status.you_signed && !status.fully_signed;
     const waitingForOther = status.you_signed && !status.fully_signed;
 
     return (
@@ -265,7 +265,7 @@ export default function EsignManager({ leaseId }: EsignManagerProps) {
                 </button>
             )}
 
-            <LeaseFiles leaseId={leaseId} files={status.files ?? []} missing={missing} isLandlord={isLandlord} busy={busy} open={handleDownload} />
+            <LeaseFiles leaseId={leaseId} files={status.files ?? []} missing={missing} isLandlord={isLandlord} busy={busy} open={handleDownload} added={loadStatus} />
 
             {/* Upload — landlord only */}
             {needsUpload && isLandlord && (

@@ -38,7 +38,7 @@ from app.routers.messages import post_lease_ready_message
 from app.services import esign, lease_legality, listing_closure
 from app.services.agency_rules import PROBLEMS_FR, card_problem
 from app.services.email import email_service
-from app.services.lease_document import ANNEXES, FILES
+from app.services.lease_document import FILES
 from app.services.notification_service import tell_quietly
 from app.services.storage import storage, StorageUnavailableError
 
@@ -77,12 +77,6 @@ def _require_document_read(lease: Lease, read_hash: str) -> None:
     if read_hash != lease.document_hash:
         raise HTTPException(
             status_code=409, detail="Le bail a été remplacé depuis votre lecture. Relisez-le avant de signer.")
-    if missing := _missing_reports(lease):
-        raise HTTPException(status_code=409, detail=f"Avant la signature, le bailleur doit joindre : {', '.join(missing)}.")
-
-
-def _missing_reports(lease: Lease) -> list[str]:
-    return [ANNEXES[kind] for kind in (lease.terms or {}).get("missing", [])]
 
 
 async def _signs_for_owner(db: AsyncSession, lease: Lease, user: User) -> bool:

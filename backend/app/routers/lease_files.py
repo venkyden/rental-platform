@@ -4,16 +4,21 @@ import asyncio
 import logging
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, File, HTTPException, Request, Response, UploadFile
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
+from app.core.rate_limit import limiter
+from app.core.timeutils import utcnow
 from app.models.property import Property
 from app.models.user import User
 from app.models.visits_and_leases import Lease
 from app.routers.auth import get_current_user
+from app.routers.official_leases import _checked_landlord as checked_landlord, _read_annexes as read_annexes, _store as store
 from app.services import esign
 from app.services.lease_signatures import signed_copy
+from app.services.notification_service import tell_quietly
 from app.services.storage import StorageUnavailableError, storage
 
 logger = logging.getLogger(__name__)
@@ -72,3 +77,27 @@ async def download_joined_file(kind: str, lease: Lease = Depends(_own_lease)):
     if not key:
         raise HTTPException(status_code=404, detail="Ce fichier n'est pas joint au bail.")
     return _pdf(await _stored(lease, key, (terms.get("hashes") or {}).get(kind)), kind)
+
+
+@router.post("/{lease_id}/files/{kind}", status_code=201)
+@limiter.limit("20/hour")
+async def add_report(
+    lease_id: UUID, kind: str, request: Request,  # noqa: ARG001 (consumed by @limiter)
+    file: UploadFile = File(...), landlord: User = Depends(checked_landlord), db: AsyncSession = Depends(get_db),
+):
+    """A diagnostic that arrives after the lease was written, signed or not. The lease itself does not change."""
+    lease = await db.scalar(select(Lease).where(Lease.id == lease_id).with_for_update())
+    if not lease or lease.landlord_id != landlord.id:
+        raise HTTPException(status_code=404, detail="Dossier introuvable.")
+    if lease.status == "cancelled" or kind not in (lease.terms or {}).get("missing", []):
+        raise HTTPException(status_code=409, detail="Ce document est déjà joint, ou ce bail ne l'attend pas.")
+    content = (await read_annexes([kind], [file]))[kind]
+    key, tenant_id = await store(content, kind, lease.id), lease.tenant_id
+    terms = lease.terms
+    lease.terms = {**terms, "annexes": {**terms["annexes"], kind: key},
+                   "hashes": {**terms["hashes"], kind: esign.compute_document_hash(content)},
+                   "missing": [other for other in terms["missing"] if other != kind],
+                   "added_later": {**terms.get("added_later", {}), kind: utcnow().isoformat()}}
+    await db.commit()
+    await tell_quietly(db, "notify_lease_report_added", tenant_id, lease_id)
+    return {"kind": kind}

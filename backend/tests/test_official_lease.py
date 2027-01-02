@@ -88,8 +88,8 @@ def test_the_contract_is_short_and_the_long_notice_is_a_file_of_its_own():
 def test_a_lease_may_wait_for_its_reports():
     assert "PROJET" in text_of(lease(annexes={}, draft=True).pdf)
     waiting = lease(annexes={})
-    assert waiting.blocking == [] and "À joindre avant la signature : Diagnostic" in text_of(waiting.pdf)
-    assert "À joindre" not in text_of(lease().pdf)
+    assert waiting.blocking == [] and "Pas encore joints au jour de ce bail : Diagnostic" in text_of(waiting.pdf)
+    assert "Pas encore joints" not in text_of(lease().pdf)
 
 
 @pytest.mark.parametrize("changes, annexes, missing", [

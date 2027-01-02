@@ -142,6 +142,7 @@
   "POST /api/v1/leases/official",
   "POST /api/v1/leases/official/preview",
   "POST /api/v1/leases/{lease_id}/cancel",
+  "POST /api/v1/leases/{lease_id}/files/{kind}",
   "POST /api/v1/location/directions",
   "POST /api/v1/location/enrich",
   "POST /api/v1/media/upload",
