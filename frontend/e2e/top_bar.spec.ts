@@ -4,17 +4,17 @@
 import { test, expect } from '@playwright/test';
 import { mockAuthSession } from './fixtures/auth';
 
-const WIDTHS = [320, 344, 360, 390, 639, 640, 700, 768, 820, 1023, 1024, 1180, 1280, 1440];
+const WIDTHS = [320, 344, 360, 390, 639, 640, 700, 768, 820, 1023, 1024, 1180, 1280, 1343, 1344, 1440];
 
-for (const who of ['signed out', 'signed in']) {
+for (const who of ['signed out', 'tenant', 'landlord', 'property_manager']) {
     for (const lang of ['en', 'fr']) {
         test(`the top bar fits at every width (${who}, ${lang})`, async ({ page }) => {
             await page.addInitScript((l) => localStorage.setItem('app-language', l), lang);
-            if (who === 'signed in') await mockAuthSession(page);
+            if (who !== 'signed out') await mockAuthSession(page, { role: who, available_roles: [who] });
             else await page.route('**/auth/refresh', r => r.fulfill({ status: 401, json: {} }));
-            await page.goto(who === 'signed in' ? '/settings/account' : '/');
+            await page.goto(who === 'signed out' ? '/' : '/settings/account');
             const bar = page.locator('header > div').first();
-            await expect(bar.locator(who === 'signed in' ? 'button:has(svg.lucide-chevron-down)' : 'a[href="/auth/register"]')).toBeVisible({ timeout: 30_000 });
+            await expect(bar.locator(who === 'signed out' ? 'a[href="/auth/register"]' : 'button:has(svg.lucide-chevron-down)')).toBeVisible({ timeout: 30_000 });
 
             const problems: string[] = [];
             for (const width of WIDTHS) {
@@ -29,6 +29,9 @@ for (const who of ['signed out', 'signed in']) {
                     if (Math.max(...boxes.map(b => b.right)) > edge - 8) found.push(`${w}: sticks out of the bar`);
                     if (Math.min(...boxes.map(b => b.left)) < name.right + 4) found.push(`${w}: touches the Roomivo name`);
                     boxes.forEach((b, i) => { if (i && b.left < boxes[i - 1].right - 1) found.push(`${w}: two controls overlap`); });
+                    const links = el.querySelector('nav')?.getBoundingClientRect();
+                    const languages = el.querySelector('[data-testid="lang-switch-en"]')!.parentElement!.getBoundingClientRect();
+                    if (links?.width && languages.width && languages.left - links.right < 12) found.push(`${w}: the links touch the language switch`);
                     return found;
                 }, width));
             }
