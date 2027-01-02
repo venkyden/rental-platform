@@ -1,10 +1,6 @@
 import { Metadata } from 'next';
 import { BRAND, SITE_URL } from '@/lib/constants';
-import Navbar from '@/components/Navbar';
-import HomeExperience from '@/components/landing/home/HomeExperience';
-import EndorsementStrip from '@/components/landing/EndorsementStrip';
-import FeaturedListings from '@/components/landing/FeaturedListings';
-import LandingFooter from '@/components/landing/LandingFooter';
+import LandingPage from '@/components/landing/LandingPage';
 
 export const metadata: Metadata = {
   title: `${BRAND.title}`,
@@ -42,30 +38,12 @@ const jsonLd = {
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen relative overflow-hidden bg-[#fffdf7]">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
-
-      {/* ─── Navbar ─── */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
-        <Navbar />
-      </div>
-
-      <main>
-        {/* ─── Hero, the thread and the final call (both audiences) ─── */}
-        <HomeExperience />
-
-        {/* ─── Real listings only: renders nothing below three ─── */}
-        <FeaturedListings />
-
-        {/* ─── Institutional Endorsement ─── */}
-        <EndorsementStrip />
-      </main>
-
-      {/* ─── Footer ─── */}
-      <LandingFooter />
-    </div>
+      <LandingPage audience="tenant" />
+    </>
   );
 }

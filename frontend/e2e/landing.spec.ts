@@ -29,7 +29,11 @@ const CANCELLED = [
     /^Fetch API cannot load http: ?\/+127\.0\.0\.1:\d+\/\S*[?&]_rsc=[\w-]+ due to access control checks\.?$/,
 ];
 const realErrors = (errors: string[]) => errors.filter((e) => !CANCELLED.some((pattern) => pattern.test(e)));
-const switchTo = (page: Page, name: RegExp) => page.getByRole('button', { name }).first().click();
+const side = (page: Page, name: string | RegExp) => page.getByRole('group', { name: /Who is this page for|À qui s'adresse cette page/ }).getByRole('link', { name });
+const switchTo = async (page: Page, name: RegExp) => {
+    await side(page, name).click();
+    await expect(side(page, name)).toHaveAttribute('aria-current', 'page', { timeout: 15_000 });
+};
 
 test.describe('Landing page', () => {
     test.beforeEach(async ({ page }) => {
@@ -44,12 +48,14 @@ test.describe('Landing page', () => {
         await expect(page.getByRole('search')).toBeVisible();
         await expect(page.locator('#smart-search')).toBeVisible();
         await expect(page.getByRole('button', { name: 'Show me rooms' })).toBeVisible();
-        await expect(page.getByRole('button', { name: 'Moving to France' })).toHaveAttribute('aria-pressed', 'true');
-        await expect(page.getByRole('button', { name: 'Letting a place' })).toHaveAttribute('aria-pressed', 'false');
+        await expect(side(page, 'Moving to France')).toHaveAttribute('aria-current', 'page');
+        await expect(side(page, 'Letting a place')).not.toHaveAttribute('aria-current', 'page');
     });
 
-    test('the switch rewrites the page for landlords and back', async ({ page }) => {
-        await switchTo(page, /Letting a place/);
+    test('landlords have their own page, one link away at the top', async ({ page }) => {
+        await page.getByRole('banner').getByRole('link', { name: 'For landlords' }).click();
+        await expect(page).toHaveURL(/\/proprietaires$/);
+        await expect(page).toHaveTitle(/^Propriétaires/);
         await expect(page.locator('h1')).toContainText('Film it once.');
         await expect(page.locator('h1')).toContainText('Your place speaks for itself.');
         const list = home(page).locator('a[href="/auth/register?role=landlord"]').first();
@@ -57,6 +63,7 @@ test.describe('Landing page', () => {
         await expect(home(page).getByText('Roomivo is free for landlords.')).toBeVisible();
         await expect(page.getByRole('heading', { name: 'From empty room to signed lease' })).toBeVisible();
         await expect(page.getByRole('search')).toHaveCount(0);
+        await expect(home(page).getByRole('link', { name: 'Find a room' })).toHaveCount(0);
 
         await switchTo(page, /Moving to France/);
         await expect(page.locator('h1')).toContainText('Land your real home.');
@@ -80,12 +87,12 @@ test.describe('Landing page', () => {
         for (const name of [/Taken on site · 6 rooms/, /Scan your passport/, /Your lease is ready/, /What you pay Roomivo: .*Roomivo's fee, One small fee, once/]) {
             await expect(home(page).getByRole('img', { name })).toHaveCount(1);
         }
-        await expect(page.getByRole('group', { name: 'Who is this page for?' })).toBeVisible();
+        await expect(page.getByRole('group', { name: /Who is this page for|À qui s'adresse cette page/ })).toBeVisible();
     });
 
     test('pricing copy: no amount, no commission wording and no fee timing, for either side', async ({ page }) => {
-        for (const side of [/Moving to France/, /Letting a place/]) {
-            await switchTo(page, side);
+        for (const name of [/Moving to France/, /Letting a place/]) {
+            await switchTo(page, name);
             const text = await home(page).innerText();
             // The only figure on the page is the visitor's own budget in the search example.
             expect(text.replace(/a studio in Lyon under €600/g, '')).not.toMatch(/€\s?\d|\d\s?€/);
@@ -370,9 +377,8 @@ test.describe('Landing page: stress', () => {
         await prepare(page);
         for (const width of [320, 375, 414, 768, 1024, 1440, 1920]) {
             await page.setViewportSize({ width, height: 800 });
-            await page.goto('/');
-            for (const side of [/Moving to France/, /Letting a place/]) {
-                await switchTo(page, side);
+            for (const address of ['/', '/proprietaires']) {
+                await page.goto(address);
                 const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
                 expect(overflow, `overflow at ${width}px`).toBeLessThanOrEqual(1);
                 // The root hides horizontal overflow, so also check that no text or control is cut off.
@@ -395,10 +401,7 @@ test.describe('Landing page: stress', () => {
         page.on('pageerror', (e) => errors.push(String(e)));
         await prepare(page);
         await page.goto('/');
-        for (let i = 0; i < 30; i++) {
-            await page.getByRole('button', { name: i % 2 ? 'Moving to France' : 'Letting a place' }).click({ noWaitAfter: true });
-        }
-        await expect(page.getByRole('button', { name: 'Moving to France' })).toHaveAttribute('aria-pressed', 'true');
+        for (let i = 0; i < 6; i++) await switchTo(page, i % 2 ? /Moving to France/ : /Letting a place/);
         await expect(page.locator('h1')).toContainText('Land your real home.');
         await page.locator('#smart-search').pressSequentially('2 bathrooms studio in Lyon under 600 from September for 9 months with balcony', { delay: 2 });
         await expect(page.locator('#smart-search-understood').getByText('Lyon', { exact: true })).toBeVisible();
@@ -420,11 +423,11 @@ test.describe('Landing page: stress', () => {
     test('keyboard: the switch and the search work without a mouse', async ({ page }) => {
         await prepare(page);
         await page.goto('/');
-        await page.getByRole('button', { name: 'Letting a place' }).focus();
+        await side(page, 'Letting a place').focus();
         await page.keyboard.press('Enter');
-        await expect(page.getByRole('button', { name: 'Letting a place' })).toHaveAttribute('aria-pressed', 'true');
-        await page.getByRole('button', { name: 'Moving to France' }).focus();
-        await page.keyboard.press('Space');
+        await expect(side(page, 'Letting a place')).toHaveAttribute('aria-current', 'page');
+        await side(page, 'Moving to France').focus();
+        await page.keyboard.press('Enter');
         await page.locator('#smart-search').focus();
         await page.keyboard.type('studio in Lyon');
         await page.keyboard.press('Enter');

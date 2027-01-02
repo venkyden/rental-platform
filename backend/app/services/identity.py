@@ -234,7 +234,7 @@ Return ONLY the JSON."""
                     data = json.loads(json_text)
 
                     duration = time.time() - start_time
-                    logger.info(f"AI extracted data for {document_type} (model={model_name}) in {duration:.2f}s: {data}")
+                    logger.info(f"AI extracted data for {document_type} (model={model_name}) in {duration:.2f}s")
 
                     return IdentityData(
                         full_name=data.get("full_name", "Unknown"),
@@ -508,7 +508,7 @@ Rules:
                             config=types.GenerateContentConfig(response_mime_type="application/json"),
                         )
                     data = json.loads(response.text)
-                    logger.info(f"Selfie+ID verification (model={model_name}) in {time.time()-start_time:.2f}s: {data}")
+                    logger.info(f"Selfie+ID verification (model={model_name}) in {time.time()-start_time:.2f}s")
 
                     checks = [
                         {

@@ -9,6 +9,7 @@ export const revalidate = 3600;
 // Public, indexable static routes (auth/dashboard/settings stay out — see robots.ts).
 const STATIC_ROUTES: Array<{ path: string; changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency']; priority: number }> = [
   { path: '', changeFrequency: 'daily', priority: 1 },
+  { path: '/proprietaires', changeFrequency: 'weekly', priority: 0.9 },
   { path: '/search', changeFrequency: 'hourly', priority: 0.9 },
   { path: '/support', changeFrequency: 'weekly', priority: 0.5 },
   { path: '/legal/terms', changeFrequency: 'monthly', priority: 0.3 },

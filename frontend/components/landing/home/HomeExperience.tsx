@@ -4,32 +4,30 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { AnimatePresence, MotionConfig, motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
+import { MotionConfig, motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { useLanguage } from '@/lib/LanguageContext';
 import { formatMonth, parseSearch, suggestCities, toSearchUrl } from '@/lib/smartSearch';
 import { PhoneApplicant, PhoneFee, PhoneFilm, PhoneLease, PhoneScan, PhoneWatch } from './screens';
 
-type Audience = 'tenant' | 'landlord';
+export type Audience = 'tenant' | 'landlord';
 
 /**
- * The home page body, for both audiences. The switch swaps the hero copy and
- * call to action (sentence search for a student, "List my place" for an owner)
- * and the copy and wireframes of the four stops; the final call is shared.
+ * The home page body. Tenants and landlords each have their own address, so the
+ * hero copy and call to action (sentence search for a student, "List my place" for
+ * an owner), the four stops and the final call speak to one of them.
  * The vertical gold line beside the stops fills on scroll. Text never depends
  * on an animation to be visible; motion follows the visitor's reduced-motion
  * setting.
  */
-export default function HomeExperience() {
-  const [audience, setAudience] = useState<Audience>('tenant');
-
+export default function HomeExperience({ audience }: { audience: Audience }) {
   return (
     <MotionConfig reducedMotion="user">
       <div data-testid="home-experience" className="relative bg-[#fffdf7] text-zinc-950">
         <div className="paper-grain pointer-events-none absolute inset-0" aria-hidden="true" />
-        <Hero audience={audience} onAudience={setAudience} />
+        <Hero audience={audience} />
         <Thread audience={audience} />
-        <FinalCall />
+        <FinalCall audience={audience} />
       </div>
     </MotionConfig>
   );
@@ -37,7 +35,7 @@ export default function HomeExperience() {
 
 /* ───────────────────────── Hero ───────────────────────── */
 
-function Hero({ audience, onAudience }: { audience: Audience; onAudience: (a: Audience) => void }) {
+function Hero({ audience }: { audience: Audience }) {
   const { t } = useLanguage();
   const tenant = audience === 'tenant';
 
@@ -69,42 +67,32 @@ function Hero({ audience, onAudience }: { audience: Audience; onAudience: (a: Au
     <section className="relative px-6 pt-36 pb-16 sm:pt-44 sm:pb-24">
       <div className="mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-[1.15fr_0.85fr]">
         <div>
-          <AudienceSwitch audience={audience} onAudience={onAudience} />
+          <AudienceSwitch audience={audience} />
 
           <p className="font-display mt-10 text-xl italic text-[#8a5e07] sm:text-2xl">
             {t('landing.footer.slogan', undefined, 'Where your heart wants to live')}
           </p>
 
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={audience}
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.35 }}
-            >
-              <h1 className="font-display mt-4 text-[clamp(2.6rem,5.4vw,4.4rem)] font-medium leading-[0.98] tracking-[-0.035em] text-zinc-950">
-                {copy.title1}
-                <span className="block text-balance italic text-[#b07c12]">{copy.title2}</span>
-              </h1>
-              <p className="mt-7 max-w-[34rem] text-lg leading-relaxed text-zinc-600">{copy.sub}</p>
+          <h1 className="font-display mt-4 text-[clamp(2.6rem,5.4vw,4.4rem)] font-medium leading-[0.98] tracking-[-0.035em] text-zinc-950">
+            {copy.title1}
+            <span className="block text-balance italic text-[#b07c12]">{copy.title2}</span>
+          </h1>
+          <p className="mt-7 max-w-[34rem] text-lg leading-relaxed text-zinc-600">{copy.sub}</p>
 
-              {tenant ? (
-                <SmartSearch />
-              ) : (
-                <div className="mt-9 flex flex-wrap items-center gap-4">
-                  <Link
-                    href="/auth/register?role=landlord"
-                    className="inline-flex items-center gap-2 rounded-full bg-[#946608] px-7 py-4 text-sm font-bold text-white transition-transform hover:-translate-y-0.5 active:translate-y-0"
-                  >
-                    {t('landing.home.hero.landlord.button', undefined, 'List my place')}
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                  <span className="text-sm text-zinc-600">{t('landing.home.hero.landlord.hint', undefined, 'Roomivo is free for landlords.')}</span>
-                </div>
-              )}
-            </motion.div>
-          </AnimatePresence>
+          {tenant ? (
+            <SmartSearch />
+          ) : (
+            <div className="mt-9 flex flex-wrap items-center gap-4">
+              <Link
+                href="/auth/register?role=landlord"
+                className="inline-flex items-center gap-2 rounded-full bg-[#946608] px-7 py-4 text-sm font-bold text-white transition-transform hover:-translate-y-0.5 active:translate-y-0"
+              >
+                {t('landing.home.hero.landlord.button', undefined, 'List my place')}
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <span className="text-sm text-zinc-600">{t('landing.home.hero.landlord.hint', undefined, 'Roomivo is free for landlords.')}</span>
+            </div>
+          )}
 
           <div className="mt-12 inline-block -rotate-2 rounded-[3px] border-2 border-gold px-5 py-3">
             <p className="font-display text-xl font-semibold leading-tight text-[#8a5e07]">{tenant ? t('landing.home.stamp.line1', undefined, 'One small fee.') : t('landing.home.stamp.landlord1', undefined, 'Free for landlords.')}</p>
@@ -112,33 +100,29 @@ function Hero({ audience, onAudience }: { audience: Audience; onAudience: (a: Au
           </div>
         </div>
 
-        <Constellation key={audience} nodes={copy.nodes} />
+        <Constellation nodes={copy.nodes} />
       </div>
     </section>
   );
 }
 
-function AudienceSwitch({ audience, onAudience }: { audience: Audience; onAudience: (a: Audience) => void }) {
+function AudienceSwitch({ audience }: { audience: Audience }) {
   const { t } = useLanguage();
-  const options: { id: Audience; label: string }[] = [
-    { id: 'tenant', label: t('landing.home.switch.tenant', undefined, 'Moving to France') },
-    { id: 'landlord', label: t('landing.home.switch.landlord', undefined, 'Letting a place') },
+  const options: { id: Audience; href: string; label: string }[] = [
+    { id: 'tenant', href: '/', label: t('landing.home.switch.tenant', undefined, 'Moving to France') },
+    { id: 'landlord', href: '/proprietaires', label: t('landing.home.switch.landlord', undefined, 'Letting a place') },
   ];
   return (
     <div role="group" aria-label={t('landing.home.switch.label', undefined, 'Who is this page for?')} className="inline-flex rounded-full border border-zinc-200 bg-white p-1 shadow-sm">
       {options.map((o) => (
-        <button
+        <Link
           key={o.id}
-          type="button"
-          aria-pressed={audience === o.id}
-          onClick={() => onAudience(o.id)}
-          className="relative rounded-full px-5 py-2.5 text-sm font-semibold transition-colors"
+          href={o.href}
+          aria-current={audience === o.id ? 'page' : undefined}
+          className={`rounded-full px-5 py-2.5 text-sm font-semibold transition-colors ${audience === o.id ? 'bg-zinc-950 text-white' : 'text-zinc-600 hover:text-zinc-950'}`}
         >
-          {audience === o.id && (
-            <motion.span layoutId="audience-thumb" className="absolute inset-0 rounded-full bg-zinc-950" transition={{ type: 'spring', stiffness: 380, damping: 30 }} />
-          )}
-          <span className={`relative ${audience === o.id ? 'text-white' : 'text-zinc-600'}`}>{o.label}</span>
-        </button>
+          {o.label}
+        </Link>
       ))}
     </div>
   );
@@ -413,7 +397,7 @@ function Thread({ audience }: { audience: Audience }) {
 
 /* ───────────────────────── Final call ───────────────────────── */
 
-function FinalCall() {
+function FinalCall({ audience }: { audience: Audience }) {
   const { t } = useLanguage();
   return (
     <section className="relative px-6 pb-24">
@@ -426,10 +410,12 @@ function FinalCall() {
           {t('landing.home.final.title', undefined, 'Ready when you are.')}
         </h2>
         <div className="mt-9 flex flex-wrap justify-center gap-3">
-          <Link href="/search" className="inline-flex items-center gap-2 rounded-full bg-[#946608] px-7 py-4 text-sm font-bold text-white transition-transform hover:-translate-y-0.5">
-            {t('landing.home.final.tenant', undefined, 'Find a room')}
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
+          {audience === 'tenant' && (
+            <Link href="/search" className="inline-flex items-center gap-2 rounded-full bg-[#946608] px-7 py-4 text-sm font-bold text-white transition-transform hover:-translate-y-0.5">
+              {t('landing.home.final.tenant', undefined, 'Find a room')}
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          )}
           <Link href="/auth/register?role=landlord" className="inline-flex items-center gap-2 rounded-full border border-white/25 px-7 py-4 text-sm font-bold text-white transition-colors hover:border-gold">
             {t('landing.home.final.landlord', undefined, 'List my place')}
           </Link>

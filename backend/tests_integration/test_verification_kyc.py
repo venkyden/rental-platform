@@ -563,6 +563,20 @@ async def test_selfie_with_id_mobile_session_rejected(client, sessionmaker_):
 
 
 @pytest.mark.asyncio
+async def test_a_refused_id_leaves_nothing_about_the_person_in_the_log(client, sessionmaker_, caplog):
+    user = await make_user(sessionmaker_, "tenant")
+    session = (await client.post("/verification/identity/session", headers=auth(user))).json()
+    assert session["expires_at"].endswith("Z")  # without it, a browser in Paris shows it an hour early
+    code = session["verification_code"]
+    with patch("app.services.identity.identity_service.verify_selfie_with_id", _fake_ai_rejected("Expired on 2026-12-09")):
+        r = await client.post(f"/verification/identity/upload-mobile?verification_code={code}&side=selfie_with_id&document_type=passport",
+                              files={"file": ("id.jpg", b"\xff\xd8\xff\xe0" + b"x" * 100, "image/jpeg")})
+    assert r.status_code == 400, r.text
+    assert "rejected for user" in caplog.text
+    assert code not in caplog.text and "2026-12-09" not in caplog.text
+
+
+@pytest.mark.asyncio
 async def test_selfie_with_id_mobile_expired_session(client, sessionmaker_):
     """Uploading to an unknown session code returns 404."""
     r = await client.post(

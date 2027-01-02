@@ -8,7 +8,7 @@ test('sign-up sends the full name and the given names', async ({ page }) => {
         sent = route.request().postDataJSON();
         return route.fulfill({ status: 500, contentType: 'application/json', body: '{}' });
     });
-    await page.goto('/auth/register');
+    await page.goto('/auth/register?role=tenant');
     await page.locator('input[name="given_names"]').fill(' Arjun  Vikas ');
     await page.locator('input[name="surname"]').fill('Mehta');
     await page.locator('input[name="email"]').fill('arjun@example.com');

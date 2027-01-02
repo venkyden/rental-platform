@@ -288,7 +288,7 @@ async def upload_identity_document(
                     status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                     detail=f"Identity verification is temporarily unavailable. Please try again in a moment. Detail: {result.get('rejection_reason')}",
                 )
-            logger.warning(f"Selfie+ID rejected for user {current_user.id}: {result.get('rejection_reason')}")
+            logger.warning(f"Selfie+ID rejected for user {current_user.id}")
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Verification failed: {result.get('rejection_reason')}",
@@ -336,7 +336,7 @@ async def upload_identity_document(
         document_type=document_type,
     )
     if not result["verified"] and result["status"] == "rejected":
-        logger.warning(f"Identity verification rejected for user {current_user.id}: {result.get('rejection_reason')}")
+        logger.warning(f"Identity verification rejected for user {current_user.id}")
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Verification failed: {result.get('rejection_reason')}",
@@ -436,7 +436,7 @@ async def create_identity_verification_session(
     return {
         "verification_code": code,
         "capture_url": capture_url,
-        "expires_at": (naive_utcnow() + timedelta(hours=1)).isoformat(),
+        "expires_at": (naive_utcnow() + timedelta(hours=1)).isoformat() + "Z",
     }
 
 
@@ -543,7 +543,7 @@ async def upload_identity_multi_mobile(
         if doc_result["status"] == "error":
             # Log internals; never surface raw AI errors to the client
             logger.error(
-                f"3-step KYC verification unavailable for session {verification_code}: "
+                f"3-step KYC verification unavailable for user {user.id}: "
                 f"{doc_result.get('rejection_reason')}"
             )
             raise HTTPException(
@@ -558,7 +558,7 @@ async def upload_identity_multi_mobile(
             for c in doc_result.get("validation_checks", [])
             if isinstance(c, dict) and c.get("critical") and not c.get("passed")
         ]
-        logger.warning(f"3-step KYC rejected for session {verification_code}: {doc_result.get('rejection_reason')}")
+        logger.warning(f"3-step KYC rejected for user {user.id}: {failed_checks}")
         raise HTTPException(
             status_code=400,
             detail={
@@ -675,12 +675,12 @@ async def upload_identity_mobile(
         if not doc_result["verified"]:
             # Fail closed (see the authenticated path above): AI-down → 503, mismatch → 400.
             if doc_result["status"] == "error":
-                logger.error(f"Selfie+ID verification unavailable for session {verification_code}")
+                logger.error(f"Selfie+ID verification unavailable for user {user.id}")
                 raise HTTPException(
                     status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                     detail=f"Identity verification is temporarily unavailable. Please try again in a moment. Detail: {doc_result.get('rejection_reason')}",
                 )
-            logger.warning(f"Selfie+ID rejected for session {verification_code}: {doc_result.get('rejection_reason')}")
+            logger.warning(f"Selfie+ID rejected for user {user.id}")
             raise HTTPException(status_code=400, detail=f"Verification failed: {doc_result.get('rejection_reason')}")
 
         if not user.identity_verified:
@@ -825,7 +825,7 @@ async def upload_identity_mobile(
     )
 
     if not doc_result["verified"] and doc_result["status"] == "rejected":
-        logger.warning(f"Identity doc rejected for mobile session {verification_code}: {doc_result.get('rejection_reason')}")
+        logger.warning(f"Identity doc rejected for user {user.id}")
         raise HTTPException(
             status_code=400,
             detail=f"Verification failed: {doc_result.get('rejection_reason')}",

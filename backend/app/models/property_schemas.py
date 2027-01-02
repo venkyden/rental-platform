@@ -9,6 +9,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field, field_validator, model_validator, computed_field
 
+from app.core.timeutils import UtcDatetime
 
 
 # Occupations only. Family situation and nationality are protected grounds
@@ -369,7 +370,7 @@ class MediaSessionResponse(BaseModel):
     property_id: UUID
     verification_code: str
     capture_url: str
-    expires_at: datetime
+    expires_at: UtcDatetime
     target_address: str
     target_latitude: Optional[Decimal] = None
     target_longitude: Optional[Decimal] = None
