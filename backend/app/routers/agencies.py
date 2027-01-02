@@ -17,7 +17,7 @@ from app.models.agency import Agency
 from app.models.user import User
 from app.routers.admin import require_admin
 from app.routers.auth import get_current_user
-from app.routers.reports import _send
+from app.routers.reports import _send, tell_admins
 from app.services import admin_access, listing_closure
 from app.services.agency_closure import take_offline
 from app.services.agency_rules import is_agency
@@ -103,10 +103,9 @@ async def send_my_agency(request: Request, body: AgencyDetails, user: User = Dep
     await db.commit()
     shown = _shown(agency)
     if not already_waiting:
-        for admin in (await db.scalars(select(User.email).where(User.role == "admin", User.is_active.is_(True)))).all():
-            await _send(admin, "Agence à contrôler / Agency to check — Roomivo",
-                        f"{shown['name']} attend votre décision : roomivo.eu/admin/agencies\n\n"
-                        f"{shown['name']} is waiting for your decision: roomivo.eu/admin/agencies")
+        await tell_admins(db, "Agence à contrôler / Agency to check — Roomivo",
+                          f"{shown['name']} attend votre décision : roomivo.eu/admin/agencies\n\n"
+                          f"{shown['name']} is waiting for your decision: roomivo.eu/admin/agencies")
     return shown
 
 

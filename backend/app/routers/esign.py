@@ -79,6 +79,22 @@ def _require_document_read(lease: Lease, read_hash: str) -> None:
             status_code=409, detail="Le bail a été remplacé depuis votre lecture. Relisez-le avant de signer.")
 
 
+def _require_signable(lease: Lease) -> None:
+    if lease_legality.is_blocked((lease.signature_data or {}).get("legality")):
+        raise HTTPException(status_code=409, detail=(
+            "Ce bail contient une formulation interdite par la loi : il ne peut pas être signé sur Roomivo sous cette "
+            "forme."))
+
+
+async def tell_ready_to_sign(db: AsyncSession, lease: Lease, post_message: bool) -> None:
+    if lease.tenant_id is None:
+        return
+    await tell_quietly(db, "notify_lease_ready_to_sign", lease.tenant_id, lease.id)
+    if post_message:
+        await db.refresh(lease)
+        await post_lease_ready_message(db, lease)
+
+
 async def _signs_for_owner(db: AsyncSession, lease: Lease, user: User) -> bool:
     """True when this signer is the agency letting the home. Nobody signs, the tenant
     included, unless that agency is approved with a current card at that moment."""
@@ -150,14 +166,15 @@ async def upload_lease_document(
         logger.exception("Lease document storage failed for lease %s", lease_id)
         raise HTTPException(status_code=500, detail="Impossible d'enregistrer le document")
 
-    # Deterministic legality red-line screen (§5.6) — advisory, never blocks signing.
+    # Deterministic legality red-line screen (§5.6). A listed forbidden wording stops the signature.
     legality = lease_legality.screen_lease_pdf(content, amounts={
         "Le loyer": lease.rent_amount, "Le montant des charges": lease.charges_amount,
         "Le dépôt de garantie": lease.deposit_amount}).as_dict()
 
     # New document → fresh signing round: clear any prior signatures/manifest.
     superseded = [lease.pdf_path, *((lease.terms or {}).get("annexes") or {}).values()]
-    first_document = not lease.pdf_path
+    # A file that could not be signed was never announced to the tenant.
+    first_document = not lease.pdf_path or lease_legality.is_blocked((lease.signature_data or {}).get("legality"))
     lease.terms = lease.template_version = None
     lease.document_hash = esign.compute_document_hash(content)
     lease.document_source = "uploaded"
@@ -181,11 +198,8 @@ async def upload_lease_document(
     # Best-effort: nudge the tenant that a lease awaits their signature.
     # The answer is read first: a failed notification rolls back and expires the lease.
     answer = {"lease_id": str(lease.id), "status": lease.status, "document_hash": lease.document_hash}
-    if lease.tenant_id is not None:
-        await tell_quietly(db, "notify_lease_ready_to_sign", lease.tenant_id, lease.id)
-        if first_document:
-            await db.refresh(lease)
-            await post_lease_ready_message(db, lease)
+    if not lease_legality.is_blocked(legality):
+        await tell_ready_to_sign(db, lease, post_message=first_document)
 
     return {
         **answer,
@@ -214,6 +228,7 @@ async def request_sign_code(
     if lease.status == "signed":
         raise HTTPException(status_code=409, detail="Le bail est déjà entièrement signé")
     _require_document_read(lease, body.document_hash)
+    _require_signable(lease)
     await _signs_for_owner(db, lease, current_user)
 
     party = esign.party_of(current_user, lease)
@@ -258,6 +273,7 @@ async def sign_lease(
     if lease.status == "signed":
         raise HTTPException(status_code=409, detail="Le bail est déjà entièrement signé")
     _require_document_read(lease, body.document_hash)
+    _require_signable(lease)
     if not body.consent:
         raise HTTPException(status_code=400, detail="Le consentement explicite est requis pour signer")
     for_owner = await _signs_for_owner(db, lease, current_user)
@@ -410,6 +426,8 @@ async def esign_status(
         "legality_status": legality.get("status"),
         "legality_flags": legality.get("flags", []),
         "legality_notes": legality.get("notes", []),
+        "blocked": legality.get("blocked", []) if lease_legality.is_blocked(legality) else [],
+        "review": legality.get("review"),
         "signed_parties": signed_parties,
         "fully_signed": lease.status == "signed",
     }

@@ -19,8 +19,10 @@ from app.models.content_report import ContentReport
 from app.models.dispute import Dispute, DisputeStatus
 from app.models.property import Property
 from app.models.user import User
+from app.models.visits_and_leases import Lease
 from app.routers.admin import require_admin
 from app.routers.auth import get_current_user
+from app.routers.lease_reviews import WAITING
 from app.routers.reports import _send
 from app.services import admin_access, listing_closure
 
@@ -87,6 +89,7 @@ async def overview(_: User = Depends(require_admin), db: AsyncSession = Depends(
         "listings": await counts(Property.status, Property.status != "deleted"),
         "reports_waiting": await count(ContentReport, ContentReport.status == "received"),
         "agencies_waiting": await count(Agency, Agency.status == "pending"),
+        "lease_reviews_waiting": await count(Lease, *WAITING),
         "incidents_open": await count(Dispute, Dispute.status != DisputeStatus.CLOSED),
     }
 

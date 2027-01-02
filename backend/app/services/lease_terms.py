@@ -131,7 +131,7 @@ class LeaseTerms(BaseModel):
         """What these answers may not say together. Deposit, furniture, class G and
         annexes are checked in `lease_rules`."""
         typed = "\n".join(value for value in self.model_dump().values() if isinstance(value, str))
-        found = [f"Une de vos réponses contient une clause interdite : {note}." for _, note in forbidden_clauses(typed)]
+        found = [f"Une de vos réponses ajoute une clause que le bail officiel ne prévoit pas : {note}." for _, note in forbidden_clauses(typed)]
         if has_disguised_word(CONTROLS_RE.sub(" ", typed)):
             found.append("Une de vos réponses contient des caractères inhabituels : écrivez-la en alphabet latin.")
         if self.lease_type == "vide" and self.charges_mode == "forfait" and not self.room:

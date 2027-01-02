@@ -329,6 +329,8 @@ from app.routers import admin
 api_v1_router.include_router(admin.router)
 from app.routers import admin_panel
 api_v1_router.include_router(admin_panel.router)
+from app.routers import lease_reviews
+api_v1_router.include_router(lease_reviews.router)
 
 from app.routers import media
 api_v1_router.include_router(media.router)

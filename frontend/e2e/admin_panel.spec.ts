@@ -27,7 +27,7 @@ async function panel(page: Page, open = true) {
         }
         const answers: Record<string, unknown> = {
             '/admin/access': { open },
-            '/admin/overview': { accounts: { tenant: 3, landlord: 2 }, suspended: 0, listings: { active: 1, draft: 1 }, reports_waiting: 0, agencies_waiting: 1, incidents_open: 0 },
+            '/admin/overview': { accounts: { tenant: 3, landlord: 2 }, suspended: 0, listings: { active: 1, draft: 1 }, reports_waiting: 0, lease_reviews_waiting: 0, agencies_waiting: 1, incidents_open: 0 },
             '/admin/accounts': [person], '/admin/verifications/pending': [], '/admin/log': log,
             '/admin/listings': [{ id: 'annonce-1', title: 'Studio près du canal', city: 'Nantes', status: 'active', owner_email: person.email }],
         };

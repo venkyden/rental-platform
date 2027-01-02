@@ -23,6 +23,7 @@ export function LeaseFiles({ leaseId, files, missing, isLandlord, busy, open, ad
             {files.length > 0 && (
                 <div className="mb-8">
                     <h4 className="text-lg text-zinc-950">{t('esign.document.joined')}</h4>
+                    {files.some((kind) => kind !== 'notice') && <p className="mt-1 text-sm text-zinc-600">{t('esign.document.provided')}</p>}
                     <ul className="mt-1">
                         {files.map((kind) => (
                             <li key={kind}>

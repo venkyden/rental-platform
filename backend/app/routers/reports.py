@@ -64,6 +64,11 @@ async def _send(to: str, subject: str, text: str) -> None:
         logger.exception("[Reports] email failed: %s", subject)
 
 
+async def tell_admins(db: AsyncSession, subject: str, text: str) -> None:
+    for admin in (await db.scalars(select(User.email).where(User.role == "admin", User.is_active.is_(True)))).all():
+        await _send(admin, subject, text)
+
+
 def _reason_label(reason: str) -> str:
     fr, en = REASON_LABELS[reason]
     return f"{fr} / {en}"
@@ -98,6 +103,10 @@ async def create_report(request: Request, body: ReportCreate, db: AsyncSession =
         "the decision. No automated tool takes this decision.\n\n"
         f"Référence / Reference: {report.id}",
     )
+    await tell_admins(
+        db, "Annonce signalée / Listing reported — Roomivo",
+        f"Motif : {REASON_LABELS[report.reason][0]}. À examiner sans attendre : roomivo.eu/admin/reports\n\n"
+        f"Reason: {REASON_LABELS[report.reason][1]}. To review without delay: roomivo.eu/admin/reports")
     return {"id": str(report.id), "status": report.status}
 
 
