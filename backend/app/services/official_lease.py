@@ -3,7 +3,7 @@ Between a listing and the official lease: what the form starts from, what the li
 already says, and the finished file.
 """
 
-from typing import Iterable, Mapping, Optional
+from typing import Mapping, Optional
 
 from app.core.timeutils import utcnow
 from app.models.property import Property
@@ -134,14 +134,13 @@ def against_listing(terms: LeaseTerms, home: Property) -> list[str]:
     return found
 
 
-def reasons_against(terms: LeaseTerms, home: Property, annexes: Iterable[str],
-                    agency: Optional[AgencyParty] = None) -> list[str]:
-    return blocking_reasons(terms, annexes, agency) + against_listing(terms, home)
+def reasons_against(terms: LeaseTerms, home: Property, agency: Optional[AgencyParty] = None) -> list[str]:
+    return blocking_reasons(terms, agency) + against_listing(terms, home)
 
 
 def write(terms: LeaseTerms, home: Property, landlord: str, tenant: str,
-          annexes: Mapping[str, bytes], *, draft: bool, agency: Optional[AgencyParty] = None) -> LeaseFile:
+          files: Mapping[str, bytes], *, draft: bool, agency: Optional[AgencyParty] = None) -> LeaseFile:
     against = against_listing(terms, home)
     if against and not draft:
-        return LeaseFile(None, blocking_reasons(terms, annexes, agency) + against)
-    return build_lease_pdf(terms, Parties(landlord, tenant, address_of(home)), annexes, draft=draft, agency=agency)
+        return LeaseFile(None, blocking_reasons(terms, agency) + against)
+    return build_lease_pdf(terms, Parties(landlord, tenant, address_of(home)), files, draft=draft, agency=agency)

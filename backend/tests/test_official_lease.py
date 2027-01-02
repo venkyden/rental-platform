@@ -10,7 +10,8 @@ import fitz
 import pytest
 from pydantic import ValidationError
 
-from app.services.lease_document import AnnexError, build_lease_pdf, check_annex
+from app.services import esign
+from app.services.lease_document import AnnexError, build_lease_pdf, check_annex, missing_reports, notice_pdf
 from app.services.lease_models import registry
 from app.services.lease_rules import FURNISHED_REQUIRED_ITEMS
 from app.services.lease_terms import LeaseTerms, Parties
@@ -72,21 +73,34 @@ def test_a_finished_lease(changes, expected):
     text = text_of(result.pdf)
     for words in [*expected, "Priya Sharma", "Łukasz Mehta <b>", "441090123456", "1er février 2027",
                   "La clause de résiliation de plein droit ne produit effet que six semaines",
-                  "CONTENU DE LA NOTICE D'INFORMATION", "DPE 1", "ERP 2"]:
+                  esign.compute_document_hash(ANNEXES["erp"])[:32]]:
         assert words in text, words
     assert "{{" not in text and "PROJET" not in text
 
 
-def test_a_draft_is_marked_and_may_lack_its_annexes():
-    result = lease(annexes={}, draft=True)
-    assert "PROJET" in text_of(result.pdf)
-    assert any("DPE" in reason for reason in result.blocking)
+def test_the_contract_is_short_and_the_long_notice_is_a_file_of_its_own():
+    with fitz.open(stream=lease().pdf) as doc:
+        assert doc.page_count <= 6
+    assert "CONTENU DE LA NOTICE D'INFORMATION" in text_of(notice_pdf())
+    assert notice_pdf() is notice_pdf()  # the same file for everyone
+
+
+def test_a_lease_may_wait_for_its_reports():
+    assert "PROJET" in text_of(lease(annexes={}, draft=True).pdf)
+    waiting = lease(annexes={})
+    assert waiting.blocking == [] and "Pas encore joints au jour de ce bail : Diagnostic" in text_of(waiting.pdf)
+    assert "Pas encore joints" not in text_of(lease().pdf)
+
+
+@pytest.mark.parametrize("changes, annexes, missing", [
+    ({}, [], ["dpe", "erp"]), ({}, ["dpe"], ["erp"]), ({}, ANNEXES, []),
+    ({"built": "avant 1949"}, ANNEXES, ["plomb"]), ({"old_wiring": True}, ANNEXES, ["electricite_gaz"]),
+])
+def test_the_reports_the_law_asks_for(changes, annexes, missing):
+    assert missing_reports(terms(**changes), annexes) == missing
 
 
 @pytest.mark.parametrize("changes, annexes, reason", [
-    ({}, {"dpe": ANNEXES["dpe"]}, "ERP"),
-    ({"built": "avant 1949"}, ANNEXES, "plomb"),
-    ({"old_wiring": True}, ANNEXES, "électricité"),
     ({"dpe_class": "G"}, ANNEXES, "classé G"),
     ({"deposit": 1100}, ANNEXES, "dépôt de garantie"),
     ({"furnished_items": []}, ANNEXES, "Mobilier"),
@@ -142,17 +156,6 @@ def test_an_annex_with_a_password_or_too_many_pages_is_refused():
         check_annex(locked.tobytes(encryption=fitz.PDF_ENCRYPT_AES_256, user_pw="x", owner_pw="y"))
     with pytest.raises(AnnexError):
         check_annex(pdf(101))
-
-
-def test_page_numbers_stand_upright_on_a_landscape_diagnostic():
-    turned = fitz.open(stream=pdf())
-    turned[0].set_rotation(90)
-    with fitz.open(stream=lease({"dpe": turned.tobytes(), "erp": pdf()}).pdf) as doc:
-        page = next(p for p in doc if p.rotation == 90)
-        line = next(li for b in page.get_text("dict")["blocks"] for li in b["lines"]
-                    if "page" in li["spans"][0]["text"])
-        foot = fitz.Rect(line["bbox"]) * page.rotation_matrix
-        assert foot.y0 > page.rect.height - 40 and foot.width > foot.height
 
 
 def test_a_long_answer_stays_inside_the_page():

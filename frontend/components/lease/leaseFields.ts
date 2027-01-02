@@ -29,7 +29,6 @@ export const LEASE_SECTIONS: { key: string; fields: LeaseField[] }[] = [
     {
         key: 'basics',
         fields: [
-            { name: 'lease_type', kind: 'choice', choices: ['meuble', 'etudiant', 'vide'] },
             { name: 'start_date', kind: 'date' },
             { name: 'landlord_kind', kind: 'choice', choices: ['personne_physique', 'sci_familiale', 'personne_morale'] },
             { name: 'owner_name', kind: 'text', when: (a) => !!a.by_agency && a.landlord_kind === 'personne_physique' },
@@ -165,5 +164,5 @@ export function withFound(before: Answers, found: Answers): Answers {
 export function toSend(a: Answers): Answers {
     const asked = LEASE_SECTIONS.flatMap((s) => s.fields).filter((f) => !f.when || f.when(a));
     const kept = asked.map((f) => [f.name, a[f.name]] as const).filter(([, v]) => v !== '' && v !== null && v !== undefined);
-    return { ...Object.fromEntries(kept), furnished_items: a.lease_type === 'vide' ? [] : a.furnished_items };
+    return { ...Object.fromEntries(kept), lease_type: a.lease_type, furnished_items: a.lease_type === 'vide' ? [] : a.furnished_items };
 }

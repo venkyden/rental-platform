@@ -3,12 +3,11 @@ Leases Router - Lease Generation and Management.
 Provides endpoints for generating, downloading, and managing lease documents.
 """
 
-import logging
 from datetime import date, datetime
 from typing import List, Optional
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -21,13 +20,9 @@ from app.services.agency_rules import PROBLEMS_FR, card_problem
 from app.models.user import User
 from app.models.visits_and_leases import Lease
 from app.routers.auth import get_current_user
-from app.services import esign
 from app.services.lease_rules import FURNISHED_REQUIRED_ITEMS, LEASE_TYPES, max_deposit, validate_deposit
 from app.services.listing_privacy import position_for
-from app.services.storage import storage, StorageUnavailableError
 from app.services.walkthrough_catalogue import bedroom_count, furnished_gaps
-
-logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/leases", tags=["leases"])
 
@@ -182,64 +177,6 @@ async def create_lease(
         "lease_id": str(lease.id),
         "status": lease.status,
     }
-
-
-def _pdf_response(content: bytes, filename: str) -> Response:
-    return Response(
-        content=content,
-        media_type="application/pdf",
-        headers={"Content-Disposition": f"attachment; filename={filename}"},
-    )
-
-
-async def _stored_lease(lease: Lease) -> bytes:
-    """The file the parties sign, or an error if it is gone or no longer the same."""
-    try:
-        content = await storage.download_file(lease.pdf_path)
-    except StorageUnavailableError:
-        logger.exception("Storage unavailable for lease %s", lease.id)
-        raise HTTPException(status_code=503, detail="Le bail est momentanément indisponible. Réessayez dans un instant.")
-    if content is None or esign.compute_document_hash(content) != lease.document_hash:
-        logger.error("Stored lease missing or altered, lease %s", lease.id)
-        raise HTTPException(status_code=409, detail="Le fichier du bail est introuvable ou a été modifié.")
-    return content
-
-
-@router.get("/{lease_id}/download")
-async def download_lease_pdf(
-    lease_id: UUID,
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
-):
-    """
-    Download lease as PDF. Header auth only: a token in the query string would
-    leak into browser history, proxy logs and Referer headers.
-    """
-
-    # Get lease
-    result = await db.execute(select(Lease).where(Lease.id == lease_id))
-    lease = result.scalar_one_or_none()
-
-    if not lease:
-        raise HTTPException(status_code=404, detail="Lease not found")
-
-    # Get property
-    result = await db.execute(select(Property).where(Property.id == lease.property_id))
-    property_obj = result.scalar_one_or_none()
-
-    # Verify access
-    if (
-        property_obj.landlord_id != current_user.id
-        and lease.tenant_id != current_user.id
-    ):
-        raise HTTPException(status_code=403, detail="Not authorized")
-
-    filename = f"Bail_{lease.start_date.strftime('%Y%m%d')}.pdf"
-
-    # The file up for signature is the lease: there is nothing to rebuild without it.
-    if not lease.pdf_path or not lease.document_hash:
-        raise HTTPException(status_code=409, detail="Ce bail n'a pas encore de document.")
-    return _pdf_response(await _stored_lease(lease), filename)
 
 
 @router.get("/{lease_id}", response_model=LeaseResponse)

@@ -21,7 +21,7 @@ export function LeaseAnnexes({ answers, files, kept, onFile }: {
                             <TickRow
                                 key={kind}
                                 done={!!chosen}
-                                detail={chosen || t(needed(answers) ? 'leaseForm.annexes.required' : `leaseForm.annexes.if.${kind}`, undefined, ' ')}
+                                detail={chosen || t(needed(answers) ? 'leaseForm.annexes.toGive' : `leaseForm.annexes.if.${kind}`, undefined, ' ')}
                                 action={
                                     <label className={buttonClasses('secondary', 'cursor-pointer !px-4 !py-2 focus-within:ring-2 focus-within:ring-gold')}>
                                         {t(chosen ? 'leaseForm.annexes.replace' : 'leaseForm.annexes.add')}
@@ -39,6 +39,10 @@ export function LeaseAnnexes({ answers, files, kept, onFile }: {
                     })}
                 </TickList>
             </div>
+            <p className="mt-4 text-sm">
+                {t('leaseForm.annexes.erpHelp')}{' '}
+                <a href="https://errial.georisques.gouv.fr/" target="_blank" rel="noopener noreferrer" className="font-semibold text-gold-text underline underline-offset-4">{t('leaseForm.annexes.erpLink')}</a>
+            </p>
         </Card>
     );
 }

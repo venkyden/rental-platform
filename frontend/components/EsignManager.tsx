@@ -7,6 +7,7 @@ import { downloadPdf, sha256Hex } from '@/lib/downloadPdf';
 import { useLanguage } from '@/lib/LanguageContext';
 import { TallLink } from '@/components/tenant/TallLink';
 import { LeaseChanges } from '@/components/lease/LeaseChanges';
+import { LeaseFiles } from '@/components/lease/LeaseFiles';
 import { Loader2, FileText, ShieldCheck, UploadCloud, PenLine, Clock, Download, AlertTriangle, BadgeCheck } from 'lucide-react';
 
 interface EsignStatus {
@@ -17,6 +18,8 @@ interface EsignStatus {
     you_signed: boolean;
     document_present: boolean;
     document_source: string | null;
+    files?: string[];
+    reports_missing?: string[];
     legality_status: string | null;
     legality_flags: string[];
     legality_notes: string[];
@@ -191,6 +194,7 @@ export default function EsignManager({ leaseId }: EsignManagerProps) {
     if (status.status === 'cancelled') return <p className="py-8">{t('esign.cancelled')}</p>;
 
     const needsUpload = !status.document_present;
+    const missing = status.reports_missing ?? [];
     const canSignNow = status.document_present && !status.you_signed && !status.fully_signed;
     const waitingForOther = status.you_signed && !status.fully_signed;
 
@@ -260,6 +264,8 @@ export default function EsignManager({ leaseId }: EsignManagerProps) {
                     {t(status.fully_signed ? 'esign.document.keep' : 'esign.document.read')}
                 </button>
             )}
+
+            <LeaseFiles leaseId={leaseId} files={status.files ?? []} missing={missing} isLandlord={isLandlord} busy={busy} open={handleDownload} added={loadStatus} />
 
             {/* Upload — landlord only */}
             {needsUpload && isLandlord && (

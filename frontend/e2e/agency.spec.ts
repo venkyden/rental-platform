@@ -152,6 +152,7 @@ test('the lease asks an agency for the owner, their fees and the mandate', async
         return route.fulfill({ json: { pdf: Buffer.from('%PDF-1.4').toString('base64'), missing: [] } });
     });
     await page.goto('/applications/app-1/lease');
+    await page.getByRole('radio', { name: /^Bail meublé/ }).check({ timeout: 45_000 });
     await expect(page.getByRole('heading', { name: 'Votre agence et ses honoraires' })).toBeVisible({ timeout: 45_000 });
     await expect(page.getByText(/le locataire paie 201,80\s€ .* et 60,60\s€/)).toBeVisible();
     await page.getByLabel('Nom complet du propriétaire').fill('Anil Sharma');

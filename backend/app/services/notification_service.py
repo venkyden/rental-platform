@@ -273,6 +273,9 @@ class NotificationService:
     async def notify_lease_corrected(self, recipient_id: UUID, lease_id: UUID):
         await self._tell(recipient_id, "lease_corrected", f"/leases/{lease_id}/sign", NotificationType.LEASE)
 
+    async def notify_lease_report_added(self, recipient_id: UUID, lease_id: UUID):
+        await self._tell(recipient_id, "lease_report_added", f"/leases/{lease_id}/sign", NotificationType.LEASE)
+
     async def notify_lease_cancelled(self, recipient_id: UUID, lease_id: UUID):  # noqa: ARG002 (same shape as its siblings)
         await self._tell(recipient_id, "lease_cancelled", "/leases", NotificationType.LEASE)
 

@@ -38,6 +38,7 @@ from app.routers.messages import post_lease_ready_message
 from app.services import esign, lease_legality, listing_closure
 from app.services.agency_rules import PROBLEMS_FR, card_problem
 from app.services.email import email_service
+from app.services.lease_document import FILES
 from app.services.notification_service import tell_quietly
 from app.services.storage import storage, StorageUnavailableError
 
@@ -404,6 +405,8 @@ async def esign_status(
         "document_present": bool(lease.document_hash),
         "document_hash": lease.document_hash,
         "document_source": lease.document_source,
+        "files": [kind for kind in FILES if kind in ((lease.terms or {}).get("annexes") or {})],
+        "reports_missing": (lease.terms or {}).get("missing", []),
         "legality_status": legality.get("status"),
         "legality_flags": legality.get("flags", []),
         "legality_notes": legality.get("notes", []),
