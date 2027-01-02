@@ -853,155 +853,156 @@ export const translations = {
             home: {
                 hero: {
                     tenant: {
-                        title1: "Land your real home.",
-                        title2: "In a few clicks.",
-                        sub: "See the place in photos and video taken on site, get your papers checked once, and sign from your phone."
+                        place: "home.",
+                        title: "Next stop:",
+                        sub: "A room, a studio, a flatshare. Look from where you are, and sign the lease online before you travel."
                     },
                     landlord: {
-                        title1: "Film it once.",
-                        title2: "Your place speaks for itself.",
-                        sub: "Add the basics, photograph each room and film one walk-through on your phone, and hear from students who have already seen the place.",
-                        button: "List my place",
-                        hint: "Roomivo is free for landlords."
+                        place: "in France.",
+                        city: "in {{city}}.",
+                        title: "Their first address",
+                        sub: "Someone is packing and needs a place to put their suitcases down. Post your ad, choose your tenant, sign online.",
+                        button: "List my place"
                     },
+                    cities: "Choose a city",
                     search: {
-                        examples: {
-                            one: "a studio in Lyon under €600",
-                            two: "a flatshare in Nantes from September",
-                            three: "2 bedrooms, 2 bathrooms in Paris"
-                        },
                         understood: "Understood:",
                         lead: "I'm looking for",
-                        try: "Try:",
-                        button: "Show me rooms",
-                        hint: "No account needed to look around."
-                    }
-                },
-                nodes: {
-                    tenant: {
-                        film: "Photos and video taken on site",
-                        papers: "Papers checked, then deleted",
-                        lease: "The official French lease",
-                        fee: "One small fee, nothing more"
+                        button: "Show me homes",
+                        hint: "No account needed to look around.",
+                        examples: {
+                            nantes: "a flatshare in Nantes from September",
+                            paris: "2 bedrooms, 2 bathrooms in Paris",
+                            lyon: "a studio in Lyon under €600",
+                            lille: "a studio in Lille under €500",
+                            toulouse: "2 bedrooms in Toulouse",
+                            bordeaux: "a flatshare in Bordeaux",
+                            rennes: "a studio in Rennes from January",
+                            montpellier: "a furnished studio in Montpellier"
+                        }
                     },
-                    landlord: {
-                        film: "One walk-through on your phone",
-                        energy: "Energy rating looked up for you",
-                        deposit: "Deposit limit worked out",
-                        free: "Free for landlords"
+                    captions: {
+                        nantes: "Nantes, allée d'Orléans, a grey day in March.",
+                        paris: "Paris, rue Claude-Tillier.",
+                        lyon: "Lyon, rue Tronchet.",
+                        lille: "Lille, rue Basse, bin day.",
+                        toulouse: "Toulouse, Matabiau station.",
+                        bordeaux: "Bordeaux, rue Vital-Carles.",
+                        rennes: "Rennes, on the platform.",
+                        montpellier: "Montpellier, line 1."
                     }
-                },
-                stamp: {
-                    line1: "One small fee.",
-                    line2: "Pay for nothing more",
-                    landlord1: "Free for landlords.",
-                    landlord2: "Nothing to pay Roomivo"
                 },
                 switch: {
                     tenant: "Moving to France",
                     landlord: "Letting a place",
                     label: "Who is this page for?"
                 },
-                stations: {
-                    film: {
-                        tenant: {
-                            title: "See it move.",
-                            body: "Every room is photographed on site, and a filmed walk-through shows how the place fits together when the owner records one."
-                        },
-                        landlord: {
-                            title: "Film it once.",
-                            body: "Open the link on your phone, photograph each room and film one walk-through. Students see the place as it is, so the ones who write to you already know it."
-                        }
+                story: {
+                    title: "We arrived. The home was nowhere to be found.",
+                    arrival: "When we landed in France, we went to the address we had been given. We could not find the home. We could not reach the landlord, or the platform. We were stranded.",
+                    deposit: "A deposit never came back either. We did not know the law, and nobody told us about it. We had no idea who to turn to, or what to do next.",
+                    tenant: "That is why Roomivo exists.",
+                    landlord: "You can be reached, and your home is real. Roomivo exists so that people can see it."
+                },
+                look: {
+                    caption: "Lille, rue Lepelletier.",
+                    tenant: {
+                        title: "Look at the room before the city.",
+                        body: "The landlord photographs the rooms on site. Some film a walk-through too, and you can write to them with your questions. Yes, even about the water pressure."
                     },
-                    check: {
-                        title: "Checked once. Then deleted.",
-                        tenant: {
-                            body: "We read your documents, confirm what they say, and delete them. The landlord sees the result, never the papers. No guarantor? Visale is a free guarantee from Action Logement: see visale.fr to find out whether you qualify, and we will check your certificate."
-                        },
-                        landlord: {
-                            body: "Applicants can have their identity and their income checked. You get a clear result, with no folder of strangers' papers to keep."
-                        }
-                    },
-                    sign: {
-                        title: "Signed from your phone.",
-                        tenant: {
-                            body: "The lease follows the official French model, with the deposit kept within the legal limit. You both sign online and each keep a copy."
-                        },
-                        landlord: {
-                            body: "The lease is built from your listing on the official French model. You both sign online, with nothing to print or post."
-                        }
-                    },
-                    fee: {
-                        tenant: {
-                            title: "One small fee. That's all.",
-                            body: "Looking around and applying cost nothing. You pay Roomivo one small fee, once, and nothing after that."
-                        },
-                        landlord: {
-                            title: "Free for you.",
-                            body: "List your place, receive applications and prepare the lease: you pay Roomivo nothing."
-                        }
+                    landlord: {
+                        title: "Your phone is all you need.",
+                        body: "Photograph each room, film a walk-through if you feel like it, answer a few questions. One tip: open the shutters."
                     }
                 },
-                thread: {
-                    tenant: "From far away to the front door",
-                    landlord: "From empty room to signed lease"
+                papers: {
+                    tenant: {
+                        title: "Your papers don't do a tour of the town.",
+                        body: "We check your identity and income, then delete those documents. The landlord gets the result. No guarantor? Visale is a free guarantee from Action Logement: visale.fr tells you whether you qualify.",
+                        panel: "What the landlord will see"
+                    },
+                    landlord: {
+                        title: "A clear result, without the pile of paper.",
+                        body: "Applicants can have their identity and income checked. You get the result, not blurry photos of payslips.",
+                        panel: "What you will see"
+                    },
+                    identity: "Identity checked",
+                    income: "Income checked",
+                    note: "Never the document, never the amount."
+                },
+                lease: {
+                    title: "The official lease. We made nothing up.",
+                    tenant: {
+                        body: "It is the standard French contract. You read it, you both sign online and each keep a copy.",
+                        pay: "Pay nothing before you have signed the lease."
+                    },
+                    landlord: {
+                        body: "It is the standard French contract, filled in with your answers. You read it over, you both sign online and each keep a copy."
+                    },
+                    panel: "Your lease",
+                    landlordSigned: "The landlord has signed",
+                    tenantSigned: "The tenant has signed",
+                    note: "A copy for each of you, as a PDF."
+                },
+                price: {
+                    tenant: {
+                        amount: "€99",
+                        title: "For one rental, from papers to inventory.",
+                        body: "For checking your documents, keeping your file online, the lease and its signature, and the inventories. During the launch, you pay nothing."
+                    },
+                    landlord: {
+                        amount: "€0",
+                        title: "For landlords, it's free.",
+                        body: "Posting an ad, receiving applications, signing the lease, doing the inventory: you pay Roomivo nothing."
+                    }
+                },
+                limits: {
+                    do: {
+                        title: "We do",
+                        ads: "Publish landlords' ads.",
+                        documents: "Check the documents we are given.",
+                        lease: "Prepare the lease on the official model and have it signed online.",
+                        reports: "Read every report. We can remove an ad or suspend an account."
+                    },
+                    dont: {
+                        title: "We don't",
+                        visit: "Visit homes, or choose a tenant for you.",
+                        vouch: "Vouch for a person, a home or a payment. A check has its limits.",
+                        money: "Receive rent or deposits. If someone asks you to pay them to Roomivo, it isn't us.",
+                        sign: "Sign the lease. It binds the landlord and the tenant."
+                    },
+                    title: "What we do, and where we stop.",
+                    lead: "Roomivo is a platform, not an agency. Better to be clear about it now."
+                },
+                help: {
+                    doubt: {
+                        title: "You have a doubt",
+                        body: "Stop any payment and report the ad from its page. For a message or a document, write to"
+                    },
+                    lost: {
+                        title: "You are there and can't find the home",
+                        body: "Pay nothing more, and write to us at"
+                    },
+                    scam: {
+                        title: "You have been scammed",
+                        body: "Keep the messages and screenshots, call your bank and file a complaint: at a police station or gendarmerie, or online on THESEE, the French Interior Ministry's service. In danger, call 17 or 112."
+                    },
+                    deposit: {
+                        title: "Your deposit has not come back",
+                        body: "Once the keys are returned, the landlord has one month to give it back, or two if the move-out inventory shows damage. After that, send a registered letter, then go to the departmental conciliation commission, which is free. Your local ADIL explains your rights, also free."
+                    },
+                    title: "If something goes wrong"
+                },
+                about: {
+                    title: "About us",
+                    born: "Roomivo was born in Nantes.",
+                    who: "We are student-entrepreneurs, supported by the entrepreneurship hub at Audencia and by Pépite. We looked for a home here, coming from somewhere else, and built the site we wish we had found.",
+                    status: "We hold France's national student-entrepreneur status, created by the Ministry of Higher Education. Neither the school, nor Pépite, nor the ministry runs Roomivo, and they do not vouch for the ads.",
+                    publisher: "The site is published by Roomivo Technologies Private Limited. Write to us:"
                 },
                 final: {
-                    title: "Ready when you are.",
-                    tenant: "Find a room",
+                    tenant: "Show me homes",
                     landlord: "List my place"
-                },
-                screens: {
-                    watch: {
-                        tag: "Taken on site · 6 rooms",
-                        title: "Studio · Lyon 7ᵉ",
-                        rooms: "Entrance · Kitchen · Bedroom",
-                        meta: "Furnished · free from 1 September",
-                        button: "Apply for this room"
-                    },
-                    film: {
-                        prompt: "Walk us through the place.",
-                        hint: "Start at the front door and go room to room.",
-                        recording: "Recording · 1:12",
-                        finish: "Finish →"
-                    },
-                    scan: {
-                        title: "Scan your passport",
-                        note: "Read, checked, then deleted.",
-                        frame: "Hold the photo page in the frame",
-                        identity: "Identity checked",
-                        rent: "Income checked against the rent"
-                    },
-                    applicant: {
-                        message: "Someone applied for your studio.",
-                        name: "Asha, arriving 1 September",
-                        identity: "Identity checked",
-                        rent: "Income checked against the rent",
-                        visale: "Visale certificate checked",
-                        accept: "Accept",
-                        decline: "Not this time"
-                    },
-                    lease: {
-                        title: "Your lease is ready",
-                        note: "The official French model, filled in from the listing.",
-                        button: "Sign"
-                    },
-                    fee: {
-                        free: "Free",
-                        fee: "One small fee, once",
-                        title: "What you pay Roomivo",
-                        nothing: "Nothing",
-                        tenant: {
-                            look: "Looking around",
-                            apply: "Applying"
-                        },
-                        landlord: {
-                            list: "Listing your place",
-                            applications: "Receiving applications"
-                        },
-                        row: "Roomivo's fee",
-                        after: "After that"
-                    }
                 }
             },
             hero: {
@@ -1018,10 +1019,6 @@ export const translations = {
                 }
             },
             subtitle: "Tenants prove they can pay. Landlords prove they're real. No one hands over documents — or a deposit — blind.",
-            endorsement: {
-                label: "Backed by",
-                note: "Founded by Audencia student-entrepreneurs under the Statut National Étudiant-Entrepreneur (SNEE), PÉPITE Pays de la Loire."
-            },
             getStarted: "Get Started",
             signIn: "Sign In",
             valueProp: {
@@ -5930,157 +5927,158 @@ export const translations = {
         },
         landing: {
             home: {
+                switch: {
+                    label: "À qui s'adresse cette page ?",
+                    tenant: "J'arrive en France",
+                    landlord: "Je propose un logement"
+                },
                 hero: {
                     tenant: {
-                        title1: "Trouvez votre vrai chez-vous.",
-                        title2: "En quelques clics.",
-                        sub: "Découvrez le logement en photos et en vidéo prises sur place, faites contrôler votre dossier une seule fois, et signez depuis votre téléphone."
+                        title: "Prochain arrêt :",
+                        place: "chez vous.",
+                        sub: "Une chambre, un studio, une colocation. Cherchez d'où vous êtes et signez le bail en ligne, avant de partir."
                     },
                     landlord: {
-                        title1: "Filmez-le une fois.",
-                        title2: "Votre logement parle de lui-même.",
-                        sub: "Renseignez l'essentiel, photographiez chaque pièce et filmez une visite avec votre téléphone, et recevez des messages d'étudiants qui ont déjà vu le logement.",
-                        button: "Publier mon logement",
-                        hint: "Roomivo est gratuit pour les propriétaires."
+                        title: "Leur première adresse",
+                        place: "en France.",
+                        city: "à {{city}}.",
+                        sub: "Quelqu'un prépare son départ et cherche où poser ses valises. Publiez votre annonce, choisissez votre locataire, signez en ligne.",
+                        button: "Publier mon logement"
                     },
+                    cities: "Choisir une ville",
                     search: {
                         lead: "Je cherche",
-                        examples: {
-                            one: "un studio à Lyon à moins de 600 €",
-                            two: "une colocation à Nantes dès septembre",
-                            three: "2 chambres, 2 salles de bain à Paris"
-                        },
                         understood: "Compris :",
-                        try: "Essayez :",
                         button: "Voir les logements",
-                        hint: "Pas besoin de compte pour regarder."
+                        hint: "Pas besoin de compte pour regarder.",
+                        examples: {
+                            nantes: "une colocation à Nantes dès septembre",
+                            paris: "2 chambres, 2 salles de bain à Paris",
+                            lyon: "un studio à Lyon à moins de 600 €",
+                            lille: "un studio à Lille à moins de 500 €",
+                            toulouse: "2 chambres à Toulouse",
+                            bordeaux: "une colocation à Bordeaux",
+                            rennes: "un studio à Rennes dès janvier",
+                            montpellier: "un studio meublé à Montpellier"
+                        }
+                    },
+                    captions: {
+                        nantes: "Nantes, allée d'Orléans, un jour gris de mars.",
+                        paris: "Paris, rue Claude-Tillier.",
+                        lyon: "Lyon, rue Tronchet.",
+                        lille: "Lille, rue Basse, jour de poubelles.",
+                        toulouse: "Toulouse, gare Matabiau.",
+                        bordeaux: "Bordeaux, rue Vital-Carles.",
+                        rennes: "Rennes, sur le quai.",
+                        montpellier: "Montpellier, ligne 1."
                     }
                 },
-                nodes: {
+                story: {
+                    title: "Nous sommes arrivés. Le logement était introuvable.",
+                    arrival: "En arrivant en France, nous sommes allés à l'adresse qu'on nous avait donnée. Impossible d'y trouver le logement. Impossible de joindre le propriétaire, ni la plateforme. Nous étions bloqués.",
+                    deposit: "Un dépôt de garantie, lui aussi, n'est jamais revenu. Nous ne connaissions pas la loi et personne ne nous en a parlé. Nous ne savions ni à qui nous adresser, ni quoi faire ensuite.",
+                    tenant: "C'est pour cela que Roomivo existe.",
+                    landlord: "Vous, vous êtes joignable et votre logement existe. C'est pour que cela se voie que Roomivo existe."
+                },
+                look: {
+                    caption: "Lille, rue Lepelletier.",
                     tenant: {
-                        film: "Photos et vidéo prises sur place",
-                        papers: "Dossier contrôlé, puis supprimé",
-                        lease: "Le bail officiel français",
-                        fee: "Un seul petit tarif, rien de plus"
+                        title: "Regardez la chambre avant la ville.",
+                        body: "Le propriétaire photographie les pièces sur place. Certains filment aussi une visite, et vous pouvez leur écrire pour poser vos questions. Oui, même sur la pression de la douche."
                     },
                     landlord: {
-                        film: "Un seul tour, avec votre téléphone",
-                        energy: "Classe énergie retrouvée pour vous",
-                        deposit: "Plafond du dépôt calculé",
-                        free: "Gratuit pour les propriétaires"
+                        title: "Un téléphone suffit.",
+                        body: "Photographiez chaque pièce, filmez une visite si vous en avez envie, répondez à quelques questions. Un conseil : ouvrez les volets."
                     }
                 },
-                stamp: {
-                    line1: "Un seul petit tarif.",
-                    line2: "Rien d'autre à payer",
-                    landlord1: "Gratuit pour les propriétaires.",
-                    landlord2: "Rien à payer à Roomivo"
+                papers: {
+                    tenant: {
+                        title: "Vos papiers ne font pas le tour de la ville.",
+                        body: "Nous contrôlons votre identité et vos revenus, puis nous supprimons ces documents. Le propriétaire reçoit le résultat. Pas de garant ? Visale est une garantie gratuite d'Action Logement : visale.fr vous dit si vous y avez droit.",
+                        panel: "Ce que verra le propriétaire"
+                    },
+                    landlord: {
+                        title: "Un résultat clair, sans pile de papiers.",
+                        body: "Les candidats peuvent faire contrôler leur identité et leurs revenus. Vous recevez le résultat, pas des photos floues de bulletins de paie.",
+                        panel: "Ce que vous verrez"
+                    },
+                    identity: "Identité contrôlée",
+                    income: "Revenus contrôlés",
+                    note: "Jamais le document, jamais le montant."
                 },
-                switch: {
-                    tenant: "J'arrive en France",
-                    landlord: "Je propose un logement",
-                    label: "À qui s'adresse cette page ?"
+                lease: {
+                    title: "Le bail officiel. Nous n'avons rien inventé.",
+                    tenant: {
+                        body: "C'est le contrat type français. Vous le lisez, vous signez tous les deux en ligne et chacun garde son exemplaire.",
+                        pay: "Ne payez rien avant d'avoir signé le bail."
+                    },
+                    landlord: {
+                        body: "C'est le contrat type français, rempli avec vos réponses. Vous le relisez, vous signez tous les deux en ligne et chacun garde son exemplaire."
+                    },
+                    panel: "Votre bail",
+                    landlordSigned: "Le bailleur a signé",
+                    tenantSigned: "Le locataire a signé",
+                    note: "Un exemplaire pour chacun, en PDF."
                 },
-                stations: {
-                    film: {
-                        tenant: {
-                            title: "Comme si vous y étiez.",
-                            body: "Chaque pièce est photographiée sur place, et une visite filmée montre comment le logement s'organise lorsque le propriétaire en enregistre une."
-                        },
-                        landlord: {
-                            title: "Filmez-le une fois.",
-                            body: "Ouvrez le lien sur votre téléphone, photographiez chaque pièce et filmez une visite. Les étudiants voient le logement tel qu'il est : ceux qui vous écrivent le connaissent déjà."
-                        }
+                price: {
+                    tenant: {
+                        amount: "99 €",
+                        title: "Pour une location, des papiers à l'état des lieux.",
+                        body: "Pour le contrôle de vos documents, votre dossier conservé en ligne, le bail et sa signature, et les états des lieux. Pendant le lancement, vous ne payez rien."
                     },
-                    check: {
-                        title: "Contrôlé une fois. Puis supprimé.",
-                        tenant: {
-                            body: "Nous lisons vos documents, confirmons ce qu'ils disent, puis les supprimons. Le propriétaire voit le résultat, jamais les papiers. Pas de garant ? Visale est une garantie gratuite d'Action Logement : vérifiez sur visale.fr si vous y avez droit, et nous contrôlerons votre certificat."
-                        },
-                        landlord: {
-                            body: "Les candidats peuvent faire contrôler leur identité et leurs revenus. Vous recevez un résultat clair, sans dossier de papiers d'inconnus à conserver."
-                        }
-                    },
-                    sign: {
-                        title: "Signé depuis votre téléphone.",
-                        tenant: {
-                            body: "Le bail suit le modèle officiel français, avec un dépôt de garantie dans la limite légale. Vous signez tous les deux en ligne et gardez chacun un exemplaire."
-                        },
-                        landlord: {
-                            body: "Le bail est établi à partir de votre annonce, sur le modèle officiel français. Vous signez tous les deux en ligne, sans rien imprimer ni envoyer."
-                        }
-                    },
-                    fee: {
-                        tenant: {
-                            title: "Un seul petit tarif. C'est tout.",
-                            body: "Regarder et candidater ne coûtent rien. Vous payez à Roomivo un seul petit tarif, une seule fois, et rien ensuite."
-                        },
-                        landlord: {
-                            title: "Gratuit pour vous.",
-                            body: "Publiez votre logement, recevez des candidatures et préparez le bail : vous ne payez rien à Roomivo."
-                        }
+                    landlord: {
+                        amount: "0 €",
+                        title: "Pour les propriétaires, c'est gratuit.",
+                        body: "Publier une annonce, recevoir des candidatures, signer le bail, faire l'état des lieux : vous ne payez rien à Roomivo."
                     }
                 },
-                thread: {
-                    tenant: "De l'autre bout du monde jusqu'à votre porte",
-                    landlord: "De la pièce vide au bail signé"
+                limits: {
+                    title: "Ce que nous faisons, et là où nous nous arrêtons.",
+                    lead: "Roomivo est une plateforme, pas une agence. Autant que ce soit clair dès maintenant.",
+                    do: {
+                        title: "Nous le faisons",
+                        ads: "Publier les annonces des propriétaires.",
+                        documents: "Contrôler les documents qui nous sont confiés.",
+                        lease: "Préparer le bail sur le modèle officiel et le faire signer en ligne.",
+                        reports: "Lire chaque signalement. Nous pouvons retirer une annonce ou suspendre un compte."
+                    },
+                    dont: {
+                        title: "Nous ne le faisons pas",
+                        visit: "Visiter les logements, ou choisir un locataire à votre place.",
+                        vouch: "Nous porter garants d'une personne, d'un logement ou d'un paiement. Un contrôle a ses limites.",
+                        money: "Recevoir un loyer ou un dépôt de garantie. Si quelqu'un vous demande de les verser à Roomivo, ce n'est pas nous.",
+                        sign: "Signer le bail. Il engage le propriétaire et le locataire."
+                    }
+                },
+                help: {
+                    title: "Si quelque chose ne va pas",
+                    doubt: {
+                        title: "Vous avez un doute",
+                        body: "Arrêtez tout paiement et signalez l'annonce depuis sa page. Pour un message ou un document, écrivez à"
+                    },
+                    lost: {
+                        title: "Vous êtes sur place et le logement est introuvable",
+                        body: "Ne versez rien de plus et écrivez-nous à"
+                    },
+                    scam: {
+                        title: "Vous êtes victime d'une arnaque",
+                        body: "Gardez les messages et les captures d'écran, appelez votre banque et portez plainte : au commissariat, à la gendarmerie, ou en ligne sur THESEE, le service du ministère de l'Intérieur. En cas de danger, appelez le 17 ou le 112."
+                    },
+                    deposit: {
+                        title: "Votre dépôt de garantie n'est pas rendu",
+                        body: "Après la remise des clés, le propriétaire a un mois pour le rendre, ou deux si l'état des lieux de sortie montre des dégradations. Passé ce délai, envoyez-lui une lettre recommandée, puis saisissez la commission départementale de conciliation, c'est gratuit. L'ADIL de votre département vous explique vos droits, gratuitement aussi."
+                    }
+                },
+                about: {
+                    title: "À propos de nous",
+                    born: "Roomivo est né à Nantes.",
+                    who: "Nous sommes des étudiants-entrepreneurs, accompagnés par le pôle entrepreneuriat d'Audencia et par Pépite. Nous avons cherché un logement ici en venant d'ailleurs, et nous avons construit le site que nous aurions voulu trouver.",
+                    status: "Nous avons le statut national d'étudiant-entrepreneur, créé par le ministère de l'Enseignement supérieur. Ni l'école, ni Pépite, ni le ministère ne gèrent Roomivo, et ils ne se portent pas garants des annonces.",
+                    publisher: "Le site est édité par Roomivo Technologies Private Limited. Pour nous écrire :"
                 },
                 final: {
-                    title: "Quand vous voulez.",
-                    tenant: "Trouver un logement",
+                    tenant: "Voir les logements",
                     landlord: "Publier mon logement"
-                },
-                screens: {
-                    watch: {
-                        tag: "Pris sur place · 6 pièces",
-                        rooms: "Entrée · Cuisine · Chambre",
-                        title: "Studio · Lyon 7ᵉ",
-                        meta: "Meublé · libre le 1ᵉʳ septembre",
-                        button: "Candidater pour ce logement"
-                    },
-                    film: {
-                        prompt: "Faites-nous visiter le logement.",
-                        hint: "Partez de la porte d'entrée et passez de pièce en pièce.",
-                        recording: "Enregistrement · 1:12",
-                        finish: "Terminer →"
-                    },
-                    scan: {
-                        title: "Scannez votre passeport",
-                        frame: "Placez la page photo dans le cadre",
-                        identity: "Identité contrôlée",
-                        rent: "Revenus contrôlés par rapport au loyer",
-                        note: "Lu, contrôlé, puis supprimé."
-                    },
-                    applicant: {
-                        message: "Quelqu'un a candidaté pour votre studio.",
-                        name: "Asha, arrivée le 1ᵉʳ septembre",
-                        identity: "Identité contrôlée",
-                        rent: "Revenus contrôlés par rapport au loyer",
-                        visale: "Certificat Visale contrôlé",
-                        accept: "Accepter",
-                        decline: "Pas cette fois"
-                    },
-                    lease: {
-                        title: "Votre bail est prêt",
-                        note: "Le modèle officiel français, rempli à partir de l'annonce.",
-                        button: "Signer"
-                    },
-                    fee: {
-                        free: "Gratuit",
-                        fee: "Un seul petit tarif, une fois",
-                        tenant: {
-                            look: "Regarder les logements",
-                            apply: "Candidater"
-                        },
-                        landlord: {
-                            list: "Publier votre logement",
-                            applications: "Recevoir des candidatures"
-                        },
-                        title: "Ce que vous payez à Roomivo",
-                        after: "Ensuite",
-                        nothing: "Rien",
-                        row: "Tarif Roomivo"
-                    }
                 }
             },
             hero: {
@@ -6097,10 +6095,6 @@ export const translations = {
                 }
             },
             subtitle: "Les locataires prouvent qu'ils peuvent payer. Les propriétaires prouvent qu'ils sont réels. Personne ne remet ses documents — ni sa caution — à l'aveugle.",
-            endorsement: {
-                label: "Soutenu par",
-                note: "Fondé par des étudiants-entrepreneurs d'Audencia sous le Statut National Étudiant-Entrepreneur (SNEE), PÉPITE Pays de la Loire."
-            },
             getStarted: "Commencer",
             signIn: "Se connecter",
             valueProp: {

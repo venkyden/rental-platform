@@ -3,22 +3,23 @@
 Self-contained reference for the home page (`/`), the trust page (`/trust`) and the
 sentence search. Read this before changing any of them. New feature = new conversation.
 
-Last updated: 2026-10-07 (review fixes after PR #86).
+Last updated: 2027-01-02 (new home page: cities, story, limits, About us).
 
 ## Rules and checklist (carry-forward)
 
 Copy, set by the founder (see also `CLAUDE.md`, "Direction update — 2026-10-06"):
 
-- No claims about the market or competitors, and no brand-level promises.
-- No "what we couldn't check" wording in marketing copy. The credential and verify pages
-  keep their own disclosures.
+- No promises on Roomivo's behalf, and no claims about the market or a named competitor.
+- Say plainly what Roomivo does and does not do, and what to do when something goes wrong.
+  This replaces the earlier rule against showing limits.
+- The story of the founders' arrival is true: add no detail, name nobody, and write "the
+  platform", never its name.
 - Never name the state tenant-file service. Visale may be mentioned as free guidance.
-- No price figure. Structure only: "One small fee. Pay for nothing more." Since
-  2026-10-07 the page does not say when the fee is charged (roadmap open decision 4).
-- The page describes only what the product does today, with one founder-approved
-  exception: the fee structure is shown although nothing is charged yet. Add a stop to the
-  thread when a feature ships, not before.
-- The tagline is the existing `landing.footer.slogan` ("Where your heart wants to live").
+- Price: EUR 99 for a tenant, for one rental; EUR 0 for landlords. Nothing is charged yet and
+  the page says so. Do not say when it will be charged. Do not write "optional".
+- Describe only what the product does today.
+- No invented theme, cartoon or posed model. Logo gold, black, white, Playfair headings, and
+  ordinary street photos of student cities with a plain caption.
 - Do not change `Navbar.tsx` or `LandingFooter.tsx` unless asked.
 - No stock photos of homes. Stock photos of students are acceptable.
 
@@ -30,19 +31,27 @@ Engineering:
 - Check both audiences, both languages, 320px to 1920px, reduced motion and keyboard use.
 - `e2e/landing.spec.ts` checks the copy rules against every `landing.home` string in both
   dictionaries. Extend that test when a rule is added.
-- Gold on the cream background: `--gold` fails contrast for text. Use `#b07c12` for the
-  large italic headline, `#946608` for buttons and pills, `#8a5e07` for small text.
+- Text on the logo gold (`bg-gold`) is always ink; white or gold text fails contrast there.
 
 ## What exists
 
 Paths are relative to `frontend/` unless they start with `backend/`.
 
-- `app/page.tsx` — Navbar, `HomeExperience`, `FeaturedListings`, `EndorsementStrip`, footer.
-- `components/landing/home/HomeExperience.tsx` — audience switch ("Moving to France" /
-  "Letting a place"), hero with the tagline and the logo opened into four spokes, the
-  smart search, the scroll-drawn gold thread with four stops, the final call.
-- `components/landing/home/screens.tsx` — phone wireframes for each stop, per audience.
-  Each is one labelled image for screen readers.
+- `app/page.tsx` — Navbar, `HomeExperience` (with `FeaturedListings` inside), footer.
+- `components/landing/home/HomeExperience.tsx` — the hero: audience switch, a headline that
+  names a new city every four seconds with its photo, caption and example search. Choosing a
+  city or using the search stops it; it never starts with reduced motion. Screen readers get
+  one stable headline.
+- `components/landing/home/SmartSearch.tsx` — the sentence search.
+- `components/landing/home/sections.tsx` — story, photos, papers and lease, price, limits and
+  help, About us with the Audencia, Pépite and ministry logos (usage permission: founder).
+- `public/images/cities/` — CC0 photos from Wikimedia Commons: "Un tramway Allée d'Orléans à
+  Nantes en mars 2023", "Rue Claude-Tillier (Paris) en février 2023", "Rue Tronchet à Lyon
+  (juin 2019)" (Benoît Prieur); "Rue Basse, Lille, 2024", "Looking down Rue Lepelletier…
+  Lille, 2026", "Rue Vital-Carles, Bordeaux, 2015" (DimiTalen); "Toulouse - Gare Matabiau"
+  (Frédéric Neupont); "2025-01-02 Regio 2N, Rennes (2)" (RAIL P); "Tramway ligne 1 à
+  Montpellier" (Gabriel from92).
+- Deposit help text: article 22 of the law of 6 July 1989 (one month, two with damage).
 - `components/landing/FeaturedListings.tsx` — up to six of the twelve newest active
   listings; renders nothing below three, while loading, or when the API fails.
 - `lib/smartSearch.ts` — `parseSearch`, `toSearchUrl`, `suggestCities`, `formatMonth`.
@@ -71,13 +80,11 @@ Paths are relative to `frontend/` unless they start with `backend/`.
 
 ## Tests
 
-- `e2e/landing.spec.ts` (34) — content for both audiences, copy rules over both
-  dictionaries, phone drawings as labelled images, smart search behaviour and
-  announcements, hostile input, malformed URL parameters, the parameters sent to the
-  listings API, chip removal, Reset, the error state, listings block at 2, 3 and API
-  failure, French completeness, language switch, overflow and clipped text at seven
-  widths, rapid switching, reduced motion, keyboard, broken images, rendering without
-  JavaScript.
+- `e2e/landing.spec.ts` — content for both audiences, the changing headline, copy rules over
+  both dictionaries, smart search behaviour and announcements, hostile input, malformed URL
+  parameters, chip removal, the error state, the listings block, French completeness, language
+  switch, overflow and clipped text at seven widths, reduced motion, keyboard, broken images,
+  rendering without JavaScript.
 - `e2e/smart_search.spec.ts` (18) — the parser: negations, ranges and lower bounds,
   districts and postcodes, end months, ambiguous words, hostile input, and the landing
   page's own examples in both languages. No browser.
@@ -112,14 +119,10 @@ Paths are relative to `frontend/` unless they start with `backend/`.
 - "Nice" and "Tours" are read as cities only after a preposition or at the end of the
   sentence.
 - French copy was written without a native review.
-- The phone wireframes are illustrations. The example applicant and listing are invented,
-  and the fee phone shows a fee that is not charged yet.
 - Without JavaScript the page is in the markup but stays invisible: the site-wide page
   transition in `app/template.tsx` starts every route at zero opacity. Inside the landing
   component the headline and stops no longer depend on an animation. Roadmap open
   decision 7.
-- The decorative hero nodes and the phone drawings still fade in on scroll and are
-  invisible until scripts run.
 - The existing navbar's wordmark and "Get started" button touch at 390px. Not changed, by
   instruction.
 - Roadmap: `docs/superpowers/plans/2026-10-06-ecosystem-roadmap-master.md`.

@@ -37,59 +37,63 @@ test.describe('Landing page', () => {
         await page.goto('/');
     });
 
-    test('hero shows the tagline, headline, smart search and audience switch', async ({ page }) => {
+    test('hero shows the headline, smart search and audience switch', async ({ page }) => {
         await expect(page.locator('h1')).toHaveCount(1);
-        await expect(page.locator('h1')).toContainText('Land your real home.');
-        await expect(home(page).getByText('Where your heart wants to live').first()).toBeVisible();
+        await expect(page.locator('h1')).toContainText('Next stop: home.');
         await expect(page.getByRole('search')).toBeVisible();
         await expect(page.locator('#smart-search')).toBeVisible();
-        await expect(page.getByRole('button', { name: 'Show me rooms' })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Show me homes' })).toBeVisible();
         await expect(page.getByRole('button', { name: 'Moving to France' })).toHaveAttribute('aria-pressed', 'true');
         await expect(page.getByRole('button', { name: 'Letting a place' })).toHaveAttribute('aria-pressed', 'false');
     });
 
     test('the switch rewrites the page for landlords and back', async ({ page }) => {
         await switchTo(page, /Letting a place/);
-        await expect(page.locator('h1')).toContainText('Film it once.');
-        await expect(page.locator('h1')).toContainText('Your place speaks for itself.');
+        await expect(page.locator('h1')).toContainText('Their first address');
         const list = home(page).locator('a[href="/auth/register?role=landlord"]').first();
         await expect(list).toContainText('List my place');
-        await expect(home(page).getByText('Roomivo is free for landlords.')).toBeVisible();
-        await expect(page.getByRole('heading', { name: 'From empty room to signed lease' })).toBeVisible();
+        await expect(page.getByTestId('home-price')).toHaveText('€0');
+        await expect(page.getByRole('heading', { name: "For landlords, it's free." })).toBeVisible();
         await expect(page.getByRole('search')).toHaveCount(0);
 
         await switchTo(page, /Moving to France/);
-        await expect(page.locator('h1')).toContainText('Land your real home.');
+        await expect(page.locator('h1')).toContainText('Next stop:');
+        await expect(page.getByTestId('home-price')).toHaveText('€99');
         await expect(page.getByRole('search')).toBeVisible();
     });
 
-    test('the thread shows four stops for each side', async ({ page }) => {
-        for (const name of ['See it move.', 'Checked once. Then deleted.', 'Signed from your phone.', "One small fee. That's all."]) {
+    test('the headline changes city by itself, and a chosen city stays', async ({ page }) => {
+        const place = page.getByTestId('hero-place');
+        await expect(place).toHaveText('home.');
+        await expect(place).toHaveText('Paris.', { timeout: 8000 });
+        await expect(page.locator('#smart-search')).toHaveAttribute('placeholder', '2 bedrooms, 2 bathrooms in Paris');
+        await page.getByRole('button', { name: 'Toulouse', exact: true }).click();
+        await expect(place).toHaveText('Toulouse.');
+        await expect(home(page).getByText('Toulouse, Matabiau station.')).toBeVisible();
+        await page.waitForTimeout(4500); // longer than one step
+        await expect(place).toHaveText('Toulouse.');
+        // Screen readers get one stable headline, not a new one every few seconds.
+        await expect(page.getByRole('heading', { level: 1, name: 'Next stop: home.' })).toHaveCount(1);
+    });
+
+    test('the page says what Roomivo does not do, and what to do when something goes wrong', async ({ page }) => {
+        for (const name of ['We arrived. The home was nowhere to be found.', 'What we do, and where we stop.', 'If something goes wrong', 'About us']) {
             await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
         }
-        await expect(home(page).getByText('What you pay Roomivo')).toBeVisible();
-        await switchTo(page, /Letting a place/);
-        for (const name of ['Film it once.', 'Checked once. Then deleted.', 'Signed from your phone.', 'Free for you.']) {
-            await expect(page.getByRole('heading', { name, exact: true }).first()).toBeVisible();
+        await expect(home(page).getByText(/Vouch for a person, a home or a payment/)).toBeVisible();
+        await expect(home(page).getByText(/they do not vouch for the ads/)).toBeVisible();
+        await expect(home(page).locator('a[href="mailto:contact@roomivo.eu"]')).toHaveCount(3);
+        for (const name of ['Audencia', /^PÉPITE France/, /^Ministère de l'Enseignement supérieur/]) {
+            await expect(home(page).getByRole('img', { name })).toBeVisible();
         }
-        await expect(home(page).getByRole('img', { name: /What you pay Roomivo: .*Roomivo's fee, Free/ })).toHaveCount(1);
-        await expect(home(page).getByText(/small fee/i)).toHaveCount(0); // landlords pay nothing
     });
 
-    test('each phone drawing is one labelled image, not loose text', async ({ page }) => {
-        for (const name of [/Taken on site · 6 rooms/, /Scan your passport/, /Your lease is ready/, /What you pay Roomivo: .*Roomivo's fee, One small fee, once/]) {
-            await expect(home(page).getByRole('img', { name })).toHaveCount(1);
-        }
-        await expect(page.getByRole('group', { name: 'Who is this page for?' })).toBeVisible();
-    });
-
-    test('pricing copy: no amount, no commission wording and no fee timing, for either side', async ({ page }) => {
-        for (const side of [/Moving to France/, /Letting a place/]) {
+    test('pricing copy: €99 for tenants, €0 for landlords, and no fee timing', async ({ page }) => {
+        for (const [side, price] of [[/Moving to France/, '€99'], [/Letting a place/, '€0']] as const) {
             await switchTo(page, side);
+            await expect(page.getByTestId('home-price')).toHaveText(price);
             const text = await home(page).innerText();
-            // The only figure on the page is the visitor's own budget in the search example.
-            expect(text.replace(/a studio in Lyon under €600/g, '')).not.toMatch(/€\s?\d|\d\s?€/);
-            expect(text).not.toMatch(/commission/i);
+            expect(text.match(/€\s?\d+|\d+\s?€/g)).toEqual([price]);
             expect(text).not.toMatch(/when the lease is signed|once (a|the) landlord accepts|lease signed/i);
         }
     });
@@ -105,22 +109,22 @@ test.describe('Landing page', () => {
             else if (node && typeof node === 'object') Object.values(node).forEach((v) => strings(v, out));
             return out;
         };
-        const example = { en: 'a studio in Lyon under €600', fr: 'un studio à Lyon à moins de 600 €' };
+        const shown = /^(€(99|0)|(99|0) €)$/;
         for (const lang of ['en', 'fr'] as const) {
+            const examples = strings(translations[lang].landing.home.hero.search.examples);
             for (const text of strings(translations[lang].landing.home)) {
                 const where = `${lang}: "${text}"`;
-                if (text !== example[lang]) expect(text, where).not.toMatch(/€\s?\d|\d\s?€|\d\s?(euros?|eur)\b/i);
-                expect(text, where).not.toMatch(/commission|dossier\s?facile|credential|trust layer|portable proof|justificatif num/i);
+                if (!examples.includes(text) && !shown.test(text)) expect(text, where).not.toMatch(/€\s?\d|\d\s?€|\d\s?(euros?|eur)\b/i);
+                expect(text, where).not.toMatch(/dossier\s?facile|studapart|credential|trust layer|portable proof|justificatif num/i);
                 // No promise about the brand, no claim about anyone else, no fee timing.
-                expect(text, where).not.toMatch(/\bsafe\b|en toute s[ée]curit[ée]|guaranteed|\bgaranti(s|t|ssons)?\b|scam|arnaque|the only|le seul site|unlike|contrairement/i);
+                expect(text, where).not.toMatch(/\bsafe\b|en toute s[ée]curit[ée]|guaranteed|\bgaranti(s|t|ssons)?\b|the only|le seul site|unlike|contrairement|optional|facultatif/i);
                 expect(text, where).not.toMatch(/lease is signed|signature du bail|landlord accepts|propri[ée]taire accepte/i);
             }
         }
     });
 
     test('final call offers a door to each side', async ({ page }) => {
-        await expect(page.getByRole('heading', { name: 'Ready when you are.' })).toBeVisible();
-        await expect(home(page).locator('a[href="/search"]')).toContainText('Find a room');
+        await expect(home(page).locator('a[href="/search"]')).toContainText('Show me homes');
         await expect(home(page).locator('a[href="/auth/register?role=landlord"]').last()).toContainText('List my place');
     });
 });
@@ -169,9 +173,7 @@ test.describe('Landing page: smart search', () => {
         await expect(page.getByRole('search').getByRole('status')).toHaveText('Understood: Lyon, Studio');
     });
 
-    test('an example fills the sentence; a city suggestion completes it', async ({ page }) => {
-        await page.getByRole('button', { name: 'a flatshare in Nantes from September' }).click();
-        await expect(page.locator('#smart-search')).toHaveValue('a flatshare in Nantes from September');
+    test('a city suggestion completes the sentence', async ({ page }) => {
         await page.locator('#smart-search').fill('studio in ly');
         await page.getByRole('button', { name: 'Lyon?' }).click();
         await expect(page.locator('#smart-search')).toHaveValue(/studio in Lyon\s?$/);
@@ -180,7 +182,7 @@ test.describe('Landing page: smart search', () => {
     });
 
     test('an empty search still goes to the search page', async ({ page }) => {
-        await page.getByRole('button', { name: 'Show me rooms' }).click();
+        await page.getByRole('button', { name: 'Show me homes' }).click();
         await expect(page).toHaveURL(/\/search$/);
     });
 
@@ -321,7 +323,7 @@ test.describe('Landing page: listings block', () => {
         await prepare(page);
         await page.route('**/api/v1/properties?**', (route) => route.fulfill({ status: 500, body: 'boom' }));
         await page.goto('/');
-        await expect(page.locator('h1')).toContainText('Land your real home.');
+        await expect(page.locator('h1')).toContainText('Next stop:');
         await expect(page.getByRole('heading', { name: 'Find a home in your city' })).toHaveCount(0);
         expect(realErrors(errors)).toEqual([]);
     });
@@ -331,14 +333,14 @@ test.describe('Landing page: languages', () => {
     test('French is complete: no English fallback and no raw keys', async ({ page }) => {
         await prepare(page, 'fr');
         await page.goto('/');
-        await expect(page.locator('h1')).toContainText('Trouvez votre vrai chez-vous.');
+        await expect(page.locator('h1')).toContainText('Prochain arrêt');
         await switchTo(page, /Je propose un logement/);
-        await expect(page.locator('h1')).toContainText('Filmez-le une fois.');
+        await expect(page.locator('h1')).toContainText('Leur première adresse');
         for (const side of [/J'arrive en France/, /Je propose un logement/]) {
             await switchTo(page, side);
             const text = await home(page).innerText();
             expect(text).not.toMatch(/landing\.home\.|search\.smart\./);
-            expect(text).not.toMatch(/Show me rooms|List my place|One small fee|Checked once|Signed from your phone|Understood:|Try:|Taken on site|Recording|Roomivo's fee/);
+            expect(text).not.toMatch(/Show me homes|List my place|We arrived|Look at the room|The official lease|For one rental|We don't|About us|Understood:/);
         }
     });
 
@@ -359,9 +361,9 @@ test.describe('Landing page: languages', () => {
             if (await close.isVisible()) await close.click();
         };
         await switchLang('fr');
-        await expect(page.locator('h1')).toContainText('Trouvez votre vrai chez-vous.');
+        await expect(page.locator('h1')).toContainText('Prochain arrêt');
         await switchLang('en');
-        await expect(page.locator('h1')).toContainText('Land your real home.');
+        await expect(page.locator('h1')).toContainText('Next stop:');
     });
 });
 
@@ -399,22 +401,21 @@ test.describe('Landing page: stress', () => {
             await page.getByRole('button', { name: i % 2 ? 'Moving to France' : 'Letting a place' }).click({ noWaitAfter: true });
         }
         await expect(page.getByRole('button', { name: 'Moving to France' })).toHaveAttribute('aria-pressed', 'true');
-        await expect(page.locator('h1')).toContainText('Land your real home.');
+        await expect(page.locator('h1')).toContainText('Next stop:');
         await page.locator('#smart-search').pressSequentially('2 bathrooms studio in Lyon under 600 from September for 9 months with balcony', { delay: 2 });
         await expect(page.locator('#smart-search-understood').getByText('Lyon', { exact: true })).toBeVisible();
         expect(realErrors(errors)).toEqual([]);
     });
 
-    test('reduced motion: every stop is still there', async ({ page }) => {
+    test('reduced motion: the headline stays still and the cities can still be chosen', async ({ page }) => {
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await prepare(page);
         await page.goto('/');
-        for (const name of ['See it move.', 'Checked once. Then deleted.', 'Signed from your phone.', "One small fee. That's all."]) {
-            const heading = page.getByRole('heading', { name, exact: true });
-            await heading.scrollIntoViewIfNeeded();
-            await expect(heading).toBeVisible();
-        }
-        await expect(home(page).getByText('What you pay Roomivo')).toBeVisible();
+        const place = page.getByTestId('hero-place');
+        await page.waitForTimeout(4500); // longer than one step
+        await expect(place).toHaveText('home.');
+        await page.getByRole('button', { name: 'Lille', exact: true }).click();
+        await expect(place).toHaveText('Lille.');
     });
 
     test('keyboard: the switch and the search work without a mouse', async ({ page }) => {
@@ -447,13 +448,13 @@ test.describe('Landing page: stress', () => {
         expect(realErrors(errors)).toEqual([]);
     });
 
-    test('without JavaScript the hero and every stop are in the page and not faded out', async ({ browser }) => {
+    test('without JavaScript the hero and every section are in the page and not faded out', async ({ browser }) => {
         const context = await browser.newContext({ javaScriptEnabled: false });
         const page = await context.newPage();
         await page.goto('/');
         // No script runs, so the stored language is not read: the server renders French.
-        await expect(page.locator('h1')).toContainText('Trouvez votre vrai chez-vous.');
-        const headings = ['h1', ...['Comme si vous y étiez.', 'Contrôlé une fois. Puis supprimé.', 'Signé depuis votre téléphone.', "Un seul petit tarif. C'est tout."].map((h) => `h3:has-text("${h}")`)];
+        await expect(page.locator('h1')).toContainText('Prochain arrêt');
+        const headings = ['h1', ...['Nous sommes arrivés.', 'Regardez la chambre', 'Le bail officiel.', 'Pour une location', 'Ce que nous faisons', 'À propos de nous'].map((h) => `h2:has-text("${h}")`)];
         for (const selector of headings) {
             const heading = page.locator(selector).first();
             await expect(heading).toBeVisible();
