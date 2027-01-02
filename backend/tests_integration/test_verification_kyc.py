@@ -222,14 +222,14 @@ async def test_identity_upload_rate_limited(client, sessionmaker_):
 async def test_visale_cert_upload_verified(client, sessionmaker_):
     user = await make_user(sessionmaker_, role="tenant")
     from app.services.guarantor_compliance import GuarantorCertData
-    from datetime import date
+    from datetime import date, timedelta
 
     with patch("app.services.employment.employment_service") as mock_svc, \
          patch("app.services.storage.storage", _fake_storage()):
         mock_svc.extract_guarantor_cert = AsyncMock(return_value=GuarantorCertData(
             cert_id="VS-2026-123",
             guaranteed_amount=1200.0,
-            validity_date=date(2027, 1, 1),
+            validity_date=date.today() + timedelta(days=90),
             tenant_name="Tenant User",
             document_kind="visale", rent_limits={"elsewhere": 500.0},
         ))
@@ -250,13 +250,13 @@ async def test_visale_cert_upload_verified(client, sessionmaker_):
 async def test_visale_cert_upload_ai_rejection_returns_422(client, sessionmaker_):
     user = await make_user(sessionmaker_, role="tenant")
     from app.services.guarantor_compliance import GuarantorCertData
-    from datetime import date
+    from datetime import date, timedelta
 
     with patch("app.services.employment.employment_service") as mock_svc:
         mock_svc.extract_guarantor_cert = AsyncMock(return_value=GuarantorCertData(
             cert_id="VS-2026-123",
             guaranteed_amount=1200.0,
-            validity_date=date(2027, 1, 1),
+            validity_date=date.today() + timedelta(days=90),
             tenant_name="Mismatched Name",
             document_kind="visale", rent_limits={"elsewhere": 500.0},
         ))
@@ -293,14 +293,14 @@ async def test_visale_upload_rate_limited(client, sessionmaker_):
 async def test_garantme_cert_upload_verified(client, sessionmaker_):
     user = await make_user(sessionmaker_, role="tenant")
     from app.services.guarantor_compliance import GuarantorCertData
-    from datetime import date
+    from datetime import date, timedelta
 
     with patch("app.services.employment.employment_service") as mock_svc, \
          patch("app.services.storage.storage", _fake_storage()):
         mock_svc.extract_guarantor_cert = AsyncMock(return_value=GuarantorCertData(
             cert_id="GM-2026-456",
             guaranteed_amount=1000.0,
-            validity_date=date(2027, 1, 1),
+            validity_date=date.today() + timedelta(days=90),
             tenant_name="Tenant User",
             document_kind="garantme",
         ))
