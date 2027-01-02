@@ -53,7 +53,7 @@ const content = {
             {
                 title: '7. Complaints',
                 paragraphs: [
-                    'For any complaint, write to contact@roomivo.eu. We acknowledge your message within 48 hours and aim to resolve it within 15 business days. If a paid service is introduced, the consumer mediator you can turn to will be named here before it starts.',
+                    'You can write to contact@roomivo.eu for any complaint. We acknowledge your message within 48 hours and aim to resolve it within 15 business days. If a paid service is introduced, the consumer mediator you can turn to will be named here before it starts.',
                 ],
             },
             {
@@ -118,7 +118,7 @@ const content = {
             {
                 title: '7. Réclamations',
                 paragraphs: [
-                    'Pour toute réclamation, écrivez à contact@roomivo.eu. Nous accusons réception sous 48 heures et visons une résolution sous 15 jours ouvrés. Si un service payant est introduit, le médiateur de la consommation que vous pourrez saisir sera indiqué ici avant son lancement.',
+                    'Vous pouvez écrire à contact@roomivo.eu pour toute réclamation. Nous accusons réception sous 48 heures et visons une résolution sous 15 jours ouvrés. Si un service payant est introduit, le médiateur de la consommation que vous pourrez saisir sera indiqué ici avant son lancement.',
                 ],
             },
             {

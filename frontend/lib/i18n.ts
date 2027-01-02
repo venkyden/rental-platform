@@ -163,7 +163,7 @@ export const translations = {
                 photo_not_saved: "The photo could not be saved. Try again in a moment.",
                 too_many_photos: "An inventory can hold 40 photos. Delete one to add another.",
                 file_unavailable: "The file is unavailable right now. Try again in a moment.",
-                file_missing: "The file could not be found or has been altered. Write to contact@roomivo.eu.",
+                file_missing: "The file could not be found or has been altered. Write to contact@roomivo.eu",
                 sign_code_not_sent: "The code could not be sent. Try again in a moment.",
                 sign_code_expired: "This code has expired. Ask for a new one.",
                 sign_code_wrong: "This is not the right code.",
@@ -4001,9 +4001,9 @@ export const translations = {
             backToListing: "Back to the listing",
             errors: {
                 notFound: "This listing is not published, so it cannot be reported here. Write to contact@roomivo.eu instead.",
-                tooMany: "Too many reports from this connection. Try again in an hour, or write to contact@roomivo.eu.",
+                tooMany: "Too many reports from this connection. Try again in an hour, or write to contact@roomivo.eu",
                 invalid: "Check the form: choose a reason, explain in at least 20 characters, give your name and a valid email, and tick the box.",
-                generic: "The report could not be sent. Try again, or write to contact@roomivo.eu.",
+                generic: "The report could not be sent. Try again, or write to contact@roomivo.eu",
             },
         },
         agency: {
@@ -4588,7 +4588,7 @@ export const translations = {
                     },
                     listings: {
                         title: '4. Listings and Owners\' Statements',
-                        content: "Listings, including the answers about the home (furniture, appliances, who lives there), are the owner's own statements: Roomivo does not check them. The furnished label reflects the owner's answers, not an inspection. Roomivo applies this rule automatically: a listing is shown as furnished only while its owner has not marked as missing or not working any item that French law requires in a furnished home (Décret n° 2015-981); otherwise it remains published, without that label, and the owner is told why. You only publish photos and videos you have the right to use, and you allow Roomivo to show them with your listing, to make them smaller and to write “roomivo.eu” on them for as long as the listing exists. Listings must not refuse or favour anyone because of their origin, nationality, sex, religion, disability or any other ground protected by article 225-1 of the French Criminal Code. Anyone can report a listing with the “Report this listing” link on it. A person reads every report; a listing found illegal or contrary to these terms is taken down, and its owner is told why and how to contest the decision. To contest any decision, including the furnished label, write to contact@roomivo.eu."
+                        content: "Listings, including the answers about the home (furniture, appliances, who lives there), are the owner's own statements: Roomivo does not check them. The furnished label reflects the owner's answers, not an inspection. Roomivo applies this rule automatically: a listing is shown as furnished only while its owner has not marked as missing or not working any item that French law requires in a furnished home (Décret n° 2015-981); otherwise it remains published, without that label, and the owner is told why. You only publish photos and videos you have the right to use, and you allow Roomivo to show them with your listing, to make them smaller and to write “roomivo.eu” on them for as long as the listing exists. Listings must not refuse or favour anyone because of their origin, nationality, sex, religion, disability or any other ground protected by article 225-1 of the French Criminal Code. Anyone can report a listing with the “Report this listing” link on it. A person reads every report; a listing found illegal or contrary to these terms is taken down, and its owner is told why and how to contest the decision. To contest any decision, including the furnished label, write to contact@roomivo.eu"
                     },
                     liability: {
                         title: '5. Limitation of Liability',
@@ -4605,7 +4605,7 @@ export const translations = {
                 sections: {
                     controller: {
                         title: "1. Who is responsible",
-                        content: "The controller of your personal data is Roomivo Technologies Private Limited, a company incorporated in India (CIN U58200PY2026PTC009828), whose details are in the legal notice. Its founders run the service from France. For any question about your data, write to contact@roomivo.eu. Roomivo has not appointed a data protection officer.",
+                        content: "The controller of your personal data is Roomivo Technologies Private Limited, a company incorporated in India (CIN U58200PY2026PTC009828), whose details are in the legal notice. Its founders run the service from France. You can write to contact@roomivo.eu with any question about your data. Roomivo has not appointed a data protection officer.",
                     },
                     data: {
                         title: "2. What we collect",
@@ -4629,11 +4629,11 @@ export const translations = {
                     },
                     automated: {
                         title: "7. Automated checks",
-                        content: "Identity and solvency checks are automated: a program reads the document and gives a result with its level of confidence. The furnished label is also applied automatically from the owner's answers. Roomivo takes no decision about your rental; the landlord decides. You can ask for a person to look at any automated result by writing to contact@roomivo.eu.",
+                        content: "Identity and solvency checks are automated: a program reads the document and gives a result with its level of confidence. The furnished label is also applied automatically from the owner's answers. Roomivo takes no decision about your rental; the landlord decides. You can ask for a person to look at any automated result by writing to contact@roomivo.eu",
                     },
                     rights: {
                         title: "8. Your rights",
-                        content: "You can access your data, correct it, delete it, receive a copy, restrict or object to its use, and withdraw a consent at any time. Most of this is available from your account settings; otherwise write to contact@roomivo.eu. We answer within one month.\n\nIf you think we have not respected your rights, you can complain to the CNIL (Commission nationale de l'informatique et des libertés), 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07, www.cnil.fr.",
+                        content: "You can access your data, correct it, delete it, receive a copy, restrict or object to its use, and withdraw a consent at any time. Most of this is available from your account settings; otherwise write to contact@roomivo.eu with your request. We answer within one month.\n\nIf you think we have not respected your rights, you can complain to the CNIL (Commission nationale de l'informatique et des libertés), 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07, www.cnil.fr.",
                     },
                     security: {
                         title: "9. Security",
@@ -5250,7 +5250,7 @@ export const translations = {
                 photo_not_saved: "La photo n'a pas pu être enregistrée. Réessayez dans un instant.",
                 too_many_photos: "Un état des lieux peut contenir 40 photos. Supprimez-en une pour en ajouter une autre.",
                 file_unavailable: "Le fichier est momentanément indisponible. Réessayez dans un instant.",
-                file_missing: "Le fichier est introuvable ou a été modifié. Écrivez à contact@roomivo.eu.",
+                file_missing: "Le fichier est introuvable ou a été modifié. Écrivez à contact@roomivo.eu",
                 sign_code_not_sent: "Le code n'a pas pu être envoyé. Réessayez dans un instant.",
                 sign_code_expired: "Ce code a expiré. Demandez-en un nouveau.",
                 sign_code_wrong: "Ce n'est pas le bon code.",
@@ -9114,10 +9114,10 @@ export const translations = {
             doneBody: "Merci. Un accusé de réception vous a été envoyé par e-mail. Référence : {{ref}}",
             backToListing: "Retour à l'annonce",
             errors: {
-                notFound: "Cette annonce n'est pas publiée et ne peut donc pas être signalée ici. Écrivez plutôt à contact@roomivo.eu.",
-                tooMany: "Trop de signalements depuis cette connexion. Réessayez dans une heure, ou écrivez à contact@roomivo.eu.",
+                notFound: "Cette annonce n'est pas publiée et ne peut donc pas être signalée ici. Écrivez plutôt à contact@roomivo.eu",
+                tooMany: "Trop de signalements depuis cette connexion. Réessayez dans une heure, ou écrivez à contact@roomivo.eu",
                 invalid: "Vérifiez le formulaire : choisissez un motif, expliquez en 20 caractères au moins, indiquez votre nom et un e-mail valide, et cochez la case.",
-                generic: "Le signalement n'a pas pu être envoyé. Réessayez, ou écrivez à contact@roomivo.eu.",
+                generic: "Le signalement n'a pas pu être envoyé. Réessayez, ou écrivez à contact@roomivo.eu",
             },
         },
         agency: {
@@ -9702,7 +9702,7 @@ export const translations = {
                     },
                     listings: {
                         title: '4. Annonces et déclarations des propriétaires',
-                        content: "Les annonces, y compris les réponses sur le logement (mobilier, équipements, occupants), sont des déclarations du propriétaire : Roomivo ne les vérifie pas. La mention « meublé » reflète les réponses du propriétaire, et non une inspection. Roomivo applique cette règle automatiquement : une annonce n'apparaît comme meublée que tant que son propriétaire n'a indiqué comme absent ou hors d'usage aucun élément que la loi exige dans un logement meublé (décret n° 2015-981) ; dans le cas contraire, elle reste publiée, sans cette mention, et le propriétaire en est informé avec la raison. Vous publiez uniquement des photos et vidéos que vous avez le droit d'utiliser, et vous autorisez Roomivo à les afficher avec votre annonce, à en réduire la taille et à y inscrire « roomivo.eu » tant que l'annonce existe. Une annonce ne doit refuser ni favoriser personne en raison de son origine, de sa nationalité, de son sexe, de sa religion, de son handicap ou de tout autre critère protégé par l'article 225-1 du Code pénal. Chacun peut signaler une annonce avec le lien « Signaler cette annonce » qui y figure. Une personne lit chaque signalement ; une annonce jugée illicite ou contraire aux présentes conditions est retirée, et son propriétaire est informé de la raison et de la manière de contester la décision. Pour contester toute décision, y compris sur la mention « meublé », écrivez à contact@roomivo.eu."
+                        content: "Les annonces, y compris les réponses sur le logement (mobilier, équipements, occupants), sont des déclarations du propriétaire : Roomivo ne les vérifie pas. La mention « meublé » reflète les réponses du propriétaire, et non une inspection. Roomivo applique cette règle automatiquement : une annonce n'apparaît comme meublée que tant que son propriétaire n'a indiqué comme absent ou hors d'usage aucun élément que la loi exige dans un logement meublé (décret n° 2015-981) ; dans le cas contraire, elle reste publiée, sans cette mention, et le propriétaire en est informé avec la raison. Vous publiez uniquement des photos et vidéos que vous avez le droit d'utiliser, et vous autorisez Roomivo à les afficher avec votre annonce, à en réduire la taille et à y inscrire « roomivo.eu » tant que l'annonce existe. Une annonce ne doit refuser ni favoriser personne en raison de son origine, de sa nationalité, de son sexe, de sa religion, de son handicap ou de tout autre critère protégé par l'article 225-1 du Code pénal. Chacun peut signaler une annonce avec le lien « Signaler cette annonce » qui y figure. Une personne lit chaque signalement ; une annonce jugée illicite ou contraire aux présentes conditions est retirée, et son propriétaire est informé de la raison et de la manière de contester la décision. Pour contester toute décision, y compris sur la mention « meublé », écrivez à contact@roomivo.eu"
                     },
                     liability: {
                         title: '5. Limitation de Responsabilité',
@@ -9719,7 +9719,7 @@ export const translations = {
                 sections: {
                     controller: {
                         title: "1. Responsable du traitement",
-                        content: "Le responsable du traitement de vos données personnelles est Roomivo Technologies Private Limited, société de droit indien (CIN U58200PY2026PTC009828), dont les coordonnées figurent dans les mentions légales. Ses fondateurs exploitent le service depuis la France. Pour toute question sur vos données, écrivez à contact@roomivo.eu. Roomivo n'a pas désigné de délégué à la protection des données.",
+                        content: "Le responsable du traitement de vos données personnelles est Roomivo Technologies Private Limited, société de droit indien (CIN U58200PY2026PTC009828), dont les coordonnées figurent dans les mentions légales. Ses fondateurs exploitent le service depuis la France. Vous pouvez écrire à contact@roomivo.eu pour toute question sur vos données. Roomivo n'a pas désigné de délégué à la protection des données.",
                     },
                     data: {
                         title: "2. Ce que nous collectons",
@@ -9743,11 +9743,11 @@ export const translations = {
                     },
                     automated: {
                         title: "7. Vérifications automatisées",
-                        content: "Les vérifications d'identité et de solvabilité sont automatisées : un programme lit le document et donne un résultat avec son niveau de confiance. La mention « meublé » est elle aussi appliquée automatiquement à partir des réponses du propriétaire. Roomivo ne prend aucune décision sur votre location ; c'est le propriétaire qui décide. Vous pouvez demander qu'une personne examine tout résultat automatisé en écrivant à contact@roomivo.eu.",
+                        content: "Les vérifications d'identité et de solvabilité sont automatisées : un programme lit le document et donne un résultat avec son niveau de confiance. La mention « meublé » est elle aussi appliquée automatiquement à partir des réponses du propriétaire. Roomivo ne prend aucune décision sur votre location ; c'est le propriétaire qui décide. Vous pouvez demander qu'une personne examine tout résultat automatisé en écrivant à contact@roomivo.eu",
                     },
                     rights: {
                         title: "8. Vos droits",
-                        content: "Vous pouvez accéder à vos données, les rectifier, les supprimer, en recevoir une copie, en limiter l'utilisation ou vous y opposer, et retirer un consentement à tout moment. La plupart de ces actions sont disponibles dans les réglages de votre compte ; sinon, écrivez à contact@roomivo.eu. Nous répondons dans un délai d'un mois.\n\nSi vous estimez que vos droits n'ont pas été respectés, vous pouvez adresser une réclamation à la CNIL (Commission nationale de l'informatique et des libertés), 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07, www.cnil.fr.",
+                        content: "Vous pouvez accéder à vos données, les rectifier, les supprimer, en recevoir une copie, en limiter l'utilisation ou vous y opposer, et retirer un consentement à tout moment. La plupart de ces actions sont disponibles dans les réglages de votre compte ; sinon, écrivez à contact@roomivo.eu pour nous adresser votre demande. Nous répondons dans un délai d'un mois.\n\nSi vous estimez que vos droits n'ont pas été respectés, vous pouvez adresser une réclamation à la CNIL (Commission nationale de l'informatique et des libertés), 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07, www.cnil.fr.",
                     },
                     security: {
                         title: "9. Sécurité",

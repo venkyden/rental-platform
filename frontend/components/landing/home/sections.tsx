@@ -129,7 +129,7 @@ export function About({ audience }: { audience: Audience }) {
                 ? t('landing.home.about.purposeTenant', undefined, "We built Roomivo to make finding a home from abroad simpler, with scams in mind at every step. A landlord's identity is checked before their ad goes online. The rooms are photographed on the spot. You can report an ad from its page. And the advice never changes: pay nothing before you have signed the lease.")
                 : t('landing.home.about.purposeLandlord', undefined, "Roomivo opens your home to people who are not in your town yet, including international and exchange students preparing their arrival. We built it to make letting your place simpler, with scams in mind at every step. Applicants can have their identity and income checked before they apply, and you see the result. The lease follows the official model and you both sign it online. Your messages, lease and inventories stay in one place.")}
             </p>
-            <p className="text-zinc-700">{t('landing.home.about.publisher', undefined, "The site is in French and in English, and is published by Roomivo Technologies Private Limited. A question, an idea, something unclear? Write to us:")} {mail}.</p>
+            <p className="text-zinc-700">{t('landing.home.about.publisher', undefined, "The site is in French and in English, and is published by Roomivo Technologies Private Limited. A question, an idea, something unclear? Write to us:")} {mail}</p>
           </div>
         </div>
         <div className="mt-12 flex flex-col gap-3 sm:flex-row">
@@ -145,12 +145,12 @@ export function About({ audience }: { audience: Audience }) {
 export function Help({ audience }: { audience: Audience }) {
   const { t } = useLanguage();
   const steps = audience === 'tenant' ? [
-    { title: t('landing.home.help.doubt.title', undefined, 'You have a doubt'), text: <>{t('landing.home.help.doubt.body', undefined, 'Stop any payment and report the ad from its page. For a message or a document, write to')} {mail}.</> },
-    { title: t('landing.home.help.lost.title', undefined, "You are there and can't find the home"), text: <>{t('landing.home.help.lost.body', undefined, 'Pay nothing more, and write to us at')} {mail}.</> },
+    { title: t('landing.home.help.doubt.title', undefined, 'You have a doubt'), text: <>{t('landing.home.help.doubt.body', undefined, 'Stop any payment and report the ad from its page. For a message or a document, write to')} {mail}</> },
+    { title: t('landing.home.help.lost.title', undefined, "You are there and can't find the home"), text: <>{t('landing.home.help.lost.body', undefined, 'Pay nothing more, and write to us at')} {mail}</> },
     { title: t('landing.home.help.scam.title', undefined, 'You have been scammed'), text: t('landing.home.help.scam.body', undefined, "Keep the messages and screenshots, call your bank and file a complaint: at a police station or gendarmerie, or online on THESEE, the French Interior Ministry's service. In danger, call 17 or 112.") },
     { title: t('landing.home.help.deposit.title', undefined, 'Your deposit has not come back'), text: t('landing.home.help.deposit.body', undefined, 'Once the keys are returned, the landlord has one month to give it back, or two if the move-out inventory shows damage. After that, send a registered letter, then go to the departmental conciliation commission, which is free. Your local ADIL explains your rights, also free.') },
   ] : [
-    { title: t('landing.home.help.applicant.title', undefined, 'You have a doubt about an applicant'), text: <>{t('landing.home.help.applicant.body', undefined, 'Accept nobody until you are sure. If a message or a document looks wrong, write to')} {mail}.</> },
+    { title: t('landing.home.help.applicant.title', undefined, 'You have a doubt about an applicant'), text: <>{t('landing.home.help.applicant.body', undefined, 'Accept nobody until you are sure. If a message or a document looks wrong, write to')} {mail}</> },
     { title: t('landing.home.help.rent.title', undefined, 'The rent has not come in'), text: t('landing.home.help.rent.body', undefined, 'Write to your tenant first. If there is a guarantor or Visale, tell them quickly: there are deadlines. Your local ADIL explains the next steps, free of charge.') },
     { title: t('landing.home.help.damage.title', undefined, 'There is damage when they leave'), text: t('landing.home.help.damage.body', undefined, 'Compare the two inventories and keep the quotes or invoices: they justify what you hold back from the deposit. You then have two months to return the rest. Normal wear and tear is not the tenant\'s to pay.') },
     { title: t('landing.home.help.dispute.title', undefined, "You can't agree with your tenant"), text: t('landing.home.help.dispute.body', undefined, 'For the deposit, the inventory, the charges or repairs, send a registered letter, then go to the departmental conciliation commission, which is free.') },
