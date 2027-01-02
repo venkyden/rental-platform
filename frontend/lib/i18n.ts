@@ -4564,7 +4564,7 @@ export const translations = {
                 sections: {
                     controller: {
                         title: "1. Who is responsible",
-                        content: "The controller of your personal data is Roomivo Technologies Private Limited, a company incorporated in India (CIN U58200PY2026PTC009828), whose details are in the legal notice. Its founders run the service from France. For any question about your data, write to contact@roomivo.eu. Roomivo has not appointed a data protection officer.",
+                        content: "The controller of your personal data is Roomivo Technologies Private Limited, a company incorporated in India (CIN U58200PY2026PTC009828), whose details are in the legal notice. Its founders run the service from France. You can write to contact@roomivo.eu with any question about your data. Roomivo has not appointed a data protection officer.",
                     },
                     data: {
                         title: "2. What we collect",
@@ -4592,7 +4592,7 @@ export const translations = {
                     },
                     rights: {
                         title: "8. Your rights",
-                        content: "You can access your data, correct it, delete it, receive a copy, restrict or object to its use, and withdraw a consent at any time. Most of this is available from your account settings; otherwise write to contact@roomivo.eu. We answer within one month.\n\nIf you think we have not respected your rights, you can complain to the CNIL (Commission nationale de l'informatique et des libertés), 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07, www.cnil.fr.",
+                        content: "You can access your data, correct it, delete it, receive a copy, restrict or object to its use, and withdraw a consent at any time. Most of this is available from your account settings; otherwise write to contact@roomivo.eu with your request. We answer within one month.\n\nIf you think we have not respected your rights, you can complain to the CNIL (Commission nationale de l'informatique et des libertés), 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07, www.cnil.fr.",
                     },
                     security: {
                         title: "9. Security",
@@ -9637,7 +9637,7 @@ export const translations = {
                 sections: {
                     controller: {
                         title: "1. Responsable du traitement",
-                        content: "Le responsable du traitement de vos données personnelles est Roomivo Technologies Private Limited, société de droit indien (CIN U58200PY2026PTC009828), dont les coordonnées figurent dans les mentions légales. Ses fondateurs exploitent le service depuis la France. Pour toute question sur vos données, écrivez à contact@roomivo.eu. Roomivo n'a pas désigné de délégué à la protection des données.",
+                        content: "Le responsable du traitement de vos données personnelles est Roomivo Technologies Private Limited, société de droit indien (CIN U58200PY2026PTC009828), dont les coordonnées figurent dans les mentions légales. Ses fondateurs exploitent le service depuis la France. Vous pouvez écrire à contact@roomivo.eu pour toute question sur vos données. Roomivo n'a pas désigné de délégué à la protection des données.",
                     },
                     data: {
                         title: "2. Ce que nous collectons",
@@ -9665,7 +9665,7 @@ export const translations = {
                     },
                     rights: {
                         title: "8. Vos droits",
-                        content: "Vous pouvez accéder à vos données, les rectifier, les supprimer, en recevoir une copie, en limiter l'utilisation ou vous y opposer, et retirer un consentement à tout moment. La plupart de ces actions sont disponibles dans les réglages de votre compte ; sinon, écrivez à contact@roomivo.eu. Nous répondons dans un délai d'un mois.\n\nSi vous estimez que vos droits n'ont pas été respectés, vous pouvez adresser une réclamation à la CNIL (Commission nationale de l'informatique et des libertés), 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07, www.cnil.fr.",
+                        content: "Vous pouvez accéder à vos données, les rectifier, les supprimer, en recevoir une copie, en limiter l'utilisation ou vous y opposer, et retirer un consentement à tout moment. La plupart de ces actions sont disponibles dans les réglages de votre compte ; sinon, écrivez à contact@roomivo.eu pour nous adresser votre demande. Nous répondons dans un délai d'un mois.\n\nSi vous estimez que vos droits n'ont pas été respectés, vous pouvez adresser une réclamation à la CNIL (Commission nationale de l'informatique et des libertés), 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07, www.cnil.fr.",
                     },
                     security: {
                         title: "9. Sécurité",
