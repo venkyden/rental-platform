@@ -43,13 +43,19 @@ Paths are relative to `frontend/` unless they start with `backend/`.
   city or using the search stops it; it never starts with reduced motion. Screen readers get
   one stable headline.
 - `components/landing/home/SmartSearch.tsx` — the sentence search.
-- `components/landing/home/sections.tsx` — story, photos, papers and lease, price, limits and
-  help, About us. The founders' student status and their supporters (Audencia, Pépite, the
+- `components/landing/home/Route.tsx` — the walkthrough: the logo with five labels around it,
+  then a gold line through five stops, a different route for each audience. Text and phones
+  are in the page without JavaScript; only the line filling up is animated. It answers what
+  each side worries about and never says "why us" or mentions a competitor.
+- `components/landing/home/screens.tsx` — the phone drawings, one per stop. Invented content;
+  one labelled image each for screen readers. Set a text colour on every `<p>` in them: the
+  site-wide paragraph colour otherwise wins over the phone's.
+- `components/landing/home/sections.tsx` — price, limits, story, About us, and help (a tenant
+  version and a landlord version), in page order. The founders' student status and their supporters (Audencia, Pépite, the
   ministry) are not mentioned in these sections (founder, 2027-01-02).
 - `public/images/cities/` — CC0 photos from Wikimedia Commons: "Un tramway Allée d'Orléans à
   Nantes en mars 2023", "Rue Claude-Tillier (Paris) en février 2023", "Rue Tronchet à Lyon
-  (juin 2019)" (Benoît Prieur); "Rue Basse, Lille, 2024", "Looking down Rue Lepelletier…
-  Lille, 2026", "Rue Vital-Carles, Bordeaux, 2015" (DimiTalen); "Toulouse - Gare Matabiau"
+  (juin 2019)" (Benoît Prieur); "Rue Basse, Lille, 2024", "Rue Vital-Carles, Bordeaux, 2015" (DimiTalen); "Toulouse - Gare Matabiau"
   (Frédéric Neupont); "2025-01-02 Regio 2N, Rennes (2)" (RAIL P); "Tramway ligne 1 à
   Montpellier" (Gabriel from92).
 - Deposit help text: article 22 of the law of 6 July 1989 (one month, two with damage).

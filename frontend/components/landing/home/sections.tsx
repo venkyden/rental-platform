@@ -1,9 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
-import { Check } from 'lucide-react';
 import { useLanguage } from '@/lib/LanguageContext';
 import type { Audience } from './HomeExperience';
 
@@ -37,87 +34,6 @@ export function Story({ audience }: { audience: Audience }) {
   );
 }
 
-export function Look({ audience }: { audience: Audience }) {
-  const { t } = useLanguage();
-  const tenant = audience === 'tenant';
-  return (
-    <section className={`${wrap} grid items-end gap-10 py-16 sm:py-28 lg:grid-cols-[5fr_6fr] lg:gap-20`}>
-      <figure className="order-2 lg:order-1">
-        <div className="relative h-[420px] lg:h-[620px]">
-          <Image src="/images/cities/lille-lepelletier.jpg" alt="" fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
-        </div>
-        <figcaption className="mt-2.5 text-[15px] text-zinc-600">{t('landing.home.look.caption', undefined, 'Lille, rue Lepelletier.')}</figcaption>
-      </figure>
-      <div className="order-1 lg:order-2 lg:pb-9">
-        <h2 className={`${h2} text-[clamp(2.1rem,3.7vw,3.3rem)]`}>
-          {tenant
-            ? t('landing.home.look.tenant.title', undefined, 'Look at the room before the city.')
-            : t('landing.home.look.landlord.title', undefined, 'Your phone is all you need.')}
-        </h2>
-        <p className={`${body} mt-4 max-w-[32em]`}>
-          {tenant
-            ? t('landing.home.look.tenant.body', undefined, 'The landlord photographs the rooms on site. Some film a walk-through too, and you can write to them with your questions. Yes, even about the water pressure.')
-            : t('landing.home.look.landlord.body', undefined, 'Photograph each room, film a walk-through if you feel like it, answer a few questions. One tip: open the shutters.')}
-        </p>
-      </div>
-    </section>
-  );
-}
-
-export function PapersAndLease({ audience }: { audience: Audience }) {
-  const { t } = useLanguage();
-  const tenant = audience === 'tenant';
-  return (
-    <section className={wrap}>
-      <div className="grid border-t border-ink lg:grid-cols-2">
-        <Column
-          title={tenant
-            ? t('landing.home.papers.tenant.title', undefined, "Your papers don't do a tour of the town.")
-            : t('landing.home.papers.landlord.title', undefined, 'A clear result, without the pile of paper.')}
-          text={tenant
-            ? t('landing.home.papers.tenant.body', undefined, 'We check your identity and income, then delete those documents. The landlord gets the result. No guarantor? Visale is a free guarantee from Action Logement: visale.fr tells you whether you qualify.')
-            : t('landing.home.papers.landlord.body', undefined, 'Applicants can have their identity and income checked. You get the result, not blurry photos of payslips.')}
-          panel={tenant
-            ? t('landing.home.papers.tenant.panel', undefined, 'What the landlord will see')
-            : t('landing.home.papers.landlord.panel', undefined, 'What you will see')}
-          lines={[t('landing.home.papers.identity', undefined, 'Identity checked'), t('landing.home.papers.income', undefined, 'Income checked')]}
-          note={t('landing.home.papers.note', undefined, 'Never the document, never the amount.')}
-        />
-        <Column
-          title={t('landing.home.lease.title', undefined, 'The official lease. We made nothing up.')}
-          text={tenant
-            ? <>{t('landing.home.lease.tenant.body', undefined, 'It is the standard French contract. You read it, you both sign online and each keep a copy.')} <strong className="font-semibold text-ink">{t('landing.home.lease.tenant.pay', undefined, 'Pay nothing before you have signed the lease.')}</strong></>
-            : t('landing.home.lease.landlord.body', undefined, 'It is the standard French contract, filled in with your answers. You read it over, you both sign online and each keep a copy.')}
-          panel={t('landing.home.lease.panel', undefined, 'Your lease')}
-          lines={[t('landing.home.lease.landlordSigned', undefined, 'The landlord has signed'), t('landing.home.lease.tenantSigned', undefined, 'The tenant has signed')]}
-          note={t('landing.home.lease.note', undefined, 'A copy for each of you, as a PDF.')}
-        />
-      </div>
-    </section>
-  );
-}
-
-function Column({ title, text, panel, lines, note }: { title: string; text: ReactNode; panel: string; lines: string[]; note: string }) {
-  return (
-    <div className="flex flex-col border-ink py-12 [&+&]:border-t lg:pb-24 lg:pr-12 lg:[&+&]:border-l lg:[&+&]:border-t-0 lg:[&+&]:pl-12 lg:[&+&]:pr-0">
-      <h2 className={`${h2} text-[clamp(1.85rem,2.9vw,2.6rem)]`}>{title}</h2>
-      <p className={`${body} mb-8 mt-4`}>{text}</p>
-      <div className="mt-auto rounded-[20px] border border-gold-line bg-gold-wash px-6 py-6 text-[17px]">
-        <p className="font-display text-[21px] text-ink">{panel}</p>
-        <ul className="mt-3 space-y-3">
-          {lines.map((line) => (
-            <li key={line} className="flex items-center gap-3">
-              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-gold-ink text-white"><Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" /></span>
-              {line}
-            </li>
-          ))}
-        </ul>
-        <p className="mt-4 text-base text-zinc-700">{note}</p>
-      </div>
-    </div>
-  );
-}
-
 export function Price({ audience }: { audience: Audience }) {
   const { t } = useLanguage();
   const tenant = audience === 'tenant';
@@ -144,44 +60,43 @@ export function Price({ audience }: { audience: Audience }) {
   );
 }
 
-/** What Roomivo does and does not do, and the steps to take when something goes wrong. */
+/** What Roomivo takes care of, and what stays with the reader. */
 export function Limits({ audience }: { audience: Audience }) {
   const { t } = useLanguage();
   const tenant = audience === 'tenant';
   const lists = [
     {
-      title: t('landing.home.limits.do.title', undefined, "Roomivo's part"),
+      title: t('landing.home.limits.ours.title', undefined, "What we take care of"),
       items: [
-        tenant ? t('landing.home.limits.do.ads', undefined, "Put landlords' ads online, with photos of the rooms.")
-          : t('landing.home.limits.do.adsLandlord', undefined, "Put your ad online, with photos of the rooms."),
-        tenant ? t('landing.home.limits.do.documents', undefined, 'Check the identity and income papers you send us.')
-          : t('landing.home.limits.do.documentsLandlord', undefined, "Check the identity and income papers applicants send us."),
-        t('landing.home.limits.do.lease', undefined, 'Prepare the official French lease, ready to sign online.'),
-        t('landing.home.limits.do.reports', undefined, 'Read the reports you send. An ad can come down, an account can be suspended.'),
+        tenant
+          ? t('landing.home.limits.ours.identityTenant', undefined, "The landlord's identity is checked before the ad goes online.")
+          : t('landing.home.limits.ours.identityLandlord', undefined, "Your street address stays hidden until you accept an applicant or confirm a visit."),
+        tenant
+          ? t('landing.home.limits.ours.papersTenant', undefined, "Your identity and income papers are checked, then deleted. The landlord sees only the result.")
+          : t('landing.home.limits.ours.papersLandlord', undefined, "Applicants can have their identity and income checked. You see the result."),
+        t('landing.home.limits.ours.lease', undefined, "The lease follows the official French model. You both sign online and keep a copy."),
+        tenant
+          ? t('landing.home.limits.ours.reportTenant', undefined, "Something looks wrong? Report the ad from its page. We can take it down.")
+          : t('landing.home.limits.ours.reportLandlord', undefined, "Something looks wrong? Write to us. We can suspend an account."),
       ],
     },
     {
-      title: t('landing.home.limits.dont.title', undefined, 'Your part'),
+      title: t('landing.home.limits.yours.title', undefined, "What stays in your hands"),
       items: [
-        tenant ? t('landing.home.limits.dont.visit', undefined, "Ask your questions, then choose. We don't visit homes, and we don't choose for you.")
-          : t('landing.home.limits.dont.visitLandlord', undefined, "Answer questions, then choose your tenant. We don't visit homes, and we don't choose for you."),
-        t('landing.home.limits.dont.vouch', undefined, "Stay alert. We check papers, but we can't vouch for a person, a home or a payment."),
-        tenant ? t('landing.home.limits.dont.money', undefined, "Pay the rent and deposit to the landlord. If someone asks you to send them to Roomivo, it isn't us.")
-          : t('landing.home.limits.dont.moneyLandlord', undefined, "Receive the rent and deposit directly from your tenant. They don't go through Roomivo."),
-        t('landing.home.limits.dont.sign', undefined, 'Read the lease, then sign it. It is a contract between the two of you.'),
+        tenant
+          ? t('landing.home.limits.yours.chooseTenant', undefined, "You choose your home. Ask all your questions first: nobody decides for you.")
+          : t('landing.home.limits.yours.chooseLandlord', undefined, "You choose your tenant. We don't rank applicants, and nobody decides for you."),
+        tenant
+          ? t('landing.home.limits.yours.moneyTenant', undefined, "Your rent and deposit go straight to the landlord. Roomivo does not collect them.")
+          : t('landing.home.limits.yours.moneyLandlord', undefined, "The rent and deposit come straight to you. Roomivo does not collect them."),
+        t('landing.home.limits.yours.sign', undefined, "You sign when you are ready. The lease is between the two of you."),
       ],
     },
   ];
-  const steps = [
-    { title: t('landing.home.help.doubt.title', undefined, 'You have a doubt'), text: <>{t('landing.home.help.doubt.body', undefined, 'Stop any payment and report the ad from its page. For a message or a document, write to')} {mail}.</> },
-    { title: t('landing.home.help.lost.title', undefined, "You are there and can't find the home"), text: <>{t('landing.home.help.lost.body', undefined, 'Pay nothing more, and write to us at')} {mail}.</> },
-    { title: t('landing.home.help.scam.title', undefined, 'You have been scammed'), text: t('landing.home.help.scam.body', undefined, "Keep the messages and screenshots, call your bank and file a complaint: at a police station or gendarmerie, or online on THESEE, the French Interior Ministry's service. In danger, call 17 or 112.") },
-    { title: t('landing.home.help.deposit.title', undefined, 'Your deposit has not come back'), text: t('landing.home.help.deposit.body', undefined, 'Once the keys are returned, the landlord has one month to give it back, or two if the move-out inventory shows damage. After that, send a registered letter, then go to the departmental conciliation commission, which is free. Your local ADIL explains your rights, also free.') },
-  ];
   return (
     <section className={`${wrap} py-16 sm:py-28`}>
-      <h2 className={`${h2} max-w-[13em] text-[clamp(2.2rem,4.6vw,4.2rem)]`}>{t('landing.home.limits.title', undefined, 'Our part, and yours.')}</h2>
-      <p className={`${body} mt-4`}>{t('landing.home.limits.lead', undefined, 'Roomivo is a platform, not an agency. The home and the lease stay between tenant and landlord.')}</p>
+      <h2 className={`${h2} max-w-[13em] text-[clamp(2.2rem,4.6vw,4.2rem)]`}>{t('landing.home.limits.title', undefined, "We check. You decide.")}</h2>
+      <p className={`${body} mt-4`}>{t('landing.home.limits.lead', undefined, "From the first message to the signature, you know who does what.")}</p>
       <div className="mt-12 grid gap-11 lg:grid-cols-2 lg:gap-20">
         {lists.map((list) => (
           <div key={list.title}>
@@ -192,17 +107,7 @@ export function Limits({ audience }: { audience: Audience }) {
           </div>
         ))}
       </div>
-      <div className="mt-14 border-2 border-ink px-6 py-8 sm:px-10 sm:py-10">
-        <h3 className="font-display text-[26px] font-medium">{t('landing.home.help.title', undefined, 'If something goes wrong')}</h3>
-        <dl className="mt-6 grid gap-x-16 gap-y-8 lg:grid-cols-2">
-          {steps.map((step) => (
-            <div key={step.title}>
-              <dt className="text-lg font-semibold">{step.title}</dt>
-              <dd className={`${body} mt-1.5 break-words`}>{step.text}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
+      <p className="mt-10 text-base leading-relaxed text-zinc-600">{t('landing.home.limits.note', undefined, "Roomivo is a platform, not an agency. We check papers; that is not a guarantee of a person, a home or a payment.")}</p>
     </section>
   );
 }
@@ -212,12 +117,11 @@ export function About({ audience }: { audience: Audience }) {
   const { t } = useLanguage();
   return (
     <section id="about" className={wrap}>
-      <div className="border-t border-ink py-16 sm:py-28">
+      <div className="py-16 sm:py-28">
         <h2 className={`${h2} text-[clamp(2.6rem,6.6vw,6rem)]`}>{t('landing.home.about.title', undefined, 'About us')}</h2>
         <div className="mt-7 grid gap-6 lg:grid-cols-[5fr_7fr] lg:gap-20">
           <p className="font-display text-[clamp(1.8rem,3vw,2.7rem)] leading-tight text-gold-ink">{t('landing.home.about.born', undefined, 'Roomivo was born in Nantes.')}</p>
           <div className={`${body} space-y-4`}>
-            <p className="text-zinc-700">{t('landing.home.about.start', undefined, "Roomivo began with our own arrival in France: a home we could not find, a deposit that never came back, and nobody to tell us what to do next.")}</p>
             <p className="text-zinc-700">{t('landing.home.about.cases', undefined, "We did not stop at our own case. We looked at real situations, on both sides. A tenant far away has to choose a home from a screen. A landlord has to hand the keys to someone they have never met. Both are asking the same question: who am I dealing with?")}</p>
             <p className="text-zinc-700">{t('landing.home.about.build', undefined, "So we took a rental apart, step by step, and worked on each one with care. Photos taken room by room. Messages kept in one place. Identity and income checks. The official French lease, signed online. The inventories, when you move in and when you move out.")}</p>
             <p className="text-zinc-700">
@@ -232,6 +136,37 @@ export function About({ audience }: { audience: Audience }) {
           <Link href="/search" className="rounded-full bg-ink px-7 py-4 text-center text-base font-semibold text-white hover:bg-zinc-800">{t('landing.home.final.tenant', undefined, 'Show me homes')}</Link>
           <Link href="/auth/register?role=landlord" className="rounded-full bg-gold-ink px-7 py-4 text-center text-base font-semibold text-white hover:bg-gold-text">{t('landing.home.final.landlord', undefined, 'List my place')}</Link>
         </div>
+      </div>
+    </section>
+  );
+}
+
+/** The steps to take when something goes wrong, different for each side. */
+export function Help({ audience }: { audience: Audience }) {
+  const { t } = useLanguage();
+  const steps = audience === 'tenant' ? [
+    { title: t('landing.home.help.doubt.title', undefined, 'You have a doubt'), text: <>{t('landing.home.help.doubt.body', undefined, 'Stop any payment and report the ad from its page. For a message or a document, write to')} {mail}.</> },
+    { title: t('landing.home.help.lost.title', undefined, "You are there and can't find the home"), text: <>{t('landing.home.help.lost.body', undefined, 'Pay nothing more, and write to us at')} {mail}.</> },
+    { title: t('landing.home.help.scam.title', undefined, 'You have been scammed'), text: t('landing.home.help.scam.body', undefined, "Keep the messages and screenshots, call your bank and file a complaint: at a police station or gendarmerie, or online on THESEE, the French Interior Ministry's service. In danger, call 17 or 112.") },
+    { title: t('landing.home.help.deposit.title', undefined, 'Your deposit has not come back'), text: t('landing.home.help.deposit.body', undefined, 'Once the keys are returned, the landlord has one month to give it back, or two if the move-out inventory shows damage. After that, send a registered letter, then go to the departmental conciliation commission, which is free. Your local ADIL explains your rights, also free.') },
+  ] : [
+    { title: t('landing.home.help.applicant.title', undefined, 'You have a doubt about an applicant'), text: <>{t('landing.home.help.applicant.body', undefined, 'Accept nobody until you are sure. If a message or a document looks wrong, write to')} {mail}.</> },
+    { title: t('landing.home.help.rent.title', undefined, 'The rent has not come in'), text: t('landing.home.help.rent.body', undefined, 'Write to your tenant first. If there is a guarantor or Visale, tell them quickly: there are deadlines. Your local ADIL explains the next steps, free of charge.') },
+    { title: t('landing.home.help.damage.title', undefined, 'There is damage when they leave'), text: t('landing.home.help.damage.body', undefined, 'Compare the two inventories and keep the quotes or invoices: they justify what you hold back from the deposit. You then have two months to return the rest. Normal wear and tear is not the tenant\'s to pay.') },
+    { title: t('landing.home.help.dispute.title', undefined, "You can't agree with your tenant"), text: t('landing.home.help.dispute.body', undefined, 'For the deposit, the inventory, the charges or repairs, send a registered letter, then go to the departmental conciliation commission, which is free.') },
+  ];
+  return (
+    <section className={`${wrap} pb-16 sm:pb-28`}>
+      <div className="border-2 border-ink px-6 py-8 sm:px-10 sm:py-10">
+        <h2 className={`${h2} text-[clamp(1.8rem,3vw,2.7rem)]`}>{t('landing.home.help.title', undefined, 'If something goes wrong')}</h2>
+        <dl className="mt-6 grid gap-x-16 gap-y-8 lg:grid-cols-2">
+          {steps.map((step) => (
+            <div key={step.title}>
+              <dt className="text-lg font-semibold">{step.title}</dt>
+              <dd className={`${body} mt-1.5 break-words`}>{step.text}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
   );

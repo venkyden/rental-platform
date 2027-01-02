@@ -6,7 +6,8 @@ import Link from 'next/link';
 import { useReducedMotion } from 'framer-motion';
 import { useLanguage } from '@/lib/LanguageContext';
 import SmartSearch from './SmartSearch';
-import { About, Limits, Look, PapersAndLease, Price, Story } from './sections';
+import Route from './Route';
+import { About, Help, Limits, Price, Story } from './sections';
 
 export type Audience = 'tenant' | 'landlord';
 
@@ -34,13 +35,13 @@ export default function HomeExperience({ children }: { children?: ReactNode }) {
   return (
     <div data-testid="home-experience" className="bg-white text-ink">
       <Hero audience={audience} onAudience={setAudience} />
-      <Story audience={audience} />
-      <Look audience={audience} />
+      <Route audience={audience} />
       {children}
-      <PapersAndLease audience={audience} />
       <Price audience={audience} />
       <Limits audience={audience} />
+      <Story audience={audience} />
       <About audience={audience} />
+      <Help audience={audience} />
     </div>
   );
 }

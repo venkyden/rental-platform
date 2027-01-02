@@ -77,19 +77,40 @@ test.describe('Landing page', () => {
     });
 
     test('the page says what Roomivo does not do, and what to do when something goes wrong', async ({ page }) => {
-        for (const name of ['We arrived. The home was nowhere to be found.', 'Our part, and yours.', 'If something goes wrong', 'About us']) {
+        for (const name of ['We arrived. The home was nowhere to be found.', 'We check. You decide.', 'If something goes wrong', 'About us']) {
             await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
         }
-        await expect(home(page).getByText(/can't vouch for a person, a home or a payment/)).toBeVisible();
+        await expect(home(page).getByText(/not a guarantee of a person, a home or a payment/)).toBeVisible();
         await expect(home(page).locator('a[href="mailto:contact@roomivo.eu"]')).toHaveCount(3);
-        await expect(home(page).getByText(/Pay the rent and deposit to the landlord/)).toBeVisible();
+        await expect(home(page).getByText(/Your rent and deposit go straight to the landlord/)).toBeVisible();
         await expect(home(page).getByText(/to make finding a home from abroad simpler/)).toBeVisible();
         await switchTo(page, /Letting a place/);
         await expect(home(page).getByText(/to make letting your place simpler/)).toBeVisible();
-        await expect(home(page).getByText(/Receive the rent and deposit directly from your tenant/)).toBeVisible();
-        await expect(home(page).getByText(/Pay the rent and deposit to the landlord/)).toHaveCount(0);
+        await expect(home(page).getByText(/The rent and deposit come straight to you/)).toBeVisible();
+        await expect(home(page).getByText(/Your rent and deposit go straight to the landlord/)).toHaveCount(0);
+        await expect(home(page).getByText('There is damage when they leave')).toBeVisible();
+        await expect(home(page).getByText('Your deposit has not come back')).toHaveCount(0);
         // The founders' status and supporters stay out of the page (founder, 2 Jan 2027).
         expect(await home(page).innerText()).not.toMatch(/student-entrepreneur|audencia|pépite|ministry of higher/i);
+    });
+
+    test('each side follows its own five-stop route, and the labels lead to the stops', async ({ page }) => {
+        const routes = [
+            [/Moving to France/, 'From your screen to your front door', ['See every room.', 'Know who you are writing to.', 'Show your papers once.', 'Sign before you pack.', 'Open the door.']],
+            [/Letting a place/, 'From empty room to keys handed over', ['Your ad, from your phone.', 'Be seen before they arrive.', 'Know who is applying.', 'The lease is ready to read.', 'Hand over the keys.']],
+        ] as const;
+        for (const [side, title, stops] of routes) {
+            await switchTo(page, side);
+            const route = page.getByTestId('home-route');
+            await expect(route.getByRole('heading', { level: 2 })).toHaveText(title);
+            await expect(route.getByRole('heading', { level: 3 })).toHaveText([...stops]);
+            // Each phone is a drawing with one description, not a pile of loose text.
+            await expect(route.getByRole('img')).toHaveCount(5);
+            for (const phone of await route.getByRole('img').all()) expect(await phone.getAttribute('aria-label')).toBeTruthy();
+            await expect(route.getByRole('link')).toHaveCount(5);
+            await route.getByRole('link').last().click();
+            await expect(route.getByRole('heading', { name: stops[4] })).toBeInViewport();
+        }
     });
 
     test('pricing copy: €99 for tenants, €0 for landlords, and no fee timing', async ({ page }) => {
@@ -344,7 +365,7 @@ test.describe('Landing page: languages', () => {
             await switchTo(page, side);
             const text = await home(page).innerText();
             expect(text).not.toMatch(/landing\.home\.|search\.smart\./);
-            expect(text).not.toMatch(/Show me homes|List my place|We arrived|Look at the room|The official lease|For one rental|We don't|About us|Understood:/);
+            expect(text).not.toMatch(/Show me homes|List my place|We arrived|See every room|Hand over the keys|Your lease is ready|For one rental|We don't|About us|Understood:/);
         }
     });
 
@@ -458,7 +479,7 @@ test.describe('Landing page: stress', () => {
         await page.goto('/');
         // No script runs, so the stored language is not read: the server renders French.
         await expect(page.locator('h1')).toContainText('Prochain arrêt');
-        const headings = ['h1', ...['Nous sommes arrivés.', 'Regardez la chambre', 'Le bail officiel.', 'Pour une location', 'Notre rôle, et le vôtre', 'À propos de nous'].map((h) => `h2:has-text("${h}")`)];
+        const headings = ['h1', ...['Nous sommes arrivés.', "De l'écran à la porte d'entrée", 'Pour une location', 'Nous contrôlons. Vous décidez.', 'À propos de nous', 'Si quelque chose ne va pas'].map((h) => `h2:has-text("${h}")`)];
         for (const selector of headings) {
             const heading = page.locator(selector).first();
             await expect(heading).toBeVisible();
