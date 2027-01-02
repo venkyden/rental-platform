@@ -1098,7 +1098,7 @@ export const translations = {
                 limits: {
                     title: "We check. You decide.",
                     lead: "From the first message to the signature, you know who does what.",
-                    note: "Roomivo is a platform, not an agency. We check papers; that is not a guarantee of a person, a home or a payment.",
+                    note: "Nobody signs a lease on Roomivo without an identity check. We are a platform, not an agency: the check helps you decide, but it cannot guarantee everything.",
                     ours: {
                         title: "What we take care of",
                         identityTenant: "The landlord's identity is checked before the ad goes online.",
@@ -6346,7 +6346,7 @@ export const translations = {
                 limits: {
                     title: "Nous contrôlons. Vous décidez.",
                     lead: "Du premier message à la signature, vous savez qui fait quoi.",
-                    note: "Roomivo est une plateforme, pas une agence. Nous contrôlons des papiers ; ce n'est pas une garantie sur une personne, un logement ou un paiement.",
+                    note: "Personne ne signe un bail sur Roomivo sans contrôle d'identité. Nous sommes une plateforme, pas une agence : ce contrôle vous aide à décider, sans tout garantir.",
                     ours: {
                         title: "Ce dont nous nous occupons",
                         identityTenant: "L'identité du propriétaire est contrôlée avant la mise en ligne de l'annonce.",

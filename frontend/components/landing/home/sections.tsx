@@ -107,7 +107,7 @@ export function Limits({ audience }: { audience: Audience }) {
           </div>
         ))}
       </div>
-      <p className="mt-10 text-base leading-relaxed text-zinc-600">{t('landing.home.limits.note', undefined, "Roomivo is a platform, not an agency. We check papers; that is not a guarantee of a person, a home or a payment.")}</p>
+      <p className="mt-10 text-base leading-relaxed text-zinc-600">{t('landing.home.limits.note', undefined, "Nobody signs a lease on Roomivo without an identity check. We are a platform, not an agency: the check helps you decide, but it cannot guarantee everything.")}</p>
     </section>
   );
 }

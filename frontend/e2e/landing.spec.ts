@@ -80,7 +80,7 @@ test.describe('Landing page', () => {
         for (const name of ['We arrived. The home was nowhere to be found.', 'We check. You decide.', 'If something goes wrong', 'About us']) {
             await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
         }
-        await expect(home(page).getByText(/not a guarantee of a person, a home or a payment/)).toBeVisible();
+        await expect(home(page).getByText(/the check helps you decide, but it cannot guarantee everything/)).toBeVisible();
         await expect(home(page).locator('a[href="mailto:contact@roomivo.eu"]')).toHaveCount(3);
         await expect(home(page).getByText(/Your rent and deposit go straight to the landlord/)).toBeVisible();
         await expect(home(page).getByText(/to make finding a home from abroad simpler/)).toBeVisible();
