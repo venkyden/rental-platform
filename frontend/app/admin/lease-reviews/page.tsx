@@ -42,8 +42,8 @@ export default function LeaseReviewsPage() {
                     {data?.length === 0 && <p>{t('admin.leaseReviews.empty')}</p>}
                     {data?.map((review) => (
                         <article key={review.lease_id} className="rounded-[1.75rem] border border-gold-line bg-white p-6">
-                            {review.passages.map((p) => (
-                                <div key={p.code} className="mb-4">
+                            {review.passages.map((p, i) => (
+                                <div key={i} className="mb-4">
                                     <p className="break-words italic">« …{p.passage}… »</p>
                                     <p className="mt-1 text-sm font-semibold text-zinc-950">{p.note}</p>
                                 </div>

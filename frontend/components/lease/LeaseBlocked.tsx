@@ -33,8 +33,8 @@ export function LeaseBlocked({ leaseId, passages, review, isLandlord, busy, repl
             <h4 className="text-xl text-zinc-950">{t('esign.blocked.title')}</h4>
             <p className="mt-2 max-w-2xl text-[15px] text-zinc-700">{t(isLandlord ? 'esign.blocked.body' : 'esign.blocked.tenant')}</p>
             <ul className="mt-4 space-y-3">
-                {passages.map((p) => (
-                    <li key={p.code} className="border-l-2 border-gold pl-4">
+                {passages.map((p, i) => (
+                    <li key={i} className="border-l-2 border-gold pl-4">
                         <p className="break-words italic text-zinc-700">« …{p.passage}… »</p>
                         <p className="mt-1 text-sm font-semibold text-zinc-950">{p.note}</p>
                     </li>

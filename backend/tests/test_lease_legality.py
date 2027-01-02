@@ -187,6 +187,8 @@ def test_a_variation_selector_does_not_hide_a_clause():
     "Une clause pénale de 10 % s'applique à tout retard.",
     "Le locataire renonce à tout recours contre le bailleur.",
     "Les frais de quittance sont à la charge du locataire.",
+    "Sans préavis, le locataire renonce à tout recours contre le bailleur.",
+    "Le dépôt ne sera pas restitué en cas de retard, clause pénale applicable de plein droit.",
 ])
 def test_a_listed_forbidden_wording_stops_the_signature(clause):
     legality = ll.screen_lease_text(f"{COMPLIANT} {clause}").as_dict()
@@ -205,6 +207,13 @@ def test_a_listed_forbidden_wording_stops_the_signature(clause):
 ])
 def test_a_lawful_sentence_never_stops_the_signature(sentence):
     assert not ll.is_blocked(ll.screen_lease_text(f"{COMPLIANT} {sentence}").as_dict())
+
+
+def test_every_forbidden_passage_is_listed_for_the_person_who_decides():
+    blocked = ll.screen_lease_text(
+        f"{COMPLIANT} Le contrat est conclu sans clause pénale. Article 8 : clause pénale de 10 %. "
+        + "Les parties relisent le contrat. " * 5 + "Article 9 : clause pénale de 20 %.").blocked
+    assert [("10 %" in b["passage"], "20 %" in b["passage"]) for b in blocked] == [(True, False), (False, True)]
 
 
 def test_missing_items_are_shown_but_never_stop_the_signature():
