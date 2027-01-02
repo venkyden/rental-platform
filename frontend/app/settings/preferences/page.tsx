@@ -12,6 +12,7 @@ import PremiumLayout from '@/components/PremiumLayout';
 import { SettingsMenu } from '@/components/settings/SettingsMenu';
 import { useLanguage } from '@/lib/LanguageContext';
 import { euros } from '@/lib/format';
+import { SITUATIONS } from '@/lib/situations';
 
 // Preference card component for editable sections
 interface PreferenceCardProps {
@@ -188,7 +189,7 @@ function EditModal({ isOpen, title, currentValue, options, type, min, max, unit,
 export default function SettingsPreferencesPage() {
     const { t } = useLanguage();
     const router = useRouter();
-    const { user } = useAuth();
+    const { user, checkAuth } = useAuth();
     const { success, error: showError } = useToast();
     const [preferences, setPreferences] = useState<Record<string, any>>({});
     const [activeRole, setActiveRole] = useState<string>('tenant');
@@ -233,6 +234,7 @@ export default function SettingsPreferencesPage() {
                 responses: { [key]: value }
             });
             setPreferences(prev => ({ ...prev, [key]: value }));
+            await checkAuth(); // the papers asked and the application form follow the account
             success(t('settings.preferences.updated', undefined, 'Updated!'));
         } catch (error) {
             showError(t('settings.preferences.failed', undefined, 'Failed to save'));
@@ -271,6 +273,11 @@ export default function SettingsPreferencesPage() {
                                         </h3>
                                         <div className="grid gap-4 sm:grid-cols-2">
                                             <PreferenceCard title={t('settings.preferences.languages')} icon={Globe} value={preferences.languages} onEdit={() => openEdit({ key: 'languages', title: t('settings.preferences.languages'), type: 'multiselect', options: [{ value: 'fr', label: '🇫🇷 French' }, { value: 'en', label: '🇬🇧 English' }, { value: 'es', label: '🇪🇸 Spanish' }, { value: 'de', label: '🇩🇪 German' }] })} />
+                                            {isTenant && (
+                                                <PreferenceCard title={t('verification.upload.situationLabel')} icon={User}
+                                                    value={preferences.situation && t(`verification.upload.situations.${preferences.situation}`)}
+                                                    onEdit={() => openEdit({ key: 'situation', title: t('verification.upload.situationLabel'), type: 'select', options: SITUATIONS.map((value) => ({ value, label: t(`verification.upload.situations.${value}`) })) })} />
+                                            )}
                                         </div>
                                     </section>
 

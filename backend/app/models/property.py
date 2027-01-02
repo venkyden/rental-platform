@@ -4,7 +4,7 @@ Property models for Roomivo.
 
 import uuid
 
-from sqlalchemy import (DECIMAL, TIMESTAMP, Boolean, Column, Date, ForeignKey,
+from sqlalchemy import (DECIMAL, JSON, TIMESTAMP, Boolean, Column, Date, ForeignKey,
                         Integer, String, Text)
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import relationship
@@ -149,6 +149,9 @@ class Property(Base):
     ownership_verified = Column(Boolean, default=False)
     from app.utils.encryption import EncryptedJSON
     ownership_data = Column(EncryptedJSON)
+    # {kind, company_name, siren}: who the lease names as the landlord (models/home_owner.py).
+    # Never in a listing's public answer.
+    owner = Column(JSON(none_as_null=True))
 
     # Accepted Tenant Types (for matching service)
     # Note: Also stored in accepted_tenant_types JSONB above — this relationship

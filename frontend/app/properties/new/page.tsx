@@ -6,6 +6,7 @@ import ProtectedRoute from '@/components/ProtectedRoute';
 import PremiumLayout from '@/components/PremiumLayout';
 import { keepEnergyCertificate } from '@/components/EnergyLookup';
 import { bioIsValid } from '@/components/profile/BioField';
+import { ownerProblem } from '@/components/property/OwnerQuestion';
 import { listingPhotos, type ListingPhoto } from '@/components/property/PhotoManager';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -109,7 +110,8 @@ function NewListing() {
         if (step === 1) {
             if (!(formData.address_line1 && formData.city && formData.postal_code)) return 'properties.new.steps.location.missingAddress';
             if (!(formData.size_sqm >= 1 && formData.size_sqm <= MAX_SURFACE)) return 'properties.new.steps.details.missingDetails';
-            return formData.furnished === undefined && 'properties.new.missingFurnished';
+            if (formData.furnished === undefined) return 'properties.new.missingFurnished';
+            return !isAgencyAccount(user) && ownerProblem(formData.owner);
         }
         if (step !== 2) return null;
         const home = { ...formData, furnished: !!formData.furnished, charges_included: !!formData.charges_included };
@@ -228,7 +230,7 @@ function NewListing() {
             )}
 
             <div className="mt-8">
-                {step === 1 && <HomeStep formData={formData} updateFormData={update} />}
+                {step === 1 && <HomeStep formData={formData} updateFormData={update} homeId={propertyId} byAgency={isAgencyAccount(user)} />}
                 {step === 2 && <RentStep formData={formData} updateFormData={update} />}
                 {step === 3 && propertyId && session && (
                     <PhotosStep propertyId={propertyId} session={session} rooms={formData.room_details} photos={photos} onPhotos={setPhotos} />

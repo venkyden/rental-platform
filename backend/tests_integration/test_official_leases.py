@@ -34,7 +34,7 @@ DPE, ERP = _pdf("Mon DPE"), _pdf("Mon ERP")
 
 def _terms(**changes):
     return {**dict(
-        lease_type="meuble", start_date=START, landlord_address="3 quai de la Fosse, 44000 Nantes",
+        lease_type="meuble", start_date=START, landlord_kind="personne_physique", landlord_address="3 quai de la Fosse, 44000 Nantes",
         fiscal_id="441090123456", building="collectif", ownership="copropriete", built="depuis 2005",
         surface=21.5, rooms=1, heating="individuel", hot_water="individuelle", dpe_class="D",
         energy_cost="entre 480 € et 700 €", energy_year="2023", rent=540, charges=40,

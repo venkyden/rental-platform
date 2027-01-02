@@ -8,6 +8,8 @@ import { useAuth } from '@/lib/useAuth';
 import { useLanguage } from '@/lib/LanguageContext';
 import { useToast } from '@/lib/ToastContext';
 import type { FreeTime } from '@/lib/visits';
+import { SITUATIONS } from '@/lib/situations';
+import { Choice, Hint } from '@/app/properties/new/steps/fields';
 import { Button } from '@/components/ui/Button';
 import { BioField, bioIsValid } from '@/components/profile/BioField';
 import { VisitTimes } from '@/components/visits/VisitTimes';
@@ -37,6 +39,7 @@ export default function RequestPanel({ propertyId, times, rooms, firstPick, lett
     const [picked, setPicked] = useState(firstPick);
     const [wantsToApply, setWantsToApply] = useState(true);
     const [bio, setBio] = useState('');
+    const [situation, setSituation] = useState<string>();
     const [sending, setSending] = useState(false);
 
     useEffect(() => { panel.current?.focus(); }, []);
@@ -44,7 +47,8 @@ export default function RequestPanel({ propertyId, times, rooms, firstPick, lett
     const time = times.some((slot) => slot.id === picked) ? picked : null; // it may just have been taken
     const applying = !applied && (wantsToApply || times.length === 0);
     const needsBio = applying && !!user && !user.bio?.trim();
-    const ready = (applying || !!time) && (!needsBio || bioIsValid(bio));
+    const needsSituation = applying && user?.role === 'tenant' && !user.preferences?.tenant?.situation;
+    const ready = (applying || !!time) && (!needsBio || bioIsValid(bio)) && (!needsSituation || !!situation);
 
     const send = async () => {
         if (!user) return onSignIn();
@@ -55,6 +59,7 @@ export default function RequestPanel({ propertyId, times, rooms, firstPick, lett
                 await apiClient.client.patch('/auth/me', { bio: bio.trim() });
                 bioSaved = true;
             }
+            if (needsSituation) await apiClient.updateOnboardingPreferences({ situation });
             if (applying) {
                 await apiClient.client.post('/applications', { property_id: propertyId, cover_letter: letter.trim(), visit_slot_id: time });
                 onApplied();
@@ -74,7 +79,7 @@ export default function RequestPanel({ propertyId, times, rooms, firstPick, lett
                 toast.error(apiErrorMessage(err, t, t('property.request.error')));
             }
         } finally {
-            if (needsBio && bioSaved) await checkAuth();
+            if (needsSituation || (needsBio && bioSaved)) await checkAuth();
             onTimesChanged();
             setSending(false);
         }
@@ -111,6 +116,12 @@ export default function RequestPanel({ propertyId, times, rooms, firstPick, lett
                             <input type="checkbox" checked={wantsToApply} onChange={(e) => setWantsToApply(e.target.checked)} className="h-5 w-5 accent-zinc-900" />
                             {t('property.request.applyToo')}
                         </label>
+                    )}
+                    {needsSituation && (
+                        <Choice label={t('property.request.situation')} value={situation} onChange={setSituation}
+                            options={SITUATIONS.map((value) => ({ value: value as string, label: t(`verification.upload.situations.${value}`) }))}>
+                            <Hint>{t('verification.upload.situationDesc')}</Hint>
+                        </Choice>
                     )}
                     {applying && (
                         <label className="block space-y-2">

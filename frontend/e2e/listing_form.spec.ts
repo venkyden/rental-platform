@@ -10,6 +10,7 @@ async function open(page: Page, { user = {}, home = {}, path = '/properties/new'
     const server = { home: { id: 'home-1', status: 'draft', photos: [] as any[], ...home } as any, calls: [] as string[], uploads: [] as string[] };
     await page.addInitScript(() => { localStorage.setItem('app-language', localStorage.getItem('app-language') ?? 'fr'); localStorage.setItem('cookie-consent', 'true'); });
     await mockAuthSession(page, { role: 'landlord', available_roles: ['landlord'], bio: BIO, identity_verified: true, ...user });
+    await page.route(/\/home-owners/, r => r.fulfill({ json: { owner: null } }));
     await page.route(/photon\.komoot\.io/, r => r.fulfill({ json: { features: [] } }));
     await page.route('**/location/enrich', r => r.fulfill({ json: { latitude: 47.21, longitude: -1.55, places_available: true, public_transport: ['Tram 1'], nearby_landmarks: [] } }));
     await page.route(/\/api\/v1\/properties(\/|$)/, async r => {
@@ -45,6 +46,7 @@ async function describeHome(page: Page, type = 'Studio') {
     await answer(page, 'Que louez-vous ?', type);
     await page.getByLabel('Surface habitable').fill('21.5');
     await answer(page, 'Est-il meublé ?', 'Oui');
+    await answer(page, 'À qui appartient le logement ?', 'À moi');
 }
 
 async function giveRent(page: Page) {
@@ -112,6 +114,9 @@ test('nothing is assumed for the landlord, and what is missing is said', async (
     await next(page);
     await expect(page.getByText('Indiquez si le logement est meublé.')).toBeVisible();
     await answer(page, 'Est-il meublé ?', 'Non');
+    await next(page);
+    await expect(page.getByText('Indiquez à qui appartient le logement.')).toBeVisible();
+    await answer(page, 'À qui appartient le logement ?', 'À moi');
     await next(page);
     await page.getByLabel(/^Loyer mensuel/).fill('500');
     await next(page);
@@ -235,6 +240,7 @@ test('a pasted ad fills the form in, and only what it says', async ({ page }) =>
     await expect(page.getByLabel('Surface habitable')).toHaveValue('21.5');
     await expect(page.locator('#city-input')).toHaveValue('Nantes');
     await page.locator('#address-autocomplete-input').fill('12 rue des Essais');
+    await answer(page, 'À qui appartient le logement ?', 'À moi');
     await next(page);
     await expect(page.getByText(/Le locataire paie 580\s€ par mois/)).toBeVisible();
     await next(page);
