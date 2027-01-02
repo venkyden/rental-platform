@@ -18,6 +18,7 @@ import WalkthroughAnswersEditor from '@/components/walkthrough/WalkthroughAnswer
 import { bedroomCount, flattenAnswers, spaceKeys, type Flatmates, type SpaceAnswers } from '@/lib/walkthrough';
 import { maxDeposit } from '@/lib/deposit';
 import { advertProblem, type ChargesMode, type FeeZone } from '@/lib/agencyFees';
+import { DepositDue, type DepositMoment } from '@/components/property/DepositDue';
 import { AgencyFees } from '@/components/agency/AgencyFees';
 import { euros } from '@/lib/format';
 import { splitDescription } from '@/lib/textUtils';
@@ -85,6 +86,7 @@ type PropertyFormData = {
     }>;
     monthly_rent: number;
     deposit?: number;
+    deposit_due?: DepositMoment;
     charges?: number;
     charges_included: boolean;
     charges_description?: string;
@@ -264,6 +266,7 @@ export default function EditPropertyPage() {
                     room_details: property.room_details || [],
                     monthly_rent: amount(property.monthly_rent) ?? 0,
                     deposit: amount(property.deposit),
+                    deposit_due: property.deposit_due ?? undefined,
                     by_agency: property.by_agency,
                     agency_fee_zone: property.agency_fee_zone ?? undefined,
                     agency_fee: amount(property.agency_fee),
@@ -1149,6 +1152,7 @@ export default function EditPropertyPage() {
                                                 </div>
                                             </div>
 
+                                            {(formData.deposit ?? 0) > 0 && <DepositDue value={formData.deposit_due} onChange={(deposit_due) => updateFormData({ deposit_due })} />}
                                             {formData.by_agency && <AgencyFees fees={formData} home={{ ...formData, is_colocation: walkShared }} onChange={updateFormData} />}
 
                                             {/* Toggle buttons */}

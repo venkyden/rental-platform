@@ -279,6 +279,18 @@ class NotificationService:
     async def notify_lease_cancelled(self, recipient_id: UUID, lease_id: UUID):  # noqa: ARG002 (same shape as its siblings)
         await self._tell(recipient_id, "lease_cancelled", "/leases", NotificationType.LEASE)
 
+    async def notify_bank_ready(self, recipient_id: UUID, lease_id: UUID):
+        await self._tell(recipient_id, "bank_ready", f"/leases/{lease_id}/sign", NotificationType.LEASE)
+
+    async def notify_bank_changed(self, recipient_id: UUID, lease_id: UUID):
+        await self._tell(recipient_id, "bank_changed", f"/leases/{lease_id}/sign", NotificationType.LEASE)
+
+    async def notify_payment_sent(self, recipient_id: UUID, lease_id: UUID):
+        await self._tell(recipient_id, "payment_sent", f"/leases/{lease_id}/sign", NotificationType.LEASE)
+
+    async def notify_payment_received(self, recipient_id: UUID, lease_id: UUID):
+        await self._tell(recipient_id, "payment_received", f"/leases/{lease_id}/sign", NotificationType.LEASE)
+
     async def notify_lease_fully_signed(self, recipient_id: UUID, lease_id: UUID):
         """Notify a party that the lease is signed by both sides and proof is available."""
         await self._tell(recipient_id, "lease_signed", f"/leases/{lease_id}/sign", NotificationType.LEASE)

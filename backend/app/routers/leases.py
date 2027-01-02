@@ -159,6 +159,7 @@ async def create_lease(
         start_date=request.start_date,
         rent_amount=rent,
         deposit_amount=deposit,
+        deposit_due=property_obj.deposit_due,
         charges_amount=charges,
         lease_type=request.lease_type,
         status="generated",

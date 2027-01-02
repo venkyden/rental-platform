@@ -191,7 +191,7 @@ class TestPropertyCompliance:
         mock_prop.by_agency = False
         mock_prop.agency_fee_zone = mock_prop.agency_fee = mock_prop.agency_inventory_fee = mock_prop.charges_mode = None
         mock_prop.ownership_data = {"dpe_assurance": "HIGH", "dpe_class": "E", "dpe_expired": True}
-        mock_prop.deposit = None
+        mock_prop.deposit = mock_prop.deposit_due = None
         mock_prop.monthly_rent = 1000
         mock_prop.size_sqm = 40
         mock_prop.furnished = False
@@ -247,7 +247,7 @@ class TestPropertyCompliance:
         mock_prop.previous_tenant_rent = None
         mock_prop.is_overseas_dom = False
         mock_prop.ownership_data = {"dpe_assurance": "HIGH", "dpe_class": "E", "dpe_expired": True}
-        mock_prop.deposit = None
+        mock_prop.deposit = mock_prop.deposit_due = None
         mock_prop.guarantor_income_multiple = None
         mock_prop.monthly_rent = 1000
         mock_prop.size_sqm = 40
@@ -327,7 +327,7 @@ class TestPropertyCompliance:
         mock_prop.by_agency = False
         mock_prop.agency_fee_zone = mock_prop.agency_fee = mock_prop.agency_inventory_fee = mock_prop.charges_mode = None
         mock_prop.ownership_data = {"dpe_assurance": "HIGH", "dpe_class": "G", "dpe_expired": False}
-        mock_prop.deposit = None
+        mock_prop.deposit = mock_prop.deposit_due = None
         mock_prop.monthly_rent = 1000
         mock_prop.size_sqm = 40
         mock_prop.furnished = False
@@ -466,7 +466,7 @@ class TestPropertyCompliance:
         mock_prop.by_agency = False
         mock_prop.agency_fee_zone = mock_prop.agency_fee = mock_prop.agency_inventory_fee = mock_prop.charges_mode = None
         mock_prop.ownership_data = None
-        mock_prop.deposit = None
+        mock_prop.deposit = mock_prop.deposit_due = None
         mock_prop.monthly_rent = 1000
         mock_prop.size_sqm = 8  # Below 9m2
         mock_prop.room_details = []

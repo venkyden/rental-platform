@@ -44,6 +44,7 @@ class PropertyCreate(BaseModel):
 
     monthly_rent: Decimal = Field(..., gt=Decimal("0"))
     deposit: Optional[Decimal] = Field(None, ge=Decimal("0"))
+    deposit_due: Literal["signing", "keys"] = "signing"
     charges: Optional[Decimal] = Field(None, ge=Decimal("0"))
     charges_included: bool = False
     charges_description: Optional[str] = None
@@ -143,6 +144,7 @@ class PropertyUpdate(BaseModel):
 
     monthly_rent: Optional[Decimal] = Field(None, gt=Decimal("0"))
     deposit: Optional[Decimal] = Field(None, ge=Decimal("0"))
+    deposit_due: Literal["signing", "keys"] = "signing"  # not Optional: null is refused, left out is ignored
     charges: Optional[Decimal] = Field(None, ge=Decimal("0"))
     charges_included: Optional[bool] = None
     charges_description: Optional[str] = None
@@ -241,6 +243,7 @@ class PropertyResponse(BaseModel):
 
     monthly_rent: Decimal = Decimal("0")
     deposit: Optional[Decimal] = None
+    deposit_due: Optional[str] = None
     charges: Optional[Decimal] = None
     charges_included: bool = False
     charges_description: Optional[str] = None

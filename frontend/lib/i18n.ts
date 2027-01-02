@@ -172,6 +172,47 @@ export const translations = {
                 addition_answered: "This request already has an answer.",
             },
         },
+        payment: {
+            title: "The first payment",
+            deposit: "Deposit",
+            rent: "First rent and charges",
+            dueNow: "To pay now: you have both signed",
+            dueOn: "To pay on {{date}}",
+            partMonth: "If your lease gives another amount for the first month, the lease is right.",
+            holder: "Account holder",
+            iban: "IBAN",
+            endsWith: "Ends in {{figures}}",
+            paid: "I have paid",
+            received: "It has arrived",
+            surePaid: "Has the transfer been made? The landlord will be told.",
+            sureReceived: "Is the money in your account? The tenant will be told.",
+            yes: "Yes, confirm",
+            paidOn: "Marked as paid on {{date}}",
+            receivedOn: "Received on {{date}}",
+            changed: "The landlord changed this account on {{date}}. Ask them to confirm it before you pay.",
+            otherName: "The name on this account is not the one Roomivo knows for the landlord or the one in the lease. It can be a joint account or a company. Ask the landlord why before you pay.",
+            otherNameLandlord: "This name is not the one Roomivo knows for you or the one in the lease. Your tenant sees a warning. Check it, or explain it to them in your messages.",
+            waiting: "The landlord has not given their bank details yet. We will tell you when they are here.",
+            ask: "Which account should your tenant pay into? Only they will see it, and we erase it once you have received everything.",
+            askCode: "Email me a code to confirm",
+            code: "Code received by email",
+            confirm: "Confirm this account",
+            change: "Change the account",
+            limits: "You make the transfer from your own bank. Roomivo does not hold this money and does not guarantee it. Only use the account shown here, never one sent to you in a message or an email.",
+            limitsLandlord: "Your tenant makes the transfer from their own bank. Roomivo does not hold this money and does not guarantee it.",
+            receipt: "Confirming here does not replace the rent receipt, which is free and due to any tenant who asks for it.",
+            when: { question: "When is the deposit paid?", label: "Deposit paid", signing: "When the lease is signed", keys: "When the keys are handed over" },
+            errors: {
+                generic: "That did not work. Try again in a moment.",
+                iban_wrong: "This IBAN is not valid. Copy it again from your bank details.",
+                holder_missing: "Enter the name of the account holder.",
+                payment_started: "The payment has started: the account can no longer be changed.",
+                payment_no_bank: "The landlord has not given their bank details yet.",
+                sign_code_not_sent: "The code could not be sent. Try again in a moment.",
+                sign_code_expired: "This code has expired. Change a field to ask for a new one.",
+                sign_code_wrong: "This is not the right code.",
+            },
+        },
         support: {
             title: "How can we",
             accent: "help?",
@@ -4554,13 +4595,13 @@ export const translations = {
                         content: 'Rental decisions rest solely with the parties involved. Roomivo is not liable for transaction outcomes or user disputes.'
                     }
                 },
-                lastUpdated: 'Last updated: December 2026'
+                lastUpdated: 'Last updated: January 2027'
             },
             privacy: {
                 title: "Privacy Policy",
                 subtitle: "Personal data",
                 description: "What Roomivo collects about you, why, who receives it, how long it is kept, and your rights.",
-                lastUpdated: "Last updated: December 2026",
+                lastUpdated: "Last updated: January 2027",
                 sections: {
                     controller: {
                         title: "1. Who is responsible",
@@ -4584,7 +4625,7 @@ export const translations = {
                     },
                     retention: {
                         title: "6. How long we keep it",
-                        content: "Identity document and selfie: deleted as soon as the check ends. If a check is interrupted before it ends, the file is deleted automatically within two hours.\n\nTax notices, payslips and bank statements sent for a solvency check: read, not stored; only the result is kept.\n\nCheck results: while your account is open.\n\nAgency details: until you delete your account.\n\nGuarantor papers: read, not stored. What we read is kept encrypted until all the papers are in, for 30 days at most. After that we keep only the guarantor's monthly income, encrypted, until you remove the guarantor or your account.\n\nDocuments you add to your rental file: until you delete them or your account.\n\nListings, photos, applications, messages, visits and leases: while your account is open. Applications that were rejected or withdrawn are deleted 30 days after their last change.\n\nMove-in and move-out inventories, with their photos: kept with the lease. If you delete your account, a signed inventory stays with the other person, like the lease. If it is not signed, your address is erased from it and the notes and photos about the home stay.\n\nReports of illegal content: the reporter's name and email are erased once the decision has been sent; the report itself is kept.\n\nWhen you delete your account, we erase your profile, your documents and your check results. What you sent to someone else (messages, applications, signed leases) stays with them, no longer linked to your name.",
+                        content: "Identity document and selfie: deleted as soon as the check ends. If a check is interrupted before it ends, the file is deleted automatically within two hours.\n\nTax notices, payslips and bank statements sent for a solvency check: read, not stored; only the result is kept.\n\nCheck results: while your account is open.\n\nAgency details: until you delete your account.\n\nGuarantor papers: read, not stored. What we read is kept encrypted until all the papers are in, for 30 days at most. After that we keep only the guarantor's monthly income, encrypted, until you remove the guarantor or your account.\n\nDocuments you add to your rental file: until you delete them or your account.\n\nListings, photos, applications, messages, visits and leases: while your account is open. Applications that were rejected or withdrawn are deleted 30 days after their last change.\n\nMove-in and move-out inventories, with their photos: kept with the lease. If you delete your account, a signed inventory stays with the other person, like the lease. If it is not signed, your address is erased from it and the notes and photos about the home stay.\n\nThe landlord's bank details for the first payment: shown only to the tenant of the signed lease, kept encrypted, and erased once the landlord has marked everything as received, or when one of the two accounts is deleted.\n\nReports of illegal content: the reporter's name and email are erased once the decision has been sent; the report itself is kept.\n\nWhen you delete your account, we erase your profile, your documents and your check results. What you sent to someone else (messages, applications, signed leases) stays with them, no longer linked to your name.",
                     },
                     automated: {
                         title: "7. Automated checks",
@@ -5216,6 +5257,47 @@ export const translations = {
                 addition_too_late: "Le délai de 10 jours est passé. Écrivez au propriétaire dans vos messages.",
                 too_many_additions: "Vous avez atteint la limite de 30 demandes.",
                 addition_answered: "Cette demande a déjà reçu une réponse.",
+            },
+        },
+        payment: {
+            title: "Le premier versement",
+            deposit: "Dépôt de garantie",
+            rent: "Premier loyer et charges",
+            dueNow: "À payer maintenant : vous avez signé tous les deux",
+            dueOn: "À payer le {{date}}",
+            partMonth: "Si votre bail indique un autre montant pour le premier mois, c'est celui du bail qui compte.",
+            holder: "Titulaire du compte",
+            iban: "IBAN",
+            endsWith: "Se termine par {{figures}}",
+            paid: "J'ai payé",
+            received: "Bien reçu",
+            surePaid: "Le virement est fait ? Le propriétaire sera prévenu.",
+            sureReceived: "L'argent est bien sur votre compte ? Le locataire sera prévenu.",
+            yes: "Oui, je confirme",
+            paidOn: "Payé, d'après le locataire, le {{date}}",
+            receivedOn: "Reçu le {{date}}",
+            changed: "Le propriétaire a changé ce compte le {{date}}. Demandez-lui de vous le confirmer avant de payer.",
+            otherName: "Le nom du titulaire n'est ni celui que Roomivo connaît pour le propriétaire, ni celui du bail. Il peut s'agir d'un compte joint ou d'une société. Demandez-lui pourquoi avant de payer.",
+            otherNameLandlord: "Ce nom n'est ni celui que Roomivo connaît pour vous, ni celui du bail. Votre locataire voit un avertissement. Vérifiez-le, ou expliquez-lui pourquoi dans vos messages.",
+            waiting: "Le propriétaire n'a pas encore indiqué ses coordonnées bancaires. Nous vous préviendrons dès qu'elles seront là.",
+            ask: "Sur quel compte votre locataire doit-il payer ? Lui seul le verra, et nous l'effaçons dès que vous avez tout reçu.",
+            askCode: "Recevoir un code par e-mail",
+            code: "Code reçu par e-mail",
+            confirm: "Confirmer ce compte",
+            change: "Changer de compte",
+            limits: "Vous faites le virement depuis votre banque. Roomivo ne détient pas cet argent et ne le garantit pas. N'utilisez que le compte affiché ici, jamais un IBAN reçu par message ou par e-mail.",
+            limitsLandlord: "Votre locataire fait le virement depuis sa banque. Roomivo ne détient pas cet argent et ne le garantit pas.",
+            receipt: "Confirmer ici ne remplace pas la quittance de loyer, gratuite et due au locataire qui la demande.",
+            when: { question: "Quand le dépôt de garantie est-il versé ?", label: "Versement du dépôt", signing: "À la signature", keys: "À la remise des clés" },
+            errors: {
+                generic: "Ça n'a pas fonctionné. Réessayez dans un instant.",
+                iban_wrong: "Cet IBAN n'est pas valide. Recopiez-le depuis votre RIB.",
+                holder_missing: "Indiquez le nom du titulaire du compte.",
+                payment_started: "Le paiement a commencé : le compte ne peut plus être changé.",
+                payment_no_bank: "Le propriétaire n'a pas encore indiqué ses coordonnées bancaires.",
+                sign_code_not_sent: "Le code n'a pas pu être envoyé. Réessayez dans un instant.",
+                sign_code_expired: "Ce code a expiré. Modifiez un champ pour en demander un nouveau.",
+                sign_code_wrong: "Ce n'est pas le bon code.",
             },
         },
         support: {
@@ -9627,13 +9709,13 @@ export const translations = {
                         content: 'Les décisions de location incombent exclusivement aux parties concernées. Roomivo n\'est pas responsable des issues de transactions ou des litiges.'
                     }
                 },
-                lastUpdated: 'Dernière mise à jour : décembre 2026'
+                lastUpdated: 'Dernière mise à jour : janvier 2027'
             },
             privacy: {
                 title: "Confidentialité",
                 subtitle: "Données personnelles",
                 description: "Ce que Roomivo collecte à votre sujet, pourquoi, qui le reçoit, combien de temps c'est conservé, et vos droits.",
-                lastUpdated: "Dernière mise à jour : décembre 2026",
+                lastUpdated: "Dernière mise à jour : janvier 2027",
                 sections: {
                     controller: {
                         title: "1. Responsable du traitement",
@@ -9657,7 +9739,7 @@ export const translations = {
                     },
                     retention: {
                         title: "6. Durées de conservation",
-                        content: "Pièce d'identité et selfie : supprimés dès la fin de la vérification. Si une vérification est interrompue avant sa fin, le fichier est supprimé automatiquement dans un délai de deux heures.\n\nAvis d'imposition, bulletins de salaire et relevés bancaires envoyés pour une vérification de solvabilité : lus, non stockés ; seul le résultat est conservé.\n\nRésultats des vérifications : tant que votre compte est ouvert.\n\nInformations sur l'agence : jusqu'à la suppression de votre compte.\n\nPapiers du garant : lus, non stockés. Ce que nous avons lu est conservé chiffré jusqu'à ce que tous les papiers soient là, 30 jours au maximum. Ensuite, nous ne conservons que le revenu mensuel du garant, chiffré, jusqu'à ce que vous supprimiez le garant ou votre compte.\n\nDocuments que vous ajoutez à votre dossier locatif : jusqu'à ce que vous les supprimiez, ou supprimiez votre compte.\n\nAnnonces, photos, candidatures, messages, visites et baux : tant que votre compte est ouvert. Les candidatures refusées ou retirées sont supprimées 30 jours après leur dernière modification.\n\nÉtats des lieux d'entrée et de sortie, avec leurs photos : conservés avec le bail. Si vous supprimez votre compte, un état des lieux signé reste chez l'autre personne, comme le bail. S'il n'est pas signé, votre adresse en est effacée ; les remarques et les photos du logement restent.\n\nSignalements de contenus illicites : le nom et l'e-mail de l'auteur du signalement sont effacés dès que la décision lui a été envoyée ; le signalement lui-même est conservé.\n\nLorsque vous supprimez votre compte, nous effaçons votre profil, vos documents et les résultats de vos vérifications. Ce que vous avez envoyé à d'autres personnes (messages, candidatures, baux signés) reste chez elles, sans lien avec votre nom.",
+                        content: "Pièce d'identité et selfie : supprimés dès la fin de la vérification. Si une vérification est interrompue avant sa fin, le fichier est supprimé automatiquement dans un délai de deux heures.\n\nAvis d'imposition, bulletins de salaire et relevés bancaires envoyés pour une vérification de solvabilité : lus, non stockés ; seul le résultat est conservé.\n\nRésultats des vérifications : tant que votre compte est ouvert.\n\nInformations sur l'agence : jusqu'à la suppression de votre compte.\n\nPapiers du garant : lus, non stockés. Ce que nous avons lu est conservé chiffré jusqu'à ce que tous les papiers soient là, 30 jours au maximum. Ensuite, nous ne conservons que le revenu mensuel du garant, chiffré, jusqu'à ce que vous supprimiez le garant ou votre compte.\n\nDocuments que vous ajoutez à votre dossier locatif : jusqu'à ce que vous les supprimiez, ou supprimiez votre compte.\n\nAnnonces, photos, candidatures, messages, visites et baux : tant que votre compte est ouvert. Les candidatures refusées ou retirées sont supprimées 30 jours après leur dernière modification.\n\nÉtats des lieux d'entrée et de sortie, avec leurs photos : conservés avec le bail. Si vous supprimez votre compte, un état des lieux signé reste chez l'autre personne, comme le bail. S'il n'est pas signé, votre adresse en est effacée ; les remarques et les photos du logement restent.\n\nCoordonnées bancaires du propriétaire pour le premier versement : visibles seulement par le locataire du bail signé, conservées chiffrées, et effacées dès que le propriétaire a indiqué avoir tout reçu, ou lorsque l'un des deux comptes est supprimé.\n\nSignalements de contenus illicites : le nom et l'e-mail de l'auteur du signalement sont effacés dès que la décision lui a été envoyée ; le signalement lui-même est conservé.\n\nLorsque vous supprimez votre compte, nous effaçons votre profil, vos documents et les résultats de vos vérifications. Ce que vous avez envoyé à d'autres personnes (messages, candidatures, baux signés) reste chez elles, sans lien avec votre nom.",
                     },
                     automated: {
                         title: "7. Vérifications automatisées",

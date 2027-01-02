@@ -30,7 +30,7 @@ from app.models.visits_and_leases import Lease, VisitSlot
 from app.models.webhook_subscriptions import WebhookSubscription
 
 _LEASE = ("id", "property_id", "lease_type", "status", "start_date", "end_date", "rent_amount", "charges_amount",
-          "deposit_amount", "created_at")
+          "deposit_amount", "deposit_due", "created_at")
 _VISIT = ("id", "property_id", "start_time", "end_time", "is_booked", "is_video", "confirmed_at", "room_label")
 _DISPUTE = ("id", "category", "status", "title", "created_at", "closed_at")
 # Where a file is kept says nothing about the person, and may open it.
@@ -73,6 +73,12 @@ def _account(user: User) -> dict:
     }
 
 
+def _first_payment(lease: Lease, mine) -> dict:
+    """The account belongs to the landlord; the dates concern both."""
+    hidden = {"step_up"} if lease.landlord_id == mine else {"step_up", "iban", "holder", "name_matches", "changed_at"}
+    return {key: value for key, value in (lease.first_payment or {}).items() if key not in hidden}
+
+
 def _inventory(report: Inventory, role: str) -> dict:
     """The findings are both parties'; each one's address and signature are their own."""
     details, theirs = report.details or {}, {"tenant": "tenant_new_address", "landlord": "landlord_address"}[role]
@@ -101,7 +107,7 @@ async def export_of(db: AsyncSession, user: User) -> dict:
                           for m in await rows(Message, Message.sender_id == mine)],
         "visits": [{**_some(v, _VISIT), "role": "visitor" if v.tenant_id == mine else "host"}
                    for v in await rows(VisitSlot, or_(VisitSlot.tenant_id == mine, VisitSlot.landlord_id == mine))],
-        "leases": [{**_some(x, _LEASE), **({"role": "tenant", "signature": x.tenant_signature} if x.tenant_id == mine
+        "leases": [{**_some(x, _LEASE), "first_payment": _first_payment(x, mine), **({"role": "tenant", "signature": x.tenant_signature} if x.tenant_id == mine
                                            else {"role": "landlord", "signature": x.landlord_signature})}
                    for x in await rows(Lease, or_(Lease.tenant_id == mine, Lease.landlord_id == mine))],
         "inventories": [
