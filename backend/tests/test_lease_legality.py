@@ -190,6 +190,9 @@ def test_a_variation_selector_does_not_hide_a_clause():
     "Le loyer fera l'objet d'un prélèvement automatique sur salaire.",
     "Le bailleur percevra des pénalités en cas d'infraction au règlement intérieur.",
     "Le locataire renonce à tout recours contre le bailleur.",
+    "Le locataire renonce à tout recours à l'encontre du bailleur.",
+    "Le locataire renonce expressément à tous ses recours contre le propriétaire.",
+    "Les locataires renoncent à tout recours judiciaire ou amiable contre leur bailleur.",
     "Les frais de quittance sont à la charge du locataire.",
     "Les frais d'expédition de la quittance sont à la charge du locataire.",
     "Le locataire paiera des frais de relance de 15 euros.",
@@ -209,6 +212,7 @@ def test_a_listed_forbidden_wording_stops_the_signature(clause):
     "Le présent bail ne contient pas de clause pénale.",
     "Le contrat est conclu sans frais de relance.",
     "L'assureur du bailleur renonce à tout recours contre le locataire.",
+    "L'assureur du locataire garantit les dommages et renonce à tout recours contre le bailleur.",
     "Le locataire justifie d'une assurance souscrite auprès de l'assureur de son choix.",
     "",
 ])

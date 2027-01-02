@@ -145,7 +145,8 @@ _PROHIBITED_CLAUSES = {
     "art4_quittance": ("Frais de quittance ou de relance à la charge du locataire",
                        "frais (de|d envoi|d edition|d expedition) (de )?(la )?(quittance|relance)"),
     "art4_recours": ("Le locataire ne pourrait plus mettre en cause le bailleur",
-                     "(locataire|preneur) renonce a tou(t|s) recours (contre|envers) (le |son )?(bailleur|proprietaire)"),
+                     r"(locataires?|preneurs?) renonce(nt)? (\w+ )?a (tout|tous)( ses| les| leurs)? recours( \w+){0,4}"
+                     r" (contre|envers|a l encontre)( du| de)?( le| son| leur)? (bailleur|proprietaire)"),
     "art4_clause_penale": ("Clause pénale ou majoration forfaitaire en cas de retard", "clauses? penales?"),
     "art4_astreinte": ("Astreinte journalière de retard", "astreinte par jour"),
     "art4_renonciation": ("Renonciation du locataire à certains de ses droits",
