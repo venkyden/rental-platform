@@ -3,7 +3,7 @@
 Self-contained reference for the home page (`/`), the trust page (`/trust`) and the
 sentence search. Read this before changing any of them. New feature = new conversation.
 
-Last updated: 2027-01-02 (new home page: cities, story, limits, About us).
+Last updated: 2027-01-02 (shorter home page: city tiles, one open stop, questions).
 
 ## Rules and checklist (carry-forward)
 
@@ -38,21 +38,30 @@ Engineering:
 Paths are relative to `frontend/` unless they start with `backend/`.
 
 - `app/page.tsx` — Navbar, `HomeExperience` (with `FeaturedListings` inside), footer.
-- `components/landing/home/HomeExperience.tsx` — the hero: audience switch, a headline that
-  names a new city every four seconds with its photo, caption and example search. Choosing a
-  city or using the search stops it; it never starts with reduced motion. Screen readers get
-  one stable headline.
+- `components/landing/home/HomeExperience.tsx` — the hero: audience switch, search, three
+  short facts, and for tenants a headline that names a new city every four seconds with its
+  photo and example search. Pointing at a city tile or using the search stops it; it never
+  starts with reduced motion, and the landlord headline stays still. Each tile links to the
+  search for its city. Screen readers get one stable headline.
 - `components/landing/home/SmartSearch.tsx` — the sentence search.
-- `components/landing/home/Route.tsx` — the walkthrough: the logo with five labels around it,
-  then a gold line through five stops, a different route for each audience. Text and phones
-  are in the page without JavaScript; only the line filling up is animated. It answers what
-  each side worries about and never says "why us" or mentions a competitor.
+- `components/landing/home/Route.tsx` — the walkthrough: a gold line from the logo through
+  five stops, a different route for each audience, one stop open at a time. One phone beside
+  the line follows the open stop; on small screens each stop carries its own. Native
+  `<details>`, so the stops open without JavaScript. It answers what each side worries about
+  and never says "why us" or mentions a competitor.
 - `components/landing/home/screens.tsx` — the phone drawings, one per stop. Invented content;
   one labelled image each for screen readers. Set a text colour on every `<p>` in them: the
   site-wide paragraph colour otherwise wins over the phone's.
-- `components/landing/home/sections.tsx` — price, limits, story, About us, and help (a tenant
-  version and a landlord version), in page order. The founders' student status and their supporters (Audencia, Pépite, the
-  ministry) are not mentioned in these sections (founder, 2027-01-02).
+- `components/landing/home/sections.tsx` — the quick answer under the hero (guarantor for
+  tenants, who will write for landlords), price, limits, the founders' story (also About us),
+  questions, a last call and the door to the other side. The founders' student status and
+  their supporters (Audencia, Pépite, the ministry) are not mentioned in these sections
+  (founder, 2027-01-02).
+- Habits taken from other rental sites (founder's request, 2027-01-02): three facts under the
+  search, a bold lead then one line in lists, questions in the visitor's own voice, "free" on
+  the landlord button, one last call at the end. Ideas only: no text, photo or artwork was
+  copied. Left out: payment held until move-in, rent guarantees, price promises, user numbers,
+  reviews and "safe", which Roomivo does not offer or cannot show.
 - `public/images/cities/` — CC0 photos from Wikimedia Commons: "Un tramway Allée d'Orléans à
   Nantes en mars 2023", "Rue Claude-Tillier (Paris) en février 2023", "Rue Tronchet à Lyon
   (juin 2019)" (Benoît Prieur); "Rue Basse, Lille, 2024", "Rue Vital-Carles, Bordeaux, 2015" (DimiTalen); "Toulouse - Gare Matabiau"

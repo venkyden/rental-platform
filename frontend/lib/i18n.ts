@@ -917,16 +917,25 @@ export const translations = {
             home: {
                 hero: {
                     tenant: {
+                        facts: {
+                            identity: "Landlords' identity checked",
+                            lease: "Official lease, signed online",
+                            pay: "Pay nothing before you sign"
+                        },
                         place: "home.",
                         title: "Next stop:",
                         sub: "A room, a studio, a flatshare. Look from where you are, and sign the lease online before you travel."
                     },
                     landlord: {
+                        facts: {
+                            choose: "You choose your tenant",
+                            street: "Your street stays hidden at first",
+                            lease: "The official lease, filled in"
+                        },
                         place: "in France.",
-                        city: "in {{city}}.",
                         title: "Their first address",
                         sub: "Someone is packing and needs a place to put their suitcases down. Post your ad, choose your tenant, sign online.",
-                        button: "List my place"
+                        button: "List my place for free"
                     },
                     cities: "Choose a city",
                     search: {
@@ -944,16 +953,6 @@ export const translations = {
                             rennes: "a studio in Rennes from January",
                             montpellier: "a furnished studio in Montpellier"
                         }
-                    },
-                    captions: {
-                        nantes: "Nantes, allée d'Orléans, a grey day in March.",
-                        paris: "Paris, rue Claude-Tillier.",
-                        lyon: "Lyon, rue Tronchet.",
-                        lille: "Lille, rue Basse, bin day.",
-                        toulouse: "Toulouse, Matabiau station.",
-                        bordeaux: "Bordeaux, rue Vital-Carles.",
-                        rennes: "Rennes, on the platform.",
-                        montpellier: "Montpellier, line 1."
                     }
                 },
                 switch: {
@@ -961,7 +960,28 @@ export const translations = {
                     landlord: "Letting a place",
                     label: "Who is this page for?"
                 },
+                answer: {
+                    tenant: {
+                        title: "No guarantor in France?",
+                        body: "Visale is a free guarantee from Action Logement: visale.fr tells you whether you qualify. We can check your certificate, and the landlord sees the result.",
+                        link: "Go to visale.fr"
+                    },
+                    landlord: {
+                        title: "Who will write to you?",
+                        body: "People who are not in your town yet can find your home, including international and exchange students getting ready to come.",
+                        link: "See an application"
+                    }
+                },
+                closing: {
+                    tenant: "Which city first?",
+                    landlord: "Someone is already packing."
+                },
+                other: {
+                    landlord: "Have a place to let?",
+                    tenant: "Looking for a home?"
+                },
                 story: {
+                    born: "Roomivo was born in Nantes.",
                     title: "We arrived. The home was nowhere to be found.",
                     arrival: "When we landed in France, we went to the address we had been given. We could not find the home. We could not reach the landlord, or the platform. We were stranded.",
                     deposit: "A deposit never came back either. We did not know the law, and nobody told us about it. We had no idea who to turn to, or what to do next.",
@@ -971,27 +991,22 @@ export const translations = {
                 route: {
                     tenant: {
                         rooms: {
-                            label: "The rooms",
                             title: "See every room.",
                             body: "The landlord photographs the rooms on site. Some film a walk-through too, so you see how one room leads to the next before you pack a single box."
                         },
                         owner: {
-                            label: "The landlord",
                             title: "Know who you are writing to.",
                             body: "A landlord's identity is checked before the ad goes online. Ask all your questions on the site, even the one about the water pressure. The answers stay there, in writing."
                         },
                         papers: {
-                            label: "Your papers",
                             title: "Show your papers once.",
                             body: "We check your identity and income, then delete those documents. The landlord sees the result, never the papers. No guarantor? Visale is a free guarantee from Action Logement: visale.fr tells you whether you qualify, and we can check your certificate."
                         },
                         lease: {
-                            label: "The lease",
                             title: "Sign before you pack.",
                             body: "It is the official French lease, with the deposit kept within the legal limit. You read it, you both sign online and each keep a copy. Pay nothing before you have signed it."
                         },
                         door: {
-                            label: "The front door",
                             title: "Open the door.",
                             body: "On the day you get the keys, you note the condition of each room, with photos, and you both sign. Keep that inventory: it speaks for you the day you leave and ask for your deposit."
                         },
@@ -999,27 +1014,22 @@ export const translations = {
                     },
                     landlord: {
                         ad: {
-                            label: "Your ad",
                             title: "Your ad, from your phone.",
                             body: "Four short screens, or paste the ad you already have. You are guided through the photos, room by room, and the energy rating is looked up from the number on your certificate."
                         },
                         seen: {
-                            label: "Your future tenants",
                             title: "Be seen before they arrive.",
                             body: "People who are not in your town yet can find your home, including international and exchange students getting ready to come. Your street stays hidden until you accept an applicant or confirm a visit."
                         },
                         applicants: {
-                            label: "The applications",
                             title: "Know who is applying.",
                             body: "Applicants can have their identity, their income and their Visale certificate checked. You see the results, never a pile of papers. Then you choose."
                         },
                         lease: {
-                            label: "The lease",
                             title: "The lease is ready to read.",
                             body: "It is the official French model, filled in from your ad and your answers. You read it over, you both sign online and each keep a copy. Nothing to print, nothing to post."
                         },
                         keys: {
-                            label: "The keys",
                             title: "Hand over the keys.",
                             body: "The inventory is done on a phone, with photos, and you both sign it. Once when they move in, once when they leave: you compare the two, and there is less to argue about."
                         },
@@ -1096,8 +1106,17 @@ export const translations = {
                     }
                 },
                 limits: {
+                    leads: {
+                        identity: "Identity first",
+                        papersTenant: "Papers seen, not kept",
+                        doubt: "In doubt?",
+                        address: "A discreet address",
+                        papersLandlord: "Results, not paperwork",
+                        choice: "The choice",
+                        money: "The money",
+                        signature: "The signature"
+                    },
                     title: "We check. You decide.",
-                    lead: "From the first message to the signature, you know who does what.",
                     note: "Nobody signs a lease on Roomivo without an identity check. We are a platform, not an agency: the check helps you decide, but it cannot guarantee everything.",
                     ours: {
                         title: "What we take care of",
@@ -1105,9 +1124,8 @@ export const translations = {
                         papersTenant: "Your identity and income papers are checked, then deleted. The landlord sees only the result.",
                         identityLandlord: "Your street address stays hidden until you accept an applicant or confirm a visit.",
                         papersLandlord: "Applicants can have their identity and income checked. You see the result.",
-                        lease: "The lease follows the official French model. You both sign online and keep a copy.",
-                        reportTenant: "Something looks wrong? Report the ad from its page. We can take it down.",
-                        reportLandlord: "Something looks wrong? Write to us. We can suspend an account."
+                        reportTenant: "Report the ad from its page. We can take it down.",
+                        reportLandlord: "Write to us. We can suspend an account."
                     },
                     yours: {
                         title: "What stays in your hands",
@@ -1119,52 +1137,54 @@ export const translations = {
                     }
                 },
                 help: {
+                    more: "See all the help pages",
+                    pay: {
+                        title: "Do I pay anything before I sign?",
+                        body: "No. Pay nothing before you have signed the lease. The rent and deposit then go straight to the landlord: Roomivo does not collect them."
+                    },
+                    papers: {
+                        title: "Who sees my papers?"
+                    },
+                    agency: {
+                        title: "Is Roomivo an agency?",
+                        body: "No. We are a platform: you publish, you choose your tenant and you sign with them. We don't rank applicants."
+                    },
+                    address: {
+                        title: "Can people see my address?"
+                    },
                     applicant: {
-                        title: "You have a doubt about an applicant",
+                        title: "What if I have a doubt about an applicant?",
                         body: "Accept nobody until you are sure. If a message or a document looks wrong, write to"
                     },
                     rent: {
-                        title: "The rent has not come in",
+                        title: "What if the rent doesn't come in?",
                         body: "Write to your tenant first. If there is a guarantor or Visale, tell them quickly: there are deadlines. Your local ADIL explains the next steps, free of charge."
                     },
                     damage: {
-                        title: "There is damage when they leave",
+                        title: "What if there is damage when they leave?",
                         body: "Compare the two inventories and keep the quotes or invoices: they justify what you hold back from the deposit. You then have two months to return the rest. Normal wear and tear is not the tenant's to pay."
                     },
                     dispute: {
-                        title: "You can't agree with your tenant",
+                        title: "What if my tenant and I can't agree?",
                         body: "For the deposit, the inventory, the charges or repairs, send a registered letter, then go to the departmental conciliation commission, which is free."
                     },
                     doubt: {
-                        title: "You have a doubt",
+                        title: "Something looks wrong. What should I do?",
                         body: "Stop any payment and report the ad from its page. For a message or a document, write to"
                     },
                     lost: {
-                        title: "You are there and can't find the home",
+                        title: "What if I arrive and can't find the home?",
                         body: "Pay nothing more, and write to us at"
                     },
                     scam: {
-                        title: "You have been scammed",
+                        title: "What should I do if I've been scammed?",
                         body: "Keep the messages and screenshots, call your bank and file a complaint: at a police station or gendarmerie, or online on THESEE, the French Interior Ministry's service. In danger, call 17 or 112."
                     },
                     deposit: {
-                        title: "Your deposit has not come back",
+                        title: "When do I get my deposit back?",
                         body: "Once the keys are returned, the landlord has one month to give it back, or two if the move-out inventory shows damage. After that, send a registered letter, then go to the departmental conciliation commission, which is free. Your local ADIL explains your rights, also free."
                     },
-                    title: "If something goes wrong"
-                },
-                about: {
-                    title: "About us",
-                    born: "Roomivo was born in Nantes.",
-                    cases: "We did not stop at our own case. We looked at real situations, on both sides. A tenant far away has to choose a home from a screen. A landlord has to hand the keys to someone they have never met. Both are asking the same question: who am I dealing with?",
-                    build: "So we took a rental apart, step by step, and worked on each one with care. Photos taken room by room. Messages kept in one place. Identity and income checks. The official French lease, signed online. The inventories, when you move in and when you move out.",
-                    purposeTenant: "We built Roomivo to make finding a home from abroad simpler, with scams in mind at every step. A landlord's identity is checked before their ad goes online. The rooms are photographed on the spot. You can report an ad from its page. And the advice never changes: pay nothing before you have signed the lease.",
-                    purposeLandlord: "Roomivo opens your home to people who are not in your town yet, including international and exchange students preparing their arrival. We built it to make letting your place simpler, with scams in mind at every step. Applicants can have their identity and income checked before they apply, and you see the result. The lease follows the official model and you both sign it online. Your messages, lease and inventories stay in one place.",
-                    publisher: "The site is in French and in English, and is published by Roomivo Technologies Private Limited. A question, an idea, something unclear? Write to us:"
-                },
-                final: {
-                    tenant: "Show me homes",
-                    landlord: "List my place"
+                    title: "Your questions"
                 }
             },
             hero: {
@@ -6172,16 +6192,25 @@ export const translations = {
                 },
                 hero: {
                     tenant: {
+                        facts: {
+                            identity: "Identité du propriétaire contrôlée",
+                            lease: "Bail officiel, signé en ligne",
+                            pay: "Ne payez rien avant de signer"
+                        },
                         title: "Prochain arrêt :",
                         place: "chez vous.",
                         sub: "Une chambre, un studio, une colocation. Cherchez d'où vous êtes et signez le bail en ligne, avant de partir."
                     },
                     landlord: {
+                        facts: {
+                            choose: "Vous choisissez votre locataire",
+                            street: "Votre rue reste masquée au départ",
+                            lease: "Le bail officiel, déjà rempli"
+                        },
                         title: "Leur première adresse",
                         place: "en France.",
-                        city: "à {{city}}.",
                         sub: "Quelqu'un prépare son départ et cherche où poser ses valises. Publiez votre annonce, choisissez votre locataire, signez en ligne.",
-                        button: "Publier mon logement"
+                        button: "Publier gratuitement"
                     },
                     cities: "Choisir une ville",
                     search: {
@@ -6199,19 +6228,30 @@ export const translations = {
                             rennes: "un studio à Rennes dès janvier",
                             montpellier: "un studio meublé à Montpellier"
                         }
-                    },
-                    captions: {
-                        nantes: "Nantes, allée d'Orléans, un jour gris de mars.",
-                        paris: "Paris, rue Claude-Tillier.",
-                        lyon: "Lyon, rue Tronchet.",
-                        lille: "Lille, rue Basse, jour de poubelles.",
-                        toulouse: "Toulouse, gare Matabiau.",
-                        bordeaux: "Bordeaux, rue Vital-Carles.",
-                        rennes: "Rennes, sur le quai.",
-                        montpellier: "Montpellier, ligne 1."
                     }
                 },
+                answer: {
+                    tenant: {
+                        title: "Pas de garant en France ?",
+                        body: "Visale est une garantie gratuite d'Action Logement : visale.fr vous dit si vous y avez droit. Nous pouvons contrôler votre certificat, et le propriétaire voit le résultat.",
+                        link: "Aller sur visale.fr"
+                    },
+                    landlord: {
+                        title: "Qui va vous écrire ?",
+                        body: "Des personnes qui ne sont pas encore dans votre ville peuvent trouver votre logement, dont des étudiants internationaux ou en échange qui préparent leur arrivée.",
+                        link: "Voir une candidature"
+                    }
+                },
+                closing: {
+                    tenant: "Par quelle ville commencer ?",
+                    landlord: "Quelqu'un fait déjà ses valises."
+                },
+                other: {
+                    landlord: "Vous avez un logement à louer ?",
+                    tenant: "Vous cherchez un logement ?"
+                },
                 story: {
+                    born: "Roomivo est né à Nantes.",
                     title: "Nous sommes arrivés. Le logement était introuvable.",
                     arrival: "En arrivant en France, nous sommes allés à l'adresse qu'on nous avait donnée. Impossible d'y trouver le logement. Impossible de joindre le propriétaire, ni la plateforme. Nous étions bloqués.",
                     deposit: "Un dépôt de garantie, lui aussi, n'est jamais revenu. Nous ne connaissions pas la loi et personne ne nous en a parlé. Nous ne savions ni à qui nous adresser, ni quoi faire ensuite.",
@@ -6221,27 +6261,22 @@ export const translations = {
                 route: {
                     tenant: {
                         rooms: {
-                            label: "Les pièces",
                             title: "Voyez chaque pièce.",
                             body: "Le propriétaire photographie les pièces sur place. Certains filment aussi la visite : vous voyez comment on passe d'une pièce à l'autre, avant même de faire vos cartons."
                         },
                         owner: {
-                            label: "Le propriétaire",
                             title: "Sachez à qui vous écrivez.",
                             body: "L'identité du propriétaire est contrôlée avant la mise en ligne de l'annonce. Posez toutes vos questions sur le site, même celle sur la pression de l'eau. Les réponses y restent, par écrit."
                         },
                         papers: {
-                            label: "Vos papiers",
                             title: "Montrez vos papiers une seule fois.",
                             body: "Nous contrôlons votre identité et vos revenus, puis nous supprimons ces documents. Le propriétaire voit le résultat, jamais les papiers. Pas de garant ? Visale est une garantie gratuite d'Action Logement : visale.fr vous dit si vous y avez droit, et nous pouvons contrôler votre certificat."
                         },
                         lease: {
-                            label: "Le bail",
                             title: "Signez avant de faire vos valises.",
                             body: "C'est le bail officiel français, avec un dépôt de garantie dans la limite légale. Vous le lisez, vous signez tous les deux en ligne et chacun garde son exemplaire. Ne payez rien avant de l'avoir signé."
                         },
                         door: {
-                            label: "La porte d'entrée",
                             title: "Ouvrez la porte.",
                             body: "Le jour de la remise des clés, vous notez l'état de chaque pièce, photos à l'appui, et vous signez tous les deux. Gardez cet état des lieux : il parlera pour vous le jour où vous partirez et demanderez votre dépôt de garantie."
                         },
@@ -6249,27 +6284,22 @@ export const translations = {
                     },
                     landlord: {
                         ad: {
-                            label: "Votre annonce",
                             title: "Votre annonce, depuis votre téléphone.",
                             body: "Quatre écrans, pas plus, ou collez l'annonce que vous avez déjà. Vous êtes guidé pour les photos, pièce par pièce, et la classe énergie est retrouvée grâce au numéro de votre DPE."
                         },
                         seen: {
-                            label: "Vos futurs locataires",
                             title: "Faites-vous connaître avant leur arrivée.",
                             body: "Des personnes qui ne sont pas encore dans votre ville peuvent trouver votre logement, dont des étudiants internationaux ou en échange qui préparent leur arrivée. Votre rue reste masquée jusqu'à ce que vous acceptiez un candidat ou confirmiez une visite."
                         },
                         applicants: {
-                            label: "Les candidatures",
                             title: "Sachez qui postule.",
                             body: "Les candidats peuvent faire contrôler leur identité, leurs revenus et leur certificat Visale. Vous voyez les résultats, jamais une pile de papiers. Ensuite, c'est vous qui choisissez."
                         },
                         lease: {
-                            label: "Le bail",
                             title: "Le bail est prêt à relire.",
                             body: "C'est le modèle officiel, rempli à partir de votre annonce et de vos réponses. Vous le relisez, vous signez tous les deux en ligne et chacun garde son exemplaire. Rien à imprimer, rien à poster."
                         },
                         keys: {
-                            label: "Les clés",
                             title: "Remettez les clés.",
                             body: "L'état des lieux se fait sur un téléphone, avec des photos, et vous le signez tous les deux. Une fois à l'entrée, une fois à la sortie : vous comparez les deux, et il y a moins à discuter."
                         },
@@ -6346,8 +6376,17 @@ export const translations = {
                     }
                 },
                 limits: {
+                    leads: {
+                        identity: "L'identité d'abord",
+                        papersTenant: "Des papiers vus, pas gardés",
+                        doubt: "Un doute ?",
+                        address: "Une adresse discrète",
+                        papersLandlord: "Des résultats, pas des papiers",
+                        choice: "Le choix",
+                        money: "L'argent",
+                        signature: "La signature"
+                    },
                     title: "Nous contrôlons. Vous décidez.",
-                    lead: "Du premier message à la signature, vous savez qui fait quoi.",
                     note: "Personne ne signe un bail sur Roomivo sans contrôle d'identité. Nous sommes une plateforme, pas une agence : ce contrôle vous aide à décider, sans tout garantir.",
                     ours: {
                         title: "Ce dont nous nous occupons",
@@ -6355,9 +6394,8 @@ export const translations = {
                         papersTenant: "Vos papiers d'identité et de revenus sont contrôlés, puis supprimés. Le propriétaire ne voit que le résultat.",
                         identityLandlord: "Votre adresse exacte reste masquée jusqu'à ce que vous acceptiez un candidat ou confirmiez une visite.",
                         papersLandlord: "Les candidats peuvent faire contrôler leur identité et leurs revenus. Vous voyez le résultat.",
-                        lease: "Le bail suit le modèle officiel. Vous signez tous les deux en ligne et chacun garde son exemplaire.",
-                        reportTenant: "Quelque chose vous semble louche ? Signalez l'annonce depuis sa page. Nous pouvons la retirer.",
-                        reportLandlord: "Quelque chose vous semble louche ? Écrivez-nous. Nous pouvons suspendre un compte."
+                        reportTenant: "Signalez l'annonce depuis sa page. Nous pouvons la retirer.",
+                        reportLandlord: "Écrivez-nous. Nous pouvons suspendre un compte."
                     },
                     yours: {
                         title: "Ce qui reste entre vos mains",
@@ -6369,52 +6407,54 @@ export const translations = {
                     }
                 },
                 help: {
+                    more: "Voir toute l'aide",
+                    pay: {
+                        title: "Dois-je payer quelque chose avant de signer ?",
+                        body: "Non. Ne payez rien avant d'avoir signé le bail. Le loyer et le dépôt de garantie vont ensuite directement au propriétaire : Roomivo ne les encaisse pas."
+                    },
+                    papers: {
+                        title: "Qui voit mes papiers ?"
+                    },
+                    agency: {
+                        title: "Roomivo est-il une agence ?",
+                        body: "Non. Nous sommes une plateforme : vous publiez, vous choisissez votre locataire et vous signez avec lui. Nous ne classons pas les candidats."
+                    },
+                    address: {
+                        title: "Mon adresse est-elle visible ?"
+                    },
                     applicant: {
-                        title: "Vous avez un doute sur un candidat",
+                        title: "Et si j'ai un doute sur un candidat ?",
                         body: "N'acceptez personne tant que vous n'êtes pas sûr. Si un message ou un document vous semble louche, écrivez à"
                     },
                     rent: {
-                        title: "Le loyer n'est pas arrivé",
+                        title: "Que faire si le loyer n'arrive pas ?",
                         body: "Écrivez d'abord à votre locataire. S'il y a un garant ou Visale, prévenez-les vite : il y a des délais. L'ADIL de votre département vous explique la suite, gratuitement."
                     },
                     damage: {
-                        title: "Il y a des dégradations au départ",
+                        title: "Et s'il y a des dégradations au départ ?",
                         body: "Comparez les deux états des lieux et gardez les devis ou les factures : ils justifient ce que vous retenez sur le dépôt de garantie. Vous avez alors deux mois pour rendre le reste. L'usure normale n'est pas à la charge du locataire."
                     },
                     dispute: {
-                        title: "Vous n'êtes pas d'accord avec votre locataire",
+                        title: "Et si je ne suis pas d'accord avec mon locataire ?",
                         body: "Pour le dépôt de garantie, l'état des lieux, les charges ou les réparations, envoyez une lettre recommandée, puis saisissez la commission départementale de conciliation, c'est gratuit."
                     },
-                    title: "Si quelque chose ne va pas",
+                    title: "Vos questions",
                     doubt: {
-                        title: "Vous avez un doute",
+                        title: "J'ai un doute sur une annonce. Que faire ?",
                         body: "Arrêtez tout paiement et signalez l'annonce depuis sa page. Pour un message ou un document, écrivez à"
                     },
                     lost: {
-                        title: "Vous êtes sur place et le logement est introuvable",
+                        title: "Et si je ne trouve pas le logement en arrivant ?",
                         body: "Ne versez rien de plus et écrivez-nous à"
                     },
                     scam: {
-                        title: "Vous êtes victime d'une arnaque",
+                        title: "Que faire en cas d'arnaque ?",
                         body: "Gardez les messages et les captures d'écran, appelez votre banque et portez plainte : au commissariat, à la gendarmerie, ou en ligne sur THESEE, le service du ministère de l'Intérieur. En cas de danger, appelez le 17 ou le 112."
                     },
                     deposit: {
-                        title: "Votre dépôt de garantie n'est pas rendu",
+                        title: "Quand mon dépôt de garantie est-il rendu ?",
                         body: "Après la remise des clés, le propriétaire a un mois pour le rendre, ou deux si l'état des lieux de sortie montre des dégradations. Passé ce délai, envoyez-lui une lettre recommandée, puis saisissez la commission départementale de conciliation, c'est gratuit. L'ADIL de votre département vous explique vos droits, gratuitement aussi."
                     }
-                },
-                about: {
-                    title: "À propos de nous",
-                    born: "Roomivo est né à Nantes.",
-                    cases: "Nous ne nous sommes pas arrêtés à notre cas. Nous avons regardé des situations réelles, des deux côtés. Un locataire qui vit loin doit choisir un logement sur un écran. Un propriétaire doit remettre ses clés à quelqu'un qu'il n'a jamais rencontré. Tous deux se posent la même question : à qui ai-je affaire ?",
-                    build: "Alors nous avons repris la location étape par étape, et soigné chacune d'elles. Des photos prises pièce par pièce. Des messages réunis au même endroit. Le contrôle de l'identité et des revenus. Le bail officiel, signé en ligne. L'état des lieux, à l'entrée comme à la sortie.",
-                    purposeTenant: "Nous avons construit Roomivo pour qu'il soit plus simple de trouver un logement depuis l'étranger, en pensant aux arnaques à chaque étape. L'identité du propriétaire est contrôlée avant la mise en ligne de son annonce. Les pièces sont photographiées sur place. Vous pouvez signaler une annonce depuis sa page. Et le conseil reste toujours le même : ne payez rien avant d'avoir signé le bail.",
-                    purposeLandlord: "Roomivo fait connaître votre logement à des personnes qui ne sont pas encore dans votre ville, dont des étudiants internationaux ou en échange qui préparent leur arrivée. Nous l'avons construit pour qu'il soit plus simple de louer, en pensant aux arnaques à chaque étape. Les candidats peuvent faire contrôler leur identité et leurs revenus avant de postuler, et vous voyez le résultat. Le bail suit le modèle officiel et vous le signez tous les deux en ligne. Vos messages, votre bail et vos états des lieux restent au même endroit.",
-                    publisher: "Le site existe en français et en anglais. Il est édité par Roomivo Technologies Private Limited. Une question, une idée, un point à éclaircir ? Écrivez-nous :"
-                },
-                final: {
-                    tenant: "Voir les logements",
-                    landlord: "Publier mon logement"
                 }
             },
             hero: {
