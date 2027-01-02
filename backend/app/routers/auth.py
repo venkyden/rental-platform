@@ -2,6 +2,7 @@ import logging
 import time
 import uuid
 from datetime import timedelta
+from app.core.terms import TERMS_VERSION, acceptance
 from app.core.timeutils import naive_utcnow
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Request, Response, status
@@ -16,7 +17,7 @@ from app.core.database import get_db
 from app.core.security import (create_access_token, create_refresh_token, get_password_hash,
                                verify_password, verify_token)
 from app.models.schemas import (ForgotPasswordRequest, ForgotEmailRequest, GoogleAuthRequest,
-                                ResetPasswordRequest, Token, UserLogin,
+                                ResetPasswordRequest, TermsAccept, Token, UserLogin,
                                 UserRegister, UserResponse, UserUpdate,
                                 ChangePasswordRequest, RequestEmailChangeRequest,
                                 ConfirmEmailChangeRequest, ContactPreferencesUpdate,
@@ -283,6 +284,7 @@ async def register(
         available_roles=[user_data.role],
         marketing_consent=user_data.marketing_consent,
         marketing_consent_at=naive_utcnow() if user_data.marketing_consent else None,
+        terms_acceptances=[acceptance()] if user_data.adult and user_data.terms_version == TERMS_VERSION else None,
         email_verified=False,
         identity_verified=False,
         employment_verified=False,
@@ -598,6 +600,24 @@ async def update_me(
 
     await db.commit()
     await db.refresh(current_user)
+    return current_user
+
+
+@router.post("/me/terms", response_model=UserResponse)
+async def accept_terms(
+    body: TermsAccept,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Keep that this person accepted the terms in force and said they are 18 or over."""
+    if body.version != TERMS_VERSION:
+        # A page opened before the terms changed: it showed another text.
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="The terms have changed. Reload the page.")
+    if not current_user.terms_accepted:
+        current_user.terms_acceptances = [*(current_user.terms_acceptances or []), acceptance()]
+        await db.commit()
+        await db.refresh(current_user)
+        audit_logger.info(f"TERMS_ACCEPTED user_id={current_user.id} version={TERMS_VERSION}")
     return current_user
 
 

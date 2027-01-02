@@ -208,6 +208,7 @@ async def delete_user_data(
             deposit_binding_data=None,
             preferences=None,
             contact_preferences=None,
+            terms_acceptances=None,
             segment=None,
             is_active=False,
             updated_at=naive_utcnow(),

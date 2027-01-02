@@ -85,6 +85,7 @@ def make_mock_user(role: str = "tenant", email: str = "test@example.com"):
     user.created_at = datetime.utcnow()
     user.preferences = {}
     user.contact_preferences = {"email_notifications": True}
+    user.terms_accepted = True
     return user
 
 

@@ -12,6 +12,7 @@ from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
 from app.core.database import Base
+from app.core.terms import TERMS_VERSION
 
 
 class UserRole(str, enum.Enum):
@@ -194,6 +195,12 @@ class User(Base):
     marketing_consent = Column(Boolean, default=False)
     marketing_consent_at = Column(DateTime, nullable=True)
     contact_preferences = Column(JSON, nullable=True)  # Notification/contact prefs
+    terms_acceptances = Column(JSON, nullable=True)  # one entry per version accepted, see core/terms.py
+
+    @property
+    def terms_accepted(self) -> bool:
+        """The person accepted the terms in force now."""
+        return any(a.get("version") == TERMS_VERSION for a in self.terms_acceptances or [])
 
     # Timestamps
     created_at = Column(DateTime, default=naive_utcnow)
