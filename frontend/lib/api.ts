@@ -1,5 +1,5 @@
 import axios, { AxiosInstance, AxiosError } from 'axios';
-import { accountOf, announceAccount, markActive, setSignOutPending, signOutPending } from './session';
+import { accountOf, announceAccount, markActive, markTab, setSignOutPending, signOutPending, tabsWereClosed } from './session';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
 const API_URL = API_BASE_URL.endsWith('/api/v1') ? API_BASE_URL : `${API_BASE_URL}/api/v1`;
@@ -24,9 +24,16 @@ class ApiClient {
         if (!this.refreshPromise) {
             this.refreshPromise = this.finishSignOut()
                 .then((signedOut) => signedOut ? null : axios.post(`${API_URL}/auth/refresh`, {}, { withCredentials: true, timeout: 10000 }))
-                .then((res) => {
+                .then(async (res) => {
                     const newAccessToken = res?.data?.access_token ?? null;
                     if (!newAccessToken) return null;
+                    // Closing the last tab ends the session, unless the person chose to stay signed in.
+                    // Browsers don't report a closed tab reliably, so it ends when the site is next opened.
+                    if (res?.data?.stay === false && await tabsWereClosed() && !_accessToken) {
+                        setSignOutPending(true);
+                        await this.finishSignOut(true);
+                        return null;
+                    }
                     const before = _accessToken && accountOf(_accessToken);
                     if (before && accountOf(newAccessToken) !== before) {
                         // Someone else signed in from another tab. Nothing begun here may be sent as them.
@@ -45,9 +52,9 @@ class ApiClient {
     }
 
     /** Ends a session whose sign-out never reached the server. True while the person is signed out. */
-    private async finishSignOut(): Promise<boolean> {
+    private async finishSignOut(thisBrowser = false): Promise<boolean> {
         if (!signOutPending()) return false;
-        await axios.post(`${API_URL}/auth/logout`, {}, { withCredentials: true, timeout: 10000 });
+        await axios.post(`${API_URL}/auth/logout`, {}, { withCredentials: true, timeout: 10000, params: thisBrowser ? { this_browser: true } : undefined });
         setSignOutPending(false);
         return true;
     }
@@ -57,6 +64,7 @@ class ApiClient {
         this.setToken(data.access_token);
         this.stay = Boolean(data.stay);
         this.renewedAt = Date.now();
+        markTab();
         if (signedIn) {
             setSignOutPending(false);
             markActive();

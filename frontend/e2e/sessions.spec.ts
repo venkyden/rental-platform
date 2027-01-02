@@ -4,8 +4,10 @@ import { mockAuthSession } from './fixtures/auth';
 const token = (id: string) => `x.${Buffer.from(JSON.stringify({ user_id: id })).toString('base64url')}.x`;
 
 /** The sign-in cookie as the server sees it: one account for the whole browser. */
-async function server(page: Page, session: { account: string | null; stay?: boolean; logoutFails?: boolean }) {
+async function server(page: Page, session: { account: string | null; stay?: boolean; logoutFails?: boolean; newTab?: boolean }) {
     const calls: string[] = [];
+    // Unless it is a new tab, the page was already signed in here and is only loading again.
+    if (!session.newTab) await page.addInitScript(() => sessionStorage.setItem('roomivo_tab', '1'));
     await page.addInitScript(() => localStorage.setItem('app-language', 'fr'));
     await mockAuthSession(page);
     await page.route(/\/api\/v1\/auth\/(refresh|login|logout|me)(\?.*)?$/, route => {
@@ -114,4 +116,38 @@ test('another tab follows when someone else signs in', async ({ page, context }:
     await other.evaluate(() => localStorage.setItem('roomivo_session_account', 'priya'));
     await expect(signedIn(page, 'priya')).toBeVisible(SLOW);
     await expect(signedIn(page, 'arjun')).toHaveCount(0);
+});
+
+test('closing the last tab ends the session', async ({ page, context }) => {
+    const session = { account: null as string | null, newTab: true };
+    await server(page, session);
+    await page.goto('/auth/login');
+    await page.locator('#email').fill('priya@example.test', SLOW);
+    await page.locator('#password').fill('Passw0rd!23');
+    await page.getByRole('button', { name: /Se connecter|Je me connecte|Connexion/ }).last().click();
+    await expect(signedIn(page, 'priya')).toBeVisible(SLOW);
+    await page.reload();
+    await expect(signedIn(page, 'priya')).toBeVisible(SLOW);
+
+    const second = await context.newPage();
+    await server(second, session);
+    await second.goto('/settings/account');
+    await expect(signedIn(second, 'priya')).toBeVisible(SLOW); // the first tab is still open
+
+    await page.close();
+    await second.close();
+    const later = await context.newPage();
+    const calls = await server(later, session);
+    await later.goto('/settings/account');
+    await expect(later.getByRole('heading', { name: 'Bon retour parmi nous' })).toBeVisible(SLOW);
+    await expect(signedIn(later, 'priya')).toHaveCount(0);
+    expect(calls).toContain('logout?this_browser=true');
+    expect(session.account).toBeNull();
+});
+
+test('closing the last tab keeps the session of someone who chose to stay', async ({ page }) => {
+    const calls = await server(page, { account: 'arjun', stay: true, newTab: true });
+    await page.goto('/settings/account');
+    await expect(signedIn(page, 'arjun')).toBeVisible(SLOW);
+    expect(calls.filter(c => c.startsWith('logout'))).toEqual([]);
 });

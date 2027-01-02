@@ -30,6 +30,31 @@ export const setSignOutPending = (pending: boolean) => write(SIGN_OUT_PENDING_KE
 
 export const announceAccount = (id: string) => write(ACCOUNT_KEY, id);
 
+const TAB_KEY = 'roomivo_tab';
+const TAB_LOCK = 'roomivo_tab_open';
+let tabMarked = false;
+
+/** Marks this tab as signed in. The mark survives a reload; the browser drops the lock when the tab closes. */
+export function markTab() {
+    if (tabMarked) return;
+    tabMarked = true;
+    try {
+        sessionStorage.setItem(TAB_KEY, '1');
+        navigator.locks.request(TAB_LOCK, { mode: 'shared' }, () => new Promise(() => {})).catch(() => {});
+    } catch { /* storage or locks refused: see tabsWereClosed */ }
+}
+
+/** True when every signed-in tab was closed. False when the browser can't tell. */
+export async function tabsWereClosed(): Promise<boolean> {
+    try {
+        if (sessionStorage.getItem(TAB_KEY)) return false;
+        const { held = [] } = await navigator.locks.query();
+        return !held.some((lock) => lock.name === TAB_LOCK);
+    } catch {
+        return false;
+    }
+}
+
 /** The account a token belongs to, read without checking it: only the server's check counts. */
 export function accountOf(token: string): string | null {
     try {

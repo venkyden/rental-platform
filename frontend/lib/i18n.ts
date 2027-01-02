@@ -1123,7 +1123,7 @@ export const translations = {
             sections: {
                 used: {
                     title: "What we keep on your device",
-                    content: "A cookie that keeps you signed in, your language, the listing you are writing, and the fact that you closed the cookie notice. The site needs them to work, so the law does not require us to ask your permission. We also keep the time of your last activity and the identifier of the account that is open, so we can end your session after an hour without activity. If you sign in with Google, Google sets its own cookies.",
+                    content: "A cookie that keeps you signed in, your language, the listing you are writing, and the fact that you closed the cookie notice. The site needs them to work, so the law does not require us to ask your permission. We also keep the time of your last activity and the identifier of the account that is open, and we note which tabs are signed in, so we can end your session after an hour without activity or once you have closed every Roomivo tab. If you sign in with Google, Google sets its own cookies.",
                 },
                 management: {
                     title: "Blocking cookies",
@@ -6199,7 +6199,7 @@ export const translations = {
             sections: {
                 used: {
                     title: "Ce que nous gardons sur votre appareil",
-                    content: "Un cookie qui vous garde connecté, votre langue, l'annonce que vous rédigez et le fait que vous avez fermé le message sur les cookies. Le site en a besoin pour fonctionner : la loi ne nous impose donc pas de vous demander votre accord. Nous y gardons aussi l'heure de votre dernière activité et l'identifiant du compte ouvert, pour fermer votre session après une heure d'inactivité. Si vous vous connectez avec Google, Google dépose ses propres cookies.",
+                    content: "Un cookie qui vous garde connecté, votre langue, l'annonce que vous rédigez et le fait que vous avez fermé le message sur les cookies. Le site en a besoin pour fonctionner : la loi ne nous impose donc pas de vous demander votre accord. Nous y gardons aussi l'heure de votre dernière activité et l'identifiant du compte ouvert, et nous repérons les onglets connectés, pour fermer votre session après une heure d'inactivité ou une fois tous les onglets Roomivo fermés. Si vous vous connectez avec Google, Google dépose ses propres cookies.",
                 },
                 management: {
                     title: "Bloquer les cookies",
