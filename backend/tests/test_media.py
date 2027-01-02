@@ -28,6 +28,14 @@ def test_a_renamed_file_is_refused(tenant_client, content):
     mock_upload.assert_not_called()
 
 
+@pytest.mark.parametrize("name, limit", [("a.jpg", "MAX_FILE_MB"), ("a.mp4", "MAX_VIDEO_MB")])
+def test_a_file_that_is_too_large_is_refused(tenant_client, monkeypatch, name, limit):
+    monkeypatch.setattr(f"app.routers.media.{limit}", 0)
+    with patch.object(storage, "upload_file", new_callable=AsyncMock) as mock_upload:
+        assert tenant_client.post("/media/upload", files={"file": (name, JPEG, "image/jpeg")}).status_code == 413
+    mock_upload.assert_not_called()
+
+
 def test_the_stored_type_is_the_real_one(tenant_client):
     with patch.object(storage, "upload_file", new_callable=AsyncMock) as mock_upload:
         mock_upload.return_value = {"url": "url", "key": "key", "storage": "local"}

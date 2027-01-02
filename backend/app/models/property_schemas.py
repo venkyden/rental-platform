@@ -210,7 +210,7 @@ class PropertyResponse(BaseModel):
 
     title: str
     description: Optional[str]
-    property_type: str
+    property_type: Optional[str]  # the column allows none: one such row must not break the whole list
 
     # None for anyone who may not see the street (services/listing_privacy.py)
     address_line1: Optional[str]

@@ -93,7 +93,7 @@ export function InventoryFacts({ report, details, change }: { report: Inventory;
                                 <input value={key.what} maxLength={120} placeholder={t('inventory.keys.what')} aria-label={t('inventory.keys.whatN', { n: i + 1 })} onChange={(e) => setKey(i, { what: e.target.value })} className={inputClass} />
                                 <input
                                     type="number" inputMode="numeric" min={0} max={99} value={key.count ?? ''} placeholder={t('inventory.keys.count')} aria-label={t('inventory.keys.countN', { n: i + 1 })}
-                                    onChange={(e) => setKey(i, { count: e.target.value === '' ? null : Math.min(99, Math.max(0, Math.trunc(Number(e.target.value)))) })} className={`${inputClass} !w-24 shrink-0`}
+                                    onChange={(e) => setKey(i, { count: e.target.value === '' ? null : Math.min(99, Math.max(0, Math.trunc(Number(e.target.value)))) })} className={`${inputClass} !w-28 shrink-0`}
                                 />
                                 {removeButton(t('inventory.keys.remove', { n: i + 1 }), () => change({ keys: details.keys.filter((_, at) => at !== i) }))}
                             </div>

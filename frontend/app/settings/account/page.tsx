@@ -11,6 +11,7 @@ import { useLanguage } from '@/lib/LanguageContext';
 import { joinName, splitName } from '@/lib/names';
 import { useToast } from '@/lib/ToastContext';
 import PremiumLayout from '@/components/PremiumLayout';
+import { SettingsMenu } from '@/components/settings/SettingsMenu';
 import ProtectedRoute from '@/components/ProtectedRoute';
 
 
@@ -171,66 +172,19 @@ function AccountSettingsContent() {
 
     return (
         <PremiumLayout withNavbar={true}>
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-                <div className="flex flex-col md:flex-row gap-16">
-                    {/* Sidebar */}
-                    <div className="w-full md:w-80 shrink-0">
-                        <div className="mb-12">
-                            <h1 className="text-4xl font-black tracking-tighter mb-4 bg-clip-text text-transparent bg-gradient-to-r from-zinc-900 to-zinc-500">{t('settings.title', undefined, 'Settings')}</h1>
-                            <p className="text-zinc-500 font-medium">{t('settings.subtitle', undefined, 'Manage your digital identity and security preferences.')}</p>
-                        </div>
-
-                        <div className="flex flex-row md:flex-col gap-2 p-1.5 bg-zinc-100 rounded-full md:rounded-[2rem] border border-zinc-200/50 backdrop-blur-xl overflow-x-auto no-scrollbar scroll-smooth">
-                            {[
-                                { id: 'account', icon: User, label: t('settings.tabs.profile', undefined, 'Profile'), path: '/settings/account' },
-                                { id: 'notifications', icon: Bell, label: t('settings.tabs.notifications', undefined, 'Notifications'), path: '/settings/notifications' },
-                                { id: 'privacy', icon: Shield, label: t('settings.tabs.privacy', undefined, 'Privacy'), path: '/settings/privacy' },
-                                { id: 'preferences', icon: Settings, label: t('settings.tabs.preferences', undefined, 'Preferences'), path: '/settings/preferences' }
-                            ].map((tab) => (
-                                <div key={tab.id} className="flex flex-row md:flex-col shrink-0">
-                                    <button
-                                        onClick={() => router.push(tab.path)}
-                                        className={`flex items-center gap-3 px-5 md:px-6 py-3 md:py-4 rounded-full md:rounded-[1.5rem] text-xs md:text-sm font-black uppercase tracking-widest transition-all duration-500 whitespace-nowrap ${
-                                            tab.id === 'account' 
-                                            ? 'bg-zinc-900 text-white shadow-xl scale-100' 
-                                            : 'text-zinc-400 hover:text-zinc-600'
-                                        }`}
-                                    >
-                                        <tab.icon className={`w-3.5 h-3.5 md:w-4 md:h-4 ${tab.id === 'account' ? 'text-zinc-100' : ''}`} />
-                                        {tab.label}
-                                    </button>
-                                    
-                                    {tab.id === 'account' && (
-                                        <div className="hidden md:flex px-6 py-4 flex-col gap-4">
-                                            <button 
-                                                onClick={() => setActiveTab('profile')}
-                                                className={`text-xs font-black uppercase tracking-widest text-left transition-all ${activeTab === 'profile' ? 'text-zinc-900' : 'text-zinc-400 hover:text-zinc-500'}`}
-                                            >
-                                                {t('settings.account.general', undefined, 'General')}
-                                            </button>
-                                            <button 
-                                                onClick={() => setActiveTab('security')}
-                                                className={`text-xs font-black uppercase tracking-widest text-left transition-all ${activeTab === 'security' ? 'text-zinc-900' : 'text-zinc-400 hover:text-zinc-500'}`}
-                                            >
-                                                {t('settings.account.security', undefined, 'Security')}
-                                            </button>
-                                        </div>
-                                    )}
-                                </div>
-                            ))}
-
-                            <div className="mt-4 md:mt-8 pt-4 md:pt-8 border-t border-zinc-200/50">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div className="flex flex-col md:flex-row gap-8 md:gap-12">
+                    <SettingsMenu current="account">
+                        <div className="mt-4 md:mt-8 pt-4 md:pt-8 border-t border-zinc-200/50">
                                 <button
                                     onClick={logout}
-                                    className="flex items-center gap-3 px-5 md:px-6 py-3 md:py-4 rounded-full md:rounded-[1.5rem] text-xs md:text-sm font-black uppercase tracking-widest text-zinc-900 bg-white border border-zinc-200 hover:bg-zinc-50 transition-all duration-300 w-full shadow-sm"
+                                    className="flex items-center gap-3 px-5 md:px-6 py-3 md:py-4 rounded-full md:rounded-[1.5rem] text-xs md:text-sm font-semibold text-zinc-900 bg-white border border-zinc-200 hover:bg-zinc-50 transition-all duration-300 w-full shadow-sm"
                                 >
                                     <LogOut className="w-3.5 h-3.5 md:w-4 md:h-4 text-zinc-400" />
                                     {t('dashboard.logout', undefined, 'Sign Out')}
                                 </button>
                             </div>
-                        </div>
-
-                    </div>
+                    </SettingsMenu>
 
                     {/* Content */}
                     <div className="flex-1 max-w-2xl">

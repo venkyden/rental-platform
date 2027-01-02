@@ -52,7 +52,7 @@ test('a signed-out visitor has no budget limit until they choose one', async ({ 
 test('a budget in the link is applied, and clearing the filters removes it', async ({ page }) => {
     await openSearch(page, '/search?max_rent=600');
     expect(last().get('max_rent')).toBe('600');
-    await page.getByRole('button', { name: 'Clear filters' }).click();
+    await page.getByRole('button', { name: 'Clear filters' }).first().click();
     await expect.poll(() => last().has('max_rent')).toBe(false);
 });
 

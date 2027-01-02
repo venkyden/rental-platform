@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 for (const [path, title] of [
     ['/leases', 'Mes baux'],
     ['/leases/l1/sign', 'Signature électronique'],
-    ['/leases/l1/incident', 'Signaler un incident'],
+    ['/disputes/new', 'Signaler un incident'],
     ['/notifications', 'Notifications'],
 ]) {
     test(`${path} keeps its own title once the page has started`, async ({ page }) => {

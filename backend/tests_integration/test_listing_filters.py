@@ -9,6 +9,7 @@ import uuid
 from datetime import date
 
 import pytest
+from sqlalchemy import select
 
 from app.models.property import Property
 from tests_integration.conftest import make_user
@@ -94,3 +95,15 @@ async def test_oversized_numbers_do_not_error(client):
     huge = "9" * 30
     query = f"bedrooms={huge}&rooms_count={huge}&rooms_count_min={huge}&bathrooms_min={huge}&min_duration_months={huge}"
     assert await _titles(client, query) == {"only"}
+
+
+@pytest.mark.asyncio
+async def test_a_listing_without_a_type_does_not_break_the_search(client):
+    sm = client._sessionmaker
+    landlord = await make_user(sm, role="landlord")
+    title = await _listing(sm, landlord, "untyped")
+    async with sm() as s:
+        (await s.scalar(select(Property).where(Property.title == title))).property_type = None
+        await s.commit()
+
+    assert await _titles(client, "city=Paris") == {"untyped"}

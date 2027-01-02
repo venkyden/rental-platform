@@ -9,6 +9,7 @@ import { useAuth } from '@/lib/useAuth';
 import { apiClient } from '@/lib/api';
 import { useToast } from '@/lib/ToastContext';
 import PremiumLayout from '@/components/PremiumLayout';
+import { SettingsMenu } from '@/components/settings/SettingsMenu';
 import { useLanguage } from '@/lib/LanguageContext';
 import { euros } from '@/lib/format';
 
@@ -26,16 +27,16 @@ function PreferenceCard({ title, icon: Icon, value, onEdit, isCurrency, isSurfac
     const { t, language } = useLanguage();
     
     let displayValue = '';
-    if (Array.isArray(value)) {
+    if (!value || (Array.isArray(value) && !value.length)) {
+        displayValue = t('settings.preferences.notSet', undefined, 'Not set');
+    } else if (Array.isArray(value)) {
         displayValue = value.map(v => t(`settings.preferences.options.${v}`, undefined, v)).join(', ');
     } else if (isCurrency) {
         displayValue = euros(Number(value) || 0, language);
     } else if (isSurface) {
-        displayValue = `${value}m²`;
-    } else if (value !== undefined && value !== null) {
-        displayValue = t(`settings.preferences.options.${value}`, undefined, value.toString());
+        displayValue = `${value} m²`;
     } else {
-        displayValue = t('settings.preferences.notSet', undefined, 'Not set');
+        displayValue = t(`settings.preferences.options.${value}`, undefined, value.toString());
     }
 
     return (
@@ -49,8 +50,8 @@ function PreferenceCard({ title, icon: Icon, value, onEdit, isCurrency, isSurfac
                         <Icon className="w-5 h-5 text-zinc-900" />
                     </div>
                     <div>
-                        <h3 className="text-xs font-black text-zinc-400 uppercase tracking-widest mb-1">{title}</h3>
-                        <p className="text-sm font-black text-zinc-900 uppercase tracking-wider truncate max-w-[200px]">{displayValue}</p>
+                        <h3 className="text-xs font-semibold text-zinc-600 mb-0.5">{title}</h3>
+                        <p className="text-sm font-semibold text-zinc-950 break-words">{displayValue}</p>
                     </div>
                 </div>
                 <ChevronRight className="w-4 h-4 text-zinc-300 group-hover:text-zinc-900 group-hover:translate-x-1 transition-all" />
@@ -253,48 +254,9 @@ export default function SettingsPreferencesPage() {
 
     return (
         <PremiumLayout withNavbar={true}>
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-                <div className="flex flex-col md:flex-row gap-16">
-                    {/* Sidebar */}
-                    <div className="w-full md:w-80 shrink-0">
-                        <div className="mb-12">
-                            <h1 className="text-4xl font-black tracking-tighter mb-4 bg-clip-text text-transparent bg-gradient-to-r from-zinc-900 to-zinc-500">{t('settings.title')}</h1>
-                            <p className="text-zinc-500 font-medium">{t('settings.subtitle')}</p>
-                        </div>
-
-                        <div className="flex flex-row md:flex-col gap-2 p-1.5 bg-zinc-100 rounded-full md:rounded-[2rem] border border-zinc-200/50 backdrop-blur-xl overflow-x-auto no-scrollbar scroll-smooth">
-                            {[
-                                { id: 'account', icon: User, label: t('settings.tabs.profile'), path: '/settings/account' },
-                                { id: 'notifications', icon: Bell, label: t('settings.tabs.notifications'), path: '/settings/notifications' },
-                                { id: 'privacy', icon: Shield, label: t('settings.tabs.privacy'), path: '/settings/privacy' },
-                                { id: 'preferences', icon: Settings, label: t('settings.tabs.preferences'), path: '/settings/preferences' }
-                            ].map((tab) => (
-                                <div key={tab.id} className="flex flex-row md:flex-col shrink-0">
-                                    <button
-                                        onClick={() => router.push(tab.path)}
-                                        className={`flex items-center gap-3 px-5 md:px-6 py-3 md:py-4 rounded-full md:rounded-[1.5rem] text-xs md:text-sm font-black uppercase tracking-widest transition-all duration-500 whitespace-nowrap ${
-                                            tab.id === 'preferences' 
-                                            ? 'bg-zinc-900 text-white shadow-xl scale-100' 
-                                            : 'text-zinc-400 hover:text-zinc-600'
-                                        }`}
-                                    >
-                                        <tab.icon className={`w-3.5 h-3.5 md:w-4 md:h-4 ${tab.id === 'preferences' ? 'text-zinc-100' : ''}`} />
-                                        {tab.label}
-                                    </button>
-                                    
-                                    {tab.id === 'preferences' && (
-                                        <div className="hidden md:flex px-6 py-4 flex-col gap-4">
-                                            <button 
-                                                className="text-xs font-black uppercase tracking-widest text-left text-zinc-900"
-                                            >
-                                                {t('settings.preferences.matchingCriteria')}
-                                            </button>
-                                        </div>
-                                    )}
-                                </div>
-                            ))}
-                        </div>
-                    </div>
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div className="flex flex-col md:flex-row gap-8 md:gap-12">
+                    <SettingsMenu current="preferences" />
 
                     {/* Content */}
                     <div className="flex-1 max-w-2xl">
@@ -304,7 +266,7 @@ export default function SettingsPreferencesPage() {
                                 
                                 <div className="space-y-12">
                                     <section>
-                                        <h3 className="text-xs font-black text-zinc-400 uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
+                                        <h3 className="text-sm font-bold text-zinc-800 mb-3 flex items-center gap-2">
                                             <User className="w-3 h-3" /> {t('settings.preferences.identity')}
                                         </h3>
                                         <div className="grid gap-4 sm:grid-cols-2">
@@ -315,7 +277,7 @@ export default function SettingsPreferencesPage() {
                                     {isTenant && (
                                         <>
                                             <section>
-                                                <h3 className="text-xs font-black text-zinc-400 uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
+                                                <h3 className="text-sm font-bold text-zinc-800 mb-3 flex items-center gap-2">
                                                     <DollarSign className="w-3 h-3" /> {t('settings.preferences.housing')}
                                                 </h3>
                                                 <div className="grid gap-4 sm:grid-cols-2">
@@ -326,7 +288,7 @@ export default function SettingsPreferencesPage() {
                                             </section>
 
                                             <section>
-                                                <h3 className="text-xs font-black text-zinc-400 uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
+                                                <h3 className="text-sm font-bold text-zinc-800 mb-3 flex items-center gap-2">
                                                     <MapPin className="w-3 h-3" /> {t('settings.preferences.location')}
                                                 </h3>
                                                 <div className="grid gap-4 sm:grid-cols-2">
@@ -336,7 +298,7 @@ export default function SettingsPreferencesPage() {
                                             </section>
 
                                             <section>
-                                                <h3 className="text-xs font-black text-zinc-400 uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
+                                                <h3 className="text-sm font-bold text-zinc-800 mb-3 flex items-center gap-2">
                                                      <Sparkles className="w-3 h-3" /> {t('settings.preferences.amenities')}
                                                  </h3>
                                                  <div className="grid gap-4">
@@ -345,7 +307,7 @@ export default function SettingsPreferencesPage() {
                                              </section>
 
                                              <section>
-                                                 <h3 className="text-xs font-black text-zinc-400 uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
+                                                 <h3 className="text-sm font-bold text-zinc-800 mb-3 flex items-center gap-2">
                                                      <DollarSign className="w-3 h-3" /> {t('settings.preferences.caf')}
                                                  </h3>
                                                  <div className="grid gap-4 sm:grid-cols-2">
@@ -358,7 +320,7 @@ export default function SettingsPreferencesPage() {
                                     {(isLandlord || isAgency) && (
                                         <>
                                             <section>
-                                                <h3 className="text-xs font-black text-zinc-400 uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
+                                                <h3 className="text-sm font-bold text-zinc-800 mb-3 flex items-center gap-2">
                                                     <Heart className="w-3 h-3" /> {t('settings.preferences.tenant')}
                                                 </h3>
                                                 <div className="grid gap-4 sm:grid-cols-2">
@@ -397,7 +359,7 @@ export default function SettingsPreferencesPage() {
                                             {isLandlord && (
                                                 <>
                                                     <section>
-                                                        <h3 className="text-xs font-black text-zinc-400 uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
+                                                        <h3 className="text-sm font-bold text-zinc-800 mb-3 flex items-center gap-2">
                                                             <Heart className="w-3 h-3" /> {t('settings.preferences.tenantCriteria', undefined, 'Target Tenant')}
                                                         </h3>
                                                         <div className="grid gap-4 sm:grid-cols-2">
@@ -406,7 +368,7 @@ export default function SettingsPreferencesPage() {
                                                     </section>
 
                                                     <section>
-                                                        <h3 className="text-xs font-black text-zinc-400 uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
+                                                        <h3 className="text-sm font-bold text-zinc-800 mb-3 flex items-center gap-2">
                                                             <ShieldCheck className="w-3 h-3" /> {t('settings.preferences.requirements')}
                                                         </h3>
                                                         <div className="grid gap-4 sm:grid-cols-2">
@@ -416,7 +378,7 @@ export default function SettingsPreferencesPage() {
                                                     </section>
 
                                                     <section>
-                                                        <h3 className="text-xs font-black text-zinc-400 uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
+                                                        <h3 className="text-sm font-bold text-zinc-800 mb-3 flex items-center gap-2">
                                                             <DollarSign className="w-3 h-3" /> {t('settings.preferences.caf')}
                                                         </h3>
                                                         <div className="grid gap-4 sm:grid-cols-2">
@@ -427,7 +389,7 @@ export default function SettingsPreferencesPage() {
                                             )}
 
                                             <section>
-                                                <h3 className="text-xs font-black text-zinc-400 uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
+                                                <h3 className="text-sm font-bold text-zinc-800 mb-3 flex items-center gap-2">
                                                     <Loader2 className="w-3 h-3" /> {t('settings.preferences.urgency', undefined, 'Urgency')}
                                                 </h3>
                                                 <div className="grid gap-4 sm:grid-cols-2">

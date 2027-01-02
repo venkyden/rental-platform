@@ -314,12 +314,12 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
             <div className="absolute inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] opacity-10 pointer-events-none"></div>
 
             <div className="max-w-7xl mx-auto px-6 lg:px-12 py-12 relative z-10">
-                <header className="mb-16 flex items-center justify-between">
+                <header className="mb-8 flex flex-wrap items-center justify-between gap-3">
                     <motion.button
                         initial={{ x: -20, opacity: 0 }}
                         animate={{ x: 0, opacity: 1 }}
                         onClick={() => router.push(isOwner ? '/properties' : '/search')}
-                        className="w-16 h-16 rounded-2xl bg-white shadow-2xl border border-white/40 flex items-center justify-center hover:scale-110 active:scale-95 transition-all group overflow-hidden relative"
+                        className="w-12 h-12 rounded-full bg-white border border-zinc-200 flex items-center justify-center hover:scale-110 active:scale-95 transition-all group overflow-hidden relative"
                         aria-label={t('common.back')}
                     >
                         <div className="absolute inset-0 bg-gradient-to-br from-zinc-100 to-transparent opacity-50"></div>
@@ -329,11 +329,11 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                     <motion.div 
                         initial={{ x: 20, opacity: 0 }}
                         animate={{ x: 0, opacity: 1 }}
-                        className="flex gap-4"
+                        className="flex flex-wrap justify-end gap-2"
                     >
                         <button
                             onClick={handleToggleWishlist}
-                            className="w-16 h-16 rounded-2xl bg-white shadow-2xl border border-white/40 flex items-center justify-center hover:scale-110 active:scale-95 transition-all"
+                            className="w-12 h-12 rounded-full bg-white border border-zinc-200 flex items-center justify-center hover:scale-110 active:scale-95 transition-all"
                             aria-label={t(property.is_saved ? 'property.wishlist.remove' : 'property.wishlist.add')}
                         >
                             <Heart className={`w-6 h-6 transition-colors ${property.is_saved ? 'fill-rose-500 text-rose-500' : 'text-zinc-400 hover:text-rose-500'}`} />
@@ -341,7 +341,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                         
                         <button
                             onClick={handleShare}
-                            className="w-16 h-16 rounded-2xl bg-white shadow-2xl border border-white/40 flex items-center justify-center hover:scale-110 active:scale-95 transition-all text-zinc-400 hover:text-zinc-900"
+                            className="w-12 h-12 rounded-full bg-white border border-zinc-200 flex items-center justify-center hover:scale-110 active:scale-95 transition-all text-zinc-400 hover:text-zinc-900"
                             aria-label={t('property.share.label')}
                         >
                             <Share2 className="w-6 h-6" />
@@ -351,13 +351,13 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                             <>
                                 <button
                                     onClick={() => router.push(`/properties/${propertyId}/edit`)}
-                                    className="px-8 py-4 bg-zinc-100 text-zinc-900 rounded-2xl hover:scale-105 active:scale-95 text-xs font-black uppercase tracking-[0.2em] transition-all"
+                                    className="min-h-12 px-5 rounded-full border border-zinc-300 bg-white text-sm font-semibold text-zinc-900 hover:border-zinc-500"
                                 >
                                     {t('property.actions.edit', undefined, 'Configure')}
                                 </button>
                                 <button
                                     onClick={handleDelete}
-                                    className="px-8 py-4 bg-zinc-100 text-zinc-900 rounded-2xl hover:scale-105 active:scale-95 text-xs font-black uppercase tracking-[0.2em] transition-all border border-zinc-200"
+                                    className="min-h-12 px-5 rounded-full border border-red-200 bg-red-50 text-sm font-semibold text-red-700 hover:border-red-400"
                                 >
                                     {t('property.actions.delete', undefined, 'Terminate')}
                                 </button>
@@ -377,22 +377,22 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                         transition={{ delay: 0.1 }}
                         className="mb-10 flex flex-wrap items-center gap-4"
                     >
-                        <div className={`px-6 py-2 rounded-full text-xs font-black uppercase tracking-[0.3em] backdrop-blur-3xl shadow-2xl border ${property.status === 'active' ? 'bg-zinc-900 border-zinc-900 text-white' : 'bg-zinc-100 border-zinc-200 text-zinc-600'}`}>
+                        <div className={`px-4 py-1.5 rounded-full text-sm font-semibold border ${property.status === 'active' ? 'bg-zinc-900 border-zinc-900 text-white' : 'bg-zinc-100 border-zinc-200 text-zinc-600'}`}>
                             {t(property.status === 'draft' ? 'property.status.draft' : `properties.filters.${property.status}`)}
                         </div>
                         {property.caf_eligible && (
-                            <div className="px-6 py-2 rounded-full text-xs font-black uppercase tracking-[0.3em] bg-zinc-100 border border-zinc-200 text-zinc-900 shadow-2xl">
+                            <div className="px-4 py-1.5 rounded-full text-sm font-semibold bg-zinc-100 border border-zinc-200 text-zinc-900">
                                 {t('property.pricing.cafEligible', undefined, 'CAF Approved')}
                             </div>
                         )}
                         {property.natural_risks_compliant && (
-                            <div className="px-6 py-2 rounded-full text-xs font-black uppercase tracking-[0.3em] bg-green-50 border border-green-200 text-green-800 shadow-2xl">
+                            <div className="px-4 py-1.5 rounded-full text-sm font-semibold bg-green-50 border border-green-200 text-green-800">
                                 {t('property.riskReport')}
                             </div>
                         )}
-                        <div className="px-6 py-2 rounded-full text-xs font-black uppercase tracking-[0.3em] bg-white/50 backdrop-blur-3xl border border-white/20 text-zinc-400">
+                        {property.property_type && <div className="px-4 py-1.5 rounded-full text-sm font-semibold bg-white border border-zinc-200 text-zinc-700">
                             {t(`properties.new.types.${property.property_type}`, undefined, property.property_type)}
-                        </div>
+                        </div>}
                     </motion.div>
 
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
@@ -461,7 +461,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
                                     </div>
                                 ) : (
                                     <div className="aspect-[16/9] bg-zinc-100 flex items-center justify-center">
-                                        <span className="text-3xl font-black text-zinc-300 italic tracking-tighter uppercase">{t('property.media.noMedia', undefined, 'Visuals Offline')}</span>
+                                        <span className="text-lg font-semibold text-zinc-600">{t('property.media.noMedia', undefined, 'Visuals Offline')}</span>
                                     </div>
                                 )}
                             </motion.div>
@@ -515,21 +515,21 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
 
                             {/* Core Identity */}
                             <div className="space-y-6">
-                                <h1 className="text-6xl sm:text-8xl font-black tracking-tighter text-zinc-900 uppercase leading-[0.85]">
+                                <h1 className="text-4xl sm:text-6xl text-zinc-950 break-words">
                                     {decodeHtmlEntities(property.title)}
                                 </h1>
-                                <div className="flex items-center gap-6 text-zinc-400 font-black text-xs uppercase tracking-[0.4em]">
+                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-base font-semibold text-zinc-700">
                                     <span>{cityWithDistrict(property.city, property.postal_code)}</span>
-                                    <span className="w-1 h-1 rounded-full bg-zinc-200" />
+                                    <span className="w-1 h-1 rounded-full bg-zinc-400" />
                                     <span>{squareMetres(property.size_sqm, language)}</span>
                                     {property.bedrooms > 0 && (
                                         <>
-                                            <span className="w-1 h-1 rounded-full bg-zinc-200" />
+                                            <span className="w-1 h-1 rounded-full bg-zinc-400" />
                                             <span>{property.bedrooms} {t(property.bedrooms === 1 ? 'property.bedroom' : 'property.bedrooms')}</span>
                                         </>
                                     )}
                                 </div>
-                                <p className="text-xl text-zinc-500 font-medium leading-relaxed max-w-4xl whitespace-pre-line">
+                                <p className="text-lg text-zinc-700 leading-relaxed max-w-4xl whitespace-pre-line">
                                     {descriptionIn(property.description, language)}
                                 </p>
                             </div>

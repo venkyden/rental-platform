@@ -563,18 +563,18 @@ export default function EditPropertyPage() {
                                                     onChange={(e) => updateFormData({ title: e.target.value })}
                                                     placeholder={t('properties.new.steps.identity.titlePlaceholder', undefined, 'Property title')}
                                                     aria-label={t('property.create.basic.propertyTitle', undefined, 'Property Title')}
-                                                    className="w-full bg-transparent text-3xl sm:text-6xl font-black tracking-tighter text-zinc-900 placeholder:text-zinc-200 border-none focus:ring-0"
+                                                    className="w-full rounded-2xl border border-zinc-300 bg-white px-4 py-3 text-xl font-semibold text-zinc-900 placeholder:text-zinc-400"
                                                 />
                                             </div>
-                                            <div className="grid grid-cols-2 gap-8">
+                                            <div className="grid grid-cols-2 gap-3">
                                                 {PROPERTY_TYPES.map(type => (
                                                     <button
                                                         key={type}
                                                         onClick={() => updateFormData({ property_type: type })}
                                                         aria-label={t(`properties.new.types.${type}`, undefined, type)}
-                                                        className={`p-8 rounded-[2.5rem] border-2 transition-all text-left group ${formData.property_type === type ? 'bg-zinc-900 border-zinc-900 shadow-2xl' : 'border-zinc-100 hover:border-zinc-300'}`}
+                                                        className={`p-4 rounded-2xl border-2 transition-all text-left group ${formData.property_type === type ? 'bg-zinc-900 border-zinc-900' : 'border-zinc-100 hover:border-zinc-300'}`}
                                                     >
-                                                        <div className={`text-xl font-black ${formData.property_type === type ? 'text-white' : 'text-zinc-900'}`}>
+                                                        <div className={`text-base font-semibold ${formData.property_type === type ? 'text-white' : 'text-zinc-900'}`}>
                                                             {t(`properties.new.types.${type}`, undefined, type)}
                                                         </div>
                                                     </button>

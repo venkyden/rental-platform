@@ -72,7 +72,7 @@ export function InventorySign({ report, onChange, reload }: { report: Inventory;
                                 {t('inventory.sign.code')}
                                 <input
                                     inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} placeholder="123456"
-                                    onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} className={`${inputClass} mt-1.5 !w-40 font-normal tracking-widest`}
+                                    onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} className={`${inputClass} mt-1.5 block !w-40 font-normal tracking-widest`}
                                 />
                                 <span className="mt-1.5 block font-normal text-zinc-600">{t('inventory.sign.codeSent')}</span>
                             </label>

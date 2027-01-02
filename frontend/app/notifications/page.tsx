@@ -82,8 +82,8 @@ export default function NotificationsPage() {
         <ProtectedRoute>
             <PremiumLayout>
                 <div className="max-w-3xl mx-auto px-6 py-10">
-                    <div className="flex items-center justify-between mb-8">
-                        <h1 className="text-3xl font-black text-zinc-900 uppercase tracking-tighter flex items-center gap-3">
+                    <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
+                        <h1 className="text-3xl text-zinc-950 flex items-center gap-3">
                             <Bell className="w-7 h-7" />
                             {t('notifications.title')}
                         </h1>
@@ -91,7 +91,7 @@ export default function NotificationsPage() {
                             <button
                                 type="button"
                                 onClick={markAllRead}
-                                className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-widest text-zinc-500 hover:text-zinc-900 transition-colors"
+                                className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-zinc-700 hover:text-zinc-950 transition-colors"
                             >
                                 <CheckCheck className="w-4 h-4" />
                                 {t('notifications.markAllRead')}
@@ -119,7 +119,7 @@ export default function NotificationsPage() {
                                         onClick={() => handleClick(n)}
                                         disabled={!clickable && n.read}
                                         className={`w-full flex items-start gap-4 border rounded-2xl p-5 text-left transition-colors ${
-                                            n.read ? 'border-zinc-200 bg-white' : 'border-zinc-900 bg-zinc-50'
+                                            n.read ? 'border-zinc-200 bg-white' : 'border-gold-line bg-gold-wash'
                                         } ${clickable ? 'hover:border-zinc-900 cursor-pointer' : 'cursor-default'}`}
                                     >
                                         <div className="shrink-0 mt-0.5">
@@ -127,13 +127,13 @@ export default function NotificationsPage() {
                                         </div>
                                         <div className="min-w-0 flex-1">
                                             <div className="flex items-center gap-2">
-                                                <span className="font-black uppercase tracking-tight text-zinc-900 truncate">
+                                                <span className="min-w-0 break-words font-bold text-zinc-950">
                                                     {n.title}
                                                 </span>
                                                 {!n.read && <span className="w-2 h-2 rounded-full bg-zinc-900 shrink-0" />}
                                             </div>
                                             <p className="text-sm text-zinc-600 mt-1 leading-relaxed">{n.message}</p>
-                                            <div className="flex items-center gap-1.5 mt-2 text-xs font-medium text-zinc-400 uppercase tracking-wider">
+                                            <div className="flex items-center gap-1.5 mt-2 text-xs font-medium text-zinc-600">
                                                 <Clock className="w-3 h-3" />
                                                 {new Date(n.created_at).toLocaleString(localeOf(language), { dateStyle: 'medium', timeStyle: 'short' })}
                                             </div>

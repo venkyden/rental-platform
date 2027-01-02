@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/useAuth';
 import { useLanguage } from '@/lib/LanguageContext';
 import { useToast } from '@/lib/ToastContext';
+import { usePageTitle } from '@/lib/usePageTitle';
 import { leaseApi, Lease } from '@/app/lib/api/lease';
 import { disputeApi, DisputeCategory } from '@/app/lib/api/dispute';
 import { apiClient } from '@/lib/api';
@@ -15,8 +16,9 @@ import { ShieldAlert, ArrowLeft, UploadCloud, X, Loader2 } from 'lucide-react';
 export default function NewDisputePage() {
     const { user } = useAuth();
     const router = useRouter();
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     const toast = useToast();
+    usePageTitle(t('disputes.report'));
 
     const [leases, setLeases] = useState<Lease[]>([]);
     const [loadingLeases, setLoadingLeases] = useState(true);
@@ -38,21 +40,21 @@ export default function NewDisputePage() {
                 // If the user is a tenant, we should fetch their leases
                 const data = await leaseApi.list();
                 setLeases(data);
-                if (data.length === 1) {
-                    setLeaseId(data[0].id);
-                }
+                const asked = new URLSearchParams(window.location.search).get('lease');
+                const chosen = data.find((lease) => lease.id === asked) ?? (data.length === 1 ? data[0] : null);
+                if (chosen) setLeaseId(chosen.id);
             } catch (error) {
                 console.error("Failed to fetch leases", error);
-                toast.error("Could not load your leases");
+                toast.error(t('disputes.incident.leasesFailed'));
             } finally {
                 setLoadingLeases(false);
             }
         };
         fetchLeases();
-    }, [toast]);
+    }, [toast, t]);
 
-    const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
-    const ALLOWED_MIME = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'video/mp4', 'video/quicktime', 'video/webm']);
+    // What the server accepts (backend/app/routers/media.py).
+    const ALLOWED_MIME = new Set(['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/quicktime']);
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (!e.target.files) return;
@@ -60,15 +62,13 @@ export default function NewDisputePage() {
         const rejected: string[] = [];
         const accepted: File[] = [];
         for (const file of incoming) {
-            if (file.type && !ALLOWED_MIME.has(file.type)) {
-                rejected.push(`${file.name}: unsupported type`);
-            } else if (file.size > MAX_FILE_SIZE) {
-                rejected.push(`${file.name}: exceeds 50 MB`);
+            if (!ALLOWED_MIME.has(file.type) || file.size > (file.type.startsWith('video/') ? 100 : 10) * 1024 * 1024) {
+                rejected.push(file.name);
             } else {
                 accepted.push(file);
             }
         }
-        if (rejected.length > 0) toast.error(`Skipped: ${rejected.join(', ')}`);
+        if (rejected.length > 0) toast.error(t('disputes.incident.filesSkipped', { files: rejected.join(', ') }));
         if (accepted.length > 0) setFiles(prev => [...prev, ...accepted]);
         e.target.value = '';
     };
@@ -76,6 +76,9 @@ export default function NewDisputePage() {
     const removeFile = (index: number) => {
         setFiles(prev => prev.filter((_, i) => i !== index));
     };
+
+    const lease = leases.find((one) => one.id === leaseId);
+    const isLandlord = !!lease && lease.landlord_id === user?.id;
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -106,7 +109,7 @@ export default function NewDisputePage() {
                 }
                 setUploading(false);
                 if (failedNames.length > 0) {
-                    toast.error(`Failed to upload: ${failedNames.join(', ')}. Remove them and try again.`);
+                    toast.error(t('disputes.incident.filesFailed', { files: failedNames.join(', ') }));
                     setSubmitting(false);
                     return;
                 }
@@ -115,6 +118,7 @@ export default function NewDisputePage() {
             // Create dispute
             await disputeApi.create({
                 lease_id: leaseId,
+                accused_id: isLandlord ? lease?.tenant_id : lease?.landlord_id, // the person who is told
                 category: category as DisputeCategory,
                 title,
                 description,
@@ -165,6 +169,10 @@ export default function NewDisputePage() {
                         </div>
 
                         <form onSubmit={handleSubmit} className="p-6 space-y-6">
+                            {!isLandlord && <div className="rounded-2xl border border-gold-line bg-gold-wash p-4 text-sm text-zinc-800">
+                                <p className="font-bold text-zinc-950">{t('disputes.incident.dutyTitle')}</p>
+                                <p className="mt-1">{t('disputes.incident.dutyDesc')}</p>
+                            </div>}
                             {/* Lease Selection */}
                             <div>
                                 <label className="block text-sm font-medium text-zinc-700 mb-1">
@@ -186,7 +194,7 @@ export default function NewDisputePage() {
                                         <option value="" disabled>-- {t('disputes.incident.selectLease', undefined, 'Select your lease')} --</option>
                                         {leases.map(lease => (
                                             <option key={lease.id} value={lease.id}>
-                                                Lease {lease.id.split('-')[0]} - {new Date(lease.start_date || lease.created_at || '').toLocaleDateString()}
+                                                {t('disputes.incident.leaseFrom', { date: new Date(lease.start_date || lease.created_at || '').toLocaleDateString(language === 'fr' ? 'fr-FR' : 'en-GB') })}
                                             </option>
                                         ))}
                                     </select>
@@ -202,7 +210,7 @@ export default function NewDisputePage() {
                                     value={category}
                                     onChange={(e) => setCategory(e.target.value as DisputeCategory)}
                                     required
-                                    className="w-full rounded-xl border border-zinc-300 bg-white px-4 py-2 text-sm focus:border-red-500 focus:ring-red-500 outline-none"
+                                    className="w-full rounded-xl border border-zinc-300 bg-white px-4 py-2 text-sm focus:border-zinc-900 focus:ring-zinc-900 outline-none"
                                 >
                                     <option value="" disabled>-- {t('disputes.incident.selectCategory', undefined, 'Select a category')} --</option>
                                     <option value="damage">{t('disputes.incident.categories.damage', undefined, 'Property Damage')}</option>
@@ -216,7 +224,7 @@ export default function NewDisputePage() {
                             {/* Title */}
                             <div>
                                 <label className="block text-sm font-medium text-zinc-700 mb-1">
-                                    {t('disputes.incident.title', undefined, 'Issue Title')}
+                                    {t('disputes.incident.titleLabel', undefined, 'Issue Title')}
                                 </label>
                                 <input
                                     type="text"
@@ -224,7 +232,7 @@ export default function NewDisputePage() {
                                     onChange={(e) => setTitle(e.target.value)}
                                     required
                                     placeholder={t('disputes.incident.titlePlaceholder', undefined, 'Brief description (e.g. Broken Heater)')}
-                                    className="w-full rounded-xl border border-zinc-300 bg-white px-4 py-2 text-sm focus:border-red-500 focus:ring-red-500 outline-none"
+                                    className="w-full rounded-xl border border-zinc-300 bg-white px-4 py-2 text-sm focus:border-zinc-900 focus:ring-zinc-900 outline-none"
                                 />
                             </div>
 
@@ -253,14 +261,14 @@ export default function NewDisputePage() {
                                         <div className="flex flex-col items-center justify-center pt-5 pb-6">
                                             <UploadCloud className="w-8 h-8 text-zinc-400 mb-2" />
                                             <p className="text-sm text-zinc-500">
-                                                <span className="font-semibold text-zinc-900">Click to upload</span> or drag and drop
+                                                <span className="font-semibold text-zinc-900">{t('properties.new.addPhotos', undefined, 'Add photos or a video')}</span>
                                             </p>
                                         </div>
                                         <input 
                                             type="file" 
-                                            className="hidden" 
+                                            className="sr-only" 
                                             multiple 
-                                            accept="image/*,video/*"
+                                            accept={[...ALLOWED_MIME].join(',')}
                                             onChange={handleFileChange}
                                         />
                                     </label>
@@ -302,6 +310,7 @@ export default function NewDisputePage() {
                                         t('disputes.incident.submitBtn', undefined, 'Submit Incident Report')
                                     )}
                                 </button>
+                                <p className="mt-3 text-center text-sm text-zinc-600">{t('disputes.incident.sent')}</p>
                             </div>
                         </form>
                     </div>

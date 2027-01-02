@@ -10,17 +10,17 @@ import {
     ChevronRight, 
     FileText, 
     MessageSquare,
-    Image as ImageIcon,
-    Filter,
-    Plus,
-    Search,
-    Shield
+    Image as ImageIcon
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 
 import { useLanguage } from '@/lib/LanguageContext';
 import ProtectedRoute from '@/components/ProtectedRoute';
-import LanguageSwitcher from '@/components/LanguageSwitcher';
+import PremiumEmptyState from '@/components/PremiumEmptyState';
+import PremiumLayout from '@/components/PremiumLayout';
+import { ButtonLink } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { euros } from '@/lib/format';
 
 function MyDisputesContent() {
@@ -85,65 +85,25 @@ function MyDisputesContent() {
     }
 
     return (
-        <div className="min-h-screen bg-zinc-50 text-zinc-900 pb-20">
-            {/* Header */}
-            <div className="bg-white border-b border-zinc-200 sticky top-0 z-20">
-                <div className="max-w-5xl mx-auto px-4 h-20 flex items-center justify-between">
-                    <div>
-                        <h1 className="text-2xl font-extrabold tracking-tight">{t('disputes.title', undefined, undefined)}</h1>
-                        <p className="text-sm text-zinc-500">{t('disputes.subtitle', undefined, undefined)}</p>
-                    </div>
-                    <div className="flex items-center gap-3">
-                        <LanguageSwitcher />
-                        <button 
-                            onClick={() => router.push('/dashboard')}
-                            className="p-2 hover:bg-zinc-100 rounded-full transition-colors"
+        <PremiumLayout withNavbar={true}>
+            <div className="mx-auto w-full max-w-5xl px-4 py-8">
+                <PageHeader title={t('disputes.title')} subtitle={t('disputes.subtitle')} className="mb-6" actions={<ButtonLink href="/disputes/new">+ {t('disputes.report')}</ButtonLink>} />
+                <div className="mb-8 flex flex-wrap gap-2">
+                    {['all', 'open', 'awaiting_response', 'under_review', 'closed'].map((f) => (
+                        <button
+                            key={f}
+                            onClick={() => setFilter(f)}
+                            aria-pressed={filter === f}
+                            className={`min-h-11 rounded-full border px-4 py-2 text-sm font-semibold ${filter === f ? 'border-ink bg-ink text-white' : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-400'}`}
                         >
-                            <Shield className="w-6 h-6" />
+                            {f === 'all' ? t('dashboard.inbox.filters.all') : t(`disputes.status.${f}`)}
                         </button>
-                    </div>
-                </div>
-            </div>
-
-            <main className="max-w-5xl mx-auto px-4 py-8">
-                {/* Actions & Filters */}
-                <div className="flex flex-col sm:flex-row gap-4 mb-8 justify-between items-start sm:items-center">
-                    <div className="flex bg-white p-1 rounded-2xl border border-zinc-200 shadow-sm overflow-x-auto no-scrollbar">
-                        {['all', 'open', 'awaiting_response', 'under_review', 'closed'].map((f) => (
-                            <button
-                                key={f}
-                                onClick={() => setFilter(f)}
-                                className={`px-4 py-2 rounded-xl text-xs sm:text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap ${
-                                    filter === f 
-                                    ? 'bg-zinc-900 text-white shadow-md' 
-                                    : 'text-zinc-500 hover:text-zinc-900'
-                                }`}
-                            >
-                                {f === 'all' ? t('dashboard.inbox.filters.all', undefined, undefined) : t(`disputes.status.${f}` as any, undefined, undefined)}
-                            </button>
-                        ))}
-                    </div>
-
-                    <button 
-                        onClick={() => router.push('/disputes/new')}
-                        className="flex items-center gap-2 bg-zinc-900 hover:bg-zinc-800 text-white px-6 py-3 rounded-2xl font-black uppercase tracking-widest text-xs shadow-xl transition-all active:scale-95"
-                    >
-                        <Plus className="w-5 h-5" />
-                        <span>{t('disputes.report', undefined, undefined)}</span>
-                    </button>
+                    ))}
                 </div>
 
                 {/* Disputes List */}
                 {filteredDisputes.length === 0 ? (
-                    <div className="bg-white rounded-3xl border border-zinc-200 p-12 text-center shadow-sm">
-                        <div className="w-20 h-20 bg-zinc-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                            <FileText className="w-10 h-10 text-zinc-400" />
-                        </div>
-                        <h2 className="text-xl font-bold mb-2">{t('disputes.noReports', undefined, undefined)}</h2>
-                        <p className="text-zinc-500 max-w-sm mx-auto mb-8">
-                            {t('disputes.noReportsDesc', undefined, undefined)}
-                        </p>
-                    </div>
+                    <PremiumEmptyState icon={FileText} title={t('disputes.noReports')} description={t('disputes.noReportsDesc')} />
                 ) : (
                     <div className="grid gap-4">
                         {filteredDisputes.map((dispute) => (
@@ -203,21 +163,12 @@ function MyDisputesContent() {
                     </div>
                 )}
 
-                {/* Legal Note Footer */}
-                <div className="mt-12 p-8 bg-zinc-900 text-white rounded-[2rem] relative overflow-hidden shadow-2xl">
-                    <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
-                    <div className="relative z-10">
-                        <div className="flex items-center gap-3 mb-4">
-                            <Shield className="w-6 h-6 text-white" />
-                            <h2 className="text-xl font-black uppercase tracking-widest">{t('disputes.platformRoleTitle', undefined, undefined)}</h2>
-                        </div>
-                        <p className="text-zinc-300 leading-relaxed max-w-2xl">
-                            {t('disputes.platformRoleDesc', undefined, undefined)}
-                        </p>
-                    </div>
-                </div>
-            </main>
-        </div>
+                <Card tone="wash" className="mt-10">
+                    <h2 className="text-xl text-zinc-950">{t('disputes.platformRoleTitle')}</h2>
+                    <p className="mt-2 max-w-2xl">{t('disputes.platformRoleDesc')}</p>
+                </Card>
+            </div>
+        </PremiumLayout>
     );
 }
 

@@ -223,16 +223,8 @@ function SearchContent() {
                 <div className="absolute inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] opacity-5 pointer-events-none"></div>
             </div>
 
-            <div className="max-w-7xl mx-auto px-6 lg:px-12 py-20 relative z-10">
-                {/* Search Header - Ultra Premium */}
-                <div className="mb-20 space-y-8">
-                    <motion.div 
-                        initial={{ x: -8 }}
-                        animate={{ x: 0 }}
-                        className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-gold-line bg-gold-wash text-xs font-semibold text-gold-text"
-                    >
-                        {t('search.discovery', undefined, 'Marketplace Discovery')}
-                    </motion.div>
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-10 relative z-10">
+                <div className="mb-10">
                     <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-12">
                         <div className="max-w-4xl">
                             <motion.h1 
@@ -240,7 +232,7 @@ function SearchContent() {
                                 animate={{ y: 0 }}
                                 className="font-display text-[clamp(2.4rem,5.4vw,4.2rem)] font-medium leading-[1] tracking-[-0.03em] text-zinc-950"
                             >
-                                {givenNames ? t('search.welcome_user', { name: givenNames }) : t('search.subtitle', undefined, 'Your Next Home')}
+                                {givenNames ? t('search.welcome_user', { name: givenNames }) : t('search.subtitle', undefined, 'Find your next home')}
                             </motion.h1>
                         </div>
                         <div className="lg:text-right">
@@ -486,7 +478,7 @@ function SearchContent() {
                                         onClick={handleLoadMore}
                                         className="btn-secondary"
                                     >
-                                        {t('search.loadMore', undefined, 'Discover More Listings')}
+                                        {t('search.loadMore', undefined, 'See more homes')}
                                     </button>
                                 </div>
                             )}
@@ -500,7 +492,7 @@ function SearchContent() {
 
 export default function SearchPage() {
     return (
-        <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-sm text-zinc-600">Initializing Discovery...</div>}>
+        <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-sm text-zinc-600">…</div>}>
             <SearchContent />
         </Suspense>
     );
