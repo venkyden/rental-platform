@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useState, useCallback, ReactNode } from 'react';
+import { createContext, useContext, useMemo, useState, useCallback, ReactNode } from 'react';
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning';
 
@@ -12,7 +12,6 @@ export interface Toast {
 }
 
 interface ToastContextType {
-    toasts: Toast[];
     showToast: (message: string, type: ToastType, duration?: number) => void;
     removeToast: (id: string) => void;
     success: (message: string, duration?: number) => void;
@@ -21,7 +20,10 @@ interface ToastContextType {
     warning: (message: string, duration?: number) => void;
 }
 
+// Two contexts: showing a message must not give every page new functions, or a page
+// that reloads when they change would ask the server again after each error.
 const ToastContext = createContext<ToastContextType | undefined>(undefined);
+const ToastListContext = createContext<Toast[]>([]);
 
 export function ToastProvider({ children }: { children: ReactNode }) {
     const [toasts, setToasts] = useState<Toast[]>([]);
@@ -59,9 +61,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         showToast(message, 'warning', duration);
     }, [showToast]);
 
+    const actions = useMemo(
+        () => ({ showToast, removeToast, success, error, info, warning }),
+        [showToast, removeToast, success, error, info, warning],
+    );
+
     return (
-        <ToastContext.Provider value={{ toasts, showToast, removeToast, success, error, info, warning }}>
-            {children}
+        <ToastContext.Provider value={actions}>
+            <ToastListContext.Provider value={toasts}>{children}</ToastListContext.Provider>
         </ToastContext.Provider>
     );
 }
@@ -73,3 +80,6 @@ export function useToast() {
     }
     return context;
 }
+
+/** The messages on screen, for the one component that draws them. */
+export const useToastList = () => useContext(ToastListContext);

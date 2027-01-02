@@ -115,3 +115,18 @@ test('a landlord whose identity is not checked is asked to do that first', async
     await expect(card.getByRole('link', { name: 'Faire contrôler mon identité' })).toHaveAttribute('href', '/verification');
     await expect(card.getByRole('button', { name: 'Confirmer la visite' })).toHaveCount(0);
 });
+
+for (const [state, line] of [
+    ['confirmed', 'Visite confirmée : mardi 8 juin, 10:00 (heure de Paris).'],
+    ['asked', 'Visite demandée : mardi 8 juin, 10:00 (heure de Paris).'],
+]) {
+    test(`the student's applications show the visit ${state} on its own home only`, async ({ page }) => {
+        const sent = { tenant_id: 'test-user-id', created_at: '2026-12-31T10:00:00Z', updated_at: '2026-12-31T10:00:00Z' };
+        await open(page, '/applications', [{ ...VISIT, confirmed: state === 'confirmed' }], 'tenant', true, [
+            { ...sent, id: 'a1', property_id: HOME, status: state === 'confirmed' ? 'approved' : 'pending', property: { title: VISIT.property_title } },
+            { ...sent, id: 'a2', property_id: 'annonce-2', status: 'pending', property: { title: 'T2' } },
+        ]);
+        await expect(page.getByText(line)).toHaveCount(1, { timeout: 45_000 });
+        await expect(page.getByRole('link', { name: 'Voir la visite', exact: true })).toHaveAttribute('href', '/visits');
+    });
+}

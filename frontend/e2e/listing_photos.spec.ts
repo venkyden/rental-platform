@@ -96,11 +96,13 @@ test('someone else gets the usual page for a listing that is not there', async (
     await expect(page.getByText('404')).toBeVisible({ timeout: 45_000 });
 });
 
+// A past date reads "now", so the date shown is always one to come.
+const NEXT_YEAR = new Date().getFullYear() + 1;
 // Most photos are taken with a phone held upright.
 for (const screen of [{ name: 'phone', width: 390, height: 844, least: 300 }, { name: 'computer', width: 1400, height: 779, least: 440 }]) {
     test(`an upright photo is shown large on a ${screen.name}`, async ({ page }) => {
         await page.setViewportSize(screen);
-        await owner(page, { available_from: '2027-01-02', status: 'active', landlord_id: 'someone-else' });
+        await owner(page, { available_from: `${NEXT_YEAR}-01-02`, status: 'active', landlord_id: 'someone-else' });
         await page.route(/cdn\.example/, route => route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="1350" height="1800"><rect width="1350" height="1800" fill="#7aa58d"/></svg>' }));
         await page.goto(`/properties/${ID}`);
         const photo = page.locator(`img[src="${PHOTO(1)}"]`).first();
@@ -109,7 +111,7 @@ for (const screen of [{ name: 'phone', width: 390, height: 844, least: 300 }, { 
         expect(Math.min(frame.width, frame.height * 3 / 4)).toBeGreaterThan(screen.least);
         expect(frame.height).toBeLessThanOrEqual(screen.height * 0.8 + 1);
         // The date stays on one line, inside its card.
-        const date = page.getByText('2 janvier 2027', { exact: true }).first();
+        const date = page.getByText(`2 janvier ${NEXT_YEAR}`, { exact: true }).first();
         expect((await date.boundingBox())!.height).toBeLessThan(25);
     });
 }

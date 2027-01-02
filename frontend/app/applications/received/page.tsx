@@ -11,6 +11,7 @@ import { useAuth } from '@/lib/useAuth';
 import { apiClient } from '@/lib/api';
 import { useToast } from '@/lib/ToastContext';
 import { useLanguage } from '@/lib/LanguageContext';
+import { usePageTitle } from '@/lib/usePageTitle';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Card } from '@/components/ui/Card';
 import { VisitCard } from '@/components/visits/VisitCard';
@@ -250,9 +251,7 @@ function Applicants() {
         if (!authLoading && user && !LANDLORD_ROLES.includes(user.role)) router.replace('/dashboard');
     }, [authLoading, user, router]);
 
-    useEffect(() => {
-        document.title = `${t('applicants.metaTitle')} | Roomivo`;
-    }, [t]);
+    usePageTitle(t('applicants.metaTitle'));
 
     const { data, error, mutate } = useSWR<ReceivedApplication[]>(isLandlord && verified ? '/applications/received' : null, fetcher);
 

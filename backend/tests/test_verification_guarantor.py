@@ -5,7 +5,7 @@ Mocks AI extraction and storage so no real I/O is required.
 
 import io
 import uuid
-from datetime import date
+from datetime import date, timedelta
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -34,7 +34,7 @@ def _make_guarantor_user(
     return user
 
 
-def _cert_data(cert_id="VS-2025-123", validity_date=date(2027, 1, 1), tenant_name="Jean Dupont"):
+def _cert_data(cert_id="VS-2025-123", validity_date=date.today() + timedelta(days=90), tenant_name="Jean Dupont"):
     from app.services.guarantor_compliance import GuarantorCertData
     return GuarantorCertData(
         cert_id=cert_id,
@@ -200,7 +200,7 @@ class TestGarantmeVerify:
         garantme_cert = GuarantorCertData(
             cert_id="GM-REF-789",
             guaranteed_amount=900.0,
-            validity_date=date(2027, 6, 1),
+            validity_date=date.today() + timedelta(days=90),
             tenant_name="Jean Dupont",
             document_kind="garantme",
         )

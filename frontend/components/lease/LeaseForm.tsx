@@ -7,6 +7,7 @@ import { apiClient } from '@/lib/api';
 import { apiErrorMessage } from '@/lib/apiError';
 import { euros } from '@/lib/format';
 import { useLanguage } from '@/lib/LanguageContext';
+import { usePageTitle } from '@/lib/usePageTitle';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import EnergyLookup from '@/components/EnergyLookup';
 import { Card } from '@/components/ui/Card';
@@ -31,7 +32,7 @@ export default function LeaseForm({ applicationId, leaseId }: { applicationId?: 
     const { data, error, isLoading } = useSWR<FormStart>(url, (u: string) => apiClient.client.get(u).then((r) => r.data),
         { revalidateOnFocus: false, revalidateOnReconnect: false });
 
-    useEffect(() => { document.title = `${t('leaseForm.title')} | Roomivo`; }, [t]);
+    usePageTitle(t('leaseForm.title'));
 
     if (isLoading) return <p role="status" className="py-12">{t('leaseForm.loading')}</p>;
     if (error || !data) {
