@@ -91,7 +91,7 @@ def test_prohibited_clause_renonciation_flagged_lu2():
 
 def test_as_dict_shape():
     d = ll.screen_lease_text(COMPLIANT).as_dict()
-    assert set(d.keys()) == {"status", "flags", "notes"}
+    assert set(d.keys()) == {"status", "flags", "notes", "blocked"}
     assert d["status"] == ll.VALIDATED
 
 
@@ -180,3 +180,34 @@ def test_ordinary_french_is_not_disguised(text):
 
 def test_a_variation_selector_does_not_hide_a_clause():
     assert ll.forbidden_clauses("Une péna\ufe0flité en cas d'infraction")
+
+
+@pytest.mark.parametrize("clause", [
+    "Le loyer fera l'objet d'un prélèvement automatique sur salaire.",
+    "Une clause pénale de 10 % s'applique à tout retard.",
+    "Le locataire renonce à tout recours contre le bailleur.",
+    "Les frais de quittance sont à la charge du locataire.",
+])
+def test_a_listed_forbidden_wording_stops_the_signature(clause):
+    legality = ll.screen_lease_text(f"{COMPLIANT} {clause}").as_dict()
+    assert ll.is_blocked(legality)
+    assert legality["blocked"][0]["passage"]
+    assert not ll.is_blocked({**legality, "review": "lifted"})
+    assert ll.is_blocked({**legality, "review": "kept"})
+
+
+@pytest.mark.parametrize("sentence", [
+    "Aucun frais de quittance ne sera demandé au locataire.",
+    "Le présent bail ne contient pas de clause pénale.",
+    "Le contrat est conclu sans clause pénale.",
+    "Le locataire justifie d'une assurance souscrite auprès de l'assureur de son choix.",
+    "",
+])
+def test_a_lawful_sentence_never_stops_the_signature(sentence):
+    assert not ll.is_blocked(ll.screen_lease_text(f"{COMPLIANT} {sentence}").as_dict())
+
+
+def test_missing_items_are_shown_but_never_stop_the_signature():
+    legality = ll.screen_lease_text("Contrat entre le bailleur et le locataire. " * 10).as_dict()
+    assert legality["flags"] and not ll.is_blocked(legality)
+    assert not ll.is_blocked(None)

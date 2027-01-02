@@ -744,7 +744,7 @@ export const translations = {
             },
             upload: {
                 cta: "Upload your lease (PDF)",
-                hint: "Your own lease document. Roomivo does not modify it.",
+                hint: "By adding it, you state that it is genuine and complete and that, as far as you know, it complies with the law. Roomivo does not change it or guarantee its content.",
                 waiting: "Waiting for the landlord to upload the lease.",
             },
             sign: {
@@ -761,6 +761,7 @@ export const translations = {
                 read: "Read the lease (PDF)",
                 keep: "Download the lease with both signatures (PDF)",
                 joined: "Joined to the lease",
+                provided: "The reports are provided by the landlord. Roomivo has not checked them.",
                 notice: "Information notice",
                 missing: "Not added yet: {{reports}}. You can sign now. The landlord must still give you these, and we tell you when they are here.",
                 missingYours: "Not added yet: {{reports}}. You can both sign now, but the law asks you to give these to your tenant. Add them as soon as you have them: nobody signs again.",
@@ -773,10 +774,23 @@ export const translations = {
                 next: "Next: the move-in inventory, which you fill in together on the day the keys are handed over.",
                 download: "Download proof of signature",
             },
+            blocked: {
+                title: "This lease can't be signed on Roomivo as it is",
+                body: "Our program compares the text with a fixed list of wordings forbidden by law, and found this. You can add a corrected PDF, or tell us if the passage was misread. You can also use the official lease or sign elsewhere.",
+                tenant: "Our program found a wording forbidden by law in this lease. The landlord can correct it. We'll tell you when you can sign.",
+                notAdvice: "This is not legal advice, and it does not say whether the rest of the lease is valid.",
+                replace: "Add a corrected PDF",
+                misread: "The passage was misread",
+                failed: "Your message could not be sent. Try again in a moment.",
+                review: {
+                    asked: "A person is checking how the passage was read. You'll get the answer by email.",
+                    kept: "A person checked: the passage was read correctly.",
+                },
+            },
             legality: {
                 validated: "Our automatic check found nothing to flag. It isn't legal advice and can miss things.",
-                flaggedTitle: "Lease attached — not legality-verified",
-                flaggedBody: "This is an automated screen, not legal advice. The following points were flagged; you may still proceed — signing records that they were shown and accepted.",
+                flaggedTitle: "Points to check in this lease",
+                flaggedBody: "This is an automatic check, not legal advice. Signing never takes away a right the law gives you. These points were found:",
             },
             error: {
                 load: "Could not load the signing status",
@@ -4004,6 +4018,13 @@ export const translations = {
             reasonSent: "Reason, sent to the person (at least 20 characters)",
             reasonKept: "Reason, kept in the log (at least 20 characters)",
             agencies: "Agencies to check",
+            leaseReviews: {
+                title: "Lease passages to check",
+                intro: "Say only whether the program read the passage correctly. Give no opinion on the lease: that would be legal advice.",
+                empty: "No passage to check.",
+                misread: "Misread: allow signing",
+                correct: "Read correctly: keep it stopped",
+            },
             incidents: "Open incidents",
             roles: {
                 tenant: "Tenant",
@@ -4054,6 +4075,8 @@ export const translations = {
                 empty: "Nothing yet.",
                 actions: {
                     signed_in: "Opened the control panel",
+                    lease_passage_misread: "Lease passage misread, signing allowed",
+                    lease_passage_confirmed: "Lease passage read correctly",
                     account_suspended: "Account suspended",
                     account_restored: "Account restored",
                     report_upheld: "Listing taken down",
@@ -5640,7 +5663,7 @@ export const translations = {
             },
             upload: {
                 cta: "Importer votre bail (PDF)",
-                hint: "Votre propre document de bail. Roomivo ne le modifie pas.",
+                hint: "En l'ajoutant, vous déclarez qu'il est authentique et complet et qu'à votre connaissance il respecte la loi. Roomivo ne le modifie pas et n'en garantit pas le contenu.",
                 waiting: "En attente du bail : le bailleur doit encore l'importer.",
             },
             sign: {
@@ -5657,6 +5680,7 @@ export const translations = {
                 read: "Lire le bail (PDF)",
                 keep: "Télécharger le bail avec les deux signatures (PDF)",
                 joined: "Joint au bail",
+                provided: "Les diagnostics sont fournis par le propriétaire. Roomivo ne les a pas contrôlés.",
                 notice: "Notice d'information",
                 missing: "Pas encore ajouté : {{reports}}. Vous pouvez signer dès maintenant. Le bailleur doit encore vous remettre ces documents ; nous vous préviendrons à leur arrivée.",
                 missingYours: "Pas encore ajouté : {{reports}}. Vous pouvez signer tous les deux dès maintenant, mais la loi vous demande de remettre ces documents au locataire. Ajoutez-les dès que vous les avez : personne n'aura à signer de nouveau.",
@@ -5669,10 +5693,23 @@ export const translations = {
                 next: "Prochaine étape : l'état des lieux d'entrée, à remplir ensemble le jour de la remise des clés.",
                 download: "Télécharger la preuve de signature",
             },
+            blocked: {
+                title: "Ce bail ne peut pas être signé sur Roomivo sous cette forme",
+                body: "Notre programme compare le texte à une liste fixe de formulations interdites par la loi et a trouvé ceci. Vous pouvez ajouter un PDF corrigé ou nous signaler une erreur de lecture. Vous pouvez aussi utiliser le bail officiel ou signer ailleurs.",
+                tenant: "Notre programme a trouvé dans ce bail une formulation interdite par la loi. Le propriétaire peut la corriger. Nous vous préviendrons quand vous pourrez signer.",
+                notAdvice: "Ce n'est pas un avis juridique et cela ne dit pas si le reste du bail est valable.",
+                replace: "Ajouter un PDF corrigé",
+                misread: "Signaler une erreur de lecture",
+                failed: "Votre signalement n'a pas pu être envoyé. Réessayez dans un instant.",
+                review: {
+                    asked: "Une personne vérifie la lecture du passage. Vous recevrez la réponse par e-mail.",
+                    kept: "Une personne a vérifié : le passage a bien été lu.",
+                },
+            },
             legality: {
                 validated: "Notre contrôle automatique n’a rien relevé. Ce n’est pas un avis juridique, et il peut passer à côté d’un problème.",
-                flaggedTitle: "Bail joint — non vérifié juridiquement",
-                flaggedBody: "Il s'agit d'un contrôle automatique, pas d'un avis juridique. Les points suivants ont été signalés ; vous pouvez néanmoins poursuivre — la signature enregistre qu'ils ont été présentés et acceptés.",
+                flaggedTitle: "Points à vérifier dans ce bail",
+                flaggedBody: "C'est un contrôle automatique, pas un avis juridique. Signer ne vous fait perdre aucun droit prévu par la loi. Voici les points relevés :",
             },
             error: {
                 load: "Impossible de charger le statut de signature",
@@ -8950,6 +8987,13 @@ export const translations = {
             reasonSent: "Motif, envoyé à la personne (20 caractères minimum)",
             reasonKept: "Motif, conservé dans le journal (20 caractères minimum)",
             agencies: "Agences à contrôler",
+            leaseReviews: {
+                title: "Passages de bail à relire",
+                intro: "Dites seulement si le programme a bien lu le passage. Ne donnez aucun avis sur le bail : ce serait un conseil juridique.",
+                empty: "Aucun passage à relire.",
+                misread: "Mal lu : permettre la signature",
+                correct: "Bien lu : ne pas permettre la signature",
+            },
             incidents: "Incidents en cours",
             roles: {
                 tenant: "Locataire",
@@ -9000,6 +9044,8 @@ export const translations = {
                 empty: "Rien pour l'instant.",
                 actions: {
                     signed_in: "Ouverture de l'administration",
+                    lease_passage_misread: "Passage de bail mal lu, signature permise",
+                    lease_passage_confirmed: "Passage de bail bien lu",
                     account_suspended: "Compte suspendu",
                     account_restored: "Compte rétabli",
                     report_upheld: "Annonce retirée",

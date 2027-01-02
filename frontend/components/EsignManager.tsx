@@ -7,6 +7,7 @@ import { downloadPdf, sha256Hex } from '@/lib/downloadPdf';
 import { useLanguage } from '@/lib/LanguageContext';
 import { Button } from '@/components/ui/Button';
 import { TallLink } from '@/components/tenant/TallLink';
+import { LeaseBlocked, type ForbiddenPassage } from '@/components/lease/LeaseBlocked';
 import { LeaseChanges } from '@/components/lease/LeaseChanges';
 import { LeaseFiles } from '@/components/lease/LeaseFiles';
 import { Loader2, FileText, ShieldCheck, UploadCloud, PenLine, Clock, Download, AlertTriangle, BadgeCheck } from 'lucide-react';
@@ -24,6 +25,8 @@ interface EsignStatus {
     legality_status: string | null;
     legality_flags: string[];
     legality_notes: string[];
+    blocked?: ForbiddenPassage[];
+    review?: string | null;
     signed_parties: string[];
     fully_signed: boolean;
 }
@@ -196,8 +199,9 @@ export default function EsignManager({ leaseId }: EsignManagerProps) {
 
     const needsUpload = !status.document_present;
     const missing = status.reports_missing ?? [];
-    const canSignNow = status.document_present && !status.you_signed && !status.fully_signed;
-    const waitingForOther = status.you_signed && !status.fully_signed;
+    const blocked = status.blocked ?? [];
+    const canSignNow = blocked.length === 0 && status.document_present && !status.you_signed && !status.fully_signed;
+    const waitingForOther = blocked.length === 0 && status.you_signed && !status.fully_signed;
 
     return (
         <div className="mt-6 border-t border-zinc-100 pt-10">
@@ -217,7 +221,7 @@ export default function EsignManager({ leaseId }: EsignManagerProps) {
 
             {/* Step state banner */}
             <div className="mb-8 flex flex-wrap gap-2 text-xs font-black uppercase tracking-widest">
-                <span className={`px-3 py-1.5 rounded ${status.document_present ? 'bg-emerald-100 text-emerald-700' : 'bg-zinc-100 text-zinc-400'}`}>
+                <span className={`px-3 py-1.5 rounded ${status.document_present && blocked.length === 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-zinc-100 text-zinc-400'}`}>
                     1. {t('esign.step.document', undefined, 'Lease uploaded')}
                 </span>
                 <span className={`px-3 py-1.5 rounded ${status.signed_parties.includes('landlord') ? 'bg-emerald-100 text-emerald-700' : 'bg-zinc-100 text-zinc-400'}`}>
@@ -231,21 +235,25 @@ export default function EsignManager({ leaseId }: EsignManagerProps) {
                 </span>
             </div>
 
-            {/* Legality red-line result (§5.6) — shown so flags are "shown-and-overridden" (LU-6) */}
+            {blocked.length > 0 && (
+                <LeaseBlocked leaseId={leaseId} passages={blocked} review={status.review} isLandlord={isLandlord} busy={busy} replace={handleUpload} reload={loadStatus} />
+            )}
+
+            {/* Legality red-line result (§5.6): both people see the points before they sign (LU-6) */}
             {status.document_present && status.legality_status === 'VALIDATED' && (
                 <div className="mb-8 flex items-center gap-3 px-4 py-3 bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm rounded">
                     <BadgeCheck className="w-5 h-5 shrink-0" />
                     {t('esign.legality.validated')}
                 </div>
             )}
-            {status.document_present && status.legality_status !== 'VALIDATED' && (status.legality_flags?.length ?? 0) > 0 && (
+            {blocked.length === 0 && status.document_present && status.legality_status !== 'VALIDATED' && (status.legality_flags?.length ?? 0) > 0 && (
                 <div className="mb-8 px-4 py-3 bg-amber-50 border border-amber-200 text-amber-800 text-sm rounded">
                     <div className="flex items-center gap-2 font-black uppercase tracking-tight mb-2">
                         <AlertTriangle className="w-5 h-5 shrink-0" />
-                        {t('esign.legality.flaggedTitle', undefined, 'Lease attached — not legality-verified')}
+                        {t('esign.legality.flaggedTitle')}
                     </div>
                     <p className="mb-2">
-                        {t('esign.legality.flaggedBody', undefined, 'This is an automated screen, not legal advice. The following points were flagged; you may still proceed — signing records that they were shown and accepted.')}
+                        {t('esign.legality.flaggedBody')}
                     </p>
                     <ul className="list-disc pl-5 space-y-1">
                         {status.legality_notes?.map((note, i) => (<li key={i}>{note}</li>))}

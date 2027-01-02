@@ -17,7 +17,7 @@ import { useLanguage } from '@/lib/LanguageContext';
 
 type Overview = {
     accounts: Record<string, number>; suspended: number; listings: Record<string, number>;
-    reports_waiting: number; agencies_waiting: number; incidents_open: number;
+    reports_waiting: number; lease_reviews_waiting: number; agencies_waiting: number; incidents_open: number;
 };
 type Account = {
     id: string; name: string | null; email: string; role: string; active: boolean; admin: boolean;
@@ -56,6 +56,7 @@ export default function AdminPage() {
                             <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                                 <Figure label={t('reportsAdmin.title')} value={data.reports_waiting} href="/admin/reports" link={t('admin.open')} />
                                 <Figure label={t('admin.agencies')} value={data.agencies_waiting} href="/admin/agencies" link={t('admin.open')} />
+                                <Figure label={t('admin.leaseReviews.title')} value={data.lease_reviews_waiting} href="/admin/lease-reviews" link={t('admin.open')} />
                                 <Figure label={t('admin.incidents')} value={data.incidents_open} href="/admin/disputes" link={t('admin.open')} />
                                 <Figure label={t('admin.accounts.count')} value={total(data.accounts)}
                                     detail={t('admin.accounts.detail', { tenants: data.accounts.tenant ?? 0, landlords: data.accounts.landlord ?? 0, suspended: data.suspended })} />

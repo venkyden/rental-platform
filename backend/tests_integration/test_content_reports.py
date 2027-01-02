@@ -240,3 +240,11 @@ async def test_deleting_an_account_erases_its_contact_from_open_reports(client, 
         row = await s.get(ContentReport, report["id"])
     assert row.notifier_name is None and row.notifier_email is None
     assert row.status == "received"
+
+
+@pytest.mark.asyncio
+async def test_admins_are_told_of_each_report(client, sessionmaker_, sent):
+    admin = await make_user(sessionmaker_, role="admin")
+    prop = await make_property(sessionmaker_, await make_user(sessionmaker_, role="landlord"), status="active")
+    await _report(client, prop)
+    assert [subject for to, subject, _ in sent if to == admin.email] == ["Annonce signalée / Listing reported — Roomivo"]

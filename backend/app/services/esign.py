@@ -128,8 +128,8 @@ def build_manifest(
     The manifest binds the exact document (hash), the parties, and the timestamps.
 
     `legality` is the §5.6 red-line result recorded at upload. Carrying it into the
-    signed manifest is the LU-6 evidence: the flags were shown and the parties signed
-    anyway (shown-and-overridden). Absent → treated as ATTACHED / NOT LEGALITY-VERIFIED.
+    signed manifest is the LU-6 evidence: the flags were shown to both
+    parties before they signed. Absent → treated as ATTACHED / NOT LEGALITY-VERIFIED.
     """
     legality = legality or {"status": LEGALITY_STATUS_ATTACHED, "flags": [], "notes": []}
     return {
@@ -244,7 +244,7 @@ def export_signature_evidence_pdf(manifest: dict) -> bytes:
     else:
         conformity = "Joint — non vérifié juridiquement"
         if legality_flags:
-            conformity += f" ; {len(legality_flags)} signalement(s) présenté(s) et passé(s) outre"
+            conformity += f" ; {len(legality_flags)} signalement(s) présenté(s) avant la signature"
     doc_rows = [
         [Paragraph("Empreinte SHA-256", label_style), Paragraph(manifest.get("document_hash", "—"), small)],
         [Paragraph("Origine", label_style), Paragraph(origin, body)],
@@ -261,7 +261,7 @@ def export_signature_evidence_pdf(manifest: dict) -> bytes:
     ]))
     story.append(doc_table)
 
-    # LU-6 liability evidence: name the points that were shown and signed over anyway.
+    # LU-6 liability evidence: name the points that were shown before signing.
     legality_notes = manifest.get("legality_notes", [])
     if legality_status != "VALIDATED" and legality_notes:
         story.append(Spacer(1, 0.2 * cm))

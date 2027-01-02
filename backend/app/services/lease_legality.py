@@ -7,8 +7,9 @@ two acceptance tiers (DOSSIER §5.6):
 - **VALIDATED** — passed every red-line check below.
 - **ATTACHED / NOT LEGALITY-VERIFIED** — any check failed/uncertain, OR no text layer.
 
-It is a *screen*, not legal advice, and **never hard-blocks** signing (LU-6: the landlord
-may proceed; the flags are recorded as shown-and-overridden). False-negatives (under-
+It is a *screen*, not legal advice. Its flags are shown to both people before they sign
+(LU-6). One thing stops the signature: a wording on the fixed art. 4 list, kept in
+`blocked`, until the file is replaced or a person confirms the program misread it. False-negatives (under-
 flagging) are preferred to wrongly downgrading — ATTACHED is the safe default anyway.
 
 Sources: loi n°89-462 du 6 juillet 1989 (art. 3-3 annexes, art. 4 clauses réputées non
@@ -55,9 +56,10 @@ class LegalityResult:
     status: str                       # VALIDATED | ATTACHED
     flags: list[str] = field(default_factory=list)   # machine codes (LU-*)
     notes: list[str] = field(default_factory=list)   # human-readable FR notes
+    blocked: list[dict] = field(default_factory=list)  # wordings that stop the signature
 
     def as_dict(self) -> dict:
-        return {"status": self.status, "flags": self.flags, "notes": self.notes}
+        return {"status": self.status, "flags": self.flags, "notes": self.notes, "blocked": self.blocked}
 
 
 def _normalise(text: str) -> str:
@@ -218,6 +220,30 @@ def forbidden_clauses(text: str) -> list[tuple[str, str]]:
     return [(code, note) for code, (note, pattern) in _PROHIBITED_CLAUSES.items() if re.search(pattern, norm)]
 
 
+# Also found in lawful sentences ("une assurance souscrite auprès de l'assureur de son choix"):
+# shown to both people, never enough to stop the signature.
+_SHOWN_ONLY = {"art4_assurance_imposee"}
+_NEGATED_RE = re.compile(r"\b(aucune?|sans|pas|jamais|ni|interdit\w{0,3})\b[^.;:]{0,40}$")
+
+
+def blocking_passages(text: str) -> list[dict]:
+    """The listed wordings that stop the signature, each with the passage where it was read."""
+    norm, found = _normalise(text), []
+    for code, (note, pattern) in _PROHIBITED_CLAUSES.items():
+        if code in _SHOWN_ONLY:
+            continue
+        for match in re.finditer(pattern, norm):
+            start, end = match.span()
+            if not _NEGATED_RE.search(norm[max(0, start - 60):start]):
+                found.append({"code": code, "note": note, "passage": norm[max(0, start - 80):end + 80].strip()})
+                break
+    return found
+
+
+def is_blocked(legality: dict | None) -> bool:
+    return bool((legality or {}).get("blocked")) and legality.get("review") != "lifted"
+
+
 def screen_lease_text(text: str, lease_type: str | None = None, in_zone_tendue: bool = False,
                       amounts: dict | None = None) -> LegalityResult:
     """Run the deterministic red-line checks; return the tier + flags.
@@ -308,7 +334,7 @@ def screen_lease_text(text: str, lease_type: str | None = None, in_zone_tendue: 
         )
 
     status = VALIDATED if not flags else ATTACHED
-    return LegalityResult(status=status, flags=flags, notes=notes)
+    return LegalityResult(status=status, flags=flags, notes=notes, blocked=blocking_passages(text))
 
 
 def screen_lease_pdf(

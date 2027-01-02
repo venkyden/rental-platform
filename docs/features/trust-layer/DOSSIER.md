@@ -489,7 +489,7 @@ LEGALITY-VERIFIED** (override or unanalysable). The credential records which.
 | LU-3 | Deposit/rent over cap | flag + override → ATTACHED | ❌ deferred — needs reliable amount extraction (AI); deterministic text parse too noisy. `french_compliance` caps ready to reuse |
 | LU-4 | Missing mandatory annex | flag + offer to attach | ✅ DPE/ERP/notice referenced-check → flag if missing (no auto-attach yet) |
 | LU-5 | Foreign-law lease | **never VALIDATED** → ATTACHED | ✅ FR-law anchor absent OR foreign governing-law signal OR **opts out of loi 89** (`LU5_excludes_loi_89`) → ATTACHED |
-| LU-6 | Landlord insists on non-compliant lease | allowed; **record flags-shown-and-overridden** (liability) | ✅ never blocks; flags shown in `EsignManager` (amber) + recorded in the signed manifest (`legality_status`/`legality_flags`) |
+| LU-6 | Landlord insists on non-compliant lease | missing items and other points: allowed, shown to both before signing; **a wording on the fixed art. 4 list stops the signature** (since 2 Jan 2027) | ✅ `blocking_passages`, `LeaseBlocked`, reading errors in `lease_reviews.py`; flags shown in `EsignManager` (amber) + recorded in the signed manifest (`legality_status`/`legality_flags`) |
 
 ### 5.7 E-signature (PRD §6.6) — `leases.py`, lease signature columns
 French residential lease = *acte sous seing privé* → **no qualified sig required.**
@@ -523,7 +523,7 @@ spec `docs/superpowers/specs/2026-06-24-esign-path-b-design.md`.
 - **§5.6 legality red-line shipped** (`lease_legality.py`, deterministic): on upload, screens the
   PDF text → **VALIDATED** vs **ATTACHED**; LU-1 (no text layer), LU-2 (art. 4 prohibited-clause
   patterns, partial), LU-4 (DPE/ERP/notice referenced), LU-5 (FR-law / foreign governing law).
-  Never blocks (LU-6): flags shown in the UI + recorded in the signed manifest. LU-3 (deposit/rent
+  Only a listed art. 4 wording blocks (LU-6): flags shown in the UI + recorded in the signed manifest. LU-3 (deposit/rent
   cap from text) deferred to AI extraction. 10 unit tests.
 - Frontend: `EsignManager` (upload / draw-or-type sign / consent / proof download), `/leases/[id]/sign`
   page, **My leases** list, Navbar entry, FR/EN i18n; landlord post-create redirect → `/sign`.
