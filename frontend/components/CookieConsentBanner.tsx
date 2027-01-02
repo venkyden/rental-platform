@@ -57,12 +57,12 @@ export default function CookieConsentBanner() {
                     animate={{ y: 0, opacity: 1 }}
                     exit={{ y: 40, opacity: 0 }}
                     transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-                    className="pointer-events-none fixed inset-x-3 bottom-3 z-[90] flex justify-center sm:inset-x-6 sm:bottom-6"
+                    className="pointer-events-none fixed inset-x-3 bottom-3 z-[90] flex justify-center sm:inset-x-6 sm:bottom-6 lg:justify-end"
                 >
                     <section
                         role="region"
                         aria-labelledby="cookie-banner-title"
-                        className="pointer-events-auto flex w-full max-w-xl items-center gap-3 rounded-[1.5rem] border border-gold-line bg-paper py-2 pl-4 pr-2 shadow-[0_18px_40px_-22px_rgba(60,42,10,0.55)] sm:gap-4 sm:p-5"
+                        className="pointer-events-auto flex w-full max-w-xl items-center gap-3 rounded-[1.5rem] border border-gold-line bg-paper py-2 pl-4 pr-2 shadow-[0_18px_40px_-22px_rgba(60,42,10,0.55)] sm:gap-4 sm:p-5 lg:max-w-md"
                     >
                         <div className="min-w-0 flex-1">
                             <h2 id="cookie-banner-title" className="text-zinc-950 max-sm:sr-only sm:text-[1.2rem]">{t('cookies.title')}</h2>
