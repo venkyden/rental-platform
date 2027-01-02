@@ -43,15 +43,15 @@ test.describe('Landing page', () => {
         await expect(page.getByRole('search')).toBeVisible();
         await expect(page.locator('#smart-search')).toBeVisible();
         await expect(page.getByRole('button', { name: 'Show me homes' })).toBeVisible();
-        await expect(page.getByRole('button', { name: 'Moving to France' })).toHaveAttribute('aria-pressed', 'true');
-        await expect(page.getByRole('button', { name: 'Letting a place' })).toHaveAttribute('aria-pressed', 'false');
+        await expect(page.getByRole('button', { name: 'Moving to France' }).first()).toHaveAttribute('aria-pressed', 'true');
+        await expect(page.getByRole('button', { name: 'Letting a place' }).first()).toHaveAttribute('aria-pressed', 'false');
     });
 
     test('the switch rewrites the page for landlords and back', async ({ page }) => {
         await switchTo(page, /Letting a place/);
         await expect(page.locator('h1')).toContainText('Their first address');
         const list = home(page).locator('a[href="/auth/register?role=landlord"]').first();
-        await expect(list).toContainText('List my place');
+        await expect(list).toContainText('List my place for free');
         await expect(page.getByTestId('home-price')).toHaveText('€0');
         await expect(page.getByRole('heading', { name: "For landlords, it's free." })).toBeVisible();
         await expect(page.getByRole('search')).toHaveCount(0);
@@ -62,39 +62,56 @@ test.describe('Landing page', () => {
         await expect(page.getByRole('search')).toBeVisible();
     });
 
-    test('the headline changes city by itself, and a chosen city stays', async ({ page }) => {
+    test('the headline changes city by itself, and a city tile holds it still', async ({ page }) => {
         const place = page.getByTestId('hero-place');
         await expect(place).toHaveText('home.');
         await expect(place).toHaveText('Paris.', { timeout: 8000 });
         await expect(page.locator('#smart-search')).toHaveAttribute('placeholder', '2 bedrooms, 2 bathrooms in Paris');
-        await page.getByRole('button', { name: 'Toulouse', exact: true }).click();
+        await page.getByRole('link', { name: 'Toulouse', exact: true }).focus();
         await expect(place).toHaveText('Toulouse.');
-        await expect(home(page).getByText('Toulouse, Matabiau station.')).toBeVisible();
         await page.waitForTimeout(4500); // longer than one step
         await expect(place).toHaveText('Toulouse.');
         // Screen readers get one stable headline, not a new one every few seconds.
         await expect(page.getByRole('heading', { level: 1, name: 'Next stop: home.' })).toHaveCount(1);
     });
 
+    test('each city tile leads to the homes in that city', async ({ page }) => {
+        const tiles = page.getByRole('navigation', { name: 'Choose a city' }).getByRole('link');
+        await expect(tiles).toHaveText(['Nantes', 'Paris', 'Lyon', 'Lille', 'Toulouse', 'Bordeaux', 'Rennes', 'Montpellier']);
+        for (const tile of await tiles.all()) await expect(tile).toHaveAttribute('href', `/search?q=${await tile.innerText()}`);
+        await tiles.filter({ hasText: 'Lille' }).click();
+        await expect(page).toHaveURL(/\/search\?q=Lille$/);
+    });
+
+    test('the first question of each side is answered under the hero', async ({ page }) => {
+        await expect(page.getByRole('heading', { name: 'No guarantor in France?' })).toBeVisible();
+        await expect(page.getByRole('link', { name: 'Go to visale.fr' })).toHaveAttribute('href', 'https://www.visale.fr');
+        await switchTo(page, /Letting a place/);
+        await expect(page.getByRole('heading', { name: 'Who will write to you?' })).toBeVisible();
+        await page.getByRole('link', { name: 'See an application' }).click();
+        await expect(home(page).getByText(/Applicants can have their identity, their income and their Visale/)).toBeInViewport();
+    });
+
     test('the page says what Roomivo does not do, and what to do when something goes wrong', async ({ page }) => {
-        for (const name of ['We arrived. The home was nowhere to be found.', 'We check. You decide.', 'If something goes wrong', 'About us']) {
+        for (const name of ['We arrived. The home was nowhere to be found.', 'We check. You decide.', 'Your questions']) {
             await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
         }
         await expect(home(page).getByText(/the check helps you decide, but it cannot guarantee everything/)).toBeVisible();
-        await expect(home(page).locator('a[href="mailto:contact@roomivo.eu"]')).toHaveCount(3);
         await expect(home(page).getByText(/Your rent and deposit go straight to the landlord/)).toBeVisible();
-        await expect(home(page).getByText(/to make finding a home from abroad simpler/)).toBeVisible();
+        const scam = home(page).getByText(/file a complaint/);
+        await expect(scam).toBeHidden();
+        await home(page).getByText("What should I do if I've been scammed?").click();
+        await expect(scam).toBeVisible();
         await switchTo(page, /Letting a place/);
-        await expect(home(page).getByText(/to make letting your place simpler/)).toBeVisible();
         await expect(home(page).getByText(/The rent and deposit come straight to you/)).toBeVisible();
         await expect(home(page).getByText(/Your rent and deposit go straight to the landlord/)).toHaveCount(0);
-        await expect(home(page).getByText('There is damage when they leave')).toBeVisible();
-        await expect(home(page).getByText('Your deposit has not come back')).toHaveCount(0);
+        await expect(home(page).getByText('What if there is damage when they leave?')).toBeVisible();
+        await expect(home(page).getByText('When do I get my deposit back?')).toHaveCount(0);
         // The founders' status and supporters stay out of the page (founder, 2 Jan 2027).
         expect(await home(page).innerText()).not.toMatch(/student-entrepreneur|audencia|pépite|ministry of higher/i);
     });
 
-    test('each side follows its own five-stop route, and the labels lead to the stops', async ({ page }) => {
+    test('each side follows its own five-stop route, one stop open at a time', async ({ page }) => {
         const routes = [
             [/Moving to France/, 'From your screen to your front door', ['See every room.', 'Know who you are writing to.', 'Show your papers once.', 'Sign before you pack.', 'Open the door.']],
             [/Letting a place/, 'From empty room to keys handed over', ['Your ad, from your phone.', 'Be seen before they arrive.', 'Know who is applying.', 'The lease is ready to read.', 'Hand over the keys.']],
@@ -103,13 +120,22 @@ test.describe('Landing page', () => {
             await switchTo(page, side);
             const route = page.getByTestId('home-route');
             await expect(route.getByRole('heading', { level: 2 })).toHaveText(title);
-            await expect(route.getByRole('heading', { level: 3 })).toHaveText([...stops]);
-            // Each phone is a drawing with one description, not a pile of loose text.
-            await expect(route.getByRole('img')).toHaveCount(5);
-            for (const phone of await route.getByRole('img').all()) expect(await phone.getAttribute('aria-label')).toBeTruthy();
-            await expect(route.getByRole('link')).toHaveCount(5);
-            await route.getByRole('link').last().click();
-            await expect(route.getByRole('heading', { name: stops[4] })).toBeInViewport();
+            await expect(route.locator('summary h3')).toHaveText([...stops]);
+            const phones = new Set<string | null>();
+            for (const [i, name] of stops.entries()) {
+                const stop = route.locator('summary', { hasText: name });
+                await stop.scrollIntoViewIfNeeded();
+                const before = (await stop.boundingBox())!.y;
+                if (i % 2) await stop.press('Enter'); else await stop.click();
+                await expect(route.locator('details[open]')).toHaveCount(1);
+                await expect(route.locator('details[open] h3')).toHaveText(name);
+                // The stop above closes, and the one just opened must not jump away.
+                expect(Math.abs((await stop.boundingBox())!.y - before), name).toBeLessThan(60);
+                // One phone at a time, a drawing with one description.
+                await expect(route.getByRole('img')).toHaveCount(1);
+                phones.add(await route.getByRole('img').getAttribute('aria-label'));
+            }
+            expect(phones.size).toBe(5);
         }
     });
 
@@ -148,9 +174,25 @@ test.describe('Landing page', () => {
         }
     });
 
-    test('final call offers a door to each side', async ({ page }) => {
-        await expect(home(page).locator('a[href="/search"]')).toContainText('Show me homes');
-        await expect(home(page).locator('a[href="/auth/register?role=landlord"]').last()).toContainText('List my place');
+    test('each side gets its three facts and its own last call', async ({ page }) => {
+        const facts = page.getByTestId('hero-facts').getByRole('listitem');
+        await expect(facts).toHaveText(["Landlords' identity checked", 'Official lease, signed online', 'Pay nothing before you sign']);
+        await expect(page.getByTestId('home-closing').getByRole('link')).toHaveAttribute('href', '/search');
+        await switchTo(page, /Letting a place/);
+        await expect(facts).toHaveText(['You choose your tenant', 'Your street stays hidden at first', 'The official lease, filled in']);
+        await expect(page.getByTestId('home-closing').getByRole('link')).toHaveAttribute('href', '/auth/register?role=landlord');
+        await expect(home(page).locator('a[href="/support"]')).toBeVisible();
+    });
+
+    test('the last block opens the other side, from the top', async ({ page }) => {
+        const door = page.getByTestId('home-other-door').getByRole('button');
+        for (const [name, headline] of [['Letting a place', 'Their first address'], ['Moving to France', 'Next stop:']]) {
+            await expect(door).toHaveText(name);
+            await door.click();
+            await expect(page.locator('h1')).toContainText(headline);
+            await expect(page.locator('h1')).toBeInViewport();
+            await expect(page.locator('h1')).toBeFocused();
+        }
     });
 });
 
@@ -207,7 +249,7 @@ test.describe('Landing page: smart search', () => {
     });
 
     test('an empty search still goes to the search page', async ({ page }) => {
-        await page.getByRole('button', { name: 'Show me homes' }).click();
+        await page.getByRole('search').getByRole('button', { name: 'Show me homes' }).click();
         await expect(page).toHaveURL(/\/search$/);
     });
 
@@ -365,7 +407,7 @@ test.describe('Landing page: languages', () => {
             await switchTo(page, side);
             const text = await home(page).innerText();
             expect(text).not.toMatch(/landing\.home\.|search\.smart\./);
-            expect(text).not.toMatch(/Show me homes|List my place|We arrived|See every room|Hand over the keys|Your lease is ready|For one rental|We don't|About us|Understood:/);
+            expect(text).not.toMatch(/Show me homes|List my place|We arrived|See every room|Hand over the keys|Your lease is ready|For one rental|We don't|Your questions|No guarantor|Looking for a home|Understood:/);
         }
     });
 
@@ -407,7 +449,8 @@ test.describe('Landing page: stress', () => {
                     const root = document.querySelector('[data-testid="home-experience"]');
                     const seen = Array.from(root?.querySelectorAll('h1, h2, h3, p, a, button, input, label') ?? []);
                     return seen
-                        .filter((el) => !el.closest('[aria-hidden="true"], .sr-only'))
+                        // The row of city tiles scrolls sideways on purpose.
+                        .filter((el) => !el.closest('[aria-hidden="true"], .sr-only, .overflow-x-auto'))
                         .map((el) => ({ el, box: el.getBoundingClientRect() }))
                         .filter(({ box }) => box.width > 0 && (box.left < -1 || box.right > window.innerWidth + 1))
                         .map(({ el }) => `${el.tagName} "${(el.textContent ?? '').trim().slice(0, 40)}"`);
@@ -423,9 +466,9 @@ test.describe('Landing page: stress', () => {
         await prepare(page);
         await page.goto('/');
         for (let i = 0; i < 30; i++) {
-            await page.getByRole('button', { name: i % 2 ? 'Moving to France' : 'Letting a place' }).click({ noWaitAfter: true });
+            await page.getByRole('button', { name: i % 2 ? 'Moving to France' : 'Letting a place' }).first().click({ noWaitAfter: true });
         }
-        await expect(page.getByRole('button', { name: 'Moving to France' })).toHaveAttribute('aria-pressed', 'true');
+        await expect(page.getByRole('button', { name: 'Moving to France' }).first()).toHaveAttribute('aria-pressed', 'true');
         await expect(page.locator('h1')).toContainText('Next stop:');
         await page.locator('#smart-search').pressSequentially('2 bathrooms studio in Lyon under 600 from September for 9 months with balcony', { delay: 2 });
         await expect(page.locator('#smart-search-understood').getByText('Lyon', { exact: true })).toBeVisible();
@@ -439,17 +482,17 @@ test.describe('Landing page: stress', () => {
         const place = page.getByTestId('hero-place');
         await page.waitForTimeout(4500); // longer than one step
         await expect(place).toHaveText('home.');
-        await page.getByRole('button', { name: 'Lille', exact: true }).click();
+        await page.getByRole('link', { name: 'Lille', exact: true }).focus();
         await expect(place).toHaveText('Lille.');
     });
 
     test('keyboard: the switch and the search work without a mouse', async ({ page }) => {
         await prepare(page);
         await page.goto('/');
-        await page.getByRole('button', { name: 'Letting a place' }).focus();
+        await page.getByRole('button', { name: 'Letting a place' }).first().focus();
         await page.keyboard.press('Enter');
-        await expect(page.getByRole('button', { name: 'Letting a place' })).toHaveAttribute('aria-pressed', 'true');
-        await page.getByRole('button', { name: 'Moving to France' }).focus();
+        await expect(page.getByRole('button', { name: 'Letting a place' }).first()).toHaveAttribute('aria-pressed', 'true');
+        await page.getByRole('button', { name: 'Moving to France' }).first().focus();
         await page.keyboard.press('Space');
         await page.locator('#smart-search').focus();
         await page.keyboard.type('studio in Lyon');
@@ -479,7 +522,7 @@ test.describe('Landing page: stress', () => {
         await page.goto('/');
         // No script runs, so the stored language is not read: the server renders French.
         await expect(page.locator('h1')).toContainText('Prochain arrêt');
-        const headings = ['h1', ...['Nous sommes arrivés.', "De l'écran à la porte d'entrée", 'Pour une location', 'Nous contrôlons. Vous décidez.', 'À propos de nous', 'Si quelque chose ne va pas'].map((h) => `h2:has-text("${h}")`)];
+        const headings = ['h1', ...['Nous sommes arrivés.', "De l'écran à la porte d'entrée", 'Pour une location', 'Nous contrôlons. Vous décidez.', 'Vos questions', 'Vous avez un logement à louer'].map((h) => `h2:has-text("${h}")`)];
         for (const selector of headings) {
             const heading = page.locator(selector).first();
             await expect(heading).toBeVisible();
@@ -494,7 +537,9 @@ test.describe('Landing page: stress', () => {
             });
             expect(opacity, selector).toBe(1);
         }
-        await expect(page.locator('a[href="/auth/register?role=landlord"]').first()).toBeVisible();
+        // The stops open without JavaScript too.
+        await page.getByText('Signez avant de faire vos valises.').click();
+        await expect(page.getByText(/C'est le bail officiel français/)).toBeVisible();
         await context.close();
     });
 });

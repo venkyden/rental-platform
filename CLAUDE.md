@@ -22,7 +22,7 @@ they disagree with the roadmap, ask the founder (roadmap open decision 6).
   native.
 - **Landing page (rebuilt 2027-01-02):** `frontend/components/landing/home/`. One
   page with an audience switch, a headline that changes city, a sentence search
-  (`frontend/lib/smartSearch.ts`), the founders' story, the price, the limits and About us. The `/trust` page (credential-layer explainer and
+  (`frontend/lib/smartSearch.ts`), a five-stop walkthrough, the price, the limits, the founders' story and questions. The `/trust` page (credential-layer explainer and
   verify-by-code box) is parked with the credential layer. Dossier:
   `docs/features/landing/DOSSIER.md`.
 - **Credential layer parked (2026-12-23):** issue / public verify (`/c`) / evidence PDF / revoke,
