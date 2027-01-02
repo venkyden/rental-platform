@@ -44,7 +44,7 @@ export default function FeaturedListings() {
   if (listings.length < 3) return null;
 
   return (
-    <section className="bg-[#fffdf7] px-6 pb-24">
+    <section className="px-6 pb-24">
       <div className="mx-auto max-w-6xl">
         <h2 className="font-display mb-12 text-[clamp(2rem,4.6vw,3.6rem)] font-medium leading-[1.02] tracking-[-0.03em] text-zinc-950">
           {t('landing.featured.title', undefined, 'Find a home in your city')}

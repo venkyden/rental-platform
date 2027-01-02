@@ -1,7 +1,7 @@
 {
     "name": "Roomivo — Smart Rental Platform",
     "short_name": "Roomivo",
-    "description": "Verified rentals in France: identity verification, AI matching, and digital leases.",
+    "description": "Rooms, studios and flatshares to rent in France. Papers checked, the official lease, signed online.",
     "start_url": "/",
     "display": "standalone",
     "background_color": "#ffffff",

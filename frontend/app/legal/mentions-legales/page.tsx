@@ -82,7 +82,7 @@ export default function MentionsLegalesPage() {
                                 ))}
                             </div>
                             <p className="mt-6 text-sm text-zinc-600 leading-relaxed border-l-2 border-gold-line pl-4">
-                                {t('legal.notice.editor.note', undefined, 'Roomivo is run by its founders, student-entrepreneurs under the SNEE (Statut National Étudiant-Entrepreneur), incubated by Audencia Pôle Entrepreneuriat and PÉPITE Pays de la Loire (French Ministry of Higher Education).')}
+                                {t('legal.notice.editor.note', undefined, 'Roomivo is run by its founders, with the support of Audencia Pôle Entrepreneuriat and PÉPITE Pays de la Loire.')}
                             </p>
                         </motion.section>
 
