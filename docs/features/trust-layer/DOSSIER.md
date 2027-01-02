@@ -490,7 +490,7 @@ LEGALITY-VERIFIED** (override or unanalysable). The credential records which.
 | LU-4 | Missing mandatory annex | flag + offer to attach | ✅ DPE/ERP/notice referenced-check → flag if missing (no auto-attach yet) |
 | LU-5 | Foreign-law lease | **never VALIDATED** → ATTACHED | ✅ FR-law anchor absent OR foreign governing-law signal OR **opts out of loi 89** (`LU5_excludes_loi_89`) → ATTACHED |
 | LU-6 | Landlord insists on non-compliant lease | missing items and other points: allowed, shown to both before signing; **a wording on the fixed art. 4 list stops the signature** (since 2 Jan 2027) | ✅ `blocking_passages`, `LeaseBlocked`, reading errors in `lease_reviews.py`; flags shown in `EsignManager` (amber) + recorded in the signed manifest (`legality_status`/`legality_flags`) |
-| LU-9 | First payment after both signed | `routers/lease_payment.py`: bank details only once both have signed, confirmed by an emailed code, encrypted, erased when all is received; the holder is compared word for word with the checked name or the company the lease prints. Transfer made outside Roomivo; nothing held or guaranteed. | Built 2027-01-02 |
+| LU-9 | First payment after both signed | `routers/lease_payment.py`: bank details only once both have signed, confirmed by an emailed code, encrypted, erased when all is received or 60 days after the lease starts (nightly `erase_old_bank_details_task`); the holder is compared word for word with the checked name or the company the lease prints. Transfer made outside Roomivo; nothing held or guaranteed. | Built 2027-01-02 |
 
 ### 5.7 E-signature (PRD §6.6) — `leases.py`, lease signature columns
 French residential lease = *acte sous seing privé* → **no qualified sig required.**

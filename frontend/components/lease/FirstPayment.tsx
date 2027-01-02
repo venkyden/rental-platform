@@ -16,9 +16,11 @@ interface Payment {
     parts: { part: Part; amount: string | number; due: string | null; paid_at: string | null; received_at: string | null }[];
     bank: { iban: string; holder: string; name_matches: boolean; changed_at: string | null } | null;
     can_change: boolean;
+    /** Over 60 days after the lease started: no account is given here any more. */
+    closed?: boolean;
 }
 
-const CODES = new Set(['iban_wrong', 'holder_missing', 'payment_started', 'payment_no_bank', 'sign_code_not_sent', 'sign_code_expired', 'sign_code_wrong']);
+const CODES = new Set(['iban_wrong', 'holder_missing', 'payment_started', 'payment_closed', 'payment_no_bank', 'sign_code_not_sent', 'sign_code_expired', 'sign_code_wrong']);
 
 /** What the student pays once both have signed, and to which account. The transfer is made outside Roomivo. */
 export function FirstPayment({ leaseId }: { leaseId: string }) {
@@ -102,7 +104,7 @@ export function FirstPayment({ leaseId }: { leaseId: string }) {
                     <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />{t(landlord ? 'payment.otherNameLandlord' : 'payment.otherName')}
                 </p>
             )}
-            {!bank && !landlord && !finished && <p className="mt-2 text-[15px] text-zinc-700">{t('payment.waiting')}</p>}
+            {!bank && !landlord && !finished && !payment.closed && <p className="mt-2 text-[15px] text-zinc-700">{t('payment.waiting')}</p>}
             {payment.can_change && (!bank || editing) && (
                 <BankForm path={path} busy={busy} run={run} saved={(next) => { setPayment(next); setEditing(false); }} />
             )}

@@ -3,7 +3,8 @@ The first payment of a signed lease: what to pay, when, and to which account.
 
 The transfer is made outside Roomivo, which neither holds nor guarantees the money.
 Bank details exist here only once both have signed. They are confirmed by a code sent
-by email, kept encrypted, never logged, and erased when everything is marked received.
+by email, kept encrypted, never logged, and erased when everything is marked received,
+or 60 days after the lease starts (services/bank_details.py).
 """
 
 import hmac
@@ -32,6 +33,7 @@ from app.routers.esign import _step_up_digest as digest_of
 from app.routers.inventory import SIGNED_LEASE
 from app.services import esign
 from app.services.agency_rules import card_problem
+from app.services.bank_details import oldest_start_kept
 from app.services.email import email_service
 from app.services.fr_2ddoc import _strip_accents
 from app.services.notification_service import tell_quietly
@@ -85,6 +87,11 @@ def _all_received(lease: Lease, record: dict) -> bool:
     return all((record.get(part) or {}).get("received_at") for part in _parts(lease))
 
 
+def _closed(lease: Lease) -> bool:
+    """Too late to give an account here: it would be erased the next night."""
+    return lease.start_date < oldest_start_kept()
+
+
 def _locked(lease: Lease) -> bool:
     """The account stays the same from the first payment on, and isn't asked for once all is received."""
     record = lease.first_payment or {}
@@ -128,11 +135,14 @@ def _shown(lease: Lease, party: str) -> dict:
         # The landlord knows their own account: the last figures are enough to recognise it.
         "bank": {"iban": iban if party == "tenant" else iban[-4:], "holder": record["holder"],
                  "name_matches": record["name_matches"], "changed_at": record.get("changed_at")} if iban else None,
-        "can_change": party == "landlord" and not _locked(lease),
+        "can_change": party == "landlord" and not _locked(lease) and not _closed(lease),
+        "closed": _closed(lease),
     }
 
 
 def _require_changeable(lease: Lease) -> None:
+    if _closed(lease):
+        raise HTTPException(status_code=409, detail="payment_closed")
     if _locked(lease):
         raise HTTPException(status_code=409, detail="payment_started")
 
