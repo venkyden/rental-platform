@@ -10,6 +10,7 @@ import { useGoogleSignIn } from '@/lib/useGoogleSignIn';
 import { apiErrorMessage } from '@/lib/apiError';
 import { isPasswordValid } from '@/lib/passwordRules';
 import PasswordRules from '@/components/auth/PasswordRules';
+import TermsCheck from '@/components/auth/TermsCheck';
 import { 
     Eye, EyeOff, User, Home, ChevronRight, 
     ArrowLeft, Check, ShieldCheck, Mail, Lock, ShieldAlert, X 
@@ -220,7 +221,7 @@ export default function ProtectedRoute({
             return;
         }
         if (!signupData.gdprConsent) {
-            triggerShake(t('auth.register.error.privacy', undefined, 'You must accept the privacy policy'));
+            triggerShake(t('auth.register.error.terms'));
             return;
         }
 
@@ -717,26 +718,7 @@ export default function ProtectedRoute({
 
                                                     {/* GDPR checkbox */}
                                                     <div className="space-y-3 pt-2">
-                                                        <label className="flex items-start gap-3 cursor-pointer group select-none">
-                                                            <div className="relative flex-shrink-0 mt-0.5">
-                                                                <input
-                                                                    type="checkbox"
-                                                                    name="gdprConsent"
-                                                                    checked={signupData.gdprConsent}
-                                                                    onChange={handleSignupChange}
-                                                                    className="sr-only"
-                                                                    required
-                                                                />
-                                                                <div className={`w-4.5 h-4.5 border rounded-md flex items-center justify-center transition-all group-hover:border-zinc-400 ${
-                                                                    signupData.gdprConsent ? 'bg-zinc-950 border-zinc-950' : 'bg-white border-zinc-300'
-                                                                }`}>
-                                                                    <Check className={`w-3.5 h-3.5 text-white transition-transform ${signupData.gdprConsent ? 'scale-100' : 'scale-0'}`} />
-                                                                </div>
-                                                            </div>
-                                                            <span className="text-xs text-zinc-500 leading-snug">
-                                                                {t('auth.register.gdpr', undefined, 'I accept the general terms, GDPR & CNIL privacy protection laws.')}
-                                                            </span>
-                                                        </label>
+                                                        <TermsCheck checked={signupData.gdprConsent} onChange={(gdprConsent) => setSignupData((data) => ({ ...data, gdprConsent }))} />
 
                                                         <label className="flex items-start gap-3 cursor-pointer group select-none">
                                                             <div className="relative flex-shrink-0 mt-0.5">

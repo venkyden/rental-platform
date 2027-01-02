@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import OnboardingQuestionnaire from '@/components/OnboardingQuestionnaire';
 import { apiClient } from '@/lib/api';
@@ -12,7 +11,7 @@ import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import RoleSwitch, { type AccountRole } from '@/components/auth/RoleSwitch';
-import { AuthBrand, AuthHeading, CheckRow, FormAlert, inlineLink } from '@/components/auth/AuthParts';
+import { AuthBrand, AuthHeading, FormAlert } from '@/components/auth/AuthParts';
 
 /** Only the two public roles can be picked here; agency tooling is switched off. */
 function publicRole(role: unknown): AccountRole | null {
@@ -29,7 +28,6 @@ export default function OnboardingPage() {
     // would silently flip a landlord's account on "Start".
     const [selectedRole, setSelectedRole] = useState<AccountRole | null>(null);
     const roleTouched = useRef(false);
-    const [acceptedTerms, setAcceptedTerms] = useState(false);
     const [isProcessing, setIsProcessing] = useState(false);
     const [error, setError] = useState('');
     const [initialResponses, setInitialResponses] = useState<Record<string, unknown>>({});
@@ -80,10 +78,6 @@ export default function OnboardingPage() {
         setError('');
         if (!selectedRole) {
             setError(t('onboarding.intro.pickRole', undefined, 'Choose who this account is for.'));
-            return;
-        }
-        if (!acceptedTerms) {
-            setError(t('onboarding.error.acceptTerms', undefined, 'Please accept the Privacy Policy and Terms of Service to continue.'));
             return;
         }
 
@@ -156,15 +150,6 @@ export default function OnboardingPage() {
                         accent={t('onboarding.intro.accent', undefined, 'Roomivo.')}
                         sub={t('onboarding.intro.sub', undefined, 'A few quick questions so your space shows what matters to you. About two minutes, and you can skip any of them.')}
                     />
-                </div>
-
-                <div className="mt-6">
-                    <CheckRow name="terms" checked={acceptedTerms} onChange={(v) => { setAcceptedTerms(v); setError(''); }}>
-                        {t('onboarding.intro.termsBefore', undefined, 'I accept the')}{' '}
-                        <Link href="/legal/terms" className={inlineLink()}>{t('onboarding.intro.termsLink', undefined, 'Terms')}</Link>{' '}
-                        {t('onboarding.intro.termsMiddle', undefined, 'and I have read')}{' '}
-                        <Link href="/legal/privacy" className={inlineLink()}>{t('onboarding.intro.privacyLink', undefined, 'how my data is used')}</Link>.
-                    </CheckRow>
                 </div>
 
                 <FormAlert message={error} className="mt-4" />

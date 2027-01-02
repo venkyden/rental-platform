@@ -21,6 +21,7 @@ interface User {
     carte_g_verified?: boolean;
     trust_score: number;
     onboarding_completed?: boolean;
+    terms_accepted?: boolean;
     available_roles?: string[];
     onboarding_status?: Record<string, boolean>;
     preferences?: Record<string, any>;

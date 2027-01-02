@@ -1,5 +1,6 @@
 import axios, { AxiosInstance, AxiosError } from 'axios';
 import { accountOf, announceAccount, markActive, markTab, setSignOutPending, signOutPending, tabsWereClosed } from './session';
+import { TERMS_VERSION } from './terms';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
 const API_URL = API_BASE_URL.endsWith('/api/v1') ? API_BASE_URL : `${API_BASE_URL}/api/v1`;
@@ -219,7 +220,8 @@ class ApiClient {
         role: 'tenant' | 'landlord' | 'property_manager';
         marketing_consent?: boolean;
     }) {
-        const response = await this.client.post('/auth/register', data);
+        // Both forms only send once the person has ticked "I am 18 or over, I accept the Terms".
+        const response = await this.client.post('/auth/register', { ...data, terms_version: TERMS_VERSION, adult: true });
         return response.data;
     }
 
@@ -237,6 +239,10 @@ class ApiClient {
         this.keepSession(response.data, true);
 
         return response.data;
+    }
+
+    async acceptTerms() {
+        await this.client.post('/auth/me/terms', { version: TERMS_VERSION, adult: true });
     }
 
     async getMe() {

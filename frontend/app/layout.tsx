@@ -81,6 +81,7 @@ const fontStack = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvet
 
 import { AuthProvider } from "@/lib/AuthContext";
 import CookieConsentBanner from "@/components/CookieConsentBanner";
+import TermsGate from "@/components/auth/TermsGate";
 
 export default function RootLayout({
   children,
@@ -124,6 +125,7 @@ export default function RootLayout({
                   <Toaster position="top-right" />
                   <GlobalFooter />
                   <CookieConsentBanner />
+                  <TermsGate />
                 </div>
               </SegmentProvider>
             </AuthProvider>

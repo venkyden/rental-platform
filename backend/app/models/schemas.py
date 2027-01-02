@@ -16,6 +16,9 @@ class UserRegister(BaseModel):
     phone: Optional[str] = Field(None, max_length=20)
     role: str = Field(pattern="^(tenant|landlord|property_manager)$")
     marketing_consent: bool = False
+    # Without both, the account is created and the site asks at the first sign-in.
+    terms_version: Optional[str] = Field(None, max_length=20)
+    adult: bool = False
 
     @field_validator("full_name")
     @classmethod
@@ -38,6 +41,11 @@ class UserRegister(BaseModel):
         if not re.search(r'[!@#$%^&*(),.?":{}|<>]', v):
             raise ValueError("Password must contain at least one special character")
         return v
+
+
+class TermsAccept(BaseModel):
+    version: str = Field(max_length=20)  # the one on the person's screen
+    adult: Literal[True]
 
 
 class UserLogin(BaseModel):
@@ -86,6 +94,7 @@ class UserResponse(BaseModel):
     onboarding_status: dict = {}
     onboarding_completed: bool = False
     marketing_consent: bool = False
+    terms_accepted: bool = False
     contact_preferences: Optional[Dict[str, Any]] = None
     created_at: Optional[datetime] = None
 

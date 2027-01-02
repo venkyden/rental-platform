@@ -58,7 +58,7 @@ def _account(user: User) -> dict:
     return {
         **_some(user, ("id", "email", "full_name", "first_name", "bio", "phone", "role", "available_roles",
                        "profile_picture_url", "trust_score", "risk_tier", "segment", "preferences",
-                       "contact_preferences", "marketing_consent", "marketing_consent_at", "onboarding_status",
+                       "contact_preferences", "marketing_consent", "marketing_consent_at", "terms_acceptances", "onboarding_status",
                        "onboarding_completed", "created_at", "updated_at", "last_login")),
         "signs_in_with_google": user.google_id is not None,
         "verification": {

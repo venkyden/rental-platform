@@ -1661,10 +1661,6 @@ export const translations = {
                 sub: "A few quick questions so your space shows what matters to you. About two minutes, and you can skip any of them.",
                 roleLabel: "Who is this account for?",
                 pickRole: "Choose who this account is for.",
-                termsBefore: "I accept the",
-                termsLink: "Terms",
-                termsMiddle: "and I have read",
-                privacyLink: "how my data is used",
                 start: "Start",
                 starting: "One moment...",
                 loading: "Loading your answers...",
@@ -1693,7 +1689,6 @@ export const translations = {
                 resumeFailed: "We couldn't restore your previous answers. You may need to start again.",
                 enterName: "Please enter your full name to continue.",
                 savingName: "Failed to save name. Please try again.",
-                acceptTerms: "Please accept the Privacy Policy and Terms of Service to continue."
             },
             roleSelection: "I am a...",
             roleDesc: "Select your primary role to customize your experience.",
@@ -3014,6 +3009,15 @@ export const translations = {
                 }
             }
         },
+        termsGate: {
+            title: "Before you continue",
+            body: "To use your account, please confirm your age and accept our Terms of Use. We keep the date of your answer.",
+            submit: "Accept and continue",
+            required: "Tick the box to continue.",
+            failed: "We could not save your answer. Reload the page and try again.",
+            signOut: "Sign out",
+            leave: "Copy or delete my data"
+        },
         auth: {
             password: {
                 rules: {
@@ -3245,7 +3249,7 @@ export const translations = {
                 privacyLink: "how my data is used",
                 termsMiddle: "and I have read",
                 termsLink: "Terms",
-                termsBefore: "I accept the",
+                termsBefore: "I am 18 or over, I accept the",
                 emailField: "Email",
                 landlordSub: "Listing is free. Film it once, then hear from students.",
                 agencyLink: "Managing places for clients? Sign up as an agency",
@@ -3267,7 +3271,6 @@ export const translations = {
                 surname: "Surname",
                 nameHint: "Exactly as on your passport or ID card.",
                 surnameHint: "Leave this empty only if your ID shows a single name.",
-                gdpr: "I accept the Terms of Use and the privacy policy (GDPR).",
                 marketing: "Send me occasional updates on the rental market and French rental law.",
                 passwordLabel: "Password",
                 phoneLabel: "Phone number",
@@ -3330,12 +3333,11 @@ export const translations = {
                     strong: "Very strong"
                 },
                 error: {
-                    terms: "Accept the Terms to create your account.",
+                    terms: "Confirm that you are 18 or over and accept the Terms to create your account.",
                     passwordRules: "Your password does not meet every rule yet. Check the list under it.",
                     nameRequired: "Fill in your given names.",
                     emailInvalid: "Please enter a valid email address",
                     required: "Name and email are required",
-                    privacy: "You must accept the Privacy Policy to create an account",
                     mismatch: "Passwords do not match",
                     security: "Password does not meet security requirements",
                     fail: "We could not create your account. Please try again."
@@ -6749,10 +6751,6 @@ export const translations = {
                 sub: "Quelques questions rapides pour que votre espace montre ce qui compte pour vous. Environ deux minutes, et vous pouvez passer n'importe laquelle.",
                 roleLabel: "À qui est destiné ce compte ?",
                 pickRole: "Choisissez à qui est destiné ce compte.",
-                termsBefore: "J'accepte les",
-                termsLink: "Conditions",
-                termsMiddle: "et j'ai lu",
-                privacyLink: "comment mes données sont utilisées",
                 start: "Commencer",
                 starting: "Un instant...",
                 loading: "Chargement de vos réponses...",
@@ -6781,7 +6779,6 @@ export const translations = {
                 resumeFailed: "Impossible de récupérer vos réponses précédentes. Vous devrez peut-être recommencer.",
                 enterName: "Saisissez votre nom complet pour continuer.",
                 savingName: "Impossible d'enregistrer votre nom. Réessayez.",
-                acceptTerms: "Veuillez accepter la politique de confidentialité et les conditions d'utilisation pour continuer."
             },
             roleSelection: "Je suis…",
             roleDesc: "Sélectionnez votre rôle principal pour personnaliser votre expérience.",
@@ -8098,6 +8095,15 @@ export const translations = {
                 }
             }
         },
+        termsGate: {
+            title: "Avant de continuer",
+            body: "Pour utiliser votre compte, confirmez votre âge et acceptez nos conditions d'utilisation. Nous gardons la date de votre réponse.",
+            submit: "Accepter et continuer",
+            required: "Cochez la case pour continuer.",
+            failed: "Votre réponse n'a pas pu être enregistrée. Rechargez la page et réessayez.",
+            signOut: "Me déconnecter",
+            leave: "Copier ou supprimer mes données"
+        },
         auth: {
             password: {
                 rules: {
@@ -8329,7 +8335,7 @@ export const translations = {
                 privacyLink: "comment mes données sont utilisées",
                 termsMiddle: "et j'ai lu",
                 termsLink: "Conditions",
-                termsBefore: "J'accepte les",
+                termsBefore: "J'ai 18 ans ou plus, j'accepte les",
                 emailField: "E-mail",
                 landlordSub: "L'annonce est gratuite. Filmez-le une fois, puis recevez des messages d'étudiants.",
                 agencyLink: "Vous gérez des logements pour des propriétaires ? Créez un compte agence",
@@ -8351,7 +8357,6 @@ export const translations = {
                 surname: "Nom de famille",
                 nameHint: "Exactement comme sur votre passeport ou votre carte d'identité.",
                 surnameHint: "À laisser vide uniquement si votre pièce d'identité ne comporte qu'un seul nom.",
-                gdpr: "J'accepte les conditions générales d'utilisation et la politique de confidentialité (RGPD).",
                 marketing: "Envoyez-moi de temps en temps des actualités sur le marché locatif et la législation française.",
                 passwordLabel: "Mot de passe",
                 phoneLabel: "Numéro de téléphone",
@@ -8414,12 +8419,11 @@ export const translations = {
                     strong: "Très fort"
                 },
                 error: {
-                    terms: "Acceptez les Conditions pour créer votre compte.",
+                    terms: "Confirmez que vous avez 18 ans ou plus et acceptez les Conditions pour créer votre compte.",
                     passwordRules: "Votre mot de passe ne respecte pas encore toutes les règles. Consultez la liste en dessous.",
                     nameRequired: "Indiquez vos prénoms.",
                     emailInvalid: "Saisissez une adresse e-mail valide",
                     required: "Le nom et l'e-mail sont obligatoires",
-                    privacy: "Vous devez accepter la politique de confidentialité pour créer un compte",
                     mismatch: "Les mots de passe ne correspondent pas",
                     security: "Le mot de passe ne répond pas aux exigences de sécurité",
                     fail: "Nous n'avons pas pu créer votre compte. Veuillez réessayer."

@@ -15,6 +15,7 @@ import { isPasswordValid, PASSWORD_MAX_LENGTH } from '@/lib/passwordRules';
 import { Button } from '@/components/ui/Button';
 import RoleSwitch, { type AccountRole } from '@/components/auth/RoleSwitch';
 import PasswordRules from '@/components/auth/PasswordRules';
+import TermsCheck from '@/components/auth/TermsCheck';
 import {
     AuthField,
     AuthHeading,
@@ -137,7 +138,7 @@ function RegisterContent() {
         }
         if (!isValidEmail(mail)) return reject('email', t('auth.register.error.emailInvalid', undefined, 'Please enter a valid email address'));
         if (!isPasswordValid(password)) return reject('password', t('auth.register.error.passwordRules', undefined, 'Your password does not meet every rule yet. Check the list under it.'));
-        if (!termsAccepted) return reject('terms', t('auth.register.error.terms', undefined, 'Accept the Terms to create your account.'));
+        if (!termsAccepted) return reject('terms', t('auth.register.error.terms', undefined, 'Confirm that you are 18 or over and accept the Terms to create your account.'));
 
         inFlight.current = true;
         setLoading(true);
@@ -294,12 +295,7 @@ function RegisterContent() {
                 </PasswordField>
 
                 <div ref={termsRef} className="mt-5">
-                    <CheckRow name="gdprConsent" checked={termsAccepted} onChange={(v) => { setTermsAccepted(v); if (v && invalid === 'terms') { setInvalid(null); setError(''); } }} invalid={invalid === 'terms'}>
-                        {t('auth.register.termsBefore', undefined, 'I accept the')}{' '}
-                        <Link href="/legal/terms" className={inlineLink()}>{t('auth.register.termsLink', undefined, 'Terms')}</Link>{' '}
-                        {t('auth.register.termsMiddle', undefined, 'and I have read')}{' '}
-                        <Link href="/legal/privacy" className={inlineLink()}>{t('auth.register.privacyLink', undefined, 'how my data is used')}</Link>.
-                    </CheckRow>
+                    <TermsCheck checked={termsAccepted} onChange={(v) => { setTermsAccepted(v); if (v && invalid === 'terms') { setInvalid(null); setError(''); } }} invalid={invalid === 'terms'} />
                     <CheckRow name="marketingConsent" checked={marketingConsent} onChange={setMarketingConsent}>
                         <span className="text-zinc-600">{t('auth.register.marketingOptIn', undefined, 'Send me the odd bit of news. Optional.')}</span>
                     </CheckRow>
