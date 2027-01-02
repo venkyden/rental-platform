@@ -61,11 +61,11 @@ export default function Navbar() {
     ] : [];
 
     return (
-        <header className="fixed top-0 left-0 right-0 z-50 w-full px-4 sm:px-6 lg:px-8 pt-6 pointer-events-none">
-            <div className="glass !rounded-full py-2 px-5 flex justify-between items-center shadow-[0_20px_40px_-10px_rgba(0,0,0,0.1)] pointer-events-auto border-white/40 max-w-7xl mx-auto">
+        <header className="fixed top-0 left-0 right-0 z-50 w-full px-3 sm:px-6 lg:px-8 pt-6 pointer-events-none">
+            <div className="glass !rounded-full py-2 px-3 sm:px-5 flex justify-between items-center shadow-[0_20px_40px_-10px_rgba(0,0,0,0.1)] pointer-events-auto border-white/40 max-w-7xl mx-auto">
                 {/* Logo & Brand */}
                 <div className="flex items-center gap-6">
-                    <Link href={user ? "/dashboard" : "/"} className="flex items-center pl-2 transition-all active:scale-95">
+                    <Link href={user ? "/dashboard" : "/"} className="flex items-center sm:pl-2 transition-all active:scale-95">
                         <RoomivoBrand variant="wordmark" size="sm" animate={false} />
                     </Link>
 
@@ -97,7 +97,7 @@ export default function Navbar() {
 
                 {/* Right Side Actions */}
                 <div className="flex items-center gap-3 sm:gap-6">
-                    <div className="hidden sm:flex items-center gap-4">
+                    <div className="hidden lg:flex items-center gap-4">
                         <LanguageSwitcher />
                     </div>
 
@@ -259,7 +259,7 @@ export default function Navbar() {
                         </div>
                     ) : (
                         <div className="flex items-center gap-2 sm:gap-3">
-                            <Link href="/auth/login" className="hidden sm:block px-6 py-2.5 text-sm font-bold text-zinc-600 hover:text-zinc-900 transition-all uppercase tracking-widest whitespace-nowrap">
+                            <Link href="/auth/login" className="hidden md:block px-6 py-2.5 text-sm font-bold text-zinc-600 hover:text-zinc-900 transition-all uppercase tracking-widest whitespace-nowrap">
                                 {t('landing.signIn', undefined, 'Sign In')}
                             </Link>
                             <Link
