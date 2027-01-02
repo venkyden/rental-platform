@@ -307,6 +307,8 @@ api_v1_router.include_router(notifications.router)
 
 from app.routers import leases
 api_v1_router.include_router(leases.router)
+from app.routers import lease_files
+api_v1_router.include_router(lease_files.router)
 from app.routers import official_leases
 api_v1_router.include_router(official_leases.router)
 

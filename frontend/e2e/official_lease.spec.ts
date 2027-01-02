@@ -12,10 +12,13 @@ const START = {
     answers: { lease_type: 'meuble', rent: 540, charges: 40, charges_mode: 'provisions', deposit: 1080, surface: 21, rooms: 1, dpe_class: 'D' },
 };
 
+const type = (page: Page, name: RegExp) => page.getByRole('radio', { name });
+
 async function open(page: Page, start: Record<string, unknown> = {}, path = '/applications/app-1/lease') {
     await mockAuthSession(page, { role: 'landlord', available_roles: ['landlord'], full_name: 'Priya Sharma' });
     await page.route('**/api/v1/leases/official/form**', (route) => route.fulfill(json({ ...START, ...start })));
     await page.goto(path);
+    if (!start.lease_id) await type(page, /^(Furnished lease|Bail meublé)/).check({ timeout: 15_000 });
     await expect(page.locator('#lease-rent')).toBeVisible({ timeout: 15_000 });
 }
 
@@ -29,7 +32,7 @@ test('starts from the listing and asks only what applies', async ({ page }) => {
     await expect(page.locator('#lease-heating_split')).toBeVisible();
 
     // The deposit follows the legal limit of the type and the rent.
-    await page.locator('#lease-lease_type').selectOption('vide');
+    await type(page, /^(Unfurnished lease|Bail non meublé)/).check();
     await expect(page.locator('#lease-deposit')).toHaveValue('540');
     await page.locator('#lease-rent').fill('600');
     await expect(page.locator('#lease-deposit')).toHaveValue('600');
@@ -45,11 +48,12 @@ test('a draft says what is missing', async ({ page }) => {
     let sent: any;
     await page.route('**/api/v1/leases/official/preview', (route) => {
         sent = route.request().postDataJSON();
-        return route.fulfill(json({ pdf: Buffer.from('%PDF-1.4').toString('base64'), missing: ['Annexe obligatoire manquante : ERP'] }));
+        return route.fulfill(json({ pdf: Buffer.from('%PDF-1.4').toString('base64'), missing: ['Choisissez une classe énergie.'], reports_missing: ['État des risques (ERP)'] }));
     });
     await page.locator('input[name="annex-dpe"]').setInputFiles(PDF);
     await page.getByRole('button', { name: /See a draft|Voir un projet/ }).click();
-    await expect(page.getByText('Annexe obligatoire manquante : ERP')).toBeVisible();
+    await expect(page.getByText('Choisissez une classe énergie.')).toBeVisible();
+    await expect(page.getByText(/(To add before you both sign|À ajouter avant de signer tous les deux).+risques/)).toBeVisible();
     await expect(page.getByRole('link', { name: /Open the draft|Ouvrir le projet/ })).toHaveAttribute('href', /^blob:/);
     expect(sent.annexes).toEqual(['dpe']);
     // Empty answers and questions that don't apply stay out.
@@ -119,6 +123,8 @@ test('a room with its charges included: the lease is for that room, and the rent
     await mockAuthSession(page, { role: 'landlord', available_roles: ['landlord'], full_name: 'Priya Sharma' });
     await page.route('**/api/v1/leases/official/form**', (route) => route.fulfill(json({ ...START, answers: { ...known, surface: 74, charges_mode: 'forfait' }, rooms: [room(1, 12), room(3, 10)] })));
     await page.goto('/applications/app-1/lease');
+    await expect(page.getByText(/each tenant signs their own lease|chaque locataire signe son propre bail/)).toBeVisible({ timeout: 15_000 });
+    await type(page, /^(Student lease|Bail étudiant)/).check();
     await page.locator('#lease-room').selectOption('1');
     await expect(page.locator('#lease-room_surface')).toHaveValue('12');
     await expect(page.getByText(/charges comprises|charges included/)).toBeVisible();
@@ -147,3 +153,36 @@ test('the energy certificate answers what is still empty', async ({ page }) => {
     await expect(page.locator('#lease-built')).toHaveValue('de 1949 à 1974');
     await expect(page.locator('#lease-surface')).toHaveValue('21'); // the listing's own answer stays
 });
+
+test('the landlord chooses the type of lease first, and a mobility lease is their own PDF', async ({ page }) => {
+    await mockAuthSession(page, { role: 'landlord', available_roles: ['landlord'], full_name: 'Priya Sharma' });
+    await page.route('**/api/v1/leases/official/form**', (route) => route.fulfill(json(START)));
+    let sent: any;
+    await page.route('**/api/v1/leases/create', (route) => { sent = route.request().postDataJSON(); return route.fulfill(json({ lease_id: 'lease-9' })); });
+    await page.goto('/applications/app-1/lease');
+    await expect(type(page, /Fits your listing|Correspond à votre annonce/)).toHaveAttribute('value', 'meuble', { timeout: 15_000 });
+    await expect(page.locator('input[name="lease-type"]:checked')).toHaveCount(0);
+    await expect(page.locator('#lease-rent')).toHaveCount(0);
+
+    await type(page, /^(Mobility lease|Bail mobilité)/).check();
+    await expect(page.locator('#lease-rent')).toHaveCount(0);
+    await expect(page.locator('#own-deposit')).toHaveValue('0');
+    await page.locator('#own-start_date').fill('2027-09-01');
+    await page.getByRole('button', { name: /Add my PDF|Ajouter mon PDF/ }).click();
+    await expect.poll(() => sent?.lease_type).toBe('mobilite');
+});
+
+for (const party of ['landlord', 'tenant']) {
+    test(`a lease without its reports can be read, not signed: ${party}`, async ({ page }) => {
+        await mockAuthSession(page, { role: party, available_roles: [party] });
+        await page.route('**/api/v1/esign/leases/lease-1/status', (route) => route.fulfill(json({
+            lease_id: 'lease-1', status: 'awaiting_signatures', your_party: party, you_signed: false, document_present: true,
+            document_source: 'generated', legality_status: 'OFFICIAL_MODEL', legality_flags: [], legality_notes: [],
+            files: ['notice', 'dpe'], reports_missing: ['erp'], signed_parties: [], fully_signed: false })));
+        await page.goto('/leases/lease-1/sign');
+        await expect(page.getByText(/the landlord needs to add: State of risks|le bailleur doit ajouter.+risques/i)).toBeVisible({ timeout: 15_000 });
+        await expect(page.getByRole('button', { name: /Information notice|Notice d'information/ })).toBeVisible();
+        await expect(page.getByRole('button', { name: /^(Sign the lease|Signer le bail)$/ })).toHaveCount(0);
+        await expect(page.getByRole('link', { name: /Add the reports|Ajouter les documents/ })).toHaveCount(party === 'landlord' ? 1 : 0);
+    });
+}

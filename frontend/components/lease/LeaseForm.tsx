@@ -14,6 +14,7 @@ import { Card } from '@/components/ui/Card';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { LeaseAnnexes } from './LeaseAnnexes';
 import { LeaseQuestion } from './LeaseQuestion';
+import { LeaseTypes } from './LeaseTypes';
 import { OwnLease } from './OwnLease';
 import { FURNISHED_ITEMS, LEASE_DEFAULTS, LEASE_SECTIONS, toSend, withAnswer, withFound, withRoom, type Answer, type Answers, type LeaseField } from './leaseFields';
 
@@ -65,11 +66,15 @@ function Filling({ start }: { start: FormStart }) {
     const correcting = !!start.lease_id;
     // A refresh or a trip to another page keeps what was typed, in this tab only.
     const draftKey = `lease-draft-${start.lease_id ?? start.application_id}`;
-    const [answers, setAnswers] = useState<Answers>(() => ({ ...LEASE_DEFAULTS, ...start.answers, ...readDraft(draftKey), by_agency: !!start.agency, by_room: !!start.rooms?.length }));
+    const [answers, setAnswers] = useState<Answers>(() => ({
+        ...LEASE_DEFAULTS, ...start.answers,
+        // A new lease starts with the landlord choosing its type: the listing only suggests one.
+        ...(correcting ? {} : { lease_type: '' }), ...readDraft(draftKey), by_agency: !!start.agency, by_room: !!start.rooms?.length,
+    }));
     const [files, setFiles] = useState<Record<string, File>>({});
     const [wrong, setWrong] = useState<string[]>([]);
     const [reasons, setReasons] = useState<string[]>([]);
-    const [preview, setPreview] = useState<{ url: string; missing: string[] } | null>(null);
+    const [preview, setPreview] = useState<{ url: string; missing: string[]; later: string[] } | null>(null);
     const [busy, setBusy] = useState(false);
     const problems = useRef<HTMLDivElement>(null);
 
@@ -108,7 +113,7 @@ function Filling({ start }: { start: FormStart }) {
             terms: toSend(answers), annexes: [...Object.keys(files), ...start.annexes],
         });
         const bytes = Uint8Array.from(atob(data.pdf), (c) => c.charCodeAt(0));
-        setPreview({ url: URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })), missing: data.missing });
+        setPreview({ url: URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })), missing: data.missing, later: data.reports_missing ?? [] });
     });
 
     const save = () => send(async () => {
@@ -131,6 +136,7 @@ function Filling({ start }: { start: FormStart }) {
         <LeaseQuestion key={f.name} field={f.name === 'room' ? { ...f, choices: start.rooms?.map((r) => String(r.room)) } : f}
             value={answers[f.name]} wrong={wrong.includes(f.name)} onChange={(v) => answer(f.name, v)} />
     );
+    const type = String(answers.lease_type ?? '');
     const items = (answers.furnished_items ?? []) as string[];
     return (
         <div className="mx-auto max-w-3xl space-y-8">
@@ -151,7 +157,10 @@ function Filling({ start }: { start: FormStart }) {
                 {!start.tenant_checked && <p className="mt-3 font-semibold text-zinc-950">{t('leaseForm.parties.notChecked')}</p>}
             </Card>
 
-            <form onSubmit={(e) => { e.preventDefault(); save(); }} className="space-y-8">
+            <LeaseTypes value={type} suggested={correcting ? undefined : String(start.answers.lease_type ?? '')}
+                byRoom={!!start.rooms?.length} onChoose={(chosen) => answer('lease_type', chosen)} />
+
+            {type && type !== 'mobilite' && <form onSubmit={(e) => { e.preventDefault(); save(); }} className="space-y-8">
                 {LEASE_SECTIONS.filter(({ key }) => key !== 'agency' || start.agency).map(({ key, fields }) => (
                     <Card key={key}>
                         <h2 className="text-2xl text-zinc-950">{t(key === 'basics' && start.agency ? 'agency.lease.owner' : `leaseForm.sections.${key}`)}</h2>
@@ -204,14 +213,15 @@ function Filling({ start }: { start: FormStart }) {
                         <a href={preview.url} target="_blank" rel="noopener" className="font-semibold text-gold-text underline underline-offset-4">{t('leaseForm.openPreview')}</a>
                         <p className="mt-2">{t(preview.missing.length ? 'leaseForm.stillMissing' : 'leaseForm.nothingMissing')}</p>
                         {preview.missing.length > 0 && <ul className="mt-2 list-disc space-y-1 pl-5">{preview.missing.map((m) => <li key={m}>{m}</li>)}</ul>}
+                        {preview.later.length > 0 && <p className="mt-2">{t('leaseForm.annexes.later', { reports: preview.later.join(', ') })}</p>}
                     </Card>
                 )}
                 <div className="flex flex-col gap-3 sm:flex-row">
                     <Button variant="secondary" onClick={look} disabled={busy}>{t('leaseForm.preview')}</Button>
                     <Button type="submit" arrow disabled={busy}>{t(busy ? 'leaseForm.working' : correcting ? 'leaseForm.saveCorrection' : 'leaseForm.create')}</Button>
                 </div>
-            </form>
-            {!correcting && <OwnLease applicationId={start.application_id} answers={{ ...LEASE_DEFAULTS, ...start.answers }} />}
+            </form>}
+            {!correcting && type && <OwnLease key={type} applicationId={start.application_id} answers={withAnswer({ ...LEASE_DEFAULTS, ...start.answers }, 'lease_type', type)} open={type === 'mobilite'} />}
         </div>
     );
 }

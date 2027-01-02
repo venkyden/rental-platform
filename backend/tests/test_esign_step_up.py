@@ -38,7 +38,7 @@ def lease(tenant):
     return types.SimpleNamespace(
         id=uuid.uuid4(), property_id=uuid.uuid4(), landlord_id=uuid.uuid4(), tenant_id=tenant.id,
         document_hash=hashlib.sha256(PDF).hexdigest(), pdf_path="leases/x.pdf",
-        document_source="uploaded", status="awaiting_signatures",
+        document_source="uploaded", status="awaiting_signatures", terms=None,
         signature_data={"esign_audit": [], "legality": None},
         landlord_signature=None, tenant_signature=None, esign_manifest=None,
     )

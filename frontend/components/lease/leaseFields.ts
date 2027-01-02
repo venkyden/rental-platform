@@ -29,7 +29,6 @@ export const LEASE_SECTIONS: { key: string; fields: LeaseField[] }[] = [
     {
         key: 'basics',
         fields: [
-            { name: 'lease_type', kind: 'choice', choices: ['meuble', 'etudiant', 'vide'] },
             { name: 'start_date', kind: 'date' },
             { name: 'landlord_kind', kind: 'choice', choices: ['personne_physique', 'sci_familiale', 'personne_morale'] },
             { name: 'owner_name', kind: 'text', when: (a) => !!a.by_agency && a.landlord_kind === 'personne_physique' },

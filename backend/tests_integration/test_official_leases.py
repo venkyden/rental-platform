@@ -1,5 +1,6 @@
 """Writing, correcting and cancelling the official lease, against a real database."""
 import base64
+import hashlib
 import json
 import uuid
 from datetime import timedelta
@@ -100,7 +101,7 @@ async def test_a_preview_says_what_is_missing_and_saves_nothing(client):
     assert r.status_code == 200, r.text
     with fitz.open(stream=base64.b64decode(r.json()["pdf"])) as doc:
         assert "PROJET" in doc[0].get_text()
-    assert [m for m in r.json()["missing"] if "ERP" in m] and not [m for m in r.json()["missing"] if "DPE" in m]
+    assert r.json()["missing"] == [] and r.json()["reports_missing"] == ["État des risques (ERP)"]
     async with client._sessionmaker() as s:
         assert await s.scalar(select(func.count()).select_from(Lease)) == 0
 
@@ -111,8 +112,16 @@ async def test_both_parties_get_the_lease_that_was_written(client, files):  # no
     assert r.status_code == 201, r.text
     lease_id = r.json()["lease_id"]
     content, text = await _read(client, tenant, lease_id)
-    for words in (tenant.full_name, landlord.full_name, "1 rue de Test, 44000 Nantes", "540,00 €", "Mon DPE", "Mon ERP"):
+    for words in (tenant.full_name, landlord.full_name, "1 rue de Test, 44000 Nantes", "540,00 €"):
         assert words in text
+    for kind, said in (("dpe", "Mon DPE"), ("erp", "Mon ERP"), ("notice", "CONTENU DE LA NOTICE")):
+        joined = await client.get(f"/leases/{lease_id}/files/{kind}", headers=auth(tenant))
+        assert hashlib.sha256(joined.content).hexdigest()[:32] in text  # what is signed names this very file
+        with fitz.open(stream=joined.content) as doc:
+            assert said in " ".join(" ".join(page.get_text().split()) for page in doc)
+    stranger = await make_user(client._sessionmaker, "tenant")
+    assert (await client.get(f"/leases/{lease_id}/files/dpe", headers=auth(stranger))).status_code == 403
+    assert (await client.get(f"/leases/{lease_id}/files/plomb", headers=auth(tenant))).status_code == 404
     assert "PROJET" not in text
     assert (await _read(client, landlord, lease_id))[0] == content
     lease = await _row(client, Lease, lease_id)
@@ -130,7 +139,6 @@ async def test_both_parties_get_the_lease_that_was_written(client, files):  # no
 
 
 @pytest.mark.parametrize("terms, annexes, words", [
-    ({}, {"dpe": DPE}, "ERP"),
     ({}, {"dpe": DPE, "erp": b"not a pdf"}, "PDF lisible"),
     ({"deposit": 2000}, None, "dépôt de garantie"),
     ({"dpe_class": "E"}, None, "classe énergie D"),
@@ -181,7 +189,7 @@ async def test_only_the_checked_landlord_of_an_accepted_application(client):
 
 
 async def _sign(client, user, lease_id, codes, content, **more):  # noqa: F811
-    read = {"document_hash": __import__("hashlib").sha256(content).hexdigest()}
+    read = {"document_hash": hashlib.sha256(content).hexdigest()}
     assert (await client.post(f"/esign/leases/{lease_id}/sign-code", headers=auth(user), json=read)).status_code == 200
     r = await client.post(f"/esign/leases/{lease_id}/sign", headers=auth(user), json={
         **read, "typed_name": "Test", "consent": True, "code": codes[user.email], **more})
@@ -203,8 +211,8 @@ async def test_a_correction_replaces_the_file_and_asks_for_new_signatures(client
                          **_form(_terms(rent=520, deposit=1040), {"erp": _pdf("Nouvel ERP")}, keep=["dpe", "erp"]))
     assert r.status_code == 200, r.text
     after, text = await _read(client, tenant, lease_id)
-    assert "520,00 €" in text and "Mon DPE" in text and "Nouvel ERP" in text and "Mon ERP" not in text
-    assert len(files) == 3  # the lease and its two annexes, nothing left behind
+    assert "520,00 €" in text and hashlib.sha256(ERP).hexdigest()[:32] not in text
+    assert len(files) == 4  # the lease, the notice and its two annexes, nothing left behind
     lease = await _row(client, Lease, lease_id)
     assert lease.tenant_signature is None and lease.signature_data["esign_audit"] == []
     bell = (await client.get("/notifications?language=en", headers=auth(tenant))).text

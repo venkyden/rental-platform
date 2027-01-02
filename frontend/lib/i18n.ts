@@ -517,6 +517,18 @@ export const translations = {
                 address: "Home",
                 notChecked: "The tenant hasn't had their identity checked yet. You can prepare the lease, but not create it until then.",
             },
+            types: {
+                title: "Which lease?",
+                furnished: "Furnished",
+                unfurnished: "Unfurnished",
+                suggested: "Fits your listing",
+                byRoom: "Shared home: each tenant signs their own lease, for their own room.",
+                several: "Here, one lease is for one tenant. A single lease shared by several tenants isn't available yet.",
+                meuble: { name: "Furnished lease", when: "One year, renewed by itself. Deposit: up to two months' rent." },
+                etudiant: { name: "Student lease", when: "Nine months, not renewed. Deposit: up to two months' rent." },
+                mobilite: { name: "Mobility lease", when: "One to ten months, for studies, an internship, training or a temporary job. No deposit." },
+                vide: { name: "Unfurnished lease", when: "Three years, or six when the owner is a company. Deposit: up to one month's rent." },
+            },
             sections: {
                 basics: "You and the lease",
                 agency: "Your agency and its fees",
@@ -530,8 +542,11 @@ export const translations = {
             listedTotal: "Your listing says {{total}} a month, charges included. Give the share that is for charges, and we work out the rent.",
             furnitureIntro: "The law asks for all eleven in a furnished home. Tick what is really there.",
             annexes: {
-                intro: "PDF files, 20 MB in all. We add the official information notice ourselves.",
-                required: "Required",
+                intro: "You can create the lease now and add these later. The law asks for the energy report and the state of risks before anyone signs. PDF files, 20 MB in all. We add the official information notice ourselves.",
+                beforeSigning: "Needed before signing",
+                later: "To add before you both sign: {{reports}}.",
+                erpHelp: "No state of risks yet? The State's website makes it for free from the address.",
+                erpLink: "Make my ERP",
                 kept: "Already with the lease",
                 add: "Add",
                 replace: "Replace",
@@ -565,6 +580,8 @@ export const translations = {
             own: {
                 title: "I already have my own lease",
                 body: "Note what you agreed, then add your PDF on the next page. You both sign it here in the same way. We only run an automatic check on it.",
+                mobilityTitle: "Mobility lease: add your own PDF",
+                mobilityBody: "The State has no official model for this lease, so we don't write it. Note what you agreed, then add your PDF on the next page. You both sign it here.",
                 next: "Add my PDF",
             },
             cancel: {
@@ -579,10 +596,6 @@ export const translations = {
                 failed: "The lease could not be cancelled. Try again in a moment.",
             },
             choices: {
-                meuble: "Furnished, one year",
-                etudiant: "Furnished, nine months, for a student",
-                vide: "Unfurnished",
-                mobilite: "Mobility lease (bail mobilité)",
                 personne_physique: "A person",
                 sci_familiale: "A family property company (SCI)",
                 personne_morale: "Another company",
@@ -734,7 +747,11 @@ export const translations = {
             },
             document: {
                 read: "Read the lease (PDF)",
-                keep: "Download the lease you both signed (PDF)",
+                keep: "Download the lease with both signatures (PDF)",
+                joined: "Joined to the lease",
+                notice: "Information notice",
+                missing: "Before anyone signs, the landlord needs to add: {{reports}}.",
+                add: "Add the reports",
             },
             done: {
                 title: "Lease signed by both parties",
@@ -5271,6 +5288,18 @@ export const translations = {
                 address: "Logement",
                 notChecked: "Le locataire n'a pas encore fait contrôler son identité. Vous pouvez préparer le bail, mais pas encore le créer.",
             },
+            types: {
+                title: "Quel bail ?",
+                furnished: "Logement meublé",
+                unfurnished: "Logement non meublé",
+                suggested: "Correspond à votre annonce",
+                byRoom: "Colocation : chaque locataire signe son propre bail, pour sa chambre.",
+                several: "Ici, un bail concerne un seul locataire. Le bail unique signé par plusieurs colocataires n'est pas encore proposé.",
+                meuble: { name: "Bail meublé", when: "Un an, reconduit automatiquement. Dépôt de garantie : deux mois de loyer au plus." },
+                etudiant: { name: "Bail étudiant", when: "Neuf mois, sans reconduction. Dépôt de garantie : deux mois de loyer au plus." },
+                mobilite: { name: "Bail mobilité", when: "De un à dix mois, pour des études, un stage, une formation ou une mission temporaire. Sans dépôt de garantie." },
+                vide: { name: "Bail non meublé", when: "Trois ans, ou six si le bailleur est une société. Dépôt de garantie : un mois de loyer au plus." },
+            },
             sections: {
                 basics: "Vous et le bail",
                 agency: "Votre agence et ses honoraires",
@@ -5284,8 +5313,11 @@ export const translations = {
             listedTotal: "Votre annonce indique {{total}} par mois, charges comprises. Précisez la part des charges : nous calculons le loyer.",
             furnitureIntro: "La loi impose ces onze éléments dans un meublé. Cochez ceux qui s'y trouvent vraiment.",
             annexes: {
-                intro: "Au format PDF, 20 Mo en tout. Nous ajoutons nous-mêmes la notice d'information officielle.",
-                required: "Obligatoire",
+                intro: "Vous pouvez créer le bail maintenant et les ajouter plus tard. La loi demande le DPE et l'état des risques avant la signature. Fichiers PDF, 20 Mo en tout. Nous ajoutons nous-mêmes la notice d'information officielle.",
+                beforeSigning: "À joindre avant la signature",
+                later: "À ajouter avant de signer tous les deux : {{reports}}.",
+                erpHelp: "Pas encore d'état des risques ? Le site de l'État l'établit gratuitement à partir de l'adresse.",
+                erpLink: "Établir mon ERP",
                 kept: "Déjà joint au bail",
                 add: "Ajouter",
                 replace: "Remplacer",
@@ -5319,6 +5351,8 @@ export const translations = {
             own: {
                 title: "J'ai déjà mon propre bail",
                 body: "Notez ce qui est convenu, puis ajoutez votre PDF à la page suivante. Vous le signez ici de la même façon. Nous y faisons seulement un contrôle automatique.",
+                mobilityTitle: "Bail mobilité : ajoutez votre PDF",
+                mobilityBody: "L'État ne publie pas de contrat type pour ce bail : nous ne le rédigeons donc pas. Notez ce qui est convenu, puis ajoutez votre PDF à la page suivante. Vous le signez tous les deux ici.",
                 next: "Ajouter mon PDF",
             },
             cancel: {
@@ -5333,10 +5367,6 @@ export const translations = {
                 failed: "Le bail n'a pas pu être annulé. Réessayez dans un instant.",
             },
             choices: {
-                meuble: "Meublé, un an",
-                etudiant: "Meublé, neuf mois, pour un étudiant",
-                vide: "Vide",
-                mobilite: "Bail mobilité",
                 personne_physique: "Un particulier",
                 sci_familiale: "Une SCI familiale",
                 personne_morale: "Une autre société",
@@ -5488,7 +5518,11 @@ export const translations = {
             },
             document: {
                 read: "Lire le bail (PDF)",
-                keep: "Télécharger le bail que vous avez signé (PDF)",
+                keep: "Télécharger le bail avec les deux signatures (PDF)",
+                joined: "Joint au bail",
+                notice: "Notice d'information",
+                missing: "Avant la signature, le bailleur doit ajouter : {{reports}}.",
+                add: "Ajouter les documents",
             },
             done: {
                 title: "Bail signé par les deux parties",

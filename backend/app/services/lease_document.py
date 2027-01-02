@@ -1,6 +1,7 @@
 """
-The lease as one PDF: the official model filled in, its notes, the information notice
-and the landlord's diagnostics. This file is what both parties read and sign.
+The lease as a PDF: the official model filled in, its notes, and the list of the files
+that go with it. This file is what both parties read and sign. The information notice and
+the landlord's diagnostics stay files of their own, bound to the lease by their fingerprint.
 
 PyMuPDF lays the text out because its fonts cover every alphabet our users' names use.
 """
@@ -9,15 +10,16 @@ import io
 import re
 from dataclasses import dataclass
 from html import escape
+from functools import lru_cache
 from typing import Iterable, Mapping, Optional
 
 import fitz
 
-from app.services import lease_agency
+from app.services import esign, lease_agency
 from app.services.lease_agency import AgencyParty
 from app.services.lease_legality import CONTROLS_RE
 from app.services.lease_models import registry
-from app.services.lease_rules import validate_lease_finalisation
+from app.services.lease_rules import MANDATORY_ANNEXES, validate_lease_finalisation
 from app.services.lease_terms import NONE, LeaseTerms, Parties
 
 MAX_ANNEX_PAGES = 100
@@ -31,12 +33,18 @@ ANNEXES = {
     "reglement": "Extrait du règlement de copropriété",
     "autorisation": "Autorisation préalable de mise en location",
 }
-_NOTICE = "Notice d'information"
+NOTICE = "notice"
+FILES = {NOTICE: "Notice d'information", **ANNEXES}  # all that can go with a lease
 _CSS = """
 body { font-family: sans-serif; font-size: 9.5pt; line-height: 1.4; }
 h1 { font-size: 14pt; } h2 { font-size: 11.5pt; margin-top: 12pt; } h3 { font-size: 10pt; }
 p { margin: 0 0 5pt 0; } p.toc { margin: 0; font-size: 8.5pt; }
 td, th { border: 0.5pt solid #888; padding: 3pt; font-size: 8.5pt; }
+"""
+# The contract and the notice are long official texts: set closer, they stay easy to read.
+_CLOSE = _CSS + """
+body { font-size: 8.8pt; line-height: 1.25; } p { margin: 0 0 3.5pt 0; }
+h2 { margin-top: 8pt; } p.toc { font-size: 7.8pt; }
 """
 
 
@@ -71,20 +79,21 @@ def _open_annex(content: bytes) -> fitz.Document:
         raise AnnexError("Ce fichier n'est pas un PDF lisible.") from error
 
 
-def blocking_reasons(terms: LeaseTerms, annexes: Iterable[str], agency: Optional[AgencyParty] = None) -> list[str]:
-    """What stops this lease, given the names of the diagnostics at hand."""
+def missing_reports(terms: LeaseTerms, annexes: Iterable[str]) -> list[str]:
+    """The diagnostics the law asks for that are not there yet. The lease can be written and
+    read without them; nobody signs it until they are in."""
+    needed = {**MANDATORY_ANNEXES, "plomb": terms.built == "avant 1949", "electricite_gaz": terms.old_wiring}
+    return [kind for kind in ANNEXES if needed.get(kind) and kind not in annexes]
+
+
+def blocking_reasons(terms: LeaseTerms, agency: Optional[AgencyParty] = None) -> list[str]:
+    """What stops this lease from being written."""
     rules = validate_lease_finalisation(
         lease_type=terms.lease_type, deposit=terms.deposit, monthly_rent_hc=terms.rent,
-        furnished_items=terms.furnished_items, present_annexes={*annexes, "notice_information"},
+        furnished_items=terms.furnished_items, present_annexes=MANDATORY_ANNEXES,  # see missing_reports
         dpe_class=terms.dpe_class,
     )
-    also = [
-        (terms.built == "avant 1949", "plomb", "immeuble construit avant 1949"),
-        (terms.old_wiring, "electricite_gaz", "installation de plus de 15 ans"),
-    ]
-    missing = [f"Annexe obligatoire manquante : {ANNEXES[key]} ({why})."
-               for needed, key, why in also if needed and key not in annexes]
-    return rules.blocking + missing + terms.problems() + (lease_agency.problems(terms, agency) if agency else [])
+    return rules.blocking + terms.problems() + (lease_agency.problems(terms, agency) if agency else [])
 
 
 def _lines(terms: LeaseTerms, by_agency: bool) -> list[str]:
@@ -103,7 +112,24 @@ def _lines(terms: LeaseTerms, by_agency: bool) -> list[str]:
     return kept
 
 
-def _lease_html(terms: LeaseTerms, parties: Parties, agency: Optional[AgencyParty]) -> str:
+def _files_html(files: Mapping[str, bytes], missing: list[str]) -> str:
+    """The files handed over with the lease. What is signed names each one exactly."""
+    html = ["<h2>Fichiers joints au bail</h2>",
+            "<p>Ces fichiers sont remis avec le bail, par voie électronique. L'empreinte (SHA-256) identifie chacun "
+            "de façon unique.</p>"]
+    for kind, label in FILES.items():
+        if kind in files:
+            with _open_annex(files[kind]) as doc:
+                pages = f"{doc.page_count} page{'s' if doc.page_count > 1 else ''}"
+            mark = esign.compute_document_hash(files[kind])
+            html.append(f"<p><b>{escape(label)}</b>, {pages}</p>"
+                        f"<p style='font-family: monospace; font-size: 7.5pt'>{mark[:32]} {mark[32:]}</p>")
+    if missing:
+        html.append(f"<p><b>À joindre avant la signature :</b> {escape(', '.join(ANNEXES[kind] for kind in missing))}.</p>")
+    return "".join(html)
+
+
+def _lease_html(terms: LeaseTerms, parties: Parties, files: Mapping[str, bytes], agency: Optional[AgencyParty]) -> str:
     words = terms.words(parties, by_agency=agency is not None)
     if agency:
         words |= lease_agency.words(terms, agency)
@@ -122,14 +148,15 @@ def _lease_html(terms: LeaseTerms, parties: Parties, agency: Optional[AgencyPart
         tag = f"h{len(marks)}" if marks else "p"
         html.append(f"<{tag}>{re.sub(r'{{(\w+)}}', value, escape(text))}</{tag}>")
     notes = re.sub(r"<!--.*?-->", "", registry.load_footnotes(terms.lease_type), flags=re.S).split("\n\n")
+    html.append(_files_html(files, missing_reports(terms, files)))
     html.append("<h2>Notes du modèle officiel</h2>")
     html += [f'<p class="toc">{escape(note.strip())}</p>' for note in notes if note.strip()]
     return "".join(html)
 
 
-def _laid_out(html: str) -> fitz.Document:
+def _laid_out(html: str, css: str = _CSS) -> fitz.Document:
     page, buffer = fitz.paper_rect("a4"), io.BytesIO()
-    story, writer = fitz.Story(html, user_css=_CSS), fitz.DocumentWriter(buffer)
+    story, writer = fitz.Story(html, user_css=css), fitz.DocumentWriter(buffer)
     more = True
     while more:
         device = writer.begin_page(page)
@@ -140,30 +167,27 @@ def _laid_out(html: str) -> fitz.Document:
     return fitz.open("pdf", buffer.getvalue())
 
 
-def build_lease_pdf(terms: LeaseTerms, parties: Parties, annexes: Mapping[str, bytes], *, draft: bool,
+def _numbered(doc: fitz.Document, name: str, draft: bool = False) -> bytes:
+    for number, page in enumerate(doc, 1):
+        page.insert_text((56, page.rect.height - 20), f"{name} - page {number} / {doc.page_count}", fontsize=7.5,
+                         color=(0.4, 0.4, 0.4))
+        if draft:
+            page.insert_text((page.rect.width - 190, 34), "PROJET", fontsize=26, color=(0.8, 0.3, 0.2))
+    return doc.tobytes(garbage=3, deflate=True)
+
+
+@lru_cache(maxsize=1)
+def notice_pdf() -> bytes:
+    """The official information notice, word for word: the same file for every lease."""
+    text = re.sub(r"<!--.*?-->", "", registry.load_notice(), flags=re.S)
+    return _numbered(_laid_out(text, _CLOSE), FILES[NOTICE])
+
+
+def build_lease_pdf(terms: LeaseTerms, parties: Parties, files: Mapping[str, bytes], *, draft: bool,
                     agency: Optional[AgencyParty] = None) -> LeaseFile:
     """A draft can be read at any time; the lease itself only once nothing blocks it."""
-    blocking = blocking_reasons(terms, annexes, agency)
+    blocking = blocking_reasons(terms, agency)
     if blocking and not draft:
         return LeaseFile(None, blocking)
-
-    doc = _laid_out(_lease_html(terms, parties, agency))
-    contents = [(1, "Contrat de location", 1), (1, _NOTICE, doc.page_count + 1)]
-    doc.insert_pdf(_laid_out(re.sub(r"<!--.*?-->", "", registry.load_notice(), flags=re.S)))
-    for key, label in ANNEXES.items():
-        if key in annexes:
-            contents.append((1, label, doc.page_count + 1))
-            with _open_annex(annexes[key]) as annex:
-                doc.insert_pdf(annex, links=False, annots=False, widgets=False)
-    doc.set_toc(contents)
-    for number, page in enumerate(doc, 1):
-        page.wrap_contents()  # a diagnostic may leave its own drawing settings behind
-        place, turn = page.derotation_matrix, page.rotation  # some diagnostics are landscape
-        foot = fitz.Point(56, page.rect.height - 20) * place
-        part = [label for _, label, first in contents if first <= number][-1]
-        page.insert_text(foot, f"{part} - page {number} / {doc.page_count}", fontsize=7.5, color=(0.4, 0.4, 0.4),
-                         rotate=turn)
-        if draft:
-            page.insert_text(fitz.Point(page.rect.width - 190, 34) * place, "PROJET", fontsize=26,
-                             color=(0.8, 0.3, 0.2), rotate=turn)
-    return LeaseFile(doc.tobytes(garbage=3, deflate=True), blocking)
+    return LeaseFile(_numbered(_laid_out(_lease_html(terms, parties, files, agency), _CLOSE),
+                               "Contrat de location", draft), blocking)

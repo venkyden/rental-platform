@@ -27,7 +27,7 @@ from app.routers.messages import post_lease_ready_message
 from app.services import esign, official_lease
 from app.services.agency_rules import PROBLEMS_FR, publish_problem
 from app.services.lease_agency import AgencyParty
-from app.services.lease_document import ANNEXES, AnnexError, check_annex
+from app.services.lease_document import ANNEXES, NOTICE, AnnexError, check_annex, missing_reports, notice_pdf
 from app.services.lease_models.registry import CURRENT_TEMPLATE_VERSION
 from app.services.lease_terms import LeaseTerms
 from app.services.notification_service import tell_quietly
@@ -128,7 +128,7 @@ async def lease_form(application_id: Optional[UUID] = None, lease_id: Optional[U
         "address": official_lease.address_of(home),
         "answers": kept.get("answers") or official_lease.answers_from_listing(home),
         "rooms": official_lease.rooms_to_let(home, (kept.get("answers") or {}).get("room")),
-        "annexes": list(kept.get("annexes", {})),
+        "annexes": [kind for kind in kept.get("annexes", {}) if kind in ANNEXES],
     }
 
 
@@ -149,7 +149,8 @@ async def preview_lease(body: PreviewRequest, request: Request,  # noqa: ARG001 
     agency = await _agency_for(db, home, landlord)
     draft = official_lease.write(terms, home, landlord.full_name, tenant.full_name, {}, draft=True, agency=agency)
     return {"pdf": base64.b64encode(draft.pdf).decode(),
-            "missing": official_lease.reasons_against(terms, home, body.annexes, agency)}
+            "missing": official_lease.reasons_against(terms, home, agency),
+            "reports_missing": [ANNEXES[kind] for kind in missing_reports(terms, body.annexes)]}
 
 
 def _refuse_if_too_heavy(size: int) -> None:
@@ -200,6 +201,7 @@ async def _pin(lease: Lease, terms: LeaseTerms, home: Property, landlord: User, 
         raise HTTPException(status_code=503, detail="Les annexes sont momentanément indisponibles. Réessayez.") from error
     annexes = {kind: content for kind, content in annexes.items() if content}
     _refuse_if_too_heavy(sum(map(len, annexes.values())))  # those kept from before count too
+    new, annexes = {NOTICE: notice_pdf(), **new}, {NOTICE: notice_pdf(), **annexes}
     written = official_lease.write(terms, home, landlord.full_name, tenant.full_name, annexes, draft=False,
                                    agency=agency)
     if written.pdf is None:
@@ -218,7 +220,9 @@ async def _pin(lease: Lease, terms: LeaseTerms, home: Property, landlord: User, 
     lease.start_date, lease.lease_type = terms.start_date, terms.lease_type
     lease.rent_amount, lease.charges_amount, lease.deposit_amount = terms.rent, terms.charges, terms.deposit
     files = {kind: stored.get(kind) or kept[kind] for kind in annexes}
-    lease.terms = {"answers": terms.model_dump(mode="json"), "annexes": files}
+    lease.terms = {"answers": terms.model_dump(mode="json"), "annexes": files,
+                   "hashes": {kind: esign.compute_document_hash(content) for kind, content in annexes.items()},
+                   "missing": missing_reports(terms, annexes)}
     lease.template_version = CURRENT_TEMPLATE_VERSION
     lease.document_hash, lease.document_source = esign.compute_document_hash(written.pdf), "generated"
     # A new file is a new signing round: nobody has signed this one.
@@ -236,7 +240,7 @@ async def create_official_lease(
     kinds: List[str] = Form([]), files: List[UploadFile] = File([]),
     landlord: User = Depends(_checked_landlord), db: AsyncSession = Depends(get_db),
 ):
-    """Write the lease with its annexes and open it for signature."""
+    """Write the lease. It opens for signature once the diagnostics the law asks for are with it."""
     answers, new = _read_terms(terms), await _read_annexes(kinds, files)
     application, home, tenant, _ = await _deal(db, landlord, application_id, None, lock=True)
     agency = await _agency_for(db, home, landlord)
@@ -248,11 +252,16 @@ async def create_official_lease(
     await _pin(lease, answers, home, landlord, tenant, new, {}, agency)
     application.status = "lease_created"
     await db.commit()
-    lease_id, tenant_id = lease.id, tenant.id
-    await tell_quietly(db, "notify_lease_ready_to_sign", tenant_id, lease_id)
+    lease_id = lease.id
+    if not lease.terms["missing"]:
+        await _tell_ready(db, lease)
+    return {"lease_id": lease_id}
+
+
+async def _tell_ready(db: AsyncSession, lease: Lease) -> None:
+    await tell_quietly(db, "notify_lease_ready_to_sign", lease.tenant_id, lease.id)
     await db.refresh(lease)
     await post_lease_ready_message(db, lease)
-    return {"lease_id": lease_id}
 
 
 @router.put("/official/{lease_id}")
@@ -269,11 +278,15 @@ async def correct_lease(
     agency = await _agency_for(db, home, landlord)
     stored = (lease.terms or {}).get("annexes") or {}
     kept = {kind: key for kind, key in stored.items() if kind in keep and kind not in new}
+    was_waiting = bool((lease.terms or {}).get("missing"))
     replaced = await _pin(lease, answers, home, landlord, tenant, new, kept, agency)
-    tenant_id = tenant.id
+    tenant_id, ready = tenant.id, not lease.terms["missing"]
     await db.commit()
     await _drop(replaced)
-    await tell_quietly(db, "notify_lease_corrected", tenant_id, lease_id)
+    if not was_waiting:
+        await tell_quietly(db, "notify_lease_corrected", tenant_id, lease_id)
+    elif ready:  # the tenant hears of it now: until then there was nothing to sign
+        await _tell_ready(db, lease)
     return {"lease_id": lease_id}
 
 
