@@ -2699,6 +2699,7 @@ export const translations = {
             resourceCenter: "Guides",
             title: "Guides & Tips",
             subtitle: "How renting works on Roomivo, from each side.",
+            reading: { title: "Read this before you rent", description: "Official pages and press articles, for tenants and landlords." },
             tenant: {
                 title: "Tenant's Guide",
                 description: "From your papers to your keys, step by step.",
@@ -7732,6 +7733,7 @@ export const translations = {
             resourceCenter: "Guides",
             title: "Guides et conseils",
             subtitle: "Comment louer avec Roomivo, côté locataire et côté propriétaire.",
+            reading: { title: "À lire avant de louer", description: "Des pages officielles et des articles de presse, pour les locataires et les propriétaires." },
             tenant: {
                 title: "Guide du locataire",
                 description: "De vos papiers à la remise des clés, étape par étape.",

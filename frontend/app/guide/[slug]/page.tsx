@@ -14,7 +14,7 @@ const STEPS = {
 
 export default function GuidePage() {
     const params = useParams();
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     const slug = params?.slug;
 
     return (
@@ -45,6 +45,12 @@ export default function GuidePage() {
                                     </Card>
                                 </Link>
                             ))}
+                            <Link href={`/blog/${language}`}>
+                                <Card className="hover:border-zinc-400">
+                                    <h2 className="text-xl text-zinc-950">{t('guide.reading.title')}</h2>
+                                    <p className="mt-1">{t('guide.reading.description')}</p>
+                                </Card>
+                            </Link>
                         </div>
                     </>
                 )}
