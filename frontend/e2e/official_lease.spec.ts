@@ -56,6 +56,7 @@ test('a draft says what is missing', async ({ page }) => {
     await expect(page.getByText(/(To add before you both sign|À ajouter avant de signer tous les deux).+risques/)).toBeVisible();
     await expect(page.getByRole('link', { name: /Open the draft|Ouvrir le projet/ })).toHaveAttribute('href', /^blob:/);
     expect(sent.annexes).toEqual(['dpe']);
+    expect(sent.terms.lease_type).toBe('meuble');
     // Empty answers and questions that don't apply stay out.
     expect(sent.terms).not.toHaveProperty('heating_split');
     expect(sent.terms).not.toHaveProperty('previous_rent');

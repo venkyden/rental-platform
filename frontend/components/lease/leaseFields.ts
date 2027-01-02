@@ -164,5 +164,5 @@ export function withFound(before: Answers, found: Answers): Answers {
 export function toSend(a: Answers): Answers {
     const asked = LEASE_SECTIONS.flatMap((s) => s.fields).filter((f) => !f.when || f.when(a));
     const kept = asked.map((f) => [f.name, a[f.name]] as const).filter(([, v]) => v !== '' && v !== null && v !== undefined);
-    return { ...Object.fromEntries(kept), furnished_items: a.lease_type === 'vide' ? [] : a.furnished_items };
+    return { ...Object.fromEntries(kept), lease_type: a.lease_type, furnished_items: a.lease_type === 'vide' ? [] : a.furnished_items };
 }
