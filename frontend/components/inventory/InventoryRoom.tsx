@@ -20,6 +20,8 @@ interface RoomProps {
     deletePhoto: (id: string, photo: string) => void;
 }
 
+const SURFACES = ['floor', 'walls', 'ceiling'];
+
 /** One room: every line needs a state; a note and photos where there is something to say. */
 export function InventoryRoom({ reportId, room, lines, open, nameOf, change, add, remove, addPhotos, deletePhoto }: RoomProps) {
     const { t } = useLanguage();
@@ -89,7 +91,7 @@ export function InventoryRoom({ reportId, room, lines, open, nameOf, change, add
                                         />
                                     )}
                                     <input
-                                        value={line.notes} maxLength={1000} placeholder={t('inventory.room.note')} aria-label={t('inventory.room.noteOn', { what })}
+                                        value={line.notes} maxLength={1000} placeholder={t(SURFACES.includes(line.name) ? 'inventory.room.noteSurface' : 'inventory.room.note')} aria-label={t('inventory.room.noteOn', { what })}
                                         onChange={(e) => change(line.id, { notes: e.target.value })} className={`${inputClass} flex-1`}
                                     />
                                     <label className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full border border-zinc-300 text-zinc-800 focus-within:ring-2 focus-within:ring-gold hover:border-gold">
