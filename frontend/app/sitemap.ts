@@ -10,6 +10,8 @@ export const revalidate = 3600;
 const STATIC_ROUTES: Array<{ path: string; changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency']; priority: number }> = [
   { path: '', changeFrequency: 'daily', priority: 1 },
   { path: '/search', changeFrequency: 'hourly', priority: 0.9 },
+  { path: '/blog/fr', changeFrequency: 'weekly', priority: 0.7 },
+  { path: '/blog/en', changeFrequency: 'weekly', priority: 0.7 },
   { path: '/support', changeFrequency: 'weekly', priority: 0.5 },
   { path: '/legal/terms', changeFrequency: 'monthly', priority: 0.3 },
   { path: '/legal/privacy', changeFrequency: 'monthly', priority: 0.3 },
