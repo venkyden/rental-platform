@@ -1228,7 +1228,7 @@ export const translations = {
         cookies: {
             badge: "Your privacy",
             title: "Cookies on Roomivo",
-            description: "Roomivo only uses what the site needs to work. No statistics, no advertising. {{more}}",
+            description: "Only the cookies the site needs. No statistics, no advertising. {{more}}",
             more: "Read more",
             ok: "OK",
             open: "Cookies",
@@ -6426,7 +6426,7 @@ export const translations = {
         cookies: {
             badge: "Votre vie privée",
             title: "Les cookies sur Roomivo",
-            description: "Roomivo n'utilise que ce qui est nécessaire au fonctionnement du site. Ni statistiques, ni publicité. {{more}}",
+            description: "Seulement les cookies nécessaires au site. Ni statistiques, ni publicité. {{more}}",
             more: "En savoir plus",
             ok: "OK",
             open: "Cookies",
