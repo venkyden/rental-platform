@@ -4,6 +4,8 @@ Implementation for verifying property ownership (Titre de propriété, Taxe fonc
 Uses AI for OCR and data extraction, with fuzzy matching for ownership validation.
 """
 
+import re
+import unicodedata
 import json
 import logging
 import asyncio
@@ -30,6 +32,18 @@ class PropertyData:
     owner_name: str
     property_address: str
     confidence_score: float = 0.0
+
+
+def _words(text: str) -> set[str]:
+    """Words without accents, capitals or punctuation: « Hélène Dupré » is on a notice as DUPRE HELENE."""
+    plain = unicodedata.normalize("NFKD", text or "").encode("ascii", "ignore").decode().lower()
+    return set(re.findall(r"[a-z0-9]+", plain))
+
+
+def _numbers(address: str) -> set[str]:
+    """The house number, which comes first, and the postcode."""
+    numbers = re.findall(r"\d+", address or "")
+    return set(numbers[:1]) | {n for n in numbers if len(n) == 5}
 
 
 class PropertyVerificationService:
@@ -161,11 +175,13 @@ Return ONLY the JSON, no explanation."""
 
         # 1. Owner Name match
         name_match = self._fuzzy_match(data.owner_name, expected_owner_name)
+        account = _words(expected_owner_name)
         checks.append(
             {
                 "name": "owner_name_match",
                 "description": "Owner name matches account",
-                "passed": name_match > 0.5,
+                # Joint owners share one notice: it is enough that the whole account name is on it.
+                "passed": name_match > 0.5 or 2 <= len(account) <= len(account & _words(data.owner_name)),
                 "critical": True,
                 "details": f"Document: {data.owner_name} | Account: {expected_owner_name} | Match: {name_match:.0%}",
             }
@@ -177,7 +193,8 @@ Return ONLY the JSON, no explanation."""
             {
                 "name": "address_match",
                 "description": "Address matches listed property",
-                "passed": addr_match > 0.4, # More lenient for addresses
+                # Lenient on the words, strict on the house number and the postcode.
+                "passed": addr_match > 0.4 and _numbers(expected_address) <= set(re.findall(r"\d+", data.property_address)),
                 "critical": True,
                 "details": f"Document: {data.property_address} | Listed: {expected_address} | Match: {addr_match:.0%}",
             }
@@ -200,8 +217,7 @@ Return ONLY the JSON, no explanation."""
     def _fuzzy_match(self, s1: str, s2: str) -> float:
         if not s1 or not s2:
             return 0.0
-        n1 = set(s1.lower().replace(",", "").replace(".", "").split())
-        n2 = set(s2.lower().replace(",", "").replace(".", "").split())
+        n1, n2 = _words(s1), _words(s2)
         
         if not n1 or not n2:
             return 0.0
