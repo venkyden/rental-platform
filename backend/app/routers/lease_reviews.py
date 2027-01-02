@@ -1,7 +1,8 @@
-"""A landlord's own lease stopped by a listed forbidden wording: they report a reading error, a person decides.
+"""A landlord's own lease stopped by a listed forbidden wording: they report a mistake, a person decides.
 
-The person only says whether the program read the passage correctly. They give no opinion on the
-lease, suggest no wording and never open the document: that would be legal advice (loi 1971 art. 54).
+The person only says whether the sentence imposes the listed wording or rules it out ("le bailleur
+ne peut pas facturer de frais de quittance"). They give no opinion on the lease, suggest no
+wording and never open the document: that would be legal advice (loi 1971 art. 54).
 """
 
 from uuid import UUID
@@ -27,7 +28,7 @@ WAITING = (Lease.signature_data["legality"]["review"].astext == "asked", Lease.s
 
 
 class ReadingDecision(BaseModel):
-    misread: bool
+    misread: bool  # the sentence does not impose the listed wording
     document_hash: str  # the landlord may have replaced the file since
 
 
@@ -51,8 +52,8 @@ async def report_reading_error(request: Request, lease_id: UUID, user: User = De
     _set_review(lease, "asked")
     await db.commit()
     await tell_admins(db, "Passage de bail à relire / Lease passage to check — Roomivo",
-                      "Un propriétaire signale une erreur de lecture : roomivo.eu/admin/lease-reviews\n\n"
-                      "A landlord reports a reading error: roomivo.eu/admin/lease-reviews")
+                      "Un propriétaire signale une erreur : roomivo.eu/admin/lease-reviews\n\n"
+                      "A landlord reports a mistake: roomivo.eu/admin/lease-reviews")
     return {"review": "asked"}
 
 
@@ -79,15 +80,15 @@ async def decide(lease_id: UUID, body: ReadingDecision, admin: User = Depends(re
     page = f"roomivo.eu/leases/{lease_id}/sign"
     if body.misread:
         await _send(email, "Votre bail peut être signé / Your lease can be signed — Roomivo",
-                    "Une personne a relu le passage : le programme l'avait mal lu. Vous pouvez signer : " + page + "\n\n"
-                    "A person read the passage again: the program had misread it. You can sign: " + page)
+                    "Une personne a relu le passage : il n'impose pas la clause relevée. Vous pouvez signer : " + page + "\n\n"
+                    "A person read the passage again: it does not impose the clause we found. You can sign: " + page)
         await tell_ready_to_sign(db, lease, post_message=True)
     else:
         await _send(email, "Votre bail reste à corriger / Your lease still needs a correction — Roomivo",
-                    "Une personne a relu le passage : le programme l'avait bien lu. Ce bail ne peut pas être signé sur "
+                    "Une personne a relu le passage : il impose bien la clause relevée. Ce bail ne peut pas être signé sur "
                     "Roomivo sous cette forme. Vous pouvez ajouter un document corrigé, utiliser le bail officiel ou signer "
                     "ailleurs. Ce n'est pas un avis juridique. " + page + "\n\n"
-                    "A person read the passage again: the program had read it correctly. This lease cannot be signed on "
+                    "A person read the passage again: it does impose the clause we found. This lease cannot be signed on "
                     "Roomivo as it is. You can add a corrected document, use the official lease or sign elsewhere. This is "
                     "not legal advice. " + page)
     return {"review": "lifted" if body.misread else "kept"}

@@ -178,7 +178,7 @@ def test_the_bail_mobilite_has_no_current_model():
 def test_a_clause_the_law_forbids_can_not_hide_in_an_answer():
     result = lease(works_done="Le locataire renonce à tous ses droits")
     assert result.pdf is None
-    assert any("art. 4" in reason for reason in result.blocking)
+    assert any("Renonciation du locataire" in reason for reason in result.blocking)
 
 
 

@@ -5,6 +5,10 @@ Deterministic rule-set, so fully testable offline. Asserts the VALIDATED vs ATTA
 tier and the specific flags raised.
 """
 
+import html
+import re
+from pathlib import Path
+
 import pytest
 
 from app.services import lease_legality as ll
@@ -184,11 +188,13 @@ def test_a_variation_selector_does_not_hide_a_clause():
 
 @pytest.mark.parametrize("clause", [
     "Le loyer fera l'objet d'un prélèvement automatique sur salaire.",
-    "Une clause pénale de 10 % s'applique à tout retard.",
+    "Le bailleur percevra des pénalités en cas d'infraction au règlement intérieur.",
     "Le locataire renonce à tout recours contre le bailleur.",
     "Les frais de quittance sont à la charge du locataire.",
+    "Les frais d'expédition de la quittance sont à la charge du locataire.",
+    "Le locataire paiera des frais de relance de 15 euros.",
     "Sans préavis, le locataire renonce à tout recours contre le bailleur.",
-    "Le dépôt ne sera pas restitué en cas de retard, clause pénale applicable de plein droit.",
+    "Le dépôt ne sera pas restitué en cas de retard, pénalité en cas d'infraction applicable de plein droit.",
 ])
 def test_a_listed_forbidden_wording_stops_the_signature(clause):
     legality = ll.screen_lease_text(f"{COMPLIANT} {clause}").as_dict()
@@ -201,7 +207,8 @@ def test_a_listed_forbidden_wording_stops_the_signature(clause):
 @pytest.mark.parametrize("sentence", [
     "Aucun frais de quittance ne sera demandé au locataire.",
     "Le présent bail ne contient pas de clause pénale.",
-    "Le contrat est conclu sans clause pénale.",
+    "Le contrat est conclu sans frais de relance.",
+    "L'assureur du bailleur renonce à tout recours contre le locataire.",
     "Le locataire justifie d'une assurance souscrite auprès de l'assureur de son choix.",
     "",
 ])
@@ -209,10 +216,38 @@ def test_a_lawful_sentence_never_stops_the_signature(sentence):
     assert not ll.is_blocked(ll.screen_lease_text(f"{COMPLIANT} {sentence}").as_dict())
 
 
+@pytest.mark.parametrize("clause", [
+    "Une clause pénale de 10 % s'applique à tout retard.",
+    "Une astreinte par jour de retard de 50 euros est due.",
+    "Le locataire renonce à son droit de visite de la cave.",
+    "Le locataire accepte une renonciation à tout maintien dans les lieux.",
+])
+def test_a_point_the_law_does_not_clearly_list_is_shown_but_stops_nothing(clause):
+    legality = ll.screen_lease_text(f"{COMPLIANT} {clause}").as_dict()
+    assert legality["flags"] and not ll.is_blocked(legality)
+
+
+def test_no_article_letter_is_quoted():
+    assert not [note for note, _ in ll._PROHIBITED_CLAUSES.values() if "art. 4" in note]
+
+
+def test_the_person_who_decides_sees_that_a_sentence_rules_the_clause_out():
+    blocked = ll.screen_lease_text(f"{COMPLIANT} Est réputée non écrite toute clause qui autorise le bailleur à percevoir "
+                                   "des amendes ou des pénalités en cas d'infraction aux clauses du contrat.").blocked
+    assert "reputee non ecrite" in blocked[0]["passage"]
+
+
+def test_the_official_models_and_notices_never_stop_the_signature():
+    texts = [p for p in (Path(ll.__file__).parent / "lease_models").rglob("*") if p.suffix in (".md", ".html")]
+    assert texts
+    for path in texts:
+        assert ll.blocking_passages(re.sub(r"<[^>]+>", " ", html.unescape(path.read_text()))) == [], path
+
+
 def test_every_forbidden_passage_is_listed_for_the_person_who_decides():
     blocked = ll.screen_lease_text(
-        f"{COMPLIANT} Le contrat est conclu sans clause pénale. Article 8 : clause pénale de 10 %. "
-        + "Les parties relisent le contrat. " * 5 + "Article 9 : clause pénale de 20 %.").blocked
+        f"{COMPLIANT} Le contrat est conclu sans frais de relance. Article 8 : frais de relance de 10 %. "
+        + "Les parties relisent le contrat. " * 12 + "Article 9 : frais de relance de 20 %.").blocked
     assert [("10 %" in b["passage"], "20 %" in b["passage"]) for b in blocked] == [(True, False), (False, True)]
 
 

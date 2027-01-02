@@ -9,7 +9,7 @@ two acceptance tiers (DOSSIER §5.6):
 
 It is a *screen*, not legal advice. Its flags are shown to both people before they sign
 (LU-6). One thing stops the signature: a wording on the fixed art. 4 list, kept in
-`blocked`, until the file is replaced or a person confirms the program misread it. False-negatives (under-
+`blocked`, until the file is replaced or a person confirms the sentence does not impose it. False-negatives (under-
 flagging) are preferred to wrongly downgrading — ATTACHED is the safe default anyway.
 
 Sources: loi n°89-462 du 6 juillet 1989 (art. 3-3 annexes, art. 4 clauses réputées non
@@ -133,30 +133,28 @@ _MANDATORY_ANNEXES = {
 }
 
 # ── Clauses réputées non écrites (LU-2) — loi 89 art. 4 ──────────────────────
-# Conservative, high-precision phrasings. code → (art.4 letter + human note, pattern).
+# Conservative, high-precision phrasings. code → (human note, pattern). The notes say what the
+# clause does and quote no letter of the article: nobody has confirmed the letters.
 # Patterns are fixed legal phrasing (never DB/user input) → no ReDoS/injection surface.
 # Several entries below are drawn from real-world leases seen in the wild.
 _PROHIBITED_CLAUSES = {
-    "art4_salaire": ("art. 4 c) — prélèvement automatique sur salaire interdit",
+    "art4_salaire": ("Loyer prélevé directement sur le salaire du locataire",
                      "prelevement automatique sur (le )?salaire"),
-    "art4_penalite": ("art. 4 g) — pénalité/amende en cas d'infraction au règlement interdite",
-                      "(penalite|amende) en cas d infraction"),
-    "art4_clause_penale": ("art. 4 g) — clause pénale / majoration forfaitaire interdite",
-                           "clauses? penales?"),
-    "art4_astreinte": ("art. 4 g) — astreinte journalière de retard interdite",
-                       "astreinte par jour"),
-    "art4_renonciation": ("art. 4 l) — renonciation du locataire à ses droits interdite",
+    "art4_penalite": ("Amende ou pénalité en cas d'infraction au bail ou au règlement",
+                      "(penalite|amende)s? en cas d infraction"),
+    "art4_quittance": ("Frais de quittance ou de relance à la charge du locataire",
+                       "frais (de|d envoi|d edition|d expedition) (de )?(la )?(quittance|relance)"),
+    "art4_recours": ("Le locataire ne pourrait plus mettre en cause le bailleur",
+                     "(locataire|preneur) renonce a tou(t|s) recours (contre|envers) (le |son )?(bailleur|proprietaire)"),
+    "art4_clause_penale": ("Clause pénale ou majoration forfaitaire en cas de retard", "clauses? penales?"),
+    "art4_astreinte": ("Astreinte journalière de retard", "astreinte par jour"),
+    "art4_renonciation": ("Renonciation du locataire à certains de ses droits",
                           "le locataire renonce a (tout|tous|son|ses)"),
-    "art4_renonciation_maintien": ("art. 4 — renonciation au maintien dans les lieux interdite",
+    "art4_renonciation_maintien": ("Renonciation au maintien dans les lieux",
                                    "renonc(e|iation) a tout maintien dans les lieux"),
-    "art4_quittance": ("art. 4 e) — frais de délivrance de quittance à la charge du locataire interdits",
-                       "frais (de|d envoi|d edition) (de )?quittance"),
-    # art. 4 b) — loi 89-462 : interdiction d’imposer l’assureur choisi par le bailleur.
     # Matches: "assurance (obligatoirement )? souscrite auprès de [bailleur/société/X]".
-    "art4_assurance_imposee": (
-        "art. 4 b) — imposition d'un assureur choisi par le bailleur interdite",
-        r"assurance\s+(obligatoirement\s+)?souscrit[e]?\s+aupr[eè]s\s+de",
-    ),
+    "art4_assurance_imposee": ("Assureur imposé par le bailleur",
+                               r"assurance\s+(obligatoirement\s+)?souscrit[e]?\s+aupr[eè]s\s+de"),
 }
 
 # LU-5 — a residential lease that opts OUT of the protective loi 89 regime. Largely
@@ -220,13 +218,16 @@ def forbidden_clauses(text: str) -> list[tuple[str, str]]:
     return [(code, note) for code, (note, pattern) in _PROHIBITED_CLAUSES.items() if re.search(pattern, norm)]
 
 
-# Also found in lawful sentences ("une assurance souscrite auprès de l'assureur de son choix"):
-# shown to both people, never enough to stop the signature.
-_SHOWN_ONLY = {"art4_assurance_imposee"}
-# "sans clause pénale", "ne contient pas de clause pénale", "aucun frais de quittance": the
+# Shown to both people, never enough to stop the signature: the insurance wording is also found in
+# lawful sentences ("souscrite auprès de l'assureur de son choix"), and article 4 doesn't clearly
+# list the others.
+_SHOWN_ONLY = {"art4_clause_penale", "art4_astreinte", "art4_renonciation", "art4_renonciation_maintien",
+               "art4_assurance_imposee"}
+# "sans frais de relance", "ne prévoit pas de frais de relance", "aucun frais de quittance": the
 # negation must touch the wording. Anything less clear stops the signature and goes to a person.
 _NEGATED_RE = re.compile(r"\b(aucune?|sans|pas de|ni)( autres?)? $")
 
+_CONTEXT = 160  # enough to read "est réputée non écrite toute clause qui…" before the wording
 MAX_PASSAGES = 20  # with a full list, only a corrected file can be signed: see lease_reviews
 
 
@@ -240,7 +241,7 @@ def blocking_passages(text: str) -> list[dict]:
         for match in re.finditer(pattern, norm):
             start, end = match.span()
             if not _NEGATED_RE.search(norm[max(0, start - 60):start]):
-                found.append({"code": code, "note": note, "passage": norm[max(0, start - 80):end + 80].strip()})
+                found.append({"code": code, "note": note, "passage": norm[max(0, start - _CONTEXT):end + _CONTEXT].strip()})
                 if len(found) == MAX_PASSAGES:
                     return found
     return found

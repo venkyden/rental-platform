@@ -776,15 +776,15 @@ export const translations = {
             },
             blocked: {
                 title: "This lease can't be signed on Roomivo as it is",
-                body: "Our program compares the text with a fixed list of wordings forbidden by law, and found this. You can add a corrected PDF, or tell us if the passage was misread. You can also use the official lease or sign elsewhere.",
+                body: "Our program compares the text with a fixed list of wordings forbidden by law, and found this. You can add a corrected PDF, or tell us if this is a mistake. You can also use the official lease or sign elsewhere.",
                 tenant: "Our program found a wording forbidden by law in this lease. The landlord can correct it. We'll tell you when you can sign.",
                 notAdvice: "This is not legal advice, and it does not say whether the rest of the lease is valid.",
                 replace: "Add a corrected PDF",
-                misread: "The passage was misread",
+                misread: "Report a mistake",
                 failed: "Your message could not be sent. Try again in a moment.",
                 review: {
-                    asked: "A person is checking how the passage was read. You'll get the answer by email.",
-                    kept: "A person checked: the passage was read correctly.",
+                    asked: "A person is reading the passage again. You'll get the answer by email.",
+                    kept: "A person read it again: the passage does impose this clause.",
                 },
             },
             legality: {
@@ -4115,10 +4115,10 @@ export const translations = {
             agencies: "Agencies to check",
             leaseReviews: {
                 title: "Lease passages to check",
-                intro: "Say only whether the program read the passage correctly. Give no opinion on the lease: that would be legal advice.",
+                intro: "Say only whether the sentence imposes the point shown below it, or rules it out. If one sentence imposes it, don't allow signing. Give no opinion on the lease: that would be legal advice.",
                 empty: "No passage to check.",
-                misread: "Misread: allow signing",
-                correct: "Read correctly: keep it stopped",
+                misread: "It doesn't impose it: allow signing",
+                correct: "It imposes it: keep it stopped",
             },
             incidents: "Open incidents",
             roles: {
@@ -4170,8 +4170,8 @@ export const translations = {
                 empty: "Nothing yet.",
                 actions: {
                     signed_in: "Opened the control panel",
-                    lease_passage_misread: "Lease passage misread, signing allowed",
-                    lease_passage_confirmed: "Lease passage read correctly",
+                    lease_passage_misread: "Lease passage doesn't impose the clause, signing allowed",
+                    lease_passage_confirmed: "Lease passage imposes the clause, still stopped",
                     account_suspended: "Account suspended",
                     account_restored: "Account restored",
                     report_upheld: "Listing taken down",
@@ -5790,15 +5790,15 @@ export const translations = {
             },
             blocked: {
                 title: "Ce bail ne peut pas être signé sur Roomivo sous cette forme",
-                body: "Notre programme compare le texte à une liste fixe de formulations interdites par la loi et a trouvé ceci. Vous pouvez ajouter un PDF corrigé ou nous signaler une erreur de lecture. Vous pouvez aussi utiliser le bail officiel ou signer ailleurs.",
+                body: "Notre programme compare le texte à une liste fixe de formulations interdites par la loi et a trouvé ceci. Vous pouvez ajouter un PDF corrigé ou nous signaler une erreur. Vous pouvez aussi utiliser le bail officiel ou signer ailleurs.",
                 tenant: "Notre programme a trouvé dans ce bail une formulation interdite par la loi. Le propriétaire peut la corriger. Nous vous préviendrons quand vous pourrez signer.",
                 notAdvice: "Ce n'est pas un avis juridique et cela ne dit pas si le reste du bail est valable.",
                 replace: "Ajouter un PDF corrigé",
-                misread: "Signaler une erreur de lecture",
+                misread: "Signaler une erreur",
                 failed: "Votre signalement n'a pas pu être envoyé. Réessayez dans un instant.",
                 review: {
-                    asked: "Une personne vérifie la lecture du passage. Vous recevrez la réponse par e-mail.",
-                    kept: "Une personne a vérifié : le passage a bien été lu.",
+                    asked: "Une personne relit le passage. Vous recevrez la réponse par e-mail.",
+                    kept: "Une personne a relu le passage : il impose bien cette clause.",
                 },
             },
             legality: {
@@ -9179,10 +9179,10 @@ export const translations = {
             agencies: "Agences à contrôler",
             leaseReviews: {
                 title: "Passages de bail à relire",
-                intro: "Dites seulement si le programme a bien lu le passage. Ne donnez aucun avis sur le bail : ce serait un conseil juridique.",
+                intro: "Dites seulement si la phrase impose le point indiqué dessous ou si elle l'écarte. Si une seule phrase l'impose, ne permettez pas la signature. Ne donnez aucun avis sur le bail : ce serait un conseil juridique.",
                 empty: "Aucun passage à relire.",
-                misread: "Mal lu : permettre la signature",
-                correct: "Bien lu : ne pas permettre la signature",
+                misread: "Elle ne l'impose pas : permettre la signature",
+                correct: "Elle l'impose : ne pas permettre la signature",
             },
             incidents: "Incidents en cours",
             roles: {
@@ -9234,8 +9234,8 @@ export const translations = {
                 empty: "Rien pour l'instant.",
                 actions: {
                     signed_in: "Ouverture de l'administration",
-                    lease_passage_misread: "Passage de bail mal lu, signature permise",
-                    lease_passage_confirmed: "Passage de bail bien lu",
+                    lease_passage_misread: "Passage de bail qui n'impose pas la clause, signature permise",
+                    lease_passage_confirmed: "Passage de bail qui impose la clause, signature bloquée",
                     account_suspended: "Compte suspendu",
                     account_restored: "Compte rétabli",
                     report_upheld: "Annonce retirée",

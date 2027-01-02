@@ -1,4 +1,4 @@
-"""The landlord's own lease: a listed forbidden wording stops the signature until it is corrected or was misread."""
+"""The landlord's own lease: a listed forbidden wording stops the signature until it is corrected or a person lifts it."""
 
 import fitz
 import pytest
@@ -72,7 +72,7 @@ async def test_a_corrected_file_can_be_signed_and_the_tenant_is_told(client, sto
     assert await _told(client, tenant) >= 1
 
 
-async def test_a_reading_error_is_decided_by_a_person(client, stopped, mail):
+async def test_a_sentence_that_rules_the_clause_out_is_lifted_by_a_person(client, stopped, mail):
     landlord, tenant, lease_id, digest = stopped
     admin = await make_user(client._sessionmaker, "admin")
     url = f"/esign/leases/{lease_id}/reading-error"
@@ -97,7 +97,7 @@ async def test_a_reading_error_is_decided_by_a_person(client, stopped, mail):
     assert log[0]["action"] == "lease_passage_misread"
 
 
-async def test_a_passage_read_correctly_stays_stopped(client, stopped):
+async def test_a_passage_that_imposes_the_clause_stays_stopped(client, stopped):
     landlord, _, lease_id, digest = stopped
     admin = await make_user(client._sessionmaker, "admin")
     await client.post(f"/esign/leases/{lease_id}/reading-error", headers=auth(landlord))
@@ -110,6 +110,6 @@ async def test_a_passage_read_correctly_stays_stopped(client, stopped):
 
 async def test_a_list_too_long_to_show_whole_is_never_lifted(client, files, codes, mail):  # noqa: F811
     landlord, _, lease_id = await _lease(client)
-    assert (await _upload(client, landlord, lease_id, _pdf("Clause penale. " * 60))).status_code == 201
+    assert (await _upload(client, landlord, lease_id, _pdf("Frais de relance. " * 60))).status_code == 201
     assert len((await _status(client, landlord, lease_id))["blocked"]) == 20
     assert (await client.post(f"/esign/leases/{lease_id}/reading-error", headers=auth(landlord))).status_code == 409
