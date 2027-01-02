@@ -8,7 +8,7 @@ links from official bodies and the press, for tenants and for landlords. For lan
 theme is the growing number of people who come to France: a new market.
 
 **Parts.**
-- `frontend/lib/blog.ts`: every link, its source, its language, and one line saying what the
+- `frontend/lib/blog/` (`tenants.ts`, `landlords.ts`): every link, its source, its language, and one line saying what the
   reader will find, in French and English.
 - `frontend/app/blog/`: `/blog` goes to `/blog/fr`; `/blog/fr` and `/blog/en` are separate
   addresses, readable without JavaScript and listed in the sitemap.
