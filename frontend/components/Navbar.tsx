@@ -87,7 +87,7 @@ export default function Navbar() {
                                             }`}
                                     >
                                         <span className={isActive ? 'text-zinc-400' : ''}>{link.icon}</span>
-                                        <span className="hidden xl:block whitespace-nowrap">{link.label}</span>
+                                        <span className="hidden min-[1344px]:block whitespace-nowrap">{link.label}</span>
                                     </Link>
                                 );
                             })}
