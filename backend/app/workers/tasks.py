@@ -103,6 +103,18 @@ def close_expired_agencies_task() -> int:
     return _run_async(_close)
 
 
+@celery_app.task(name="app.workers.tasks.erase_old_bank_details_task")
+def erase_old_bank_details_task() -> dict:
+    from app.core.database import AsyncSessionLocal
+    from app.services.bank_details import erase_old_bank_details
+
+    async def _erase():
+        async with AsyncSessionLocal() as db:
+            return {"erased": await erase_old_bank_details(db)}
+
+    return _run_async(_erase)
+
+
 @celery_app.task(
     name="app.workers.tasks.purge_stale_applications_task",
     bind=True,

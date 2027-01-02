@@ -15,10 +15,12 @@ from pathlib import Path
 import pytest
 from sqlalchemy import update
 
-from app.core.timeutils import naive_utcnow
+from app.core.timeutils import naive_utcnow, utcnow
 from app.models.application import Application
 from app.models.user import User
-from tests_integration.conftest import make_application, make_property, make_user
+from app.models.visits_and_leases import Lease
+from tests_integration.conftest import auth, make_application, make_property, make_user
+from tests_integration.test_inventories import _signed_lease
 
 BACKEND = Path(__file__).resolve().parents[1]
 
@@ -129,4 +131,31 @@ def test_the_clean_ups_and_summaries_are_scheduled():
         "app.workers.tasks.purge_stale_applications_task",
         "app.workers.tasks.send_notification_summaries_task",
         "app.workers.tasks.close_expired_agencies_task",
+        "app.workers.tasks.erase_old_bank_details_task",
     }
+
+
+@pytest.mark.asyncio
+async def test_bank_details_go_60_days_after_the_lease_starts(client):
+    """The dates marked stay, and a recent lease keeps its account."""
+    record = {"iban": "FR1420041010050500013M02606", "holder": "Camille Exemple", "name_matches": True,
+              "step_up": {"digest": "x"}, "rent": {"paid_at": "2027-01-02T10:00:00+00:00"}}
+    leases = {}
+    for days in (61, 60):
+        landlord, _, lease_id = await _signed_lease(client)
+        async with client._sessionmaker() as s:
+            lease = await s.get(Lease, lease_id)
+            lease.start_date, lease.first_payment = utcnow().date() - timedelta(days=days), record
+            await s.commit()
+        leases[days] = (landlord, lease_id)
+    assert _run_in_worker_process("erase_old_bank_details_task") == [{"erased": 1}, {"erased": 0}]
+    async with client._sessionmaker() as s:
+        kept = {days: (await s.get(Lease, lease_id)).first_payment for days, (_, lease_id) in leases.items()}
+    assert kept == {61: {"rent": record["rent"]}, 60: record}
+
+    landlord, lease_id = leases[61]
+    url = f"/leases/{lease_id}/first-payment"
+    shown = (await client.get(url, headers=auth(landlord))).json()
+    assert shown["closed"] and not shown["can_change"] and shown["bank"] is None
+    r = await client.post(f"{url}/code", headers=auth(landlord), json={"iban": record["iban"], "holder": "A B"})
+    assert (r.status_code, r.json()["detail"]) == (409, "payment_closed")

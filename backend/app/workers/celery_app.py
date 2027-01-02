@@ -74,6 +74,11 @@ celery_app.conf.beat_schedule = {
         "task": "app.workers.tasks.close_expired_agencies_task",
         "schedule": crontab(hour=0, minute=10),
     },
+    # Bank details for a first payment: 60 days after the lease starts, at the latest.
+    "erase-old-bank-details": {
+        "task": "app.workers.tasks.erase_old_bank_details_task",
+        "schedule": crontab(hour=2, minute=30),
+    },
     # Every morning, 8:00 or 9:00 in Paris; weekly ones go out on Mondays.
     "send-notification-summaries": {
         "task": "app.workers.tasks.send_notification_summaries_task",
