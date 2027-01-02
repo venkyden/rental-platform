@@ -51,7 +51,7 @@ function Report() {
                 <InventorySign report={report} onChange={setReport} reload={load} />
             ) : (
                 // A new version means someone else's changes: start the form again from them.
-                <InventoryForm key={report.version} report={report} onReady={setReport} reload={load} />
+                <InventoryForm key={report.version} report={report} onReady={(ready) => { setReport(ready); window.scrollTo(0, 0); }} reload={load} />
             )}
             <TallLink href={`/leases/${report.lease_id}/inventory`}>{t('inventory.back')}</TallLink>
         </div>
