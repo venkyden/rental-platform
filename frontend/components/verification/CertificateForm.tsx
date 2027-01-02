@@ -5,6 +5,7 @@ import { ExternalLink, Upload } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 import { useLanguage } from '@/lib/LanguageContext';
 import { Button } from '@/components/ui/Button';
+import { PaperTips } from '@/components/verification/PaperTips';
 import { RefusalNote, refusalText } from '@/components/verification/RefusalNote';
 
 const SITES = { visale: 'https://www.visale.fr', garantme: 'https://garantme.fr' } as const;
@@ -51,9 +52,11 @@ export function CertificateForm({ kind, onDone }: { kind: keyof typeof SITES; on
                 <div className="flex flex-col items-center gap-2 rounded-[1.5rem] border-2 border-dashed border-gold-line bg-paper px-4 py-8 text-center group-hover:border-gold peer-focus-visible:border-gold peer-focus-visible:ring-2 peer-focus-visible:ring-gold/40">
                     <Upload className="h-5 w-5 text-gold-ink" aria-hidden="true" />
                     <p className="max-w-full break-words text-[15px] font-semibold text-zinc-950">{file ? file.name : t('verification.upload.filePick')}</p>
-                    <p className="text-[13px] text-zinc-600">{t('verification.upload.fileFormats')}</p>
+                    <p className="text-[13px] text-zinc-600">{t(file ? 'verification.tips.change' : 'verification.upload.fileFormats')}</p>
                 </div>
             </div>
+
+            <PaperTips />
 
             {error && <RefusalNote message={error} failures={failures} />}
 

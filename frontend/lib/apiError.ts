@@ -35,6 +35,8 @@ const KNOWN_DETAILS: [RegExp, string, string][] = [
     [/^visit_already_asked$/, 'visits.errors.alreadyAsked', 'You have already asked to visit this home.'],
     [/^visit_over$/, 'visits.errors.over', 'This visit is over.'],
     [/^unreadable_media$|^invalid image type$/i, 'auth.apiErrors.notAPhoto', 'This file is not a photo or video we can read. Pick another one.'],
+    [/verification code has expired|invalid or expired verification code/i, 'photoGuide.linkExpired', 'This link has expired. Ask for a new one from your listing.'],
+    [/maximum 1 video/i, 'properties.new.oneVideo', 'Only one video per listing.'],
     [/invalid or expired token/i, 'auth.apiErrors.linkExpired', 'This link has expired or was already used.'],
 ];
 

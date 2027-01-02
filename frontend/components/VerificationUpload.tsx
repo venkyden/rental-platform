@@ -10,6 +10,7 @@ import { useAuth } from '@/lib/useAuth';
 import BiometricConsentScreen from '@/components/BiometricConsentScreen';
 import { Button } from '@/components/ui/Button';
 import { TallLink } from '@/components/tenant/TallLink';
+import { PaperTips } from '@/components/verification/PaperTips';
 import { RefusalNote, refusalText } from '@/components/verification/RefusalNote';
 import { Card } from '@/components/ui/Card';
 import { Chip } from '@/components/ui/Chip';
@@ -253,46 +254,46 @@ export default function VerificationUpload({ verificationType, propertyId, onSuc
 
         if (situation === 'young_professional' || contractType === 'cdi' || contractType === 'cdd' || contractType === 'interim') {
             return [
-                { value: 'payslip', label: t('docs.payslip', undefined, 'Last 3 Payslips'), captures: 3, recommended: true },
-                { value: 'employer_certificate', label: t('docs.employer_cert', undefined, 'Employer Certificate / Job Promise'), captures: 1, recommended: situation === 'young_professional' || contractType === 'cdd' },
-                { value: 'contract', label: t('docs.contract', undefined, 'Employment Contract'), captures: 1 },
-                { value: 'tax_return', label: t('docs.tax_return', undefined, 'Latest Tax Return'), captures: 1, recommended: true },
+                { value: 'payslip', label: t('docs.payslip', undefined, 'Latest payslip'), recommended: true },
+                { value: 'employer_certificate', label: t('docs.employer_cert', undefined, 'Employer Certificate / Job Promise'), recommended: situation === 'young_professional' || contractType === 'cdd' },
+                { value: 'contract', label: t('docs.contract', undefined, 'Employment Contract') },
+                { value: 'tax_return', label: t('docs.tax_return', undefined, 'Latest Tax Return'), recommended: true },
             ];
         }
         if (situation === 'student' || contractType === 'student' || contractType === 'internship') {
             return [
-                { value: 'student_id', label: t('docs.student_id', undefined, 'Student ID / Enrollment Certificate'), captures: 1 },
-                { value: 'internship_contract', label: t('docs.internship_contract', undefined, 'Internship Agreement'), captures: 1, recommended: contractType === 'internship' },
-                { value: 'scholarship', label: t('docs.scholarship', undefined, 'Scholarship Notice'), captures: 1 },
+                { value: 'student_id', label: t('docs.student_id', undefined, 'Student ID / Enrollment Certificate') },
+                { value: 'internship_contract', label: t('docs.internship_contract', undefined, 'Internship Agreement'), recommended: contractType === 'internship' },
+                { value: 'scholarship', label: t('docs.scholarship', undefined, 'Scholarship Notice') },
             ];
         }
         if (situation === 'self_employed' || contractType === 'self_employed') {
             return [
-                { value: 'kbis', label: t('docs.kbis', undefined, 'Kbis Extract / Auto-entrepreneur cert'), captures: 1, recommended: true },
-                { value: 'tax_return', label: t('docs.tax_return', undefined, 'Last 2 Tax Returns'), captures: 1, recommended: true },
-                { value: 'accounting', label: t('docs.accounting', undefined, 'Latest Accounting Balance'), captures: 1 },
-                { value: 'professional_card', label: t('docs.professional_card', undefined, 'Professional Card / Identity Certificate'), captures: 1 },
+                { value: 'kbis', label: t('docs.kbis', undefined, 'Kbis Extract / Auto-entrepreneur cert'), recommended: true },
+                { value: 'tax_return', label: t('docs.tax_return', undefined, 'Latest Tax Return'), recommended: true },
+                { value: 'accounting', label: t('docs.accounting', undefined, 'Latest Accounting Balance') },
+                { value: 'professional_card', label: t('docs.professional_card', undefined, 'Professional Card / Identity Certificate') },
             ];
         }
         if (situation === 'retired') {
             return [
-                { value: 'pension', label: t('docs.pension', undefined, 'Pension / Retirement Proof'), captures: 1, recommended: true },
-                { value: 'tax_return', label: t('docs.tax_return', undefined, 'Latest Tax Return'), captures: 1, recommended: true },
-                { value: 'bank_statement', label: t('docs.bank_statement', undefined, 'Last 3 Bank Statements'), captures: 3 },
+                { value: 'pension', label: t('docs.pension', undefined, 'Pension / Retirement Proof'), recommended: true },
+                { value: 'tax_return', label: t('docs.tax_return', undefined, 'Latest Tax Return'), recommended: true },
+                { value: 'bank_statement', label: t('docs.bank_statement', undefined, 'Latest bank statement') },
             ];
         }
         if (situation === 'other' || contractType === 'other') {
             return [
-                { value: 'tax_return', label: t('docs.tax_return', undefined, 'Latest Tax Return'), captures: 1, recommended: true },
-                { value: 'benefits', label: t('docs.benefits', undefined, 'Social / Family Benefits'), captures: 1 },
-                { value: 'bank_funds_certificate', label: t('docs.bank_funds', undefined, 'Bank Funds / Wealth Certificate'), captures: 1 },
-                { value: 'foreign_tax_return', label: t('docs.foreign_tax', undefined, 'Foreign Tax Return'), captures: 1 },
+                { value: 'tax_return', label: t('docs.tax_return', undefined, 'Latest Tax Return'), recommended: true },
+                { value: 'benefits', label: t('docs.benefits', undefined, 'Social / Family Benefits') },
+                { value: 'bank_funds_certificate', label: t('docs.bank_funds', undefined, 'Bank Funds / Wealth Certificate') },
+                { value: 'foreign_tax_return', label: t('docs.foreign_tax', undefined, 'Foreign Tax Return') },
             ];
         }
         return [
-            { value: 'payslip', label: t('docs.payslip', undefined, 'Last 3 Payslips'), captures: 3, recommended: true },
-            { value: 'contract', label: t('docs.contract', undefined, 'Employment Contract / Certificate'), captures: 1 },
-            { value: 'tax_return', label: t('docs.tax_return', undefined, 'Latest Tax Return'), captures: 1 },
+            { value: 'payslip', label: t('docs.payslip', undefined, 'Latest payslip'), recommended: true },
+            { value: 'contract', label: t('docs.contract', undefined, 'Employment Contract / Certificate') },
+            { value: 'tax_return', label: t('docs.tax_return', undefined, 'Latest Tax Return') },
         ];
     };
 
@@ -305,11 +306,11 @@ export default function VerificationUpload({ verificationType, propertyId, onSuc
             const isProfessional = landlordPrefs.property_count === '5_100' || landlordPrefs.property_count === '100_plus';
             return [
                 // The check matches the owner's name on the tax notice, so that is the one to send.
-                { value: 'property_tax_notice', label: t('docs.property_tax_notice', undefined, 'Property Tax Notice (Taxe foncière)'), captures: 1, recommended: true },
-                { value: 'property_deed', label: t('docs.property_deed', undefined, 'Property Deed (Titre de propriété)'), captures: 1, recommended: false },
+                { value: 'property_tax_notice', label: t('docs.property_tax_notice', undefined, 'Property Tax Notice (Taxe foncière)'), recommended: true },
+                { value: 'property_deed', label: t('docs.property_deed', undefined, 'Property Deed (Titre de propriété)'), recommended: false },
                 ...(isProfessional ? [
-                    { value: 'kbis', label: t('docs.company_kbis', undefined, 'Company Kbis (Professional Landlord)'), captures: 1, recommended: true },
-                    { value: 'management_mandate', label: t('docs.management_mandate', undefined, 'Management Mandate (for Agencies)'), captures: 1 },
+                    { value: 'kbis', label: t('docs.company_kbis', undefined, 'Company Kbis (Professional Landlord)'), recommended: true },
+                    { value: 'management_mandate', label: t('docs.management_mandate', undefined, 'Management Mandate (for Agencies)') },
                 ] : []),
             ];
         }
@@ -620,12 +621,12 @@ export default function VerificationUpload({ verificationType, propertyId, onSuc
                             <p className="max-w-full break-words text-[15px] font-semibold text-zinc-950">
                                 {files.length > 0 ? files[0].name : t('verification.upload.filePick')}
                             </p>
-                            <p className="text-[13px] text-zinc-600">{t('verification.upload.fileFormats')}</p>
+                            <p className="text-[13px] text-zinc-600">{t(files.length ? 'verification.tips.change' : 'verification.upload.fileFormats')}</p>
                         </div>
                     </div>
                 </div>
 
-                {documentType === 'student_id' && <p className="text-[13px] text-zinc-600">{t('verification.upload.studentHint')}</p>}
+                <PaperTips of={documentType} />
             </Card>
 
             {error && <RefusalNote message={error} failures={failures} />}

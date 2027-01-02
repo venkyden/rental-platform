@@ -6,6 +6,7 @@ import asyncio
 import os
 import secrets
 import logging
+from collections import Counter
 from datetime import timedelta
 from app.core.timeutils import naive_utcnow
 from decimal import Decimal
@@ -246,6 +247,21 @@ def _rooms_for_capture(room_details) -> Optional[list]:
             surface = room.get("surface") or room.get("surface_sqm") or room.get("size_sqm")
         rooms.append({"index": i, "surface": surface})
     return rooms
+
+
+def _photos_by_space(photos) -> dict[str, int]:
+    """How many photos each part of the home has, so the phone can show what is left to take.
+    Keys as in frontend/lib/photoSpaces.ts; a photo without a known place counts as "other"."""
+    counts: Counter[str] = Counter()
+    for photo in photos if isinstance(photos, list) else []:
+        if not isinstance(photo, dict):
+            continue
+        room, label = photo.get("room_index"), photo.get("room_label")
+        if room is None and photo.get("media_type") == "video":
+            continue
+        named = label if label in ("main", "kitchen", "bathroom", "living") else "other"
+        counts[f"bedroom:{room}" if room is not None else named] += 1
+    return dict(counts)
 
 
 def _apply_walkthrough(property_obj, spaces: Optional[dict], flatmates, flatmates_sent: bool) -> None:
@@ -1315,6 +1331,7 @@ async def get_media_session(
         "expires_at": session.expires_at,
         "rooms": rooms_list,
         "has_video": has_video,
+        "photos": _photos_by_space(cast(Optional[list], property_obj.photos)) if property_obj else {},
         "walkthrough": _walkthrough_fields(property_obj) if property_obj else None,
     }
 

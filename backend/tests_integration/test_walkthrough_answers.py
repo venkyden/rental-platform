@@ -332,3 +332,30 @@ async def test_bedroom_answers_are_checked_against_the_room_list_sent_with_them(
     resp = await client.put(f"/properties/{prop.id}", json=grow, headers=auth(landlord))
     assert resp.status_code == 200, resp.text
     assert resp.json()["walkthrough_answers"]["bedroom:2"]["desk"]["state"] == "present"
+
+
+@pytest.mark.asyncio
+async def test_capture_session_says_which_parts_of_the_home_have_photos(client):
+    sm = client._sessionmaker
+    landlord = await make_user(sm, role="landlord")
+    prop = await make_property(sm, landlord)
+    await _set(sm, prop, photos=[
+        {"url": "a", "room_index": 0, "room_label": "Chambre 1"},
+        {"url": "b", "room_index": None, "room_label": "kitchen"},
+        {"url": "c", "room_index": None, "room_label": "kitchen"},
+        {"url": "d"},
+        {"url": "e", "media_type": "video"},
+        "https://old.example/plain-link.jpg",
+    ])
+    code = await _session(sm, prop, landlord)
+
+    body = (await client.get(f"/properties/media-sessions/{code}")).json()
+    assert body["photos"] == {"bedroom:0": 1, "kitchen": 2, "other": 1}
+
+
+@pytest.mark.asyncio
+async def test_a_listing_without_photos_says_so(client):
+    sm = client._sessionmaker
+    landlord = await make_user(sm, role="landlord")
+    code = await _session(sm, await make_property(sm, landlord), landlord)
+    assert (await client.get(f"/properties/media-sessions/{code}")).json()["photos"] == {}

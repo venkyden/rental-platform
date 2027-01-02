@@ -467,7 +467,7 @@ test.describe('Capture page: quick answers', () => {
 
     test('an older session without the answers block still works for photos', async ({ page }) => {
         await openCapture(page, null);
-        await expect(page.getByRole('button', { name: /Take Room Photos/i })).toBeVisible();
+        await expect(page.getByTestId('photo-spaces')).toBeVisible();
         await expect(page.getByTestId('quick-answers-card')).toHaveCount(0);
     });
 

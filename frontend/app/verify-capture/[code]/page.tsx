@@ -12,7 +12,7 @@ type Step = 'loading' | 'select_doc' | 'guide' | 'preview' | 'uploading' | 'succ
 type CaptureSide = 'front' | 'back' | 'selfie';
 
 const DOCUMENT_TYPES = [
-    { value: 'passport', labelEn: 'Passport', labelFr: 'Passeport', descEn: 'Bio page with photo', descFr: 'Page biométrique avec photo', icon: '🌍', hasBack: false },
+    { value: 'passport', labelEn: 'Passport', labelFr: 'Passeport', descEn: 'The page with your photo', descFr: 'La page avec votre photo', icon: '🌍', hasBack: false },
     { value: 'id_card', labelEn: 'National ID Card', labelFr: "Carte nationale d'identité", descEn: 'Front & back', descFr: 'Recto et verso', icon: '🆔', hasBack: true },
     { value: 'drivers_license', labelEn: "Driver's License", labelFr: 'Permis de conduire', descEn: 'Front & back', descFr: 'Recto et verso', icon: '🚗', hasBack: true },
     { value: 'residence_permit', labelEn: 'Residence Permit', labelFr: 'Titre de séjour', descEn: 'Front & back', descFr: 'Recto et verso', icon: '🏠', hasBack: true },
@@ -211,29 +211,32 @@ export default function VerifyCapturePage() {
     };
 
     const getGuideContent = () => {
-        if (currentSide === 'front') {
+        if (currentSide === 'selfie') {
             return {
-                title: fr ? 'Face Avant' : 'Front of ID',
-                desc: fr ? 'Prenez en photo le recto de votre document' : 'Take a clear photo of the front of your document',
-                tips: fr ? ['Évitez les reflets', 'Le texte doit être lisible', 'Posez-le à plat', 'Les quatre coins doivent être visibles'] : ['Avoid glare', 'Text must be clearly readable', 'Place on a flat surface', 'Ensure all 4 corners are visible']
-            };
-        } else if (currentSide === 'back') {
-            return {
-                title: fr ? 'Verso' : 'Back of ID',
-                desc: fr ? 'Prenez en photo le verso de votre document' : 'Take a clear photo of the back of your document',
-                tips: fr ? ['Évitez les reflets', 'Le texte doit être lisible', 'Posez-le à plat', 'Les quatre coins doivent être visibles'] : ['Avoid glare', 'Text must be clearly readable', 'Place on a flat surface', 'Ensure all 4 corners are visible']
-            };
-        } else {
-            return {
-                title: fr ? 'Prenez un Selfie' : 'Take a Selfie',
-                desc: fr ? 'Regardez l\'objectif, dans un endroit bien éclairé' : 'Look at the camera with clear lighting',
-                tips: fr ? ['Retirez vos lunettes', 'Restez dans la lumière', 'Regardez droit devant'] : ['Remove glasses', 'Stay well lit', 'Look straight ahead']
+                title: fr ? 'Prenez un selfie' : 'Take a selfie',
+                desc: fr ? 'Nous comparons votre visage à la photo de votre document.' : 'We compare your face with the photo on your document.',
+                tips: fr
+                    ? ['Retirez lunettes, casquette et masque', 'Mettez-vous face à la lumière, pas dos à la fenêtre', 'Tenez le téléphone à hauteur des yeux, le visage entier dans le cadre', "Personne d'autre sur la photo"]
+                    : ['Take off glasses, cap and mask', 'Face the light, not with your back to a window', 'Hold the phone at eye level, with your whole face in the frame', 'Nobody else in the photo'],
             };
         }
+        const tips = fr
+            ? ['Posez le document à plat, sur une surface unie et sombre', 'Les quatre coins doivent être visibles', 'Coupez le flash pour éviter les reflets', 'Chaque ligne doit se lire sans effort, et aucun doigt ne doit la cacher']
+            : ['Lay the document flat on a plain, dark surface', 'All four corners must be visible', 'Turn the flash off to avoid glare', 'Every line must be easy to read, with no finger over it'];
+        if (documentType === 'passport') {
+            return {
+                title: fr ? 'La page avec votre photo' : 'The page with your photo',
+                desc: fr ? 'Ouvrez votre passeport à la page qui porte votre photo. Les deux lignes de lettres et de chevrons (<<<), en bas, doivent être visibles.' : 'Open your passport at the page with your photo. The two lines of letters and arrows (<<<) at the bottom must be visible.',
+                tips,
+            };
+        }
+        return currentSide === 'front'
+            ? { title: fr ? 'Le recto' : 'The front', desc: fr ? 'Photographiez la face qui porte votre photo.' : 'Photograph the side with your photo.', tips }
+            : { title: fr ? 'Le verso' : 'The back', desc: fr ? 'Retournez le document et photographiez-le de la même façon.' : 'Turn the document over and photograph it the same way.', tips };
     };
 
     return (
-        <div className="min-h-[100dvh] bg-white flex flex-col font-sans selection:bg-zinc-900/20 overflow-x-hidden">
+        <div className="min-h-[100dvh] bg-paper flex flex-col font-sans selection:bg-zinc-900/20 overflow-x-hidden">
             <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
                 <div className="absolute top-[-10%] right-[-10%] w-[50%] h-[50%] bg-zinc-900/5 rounded-full blur-[80px] animate-pulse" />
                 <div className="absolute bottom-[-10%] left-[-10%] w-[50%] h-[50%] bg-zinc-900/5 rounded-full blur-[80px]" />
@@ -244,13 +247,13 @@ export default function VerifyCapturePage() {
                     <div className="w-10 h-10 bg-zinc-900 rounded-xl flex items-center justify-center shadow-2xl">
                         <Shield className="w-5 h-5 text-white" />
                     </div>
-                    <span className="text-xs font-black uppercase tracking-[0.3em] text-zinc-900">
-                        {fr ? 'Capture sécurisée' : 'Secure Capture'}
+                    <span className="text-sm font-bold text-zinc-900">
+                        {fr ? "Votre pièce d'identité" : 'Your ID'}
                     </span>
                 </div>
                 <button
                     onClick={() => setLanguage(language === 'fr' ? 'en' : 'fr')}
-                    className="px-3 py-1.5 rounded-full bg-zinc-100 hover:bg-zinc-200 text-xs font-black uppercase tracking-wider text-zinc-900 transition-colors"
+                    className="px-3 py-1.5 rounded-full bg-zinc-100 hover:bg-zinc-200 text-sm font-bold text-zinc-900 transition-colors"
                 >
                     {fr ? 'EN' : 'FR'}
                 </button>
@@ -264,7 +267,7 @@ export default function VerifyCapturePage() {
                         <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                             className="flex-1 flex flex-col items-center justify-center">
                             <Loader2 className="w-12 h-12 text-zinc-900 animate-spin mb-6" />
-                            <p className="text-xs font-black uppercase tracking-[0.4em] text-zinc-400 animate-pulse">
+                            <p className="text-xs font-bold text-zinc-400 animate-pulse">
                                 {fr ? 'Traitement...' : 'Processing...'}
                             </p>
                         </motion.div>
@@ -277,7 +280,7 @@ export default function VerifyCapturePage() {
                             <div className="w-20 h-20 bg-zinc-900 text-white rounded-3xl flex items-center justify-center mb-8">
                                 <AlertCircle className="w-10 h-10" />
                             </div>
-                            <h1 className="text-3xl font-black uppercase tracking-tighter mb-4 text-zinc-900">
+                            <h1 className="text-3xl  mb-4 text-zinc-900">
                                 {fr ? 'Erreur' : 'Error'}
                             </h1>
                             <div className="text-zinc-500 font-bold mb-8 px-4">
@@ -285,7 +288,7 @@ export default function VerifyCapturePage() {
                                 <StuckHelp failures={failures} />
                             </div>
                             <button onClick={validateSession}
-                                className="w-full py-5 bg-zinc-900 text-white rounded-2xl text-xs font-black uppercase tracking-[0.3em] shadow-xl active:scale-95 transition-transform">
+                                className="w-full py-5 bg-zinc-900 text-white rounded-2xl text-sm font-bold shadow-xl active:scale-95 transition-transform">
                                 {fr ? 'Réessayer' : 'Try Again'}
                             </button>
                         </motion.div>
@@ -298,21 +301,16 @@ export default function VerifyCapturePage() {
                             <div className="w-24 h-24 bg-zinc-900 text-white rounded-[2.5rem] flex items-center justify-center mb-10 shadow-2xl">
                                 <CheckCircle2 className="w-12 h-12" />
                             </div>
-                            <h1 className="text-4xl font-black uppercase tracking-tighter mb-4 text-zinc-900 leading-none">
+                            <h1 className="text-4xl  mb-4 text-zinc-900 leading-none">
                                 {fr ? 'Identité contrôlée !' : 'Identity checked!'}
                             </h1>
                             <p className="text-zinc-500 font-bold text-lg leading-relaxed mb-12">
                                 {fr
-                                    ? 'Votre identité a été confirmée. Vous pouvez fermer cette page.'
-                                    : 'Your identity has been confirmed. You can close this page and return to your desktop.'}
+                                    ? "C'est tout bon. Vous pouvez fermer cette page et reprendre sur votre ordinateur."
+                                    : 'All good. You can close this page and carry on with your computer.'}
                             </p>
-                            <div className="w-full p-6 rounded-3xl bg-zinc-900 text-white shadow-xl mb-6">
-                                <p className="text-xs font-black uppercase tracking-[0.2em] text-zinc-400">
-                                    {fr ? 'Synchronisation bureau active' : 'Desktop sync active'}
-                                </p>
-                            </div>
                             <button onClick={() => window.location.href = '/dashboard'}
-                                className="w-full py-4 bg-zinc-100 text-zinc-900 font-black rounded-2xl text-xs uppercase tracking-[0.3em] active:scale-95 transition-transform">
+                                className="w-full py-4 bg-zinc-100 text-zinc-900 font-bold rounded-2xl text-sm active:scale-95 transition-transform">
                                 {fr ? 'Retourner au tableau de bord' : 'Return to Dashboard'}
                             </button>
                         </motion.div>
@@ -323,7 +321,7 @@ export default function VerifyCapturePage() {
                         <motion.div key="select_doc" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}
                             className="w-full space-y-6">
                             <div>
-                                <h2 className="text-4xl font-black uppercase tracking-tighter mb-2 text-zinc-900 leading-none">
+                                <h2 className="text-4xl  mb-2 text-zinc-900 leading-none">
                                     {fr ? 'Votre document' : 'Your document'}
                                 </h2>
                                 <p className="text-zinc-500 font-medium">
@@ -342,7 +340,7 @@ export default function VerifyCapturePage() {
                                         <div className="flex items-center gap-4">
                                             <span className="text-2xl">{doc.icon}</span>
                                             <div>
-                                                <div className={`font-black text-xs uppercase tracking-widest mb-0.5 ${documentType === doc.value ? 'text-white' : 'text-zinc-900'}`}>
+                                                <div className={`font-semibold text-[15px] mb-0.5 ${documentType === doc.value ? 'text-white' : 'text-zinc-900'}`}>
                                                     {fr ? doc.labelFr : doc.labelEn}
                                                 </div>
                                                 <div className={`text-xs font-medium ${documentType === doc.value ? 'text-zinc-400' : 'text-zinc-500'}`}>
@@ -358,7 +356,7 @@ export default function VerifyCapturePage() {
                             </div>
 
                             <button onClick={() => { setCurrentSide('front'); setStep('guide'); }}
-                                className="w-full bg-zinc-900 text-white font-black py-6 rounded-[2rem] shadow-2xl active:scale-95 transition-transform flex items-center justify-center gap-4 text-xs uppercase tracking-[0.4em]">
+                                className="w-full bg-zinc-900 text-white font-bold py-6 rounded-[2rem] shadow-2xl active:scale-95 transition-transform flex items-center justify-center gap-4 text-sm">
                                 {fr ? 'Continuer' : 'Continue'} <ArrowRight className="w-5 h-5" />
                             </button>
                         </motion.div>
@@ -379,7 +377,7 @@ export default function VerifyCapturePage() {
                             </div>
 
                             <div>
-                                <h2 className="text-4xl font-black uppercase tracking-tighter mb-2 text-zinc-900 leading-none">
+                                <h2 className="text-4xl  mb-2 text-zinc-900 leading-none">
                                     {getGuideContent().title}
                                 </h2>
                                 <p className="text-zinc-500 font-medium text-lg">
@@ -388,7 +386,7 @@ export default function VerifyCapturePage() {
                             </div>
 
                             <div className="p-5 rounded-2xl bg-zinc-50 border border-zinc-100 space-y-3 mt-8">
-                                <p className="text-xs font-black uppercase tracking-[0.3em] text-zinc-400">
+                                <p className="text-xs font-bold text-zinc-400">
                                     {fr ? 'Conseils' : 'Tips'}
                                 </p>
                                 {getGuideContent().tips.map((tip, i) => (
@@ -399,9 +397,10 @@ export default function VerifyCapturePage() {
                                 ))}
                             </div>
 
+                            {errorMessage && <p role="alert" className="text-sm font-semibold text-red-700">{errorMessage}</p>}
                             <div className="mt-10">
                                 <button onClick={() => setTimeout(() => fileInputRef.current?.click(), 100)}
-                                    className="w-full bg-zinc-900 text-white font-black py-5 rounded-2xl shadow-2xl active:scale-95 transition-transform flex items-center justify-center gap-3 text-xs uppercase tracking-[0.4em]">
+                                    className="w-full bg-zinc-900 text-white font-bold py-5 rounded-2xl shadow-2xl active:scale-95 transition-transform flex items-center justify-center gap-3 text-sm">
                                     <Camera className="w-5 h-5" />
                                     {fr ? 'Prendre la photo' : 'Take Photo'}
                                 </button>
@@ -413,30 +412,32 @@ export default function VerifyCapturePage() {
                     {step === 'preview' && previewUrl && (
                         <motion.div key={`preview-${errorMessage ? 'err' : 'ok'}`} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="flex-1 flex flex-col">
                             <div className="mb-4">
-                                <h2 className="text-3xl font-black uppercase tracking-tighter text-zinc-900 leading-none">
+                                <h2 className="text-3xl  text-zinc-900 leading-none">
                                     {fr ? 'Vérifiez la photo' : 'Check the photo'}
                                 </h2>
                                 <p className="text-zinc-500 font-medium text-sm mt-1">
-                                    {fr ? 'La photo est-elle nette ?' : 'Is the photo clear?'}
+                                    {currentSide === 'selfie'
+                                        ? (fr ? 'Votre visage est-il entier, net et bien éclairé ?' : 'Is your whole face sharp and well lit?')
+                                        : (fr ? 'Lisez-vous chaque ligne ? Voyez-vous les quatre coins ? Sinon, reprenez-la.' : 'Can you read every line and see all four corners? If not, retake it.')}
                                 </p>
                             </div>
                             <div className="relative flex-1 bg-zinc-100 rounded-[2.5rem] overflow-hidden shadow-inner mb-6 border border-zinc-200">
                                 <img src={previewUrl} alt="Preview" className="w-full h-full object-contain" />
                             </div>
                             {errorMessage && (
-                                <div className="bg-zinc-900 text-white p-4 rounded-2xl mb-4 text-xs font-black uppercase tracking-[0.2em] shadow-xl text-center">
+                                <div className="bg-zinc-900 text-white p-4 rounded-2xl mb-4 text-sm font-bold shadow-xl text-center">
                                     {errorMessage}
                                 </div>
                             )}
                             {errorMessage && <div className="mb-4 text-center text-sm text-zinc-700"><StuckHelp failures={failures} /></div>}
                             <div className="grid grid-cols-2 gap-4">
                                 <button onClick={() => { setPreviewUrl(null); setErrorMessage(''); setStep('guide'); setTimeout(() => fileInputRef.current?.click(), 100); }}
-                                    className="flex items-center justify-center gap-3 bg-zinc-100 text-zinc-900 font-black py-5 rounded-2xl text-xs uppercase tracking-[0.3em] active:scale-95 transition-transform">
+                                    className="flex items-center justify-center gap-3 bg-zinc-100 text-zinc-900 font-bold py-5 rounded-2xl text-sm active:scale-95 transition-transform">
                                     <RefreshCcw className="w-4 h-4" />
                                     {fr ? 'Reprendre' : 'Retake'}
                                 </button>
                                 <button onClick={handleNextCapture}
-                                    className="flex items-center justify-center gap-3 bg-zinc-900 text-white font-black py-5 rounded-2xl shadow-2xl text-xs uppercase tracking-[0.3em] active:scale-95 transition-transform">
+                                    className="flex items-center justify-center gap-3 bg-zinc-900 text-white font-bold py-5 rounded-2xl shadow-2xl text-sm active:scale-95 transition-transform">
                                     {currentSide === 'selfie' ? (fr ? 'Envoyer' : 'Submit') : (fr ? 'Suivant' : 'Next')} <ArrowRight className="w-4 h-4" />
                                 </button>
                             </div>
@@ -455,10 +456,10 @@ export default function VerifyCapturePage() {
                                         className="text-zinc-900 transition-all duration-300" strokeLinecap="round" />
                                 </svg>
                                 <div className="absolute inset-0 flex items-center justify-center">
-                                    <span className="text-2xl font-black text-zinc-900">{uploadProgress}%</span>
+                                    <span className="text-2xl font-bold text-zinc-900">{uploadProgress}%</span>
                                 </div>
                             </div>
-                            <h3 className="text-3xl font-black uppercase tracking-tighter mb-2 text-zinc-900">
+                            <h3 className="text-3xl  mb-2 text-zinc-900">
                                 {fr ? 'Vérification…' : 'Verifying...'}
                             </h3>
                             <p className="text-zinc-500 font-medium">

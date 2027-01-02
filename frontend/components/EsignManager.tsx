@@ -5,6 +5,7 @@ import SignatureCanvas from 'react-signature-canvas';
 import { apiClient } from '@/lib/api';
 import { downloadPdf, sha256Hex } from '@/lib/downloadPdf';
 import { useLanguage } from '@/lib/LanguageContext';
+import { Button } from '@/components/ui/Button';
 import { TallLink } from '@/components/tenant/TallLink';
 import { LeaseChanges } from '@/components/lease/LeaseChanges';
 import { LeaseFiles } from '@/components/lease/LeaseFiles';
@@ -406,25 +407,20 @@ export default function EsignManager({ leaseId }: EsignManagerProps) {
 
             {/* Fully signed */}
             {status.fully_signed && (
-                <div className="border border-emerald-200 bg-emerald-50 rounded-xl p-6">
-                    <div className="flex items-center gap-3 mb-2">
-                        <ShieldCheck className="w-6 h-6 text-emerald-600" />
-                        <span className="font-black uppercase tracking-tight text-emerald-800">
-                            {t('esign.done.title', undefined, 'Lease signed by both parties')}
-                        </span>
-                    </div>
-                    <p className="text-sm text-emerald-700 mb-5 max-w-2xl">
-                        {t('esign.done.body', undefined, 'A tamper-evident proof of signature is available. It records both verified signers, the document fingerprint (SHA-256), and timestamps, sealed with Roomivo’s Ed25519 signature.')}
-                    </p>
-                    <button
-                        type="button"
+                <div className="rounded-[1.75rem] border border-gold-line bg-gold-wash p-6">
+                    <h2 className="flex items-center gap-3 text-xl text-zinc-950">
+                        <ShieldCheck className="h-6 w-6 shrink-0 text-gold-ink" aria-hidden="true" />
+                        {t('esign.done.title', undefined, 'Lease signed by both parties')}
+                    </h2>
+                    <p className="mt-2 max-w-2xl text-[15px] text-zinc-700">{t('esign.done.body')}</p>
+                    <p className="mb-5 mt-2 max-w-2xl text-[15px] text-zinc-700">{t('esign.done.next')}</p>
+                    <Button
                         onClick={() => handleDownload(() => downloadPdf(`/esign/leases/${leaseId}/evidence.pdf`, `Roomivo_signature_${leaseId}.pdf`), t('esign.error.evidence'))}
                         disabled={busy}
-                        className="inline-flex items-center gap-2 bg-emerald-700 text-white font-black uppercase tracking-tight px-6 py-3 rounded-lg disabled:opacity-50"
                     >
                         {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
                         {t('esign.done.download', undefined, 'Download proof of signature')}
-                    </button>
+                    </Button>
                     <TallLink href={`/leases/${leaseId}/inventory`} className="ml-0 mt-3 sm:ml-5 sm:mt-0">{t('inventory.link')}</TallLink>
                 </div>
             )}
