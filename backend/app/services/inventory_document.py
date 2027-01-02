@@ -17,6 +17,7 @@ from app.models.inventory import Inventory, InventoryType, ItemCondition
 from app.services.inventory_catalogue import PARTS, word
 from app.services.lease_agency import owner_name
 from app.services.lease_document import _CSS, _laid_out as laid_out
+from app.services.lease_legality import CONTROLS_RE
 from app.services.official_lease import address_of
 
 CONDITIONS = {
@@ -49,7 +50,10 @@ def _table(head: list[str], rows: list[list[str]]) -> str:
 
 
 def _text(value) -> str:
-    return escape(str("" if value is None else value))
+    """What someone typed, safe to print: a control character would end the document there,
+    and a word wider than its column would run off the page."""
+    text = CONTROLS_RE.sub(" ", str("" if value is None else value))
+    return escape(re.sub(r"(\S{30})(?=\S)", r"\1 ", text))
 
 
 def _state(item) -> str:
@@ -150,7 +154,7 @@ def _report_html(report: Inventory, entry: Optional[Inventory], numbers: Mapping
     if furniture:
         html.append(f"<h2>Inventaire et état du mobilier et des équipements</h2>{_furniture_html(furniture, before, numbers)}")
     if details.get("remarks"):
-        html.append(f"<h2>Remarques</h2><p>{escape(details['remarks'])}</p>")
+        html.append(f"<h2>Remarques</h2><p>{_text(details['remarks'])}</p>")
     html.append("<h2>Après la signature</h2><p>Chaque partie reçoit un exemplaire par voie électronique.</p>")
     if leaving:
         html.append("<p>Les différences dues à la vétusté, c'est-à-dire à l'usure normale, ne peuvent pas entraîner de "
@@ -197,7 +201,7 @@ def _add_photos(doc: fitz.Document, photos: list[tuple[str, bytes]]) -> None:
             page.insert_text((56, 50), "Photos", fontsize=12)
         left, top = 56 + (index % 2) * 250, 66 + (index % 6 // 2) * 246
         page.insert_image(fitz.Rect(left, top, left + 233, top + 210), stream=content)
-        page.insert_htmlbox(fitz.Rect(left, top + 212, left + 233, top + 238), escape(caption),
+        page.insert_htmlbox(fitz.Rect(left, top + 212, left + 233, top + 238), _text(caption),
                             css="* {font-family: sans-serif; font-size: 8pt;}")
 
 
@@ -218,7 +222,7 @@ def signed_copy(report: Inventory, signed: bytes) -> bytes:
     """The file both signed, then who signed it and what was asked for since."""
     manifest = report.manifest
     html = ["<h1>Signatures</h1>",
-            *(f"<p><b>{_PARTY[entry['party']]} :</b> {escape(entry['display_name'])}, signé électroniquement le "
+            *(f"<p><b>{_PARTY[entry['party']]} :</b> {_text(entry['display_name'])}, signé électroniquement le "
               f"{_moment(entry['signed_at'])}, avec un code envoyé par e-mail.</p>"
               for entry in manifest["signatures"]),
             f"<p>{escape(manifest['disclaimer'])}</p>",
@@ -231,10 +235,10 @@ def signed_copy(report: Inventory, signed: bytes) -> bytes:
         for asked in report.additions:
             answer = {True: "Accepté par le bailleur", False: "Refusé par le bailleur"}.get(asked["accepted"], "Sans réponse")
             when = f" le {_moment(asked['answered_at'])}" if asked["answered_at"] else ""
-            reason = f" : {asked['reason']}" if asked["reason"] else ""
+            reason = f" : {_text(asked['reason'])}" if asked["reason"] else ""
             subject = " (chauffage)" if asked["heating"] else ""
-            html.append(f"<p><b>Demandé le {_moment(asked['asked_at'])}{subject} :</b> {escape(asked['text'])}<br/>"
-                        f"{answer}{when}{escape(reason)}</p>")
+            html.append(f"<p><b>Demandé le {_moment(asked['asked_at'])}{subject} :</b> {_text(asked['text'])}<br/>"
+                        f"{answer}{when}{reason}</p>")
     with fitz.open(stream=signed, filetype="pdf") as doc:
         doc.insert_pdf(laid_out("".join(html)))
         return doc.tobytes(garbage=3, deflate=True)

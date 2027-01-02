@@ -56,3 +56,37 @@ def test_a_room_is_never_cut_in_two_and_a_long_one_still_prints_whole():
         page = next(p for p in pages if f"Pièce {r}\n" in p)
         assert "Prises, interrupteurs" in page.split(f"Pièce {r}\n")[1].split("Pièce")[0]
     assert all(f"ligne {n}\n" in "".join(pages) for n in range(90))
+
+
+def test_a_hidden_character_or_an_endless_word_loses_nothing():
+    items = [_item(1, "floor", notes="ray\x01ure \x00 ici"), _item(2, "walls", notes="x" * 400), _item(3, "oven", quantity=7)]
+    report = _report(items)
+    report.details["remarks"] = "avant \x02 après"
+    with inventory_document._pages(inventory_document._report_html(report, None, {})) as doc:
+        text = "".join(page.get_text() for page in doc)
+        right = max(word[2] for page in doc for word in page.get_text("words"))
+    for part in ("ray ure", "ici", "Four", "avant", "après", "Après la signature", "10 jours"):
+        assert part in text, part
+    assert text.count("x") >= 400 and right <= 595
+
+
+def test_a_hidden_character_in_a_request_loses_nothing_in_the_signed_copy():
+    report = _report([_item(1, "floor")])
+    report.manifest = {"signatures": [{"party": "tenant", "display_name": "Łukasz\x01 Mehta", "signed_at": "2027-01-02T10:00:00+00:00"}],
+                       "disclaimer": "Note", "document_hash": "a" * 64, "manifest_id": "id-1"}
+    asked = {"asked_at": "2027-01-02T10:00:00+00:00", "answered_at": None, "heating": False, "accepted": False}
+    report.additions = [{**asked, "text": "fuite\x01 ici", "reason": "non\x02 <b>"}, {**asked, "text": "second", "reason": ""}]
+    with inventory_document._pages("<h1>x</h1>") as first:
+        copy = inventory_document.signed_copy(report, first.tobytes())
+    with inventory_document.fitz.open(stream=copy, filetype="pdf") as doc:
+        text = "".join(page.get_text() for page in doc)
+    for part in ("Mehta", "id-1", "ici", "<b>", "second"):
+        assert part in text, part
+
+
+def test_endless_words_in_every_column_stay_on_the_page():
+    word = "W" * 120
+    entry = _report([_item(1, word, notes=word, room=word, quantity=1)])
+    now = _report([_item(2, word, ItemCondition.DAMAGED, notes=word, room=word, quantity=1, entry=1)], InventoryType.MOVE_OUT)
+    with inventory_document._pages(inventory_document._report_html(now, entry, {})) as doc:
+        assert max(found[2] for page in doc for found in page.get_text("words")) <= 560
