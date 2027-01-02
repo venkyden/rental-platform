@@ -109,6 +109,16 @@ async def _agency_for(db: AsyncSession, home: Property, agent: User) -> Optional
     return agency
 
 
+def _answers_to_start(home: Property, lease: Optional[Lease]) -> dict:
+    """What the listing says, and above it what was agreed for a lease the landlord uploaded."""
+    answers = official_lease.answers_from_listing(home)
+    if lease is None:
+        return answers
+    answers.pop("listed_total", None)
+    return {**answers, "lease_type": lease.lease_type, "start_date": lease.start_date, "rent": float(lease.rent_amount),
+            "charges": float(lease.charges_amount or 0), "deposit": float(lease.deposit_amount or 0)}
+
+
 @router.get("/official/form")
 async def lease_form(application_id: Optional[UUID] = None, lease_id: Optional[UUID] = None,
                      landlord: User = Depends(_checked_landlord), db: AsyncSession = Depends(get_db)):
@@ -126,7 +136,7 @@ async def lease_form(application_id: Optional[UUID] = None, lease_id: Optional[U
         "agency": agency and {"name": agency.name, "fee": agency.fee, "inventory_fee": agency.inventory_fee},
         "agency_problem": agency_problem,
         "address": official_lease.address_of(home),
-        "answers": kept.get("answers") or official_lease.answers_from_listing(home),
+        "answers": kept.get("answers") or _answers_to_start(home, lease),
         "rooms": official_lease.rooms_to_let(home, (kept.get("answers") or {}).get("room")),
         "annexes": [kind for kind in kept.get("annexes", {}) if kind in ANNEXES],
     }
