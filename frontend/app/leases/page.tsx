@@ -9,6 +9,7 @@ import PremiumEmptyState from '@/components/PremiumEmptyState';
 import { leaseApi, Lease } from '@/app/lib/api/lease';
 import { useToast } from '@/lib/ToastContext';
 import { useLanguage } from '@/lib/LanguageContext';
+import { usePageTitle } from '@/lib/usePageTitle';
 import { TallLink } from '@/components/tenant/TallLink';
 
 const SIGN_STATES = new Set(['awaiting_signatures', 'partially_signed']);
@@ -20,8 +21,9 @@ export default function LeasesListPage() {
     const [leases, setLeases] = useState<Lease[]>([]);
     const [loading, setLoading] = useState(true);
 
+    usePageTitle(t('esign.list.title'));
+
     useEffect(() => {
-        document.title = `${t('esign.list.title')} | Roomivo`;
         (async () => {
             try {
                 setLeases(await leaseApi.list());

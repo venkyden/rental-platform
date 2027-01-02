@@ -1,6 +1,6 @@
 'use client';
 
-import { useToast } from '@/lib/ToastContext';
+import { useToast, useToastList } from '@/lib/ToastContext';
 import { useEffect } from 'react';
 
 const icons = {
@@ -18,7 +18,8 @@ const colors = {
 };
 
 export default function ToastContainer() {
-    const { toasts, removeToast } = useToast();
+    const { removeToast } = useToast();
+    const toasts = useToastList();
 
     return (
         <div className="fixed top-4 right-4 z-50 space-y-2 max-w-md">

@@ -1,12 +1,12 @@
 'use client';
 
-import { useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { ChevronLeft } from 'lucide-react';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import PremiumLayout from '@/components/PremiumLayout';
 import EsignManager from '@/components/EsignManager';
 import { useLanguage } from '@/lib/LanguageContext';
+import { usePageTitle } from '@/lib/usePageTitle';
 
 export default function LeaseSignPage() {
     const { t } = useLanguage();
@@ -14,9 +14,7 @@ export default function LeaseSignPage() {
     const router = useRouter();
     const leaseId = params.id as string;
 
-    useEffect(() => {
-        document.title = `${t('esign.title')} | Roomivo`;
-    }, [t]);
+    usePageTitle(t('esign.title'));
 
     return (
         <ProtectedRoute>

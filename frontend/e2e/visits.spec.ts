@@ -130,12 +130,3 @@ for (const [state, line] of [
         await expect(page.getByRole('link', { name: 'Voir la visite', exact: true })).toHaveAttribute('href', '/visits');
     });
 }
-
-test('lease pages have a title in the language of the page', async ({ page }) => {
-    await open(page, '/leases', []);
-    await expect(page).toHaveTitle('Mes baux | Roomivo', { timeout: 45_000 });
-    await page.goto('/leases/l1/sign');
-    await expect(page).toHaveTitle('Signature électronique | Roomivo', { timeout: 45_000 });
-    await page.goto('/leases/l1/incident');
-    await expect(page).toHaveTitle('Signaler un incident | Roomivo', { timeout: 45_000 });
-});

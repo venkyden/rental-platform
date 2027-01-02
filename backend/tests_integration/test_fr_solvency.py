@@ -1,8 +1,13 @@
 """
 FR HIGH solvency rail — unit + integration (DOSSIER §5.3 SV-1..SV-8).
 """
+from datetime import datetime
+
 import pytest
 from app.services import fr_2ddoc
+
+# The newest income a tax notice can show; a fixed year would go stale on its own.
+LAST_YEAR = datetime.utcnow().year - 1
 
 
 # ── unit: band_solvency_ratio ────────────────────────────────────────────────
@@ -87,7 +92,7 @@ async def _make_verified_tenant(sm, full_name="Jean Dupont"):
     return tenant
 
 
-def _patch_pipeline(monkeypatch, *, names=None, rfr=None, annee=2024, error=None):
+def _patch_pipeline(monkeypatch, *, names=None, rfr=None, annee=LAST_YEAR, error=None):
     import app.services.fr_2ddoc as svc
     monkeypatch.setattr(svc, "decode_2ddoc", lambda content, ct: "RAW2DDOC")
     if error is not None:
@@ -125,7 +130,7 @@ async def test_solvency_high_ratio_stored_banded(client, monkeypatch):
     """SV-1: signed RFR present, ratio >= 3.0 → HIGH assurance, banded claim stored, raw RFR discarded."""
     sm = client._sessionmaker
     tenant = await _make_verified_tenant(sm, full_name="Jean Dupont")
-    _patch_pipeline(monkeypatch, names=["DUPONT JEAN"], rfr=36_000, annee=2024)
+    _patch_pipeline(monkeypatch, names=["DUPONT JEAN"], rfr=36_000, annee=LAST_YEAR)
 
     r = await client.post(
         "/verification/fr/solvency",
@@ -137,7 +142,7 @@ async def test_solvency_high_ratio_stored_banded(client, monkeypatch):
     body = r.json()
     assert body["solvency_assurance"] == "HIGH"
     assert body["solvency_ratio"] == ">=3.0"
-    assert body["annee_des_revenus"] == 2024
+    assert body["annee_des_revenus"] == LAST_YEAR
     assert body["recency_flag"] is False
     assert body["avis_corroborated_name"] is True
 
@@ -157,7 +162,7 @@ async def test_solvency_below_3_honest_band(client, monkeypatch):
     """SV-7: ratio 2.5 → '>=2.5', never silently bumped to '>=3.0'."""
     sm = client._sessionmaker
     tenant = await _make_verified_tenant(sm)
-    _patch_pipeline(monkeypatch, names=["Tenant User"], rfr=30_000, annee=2024)
+    _patch_pipeline(monkeypatch, names=["Tenant User"], rfr=30_000, annee=LAST_YEAR)
 
     r = await client.post(
         "/verification/fr/solvency",
@@ -200,7 +205,7 @@ async def test_solvency_rfr_absent_returns_unverified(client, monkeypatch):
     """RFR absent in signed payload → solvency_assurance=UNVERIFIED, no ratio."""
     sm = client._sessionmaker
     tenant = await _make_verified_tenant(sm)
-    _patch_pipeline(monkeypatch, names=["Tenant User"], rfr=None, annee=2024)
+    _patch_pipeline(monkeypatch, names=["Tenant User"], rfr=None, annee=LAST_YEAR)
 
     r = await client.post(
         "/verification/fr/solvency",

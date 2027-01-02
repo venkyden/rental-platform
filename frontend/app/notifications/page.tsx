@@ -9,6 +9,7 @@ import PremiumEmptyState from '@/components/PremiumEmptyState';
 import { apiClient } from '@/lib/api';
 import { useToast } from '@/lib/ToastContext';
 import { useLanguage } from '@/lib/LanguageContext';
+import { usePageTitle } from '@/lib/usePageTitle';
 import { localeOf } from '@/lib/format';
 
 interface Notification {
@@ -39,8 +40,9 @@ export default function NotificationsPage() {
     const [notifications, setNotifications] = useState<Notification[]>([]);
     const [loading, setLoading] = useState(true);
 
+    usePageTitle('Notifications');
+
     useEffect(() => {
-        document.title = 'Notifications | Roomivo';
         (async () => {
             try {
                 const res = await apiClient.client.get(`/notifications?limit=50&language=${language}`);

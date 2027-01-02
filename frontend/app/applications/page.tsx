@@ -10,6 +10,7 @@ import { leaseApi } from '@/app/lib/api/lease';
 import { useAuth } from '@/lib/useAuth';
 import { useToast } from '@/lib/ToastContext';
 import { useLanguage } from '@/lib/LanguageContext';
+import { usePageTitle } from '@/lib/usePageTitle';
 import { visitClock, visitDay, type Visit } from '@/lib/visits';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { NextStep } from '@/components/ui/NextStep';
@@ -65,9 +66,7 @@ function Applications() {
     const [withdrawing, setWithdrawing] = useState(false);
     const userId = user?.id;
 
-    useEffect(() => {
-        document.title = `${t('applications.myApplications')} | Roomivo`;
-    }, [t]);
+    usePageTitle(t('applications.myApplications'));
 
     const fetchAll = useCallback(async (quiet = false) => {
         if (!userId) return;

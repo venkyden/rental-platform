@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/lib/ToastContext';
 import { useLanguage } from '@/lib/LanguageContext';
+import { usePageTitle } from '@/lib/usePageTitle';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import PremiumLayout from '@/components/PremiumLayout';
 
@@ -51,9 +52,7 @@ export default function IncidentReportingPage() {
         other: 'Other / Autre'
     };
 
-    useEffect(() => {
-        document.title = `${t('disputes.incident.title')} | Roomivo`;
-    }, [t]);
+    usePageTitle(t('disputes.incident.title'));
 
     useEffect(() => {
         let metaDesc = document.querySelector('meta[name="description"]');
