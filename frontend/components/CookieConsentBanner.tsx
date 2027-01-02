@@ -62,11 +62,11 @@ export default function CookieConsentBanner() {
                     <section
                         role="region"
                         aria-labelledby="cookie-banner-title"
-                        className="pointer-events-auto flex w-full max-w-xl items-center gap-4 rounded-[1.5rem] border border-gold-line bg-paper p-4 shadow-[0_18px_40px_-22px_rgba(60,42,10,0.55)] sm:p-5"
+                        className="pointer-events-auto flex w-full max-w-xl items-center gap-3 rounded-[1.5rem] border border-gold-line bg-paper py-2 pl-4 pr-2 shadow-[0_18px_40px_-22px_rgba(60,42,10,0.55)] sm:gap-4 sm:p-5"
                     >
                         <div className="min-w-0 flex-1">
-                            <h2 id="cookie-banner-title" className="text-[1.1rem] text-zinc-950 sm:text-[1.2rem]">{t('cookies.title')}</h2>
-                            <p className="mt-1 text-[13px] leading-relaxed text-zinc-700 sm:text-sm">
+                            <h2 id="cookie-banner-title" className="text-zinc-950 max-sm:sr-only sm:text-[1.2rem]">{t('cookies.title')}</h2>
+                            <p className="text-[13px] leading-snug text-zinc-700 sm:mt-1 sm:text-sm sm:leading-relaxed">
                                 {before}
                                 <Link href="/legal/cookies" className="font-semibold text-gold-text underline underline-offset-2 hover:text-zinc-950">
                                     {t('cookies.more')}
@@ -77,7 +77,7 @@ export default function CookieConsentBanner() {
                         <button
                             type="button"
                             onClick={close}
-                            className="inline-flex min-h-11 flex-none items-center justify-center rounded-full bg-gold-ink px-6 text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2"
+                            className="inline-flex min-h-11 flex-none items-center justify-center rounded-full bg-gold-ink px-5 text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2"
                         >
                             {t('cookies.ok')}
                         </button>

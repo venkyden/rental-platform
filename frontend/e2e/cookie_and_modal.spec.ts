@@ -26,3 +26,19 @@ for (const [lang, title, more] of [['en', 'Cookies on Roomivo', 'Read more'], ['
         await expect(notice).toBeVisible();
     });
 }
+
+for (const lang of ['en', 'fr']) {
+    test(`on a phone the cookie message stays small and its button easy to tap (${lang})`, async ({ page }) => {
+        await page.addInitScript((l) => localStorage.setItem('app-language', l), lang);
+        await page.setViewportSize({ width: 390, height: 664 });
+        await page.goto('/');
+        const message = page.locator('section[aria-labelledby="cookie-banner-title"]');
+        await expect(message).toBeVisible({ timeout: 15_000 });
+        for (const [width, limit] of [[390, 70], [320, 90]]) {
+            await page.setViewportSize({ width, height: 664 });
+            expect((await message.boundingBox())!.height, `${width}px wide`).toBeLessThanOrEqual(limit);
+        }
+        expect((await message.getByRole('button').boundingBox())!.height).toBeGreaterThanOrEqual(44);
+        await expect(message.getByRole('link')).toHaveAttribute('href', '/legal/cookies');
+    });
+}
