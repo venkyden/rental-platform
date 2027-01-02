@@ -40,6 +40,14 @@ def _words(text: str) -> set[str]:
     return set(re.findall(r"[a-z0-9]+", plain))
 
 
+def _owners(names: str) -> list[str]:
+    """Each owner apart: « M SHARMA ANIL OU MME DUPRE PRIYA » names two people, never an Anil Dupré."""
+    found = re.split(r"[/;&\n]|\b(?:ou|et|m|mr|mme|mlle|monsieur|madame|mademoiselle)\b", names or "", flags=re.I)
+    # A comma parts two people only when each side is a full name: « SHARMA, ANIL » is one.
+    parts = [(o, o.strip(" ,").split(",")) for o in found]
+    return [one for o, split in parts for one in (split if all(len(_words(x)) > 1 for x in split) else [o]) if _words(one)]
+
+
 def _numbers(address: str) -> set[str]:
     """The house number, which comes first, and the postcode."""
     numbers = re.findall(r"\d+", address or "")
@@ -174,14 +182,15 @@ Return ONLY the JSON, no explanation."""
         checks = []
 
         # 1. Owner Name match
-        name_match = self._fuzzy_match(data.owner_name, expected_owner_name)
+        owners = _owners(data.owner_name)
+        name_match = max((self._fuzzy_match(owner, expected_owner_name) for owner in owners), default=0.0)
         account = _words(expected_owner_name)
         checks.append(
             {
                 "name": "owner_name_match",
                 "description": "Owner name matches account",
-                # Joint owners share one notice: it is enough that the whole account name is on it.
-                "passed": name_match > 0.5 or 2 <= len(account) <= len(account & _words(data.owner_name)),
+                # One owner must carry the whole account name; further first names are fine.
+                "passed": name_match > 0.5 or (len(account) >= 2 and any(account <= _words(o) for o in owners)),
                 "critical": True,
                 "details": f"Document: {data.owner_name} | Account: {expected_owner_name} | Match: {name_match:.0%}",
             }
