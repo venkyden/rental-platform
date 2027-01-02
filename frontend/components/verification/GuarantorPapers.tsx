@@ -5,6 +5,7 @@ import { Upload } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 import { useLanguage } from '@/lib/LanguageContext';
 import { TickList, TickRow } from '@/components/ui/Tick';
+import { PaperTips } from '@/components/verification/PaperTips';
 import { RefusalNote, StuckHelp, refusalText } from '@/components/verification/RefusalNote';
 
 const STEPS = ['identity', 'address', 'income', 'tax'] as const;
@@ -94,6 +95,8 @@ export function GuarantorPapers({ missing: startMissing, onDone }: { missing?: s
                     <p className="text-[13px] text-zinc-600">{t('verify.guarantor.papers.formats')}</p>
                 </div>
             </div>
+
+            <PaperTips />
 
             {error && <RefusalNote message={error} failures={failures} />}
             {unique.length > 0 && (

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Camera } from 'lucide-react';
+import { PhotoTips } from '@/components/capture/PhotoTips';
 import QRCodeDisplay from '@/components/QRCodeDisplay';
 import PhotoManager, { listingPhotos, type ListingPhoto } from '@/components/property/PhotoManager';
 import { buttonClasses } from '@/components/ui/Button';
@@ -9,6 +10,7 @@ import { apiClient } from '@/lib/api';
 import { apiErrorMessage } from '@/lib/apiError';
 import { useLanguage } from '@/lib/LanguageContext';
 import { compressImage, isVideoFile } from '@/lib/mediaFile';
+import { bedroomOf, photoSpaceName, photoSpaces, photoTag } from '@/lib/photoSpaces';
 import { useToast } from '@/lib/ToastContext';
 import { Hint } from './fields';
 import type { MediaSession, RoomDetails } from './types';
@@ -47,7 +49,7 @@ export default function PhotosStep({ propertyId, session, rooms, photos, onPhoto
         return () => clearInterval(timer);
     }, [reload]);
 
-    const add = async (files: File[], room: number | null) => {
+    const add = async (files: File[], space: string | null) => {
         let failure = '';
         let filmed = photos.some((photo) => photo.media_type === 'video');
         setSending({ done: 0, total: files.length });
@@ -61,8 +63,9 @@ export default function PhotosStep({ propertyId, session, rooms, photos, onPhoto
                 try {
                     // No position: a file chosen here says nothing about where it was taken.
                     await apiClient.uploadPropertyMedia(video ? file : await compressImage(file), {
-                        media_type: video ? 'video' : 'photo', room_index: room,
-                        room_label: room === null ? null : t('property.create.layout.bedroomTitle', { number: room + 1 }),
+                        media_type: video ? 'video' : 'photo',
+                        // A video shows the whole home, unless it was added for one bedroom.
+                        ...photoTag(t, video && space && bedroomOf(space) === null ? null : space),
                     }, session.verification_code);
                     filmed ||= video;
                 } catch (error) {
@@ -77,8 +80,9 @@ export default function PhotosStep({ propertyId, session, rooms, photos, onPhoto
     };
 
     const missing = roomsWithoutPhoto(rooms, photos);
-    const picker = (label: string, room: number | null, todo: boolean) => (
-        <label key={room ?? 'home'} className={`${buttonClasses(todo ? 'primary' : 'secondary')} cursor-pointer focus-within:ring-2 focus-within:ring-gold ${sending ? 'pointer-events-none opacity-50' : ''}`}>
+    const spaces = photoSpaces(rooms.flatMap((room, i) => (room.status === 'occupied' ? [] : [i]))).filter((space) => space !== 'other');
+    const picker = (label: string, space: string | null, todo: boolean) => (
+        <label key={space ?? 'any'} className={`${buttonClasses(todo ? 'primary' : 'secondary')} cursor-pointer focus-within:ring-2 focus-within:ring-gold ${sending ? 'pointer-events-none opacity-50' : ''}`}>
             <Camera className="h-4 w-4" aria-hidden="true" />
             {label}
             <input
@@ -86,7 +90,7 @@ export default function PhotosStep({ propertyId, session, rooms, photos, onPhoto
                 onChange={(e) => {
                     const files = Array.from(e.target.files ?? []);
                     e.target.value = '';
-                    if (files.length) add(files, room);
+                    if (files.length) add(files, space);
                 }}
             />
         </label>
@@ -96,12 +100,25 @@ export default function PhotosStep({ propertyId, session, rooms, photos, onPhoto
         <div className="space-y-6">
             <Hint>{t(rooms.length ? 'properties.new.photosHelpRooms' : 'properties.new.photosHelp')}</Hint>
             <div className="flex flex-wrap gap-3">
-                {rooms.map((room, i) => room.status !== 'occupied' && picker(t('property.create.layout.bedroomTitle', { number: i + 1 }), i, missing.includes(i)))}
-                {picker(t(rooms.length ? 'properties.new.otherRooms' : 'properties.new.addPhotos'), null, !rooms.length && !photos.length)}
+                {!rooms.length && picker(t('properties.new.addPhotos'), null, !photos.length)}
+                {spaces.map((space) => picker(photoSpaceName(t, space), space, missing.includes(bedroomOf(space) ?? -1)))}
+                {rooms.length > 0 && picker(t('properties.new.otherRooms'), null, false)}
             </div>
             <p role="status" className="text-sm font-semibold text-zinc-950 empty:hidden">
                 {sending && t('properties.new.sendingPhotos', { done: sending.done, total: sending.total })}
             </p>
+            <details className="rounded-[1.75rem] border border-gold-line bg-gold-wash px-5 py-3">
+                <summary className="min-h-11 cursor-pointer py-2 font-semibold text-zinc-950">{t('photoGuide.howTo')}</summary>
+                <PhotoTips of="before" className="mt-2" />
+                <div className="mt-5 grid gap-5 pb-3 sm:grid-cols-2">
+                    {[...new Set([...spaces, 'video'].map((space) => space.split(':')[0]))].map((topic) => (
+                        <div key={topic}>
+                            <h4 className="mb-2 font-semibold text-zinc-950">{topic === 'video' ? t('photoGuide.video') : topic === 'bedroom' ? t('walkthrough.spaces.bedroom') : photoSpaceName(t, topic)}</h4>
+                            <PhotoTips of={topic} />
+                        </div>
+                    ))}
+                </div>
+            </details>
             {photos.length > 0 && <PhotoManager propertyId={propertyId} photos={photos} onChange={onPhotos} />}
 
             <section className="rounded-[1.75rem] border border-zinc-200 p-5">

@@ -15,6 +15,7 @@ import { useState } from 'react';
 import { apiClient } from '@/lib/api';
 import { useLanguage } from '@/lib/LanguageContext';
 import { Upload, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { PaperTips } from '@/components/verification/PaperTips';
 import { RefusalNote, refusalText } from '@/components/verification/RefusalNote';
 
 interface Props {
@@ -168,10 +169,12 @@ export default function IntlSolvencyUpload({ onSuccessAction }: Props) {
                 <span className="text-sm font-bold break-all px-4 text-center">
                     {file ? file.name : t('verification.intl.fileSelect', undefined, 'Select document')}
                 </span>
-                <span className="text-xs text-zinc-600">{t('verification.intl.fileFormats', undefined, 'PDF, JPG or PNG, max 10MB')}</span>
+                <span className="text-xs text-zinc-600">{t(file ? 'verification.tips.change' : 'verification.upload.fileFormats')}</span>
                 <input type="file" accept="application/pdf,image/jpeg,image/png,image/heic,image/heif"
                     onChange={(e) => setFile(e.target.files?.[0] || null)} className="hidden" />
             </label>
+
+            <PaperTips />
 
             {/* Consent */}
             <label className="flex items-start gap-3 px-1 cursor-pointer select-none">

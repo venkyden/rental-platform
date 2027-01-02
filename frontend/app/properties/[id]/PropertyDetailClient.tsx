@@ -7,7 +7,7 @@ import ProtectedRoute from '@/components/ProtectedRoute';
 import PremiumLayout from '@/components/PremiumLayout';
 import { apiClient } from '@/lib/api';
 import { resolveMediaUrl } from '@/lib/mediaUrl';
-import { roomName } from '@/components/property/PhotoManager';
+import { photoPlace } from '@/lib/photoSpaces';
 import GoodToKnowPanel from '@/components/walkthrough/GoodToKnowPanel';
 import QuestionBox from '@/components/walkthrough/QuestionBox';
 import FurnishedNotice from '@/components/walkthrough/FurnishedNotice';
@@ -291,7 +291,7 @@ export default function PropertyDetailClient({ initialProperty }: PropertyDetail
     };
 
     const getMediaType = (p: string | PropertyPhoto): string | undefined => (typeof p === 'string' ? undefined : p.media_type);
-    const getRoomLabel = (p: string | PropertyPhoto | undefined): string | undefined => (p && typeof p !== 'string' ? roomName(p, t) : undefined);
+    const getRoomLabel = (p: string | PropertyPhoto | undefined): string | undefined => (p && typeof p !== 'string' ? photoPlace(t, p) : undefined);
     const getGpsVerified = (p: string | PropertyPhoto | undefined): boolean => (!!p && typeof p !== 'string' && !!p.gps_verified);
 
     const photos: Array<string | PropertyPhoto> = Array.isArray(property.photos)
