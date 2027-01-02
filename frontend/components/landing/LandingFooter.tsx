@@ -7,7 +7,7 @@ import RoomivoBrand from '../RoomivoBrand';
 import { ShieldCheck, Globe } from 'lucide-react';
 
 export default function LandingFooter() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   const sections = [
     { 
@@ -32,6 +32,7 @@ export default function LandingFooter() {
       links: [
         { href: '/support', label: t('landing.footer.help', undefined, 'Help Center') },
         { href: '/guide', label: t('dashboard.quickActions.help', undefined, 'Guides') },
+        { href: `/blog/${language}`, label: 'Blog' },
         { href: 'mailto:contact@roomivo.eu', label: 'contact@roomivo.eu' }
       ]
     }

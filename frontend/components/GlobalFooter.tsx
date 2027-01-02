@@ -6,7 +6,7 @@ import { useLanguage } from '@/lib/LanguageContext';
 import { usePathname } from 'next/navigation';
 
 export default function GlobalFooter() {
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     const pathname = usePathname();
     const currentYear = new Date().getFullYear();
 
@@ -56,6 +56,11 @@ export default function GlobalFooter() {
                                 <li>
                                     <Link href="/support" className={linkClass}>
                                         {t('globalFooter.help')}
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link href={`/blog/${language}`} className={linkClass}>
+                                        Blog
                                     </Link>
                                 </li>
                                 <li>

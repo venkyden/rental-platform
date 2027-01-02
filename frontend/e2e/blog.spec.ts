@@ -52,6 +52,15 @@ for (const lang of ['fr', 'en'] as const) {
         await page.getByRole('link', { name: translations[lang].guide.reading.title }).click();
         await expect(page).toHaveURL(new RegExp(`/blog/${lang}$`));
     });
+
+    test(`both footers lead to the blog (${lang})`, async ({ page }) => {
+        await page.addInitScript((l) => localStorage.setItem('app-language', l), lang);
+        for (const path of ['/', '/guide']) {
+            await page.goto(path);
+            await page.locator('footer').getByRole('link', { name: 'Blog', exact: true }).click();
+            await expect(page).toHaveURL(new RegExp(`/blog/${lang}$`));
+        }
+    });
 }
 
 test('the addresses: /blog goes to French, an unknown language does not exist, the sitemap lists both', async ({ request }) => {
